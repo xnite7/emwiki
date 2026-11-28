@@ -32,7 +32,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="stylesheet" href="./css/style.css?v=2.7.0">
+    <link rel="stylesheet" href="./css/style.css?v=2.9.3">
     <script type="text/javascript" src="./js/sparkles.js"></script>
 </head>
 
@@ -79,7 +79,7 @@
     .scammer-info a:-webkit-any-link {
     color: cornflowerblue;
     text-decoration: none;
-    font-family: 'Merriweather';
+    font-family: var(--font-body);
     transition: color 0.2s;
     }
 
@@ -96,8 +96,7 @@
 }
 
     .hero-epic {
-        -webkit-text-stroke: 2px #000;
-        font-family: 'Slapstick';
+        font-family: var(--font-display);
         background: linear-gradient(360deg, #630606 10%, #e92703 100%);
         -webkit-background-clip: text;
         background-clip: text;
@@ -315,6 +314,29 @@
     /* Improved scammer block positioning */
     .scammer-block {
         position: relative;
+    }
+
+    /* Even columns of equal-width cards instead of loose, uneven ones. */
+    #scammers-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        justify-items: stretch;
+        align-items: start;
+        gap: 16px;
+    }
+
+    #scammers-container .scammer-block {
+        width: auto;
+        max-width: none;
+        margin: 0;
+        box-sizing: border-box;
+    }
+
+    /* Long usernames wrap inside the card instead of being cut off. */
+    #scammers-container .scammer-block,
+    #scammers-container .scammer-content > * {
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     /* Thread Evidence Button */
@@ -613,6 +635,13 @@
     @media (max-width: 768px) {
         .scammer-block {
             max-width: 100%;
+        }
+
+        #scammers-container {
+            zoom: 0.87;
+            grid-template-columns: 1fr;
+            justify-items: stretch;
+            gap: 12px;
         }
 
         #scammerdiscordpill {

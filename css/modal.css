@@ -170,7 +170,8 @@ body:has(.item-modal.active) {
 
 .modal-title {
     font-weight: bold;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    line-height: 1.15;
     color: white;
     margin: 0;
     z-index: 2;
@@ -179,7 +180,7 @@ body:has(.item-modal.active) {
 }
 
 .modal-alias {
-    font-size: 13px;
+    font-size: var(--text-sm);
     color: rgba(255, 255, 255, 0.7);
     font-style: italic;
     margin-top: 4px;
@@ -207,7 +208,7 @@ body:has(.item-modal.active) {
 }
 
 .modal-price h2 {
-    font-family: 'BuilderSans';
+    font-family: var(--font-body);
     font-weight: 1000;
     /* keep the robux icon and the number on one row (icon always left of price) */
     display: inline-flex;
@@ -234,7 +235,7 @@ body:has(.item-modal.active) {
     padding: 4px 4px;
     cursor: pointer;
     margin-top: -4px;
-    font-size: 13px;
+    font-size: var(--text-sm);
     position: relative;
     transition: all 0.2s;
 }
@@ -247,7 +248,7 @@ body:has(.item-modal.active) {
 
 .modal-quantity {
     font-family: 'Nothing You Could Do';
-    font-size: 37px;
+    font-size: var(--text-3xl);
     font-weight: bold;
     color: #ffffff;
     line-height: 45px;
@@ -279,7 +280,7 @@ body:has(.item-modal.active) {
     background: rgba(0, 0, 0, 0.92);
     color: white;
     font-family: var(--font-body);
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 600;
     line-height: 1.5;
     text-align: left;
@@ -352,7 +353,7 @@ body:has(.item-modal.active) {
     width: max-content;
     max-width: 220px;
     text-align: center;
-    font-size: 13px;
+    font-size: var(--text-sm);
     font-weight: 500;
     line-height: 1.35;
 }
@@ -378,7 +379,7 @@ body:has(.item-modal.active) {
     background: linear-gradient(#00000029, #00000052);
     display: none;
     color: white;
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 600;
     position: absolute;
     text-align: center;
@@ -443,7 +444,7 @@ body:has(.item-modal.active) {
     align-items: center;
     gap: 12px;
     color: white;
-    font-size: 14px;
+    font-size: var(--text-sm);
 }
 
 .demand-label-container strong {
@@ -453,7 +454,7 @@ body:has(.item-modal.active) {
 
 .demand-text-label {
     font-weight: 800;
-    font-size: 16px;
+    font-size: var(--text-base);
     padding: 4px 12px;
     border-radius: 6px;
     background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(255, 140, 0, 0.2));
@@ -863,14 +864,14 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 .modal-lore-section h4 {
     margin: 0 0 15px 0;
     color: white;
-    font-size: 18px;
+    font-size: var(--text-lg);
 }
 
 .modal-lore-content {
     color: #000000e3;
         line-height: 1.1;
         font-family: 'Cairo';
-        font-size: 15px;
+        font-size: var(--text-base);
         overflow-wrap: break-word;
 }
 
@@ -981,8 +982,8 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 }
 
 .modal-action-count {
-    font-size: 26px;
-        font-family: 'BuilderSans';
+    font-size: var(--text-2xl);
+        font-family: var(--font-body);
         color: rgba(255, 255, 255, 0.7);
         font-weight: 500;
         min-width: 20px;
@@ -1018,6 +1019,15 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
         height: 150px;
     }
 
+    /* The flipped rule above is more specific than the mobile one, so it
+       used to drag the buttons back onto the card. Keep them centred under
+       it on both faces (the card is mirrored, so mirror them back). */
+    .flipped~.modal-actions {
+        left: auto;
+        right: 50%;
+        transform: translate(50%, 100%) rotateY(180deg);
+    }
+
     /* Position modal actions at the bottom for mobile */
     .modal-actions {
         position: fixed;
@@ -1044,4 +1054,36 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
         transform: scale(1);
         background: CanvasText;
     }
+}
+
+/* Back face: stack from the top instead of spreading sections apart. */
+.modal-back.modal-content,
+.modal-back {
+    justify-content: flex-start;
+    align-items: stretch;
+    gap: 14px;
+    padding: 30px 24px 64px;
+}
+
+.modal-back-header h3 {
+    margin: 0;
+    text-align: center;
+    font-size: var(--text-lg);
+}
+
+.modal-graph-section {
+    margin: 0;
+    padding: 0;
+    width: auto;
+}
+
+.modal-graph-section h4 {
+    margin: 0 0 8px;
+    font-size: var(--text-sm);
+    color: rgb(255 255 255 / .8);
+}
+
+.modal-back .modal-lore-section {
+    margin: 6px 4px 0;
+    width: auto;
 }
