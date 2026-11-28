@@ -1,5 +1,25 @@
+// The site's real home. The Pages production hostname redirects here so
+// people (and their logins, which are per-domain) end up in one place.
+const CANONICAL_HOST = "emwiki.net";
+const PAGES_HOST = "emwikirr.pages.dev";
+
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+
+  // emwikirr.pages.dev → emwiki.net, for page visits only.
+  //  - exact host match, so branch previews (xyz.emwikirr.pages.dev) still work
+  //  - only browser navigations: assets, /api calls, webhooks and link-preview
+  //    bots that still use the pages.dev address keep working unchanged
+  if (url.hostname === PAGES_HOST && !url.pathname.startsWith("/api/")) {
+    const req = context.request;
+    const isNavigation =
+      (req.method === "GET" || req.method === "HEAD") &&
+      (req.headers.get("sec-fetch-dest") === "document" ||
+        (req.headers.get("accept") || "").includes("text/html"));
+    if (isNavigation) {
+      return Response.redirect(`https://${CANONICAL_HOST}${url.pathname}${url.search}`, 301);
+    }
+  }
 
   // Allow all /api/* through without rerouting
   if (url.pathname.startsWith("/api/")) {
@@ -29,7 +49,7 @@ export async function onRequest(context) {
   // /profile?user=X or /profile.html?user=X -> /profile/X
   if ((url.pathname === "/profile" || url.pathname === "/profile.html") && url.searchParams.has("user")) {
     const userId = url.searchParams.get("user").replace(/\.0$/, ''); // Remove .0 suffix
-    return Response.redirect(`https://emwikirr.pages.dev/profile/${userId}`, 301);
+    return Response.redirect(`${url.origin}/profile/${userId}`, 301);
   }
 
   const item = url.searchParams.get("item");
@@ -37,7 +57,7 @@ export async function onRequest(context) {
   const isBot = userAgent.includes("discordbot") || userAgent.includes("bot");
 
   if (item && isBot) {
-    return Response.redirect(`https://emwikirr.pages.dev/api/embed/${encodeURIComponent(item)}`, 302);
+    return Response.redirect(`${url.origin}/api/embed/${encodeURIComponent(item)}`, 302);
   }
 
   return await context.next();
