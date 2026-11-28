@@ -1,3 +1,4 @@
+import { sendPush } from '../../_utils/push.js';
 // Canonical form of a user id: a plain digit string.
 // Historic rows (and any id that round-tripped through a D1 number bind) can
 // carry a float artifact ("137377499.0") because the trade tables store ids as
@@ -136,6 +137,7 @@ export async function createNotification(env, userId, type, title, message, link
     await env.DBA.prepare(
         'INSERT INTO trade_notifications (user_id, type, title, message, link, created_at) VALUES (?, ?, ?, ?, ?, ?)'
     ).bind(normalizeUserId(userId), type, title, message, link, Date.now()).run();
+    await sendPush(env, userId, { title, body: message, link, type });
 }
 
 // Update user trade stats

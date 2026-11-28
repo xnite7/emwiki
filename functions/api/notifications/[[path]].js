@@ -1,3 +1,4 @@
+import { sendPush } from '../_utils/push.js';
 // Notifications API - Handles general notification CRUD
 
 async function getUserFromToken(token, env) {
@@ -15,6 +16,7 @@ export async function createNotification(env, userId, type, title, message, link
   await env.DBA.prepare(
     'INSERT INTO notifications (user_id, type, title, message, link, created_at) VALUES (?, ?, ?, ?, ?, ?)'
   ).bind(userId, type, title, message, link, Math.floor(Date.now() / 1000)).run();
+  await sendPush(env, userId, { title, body: message, link, type });
 }
 
 function jsonResponse(data, status = 200) {
