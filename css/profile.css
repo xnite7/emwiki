@@ -49,7 +49,7 @@
     font-weight: 800;
     color: white;
     margin: 0 0 10px 0;
-    font-family: 'BuilderSans', sans-serif;
+    font-family: var(--font-body);
     background: linear-gradient(135deg, var(--accent), var(--accent));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -208,7 +208,7 @@
     font-weight: 800;
     color: white;
     margin: 0;
-    font-family: 'BuilderSans', sans-serif;
+    font-family: var(--font-body);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -247,7 +247,7 @@
     font-size: 1.02rem;
     font-weight: 800;
     color: white;
-    font-family: 'BuilderSans', sans-serif;
+    font-family: var(--font-body);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -440,7 +440,7 @@
     font-weight: 800;
     color: white;
     margin: 0 0 3px 0;
-    font-family: 'BuilderSans', sans-serif;
+    font-family: var(--font-body);
 }
 
 .profile-username {
@@ -522,7 +522,7 @@
     font-weight: 800;
     color: white;
     margin-bottom: 14px;
-    font-family: 'BuilderSans', sans-serif;
+    font-family: var(--font-body);
 }
 
 .stats-grid {
@@ -556,7 +556,7 @@
     font-weight: 800;
     color: white;
     margin-bottom: 4px;
-    font-family: 'BuilderSans', sans-serif;
+    font-family: var(--font-body);
     background: linear-gradient(135deg, var(--accent), var(--accent));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1173,7 +1173,7 @@
     font-weight: 800;
     color: white;
     margin: 0;
-    font-family: 'BuilderSans', sans-serif;
+    font-family: var(--font-body);
 }
 
 .modal-close {

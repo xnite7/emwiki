@@ -737,7 +737,7 @@ class ItemModal {
             candies: "https://emwikirr.pages.dev/imgs/candy.png"
         };
         const styles = {
-            unobtainable: "filter: saturate(0) brightness(4.5);font-family: 'BuilderSans';color: #3d3d3d;",
+            unobtainable: "filter: saturate(0) brightness(4.5);font-family: var(--font-body);color: #3d3d3d;",
             '%': "font-size: 18px;font-weight: 700;color: #f176ff;text-shadow: 0 0 4px #ab00ff;",
             rank: "font-variant: all-small-caps; font-weight: 600; color: #ffd700; text-shadow: 0 0 3px #ffae00;",
             expired: "text-shadow: 0 1px 6px #570000b0;font-weight: bold;color: red;font-family: inconsolata;",

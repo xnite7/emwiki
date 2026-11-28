@@ -207,7 +207,7 @@ body:has(.item-modal.active) {
 }
 
 .modal-price h2 {
-    font-family: 'BuilderSans';
+    font-family: var(--font-body);
     font-weight: 1000;
     /* keep the robux icon and the number on one row (icon always left of price) */
     display: inline-flex;
@@ -982,7 +982,7 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 
 .modal-action-count {
     font-size: 26px;
-        font-family: 'BuilderSans';
+        font-family: var(--font-body);
         color: rgba(255, 255, 255, 0.7);
         font-weight: 500;
         min-width: 20px;

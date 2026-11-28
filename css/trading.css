@@ -838,9 +838,10 @@ content: '';
 
 .create-header { text-align: center; margin-bottom: 1.25rem; }
 .create-header h2 {
-    font-family: 'Slapstick';
+    font-family: var(--font-display);
     font-size: 1.6rem;
-    font-weight: 400;
+    font-weight: 800;
+    letter-spacing: -0.02em;
     color: var(--text-primary);
     margin: 0 0 0.35rem;
 }
@@ -2581,7 +2582,7 @@ content: '';
     margin-top: 7PX;
     font-size: 14px;
     text-align: center;
-    font-family: 'BuilderSans';
+    font-family: var(--font-body);
     border: 3px solid;
     float: right;
     border-radius: 100%;
@@ -2607,7 +2608,7 @@ content: '';
     backdrop-filter: blur(14px);
     font: 400 15px 'Source Sans Pro';
     color: #858585;
-    font-family: 'BuilderSans';
+    font-family: var(--font-body);
     padding: 11px;
     border-radius: 10px;
     margin-top: -118px;
