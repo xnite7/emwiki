@@ -1,5 +1,9 @@
 import { checkRateLimit } from '../_utils/rateLimit.js';
 
+// Preference keys the client may not write through the generic save endpoints.
+const RESERVED_PREFERENCE_KEYS = new Set(['wishlist_card']);
+
+
 function cleanUserRole(roles) {
     // If user has other roles besides 'user', remove 'user'
     if (!roles || roles.length === 0) return ['user'];
@@ -590,6 +594,8 @@ async function handleSavePreferences(request, env) {
     const batch = [];
 
     for (const [key, value] of Object.entries(preferences)) {
+        // Server-owned keys (written only by their own endpoints).
+        if (RESERVED_PREFERENCE_KEYS.has(key)) continue;
         const valueJson = JSON.stringify(value);
 
         // Upsert preference
@@ -723,6 +729,7 @@ async function handleMigratePreferences(request, env) {
     // Only migrate if no existing preferences
     if (existingPrefs.count === 0) {
         for (const [key, value] of Object.entries(localData)) {
+            if (RESERVED_PREFERENCE_KEYS.has(key)) continue;
             const valueJson = JSON.stringify(value);
 
             await env.DBA.prepare(`

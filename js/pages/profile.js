@@ -466,6 +466,57 @@
             return [];
         }
 
+        // "Share wishlist": the owner gets a card drawn + saved so the link
+        // unfurls in Discord with their items; visitors just copy the link.
+        async setupWishlistShare() {
+            const btn = document.getElementById('wishlist-share-btn');
+            if (!btn || btn.dataset.ready) return;
+            btn.dataset.ready = '1';
+
+            // Ownership is re-checked on every click: the visitor may sign in or
+            // out after the page loaded.
+            const checkOwner = async () => {
+                try {
+                    const token = localStorage.getItem('auth_token');
+                    return !!(token && window.Auth) && (await this.getCurrentUserId()) === Number(this.userId);
+                } catch { return false; }
+            };
+
+            btn.textContent = (await checkOwner()) ? 'Share wishlist' : 'Copy wishlist link';
+            btn.hidden = false;
+            btn.addEventListener('click', async () => {
+                btn.disabled = true;
+                try {
+                    const isOwner = await checkOwner();
+                    const { shareWishlist } = await import('/js/components/wishlist-card.js');
+                    const u = this.profileData?.user || {};
+                    await shareWishlist({
+                        user: {
+                            userId: this.userId,
+                            displayName: u.displayName,
+                            username: u.username,
+                            avatarUrl: u.avatarUrl,
+                        },
+                        items: this.wishlistItems || [],
+                        totalCount: (this.wishlistItemNames || []).length,
+                        isOwner,
+                        formatPrice: (p) => this.convertPrice(p),
+                        token: localStorage.getItem('auth_token'),
+                    });
+                } catch (e) {
+                    console.error('Share wishlist failed:', e);
+                    Utils.showToast('Could not share', 'Something went wrong. Try again.', 'error');
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            // Arriving from a shared link (/wishlist/<id> → /profile/<id>#wishlist)
+            if (location.hash === '#wishlist') {
+                document.getElementById('wishlist')?.scrollIntoView({ block: 'start' });
+            }
+        }
+
         async renderWishlist(wishlistItemNames) {
             const container = document.getElementById('wishlist-container');
 
@@ -498,6 +549,8 @@
                 container.innerHTML = '';
                 return;
             }
+
+            this.setupWishlistShare();
 
             // Render first page
             this.renderWishlistPage();
