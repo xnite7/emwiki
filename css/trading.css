@@ -2755,3 +2755,11 @@ content: '';
     border-radius: 50%;
     object-fit: cover;
 }
+
+/* Phones: let the tab bar scroll so chat/notification icons aren't clipped. */
+@media (max-width: 560px) {
+    .tab-btn {
+        flex: 0 0 auto;
+        padding-inline: 0.7rem;
+    }
+}

@@ -3292,3 +3292,51 @@ header svg * {
 }
 
 
+
+/* ---- Phone sizing pass ------------------------------------------------- */
+.hero-epic {
+    font-size: clamp(2.25rem, 10.5vw, 4rem);
+}
+
+.info-card {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+@media (max-width: 560px) {
+    .info-card {
+        flex-basis: 100%;
+        padding: 20px 16px;
+    }
+
+    .info-cards-row {
+        margin: 28px 0;
+        gap: 16px;
+    }
+
+    .donators-list {
+        max-width: 100%;
+    }
+
+    /* New-items style rows scroll sideways instead of being cut off. */
+    .lists-grid .items-grid {
+        overflow-x: auto;
+        max-width: 100%;
+        scrollbar-width: none;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Three full-size cards per row instead of three shrunken ones. */
+    .catalog-grid {
+        zoom: 1;
+        gap: 12px 8px;
+        grid-template-columns: repeat(auto-fill, minmax(var(--item-size, 110px), 1fr));
+    }
+}
+
+@media (max-width: 384px) {
+    .catalog-grid {
+        zoom: 0.9;
+    }
+}
