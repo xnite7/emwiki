@@ -68,7 +68,7 @@ section {
 }
 
 .catalog p {
-  font-size: 1.5rem;
+  font-size: var(--text-xl);
   color: #ffffff;
 
 }
@@ -158,7 +158,7 @@ nav #gamenightstab {
 
 .item p {
   display: none;
-  font-size: 22px;
+  font-size: var(--text-xl);
   position: relative;
   text-align: left;
   margin-left: 40;
@@ -243,7 +243,7 @@ nav #gamenightstab {
   }
 
   .catalog p {
-    font-size: 2rem;
+    font-size: var(--text-3xl);
     color: #ffffff;
     margin-bottom: 35px;
   }

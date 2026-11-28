@@ -30,22 +30,22 @@
     text-align: center;
     padding: 10px;
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: var(--text-sm);
 }
 
 .stats {
-    font-size: 0px;
+    font-size: var(--text-2xs);
 }
 
 .stats #showing,
 .stats #total {
-    font-size: 14px;
+    font-size: var(--text-sm);
     color: var(--text-primary);
     font-weight: 600;
 }
 
 .stats:hover {
-    font-size: 14px;
+    font-size: var(--text-sm);
 }
 
 .stats #total::before {
@@ -174,13 +174,13 @@
 .chest-name {
     text-align: start;
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--text-sm);
     color: #fff;
     margin-bottom: 3px;
 }
 
 .chest-meta {
-    font-size: 11px;
+    font-size: var(--text-xs);
     color: rgba(255, 255, 255, 0.5);
     display: flex;
     gap: 10px;

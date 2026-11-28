@@ -506,9 +506,12 @@ class ItemModal {
         // Scale the title down for long names so it wraps to fit the header
         // instead of squeezing the price/robux badge beside it.
         const nameLen = (item.name || '').length;
-        const titleSize = nameLen <= 14
+        let titleSize = nameLen <= 14
             ? 1.9
             : Math.max(1.15, 1.9 - (nameLen - 14) * 0.055);
+        // A single long word must fit on one line rather than break mid-word.
+        const longest = Math.max(0, ...(item.name || '').split(/\s+/).map(w => w.length));
+        if (longest > 7) titleSize = Math.max(1, Math.min(titleSize, 1.9 * 7 / longest));
         this.elements.title.style.fontSize = titleSize.toFixed(3) + 'rem';
 
         // Alias (displayed under title with AKA prefix)
