@@ -91,10 +91,6 @@ body:has(.item-modal.active) {
 }
 
 
-
-
-
-
 .modal-nav {
     position: absolute;
     top: 50%;
@@ -569,7 +565,6 @@ body:has(.item-modal.active) {
 
 .detail-link-btn:hover {
     background: linear-gradient(180deg, #5ba8ff 0%, #7688eb 100%);
-    transform: translateY(-2px);
     box-shadow:
         0 8px 25px rgba(74, 158, 255, 0.4),
         inset 0 1px 0 rgba(255, 255, 255, 0.4);
@@ -640,7 +635,6 @@ body:has(.item-modal.active) {
     width: 50%;
     align-self: flex-start;
 }
-
 
 
 .modal-badges span {
@@ -747,16 +741,13 @@ body:has(.item-modal.active) {
 }
 
 
-
 .modal-flip-btn:hover {
-    transform: translateY(-2px);
     color: #ffffff;
 }
 
 .modal-flip-btn .flip-icon {
     transition: transform 0.3s;
 }
-
 
 
 .flipped~.modal-flip-btn {
@@ -967,7 +958,6 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
     mask-image: url("data:image/svg+xml, %3Csvg%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M%2012%204.528%20a%206%206%200%200%200%20-8.243%208.715%20l%206.829%206.828%20a%202%202%200%200%200%202.828%200%20l%206.829%20-6.828%20A%206%206%200%200%200%2012%204.528%22%2F%3E%3C%2Fsvg%3E");
     background: linear-gradient(red, darkred);
 }
-
 
 
 .modal-action-btn.active {

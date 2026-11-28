@@ -18,8 +18,8 @@
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-	<link rel="stylesheet" href="/css/style.css?v=2.3.0">
-	<link rel="stylesheet" href="/css/modal.css?v=2.2.2">
+	<link rel="stylesheet" href="/css/style.css?v=2.4.0">
+	<link rel="stylesheet" href="/css/modal.css?v=2.4.0">
 
 
 	<style>
@@ -192,7 +192,6 @@
 		}
 
 		.post-card:hover {
-			transform: translateY(-3px);
 			box-shadow: 0 8px 30px var(--shadow-color);
 			border-color: rgba(74, 158, 255, 0.35);
 		}
@@ -511,10 +510,7 @@
 			margin-left: auto;
 		}
 
-		.thread-admin-actions .btn {
-			font-size: 12px;
-			padding: 6px 12px;
-		}
+		
 
 		/* Thread post card */
 
@@ -720,28 +716,14 @@
 			display: inline-flex;
 			align-items: center;
 			gap: 6px;
-			padding: 6px 12px;
-			border: 1px solid var(--border-color);
-			border-radius: 8px;
-			background: transparent;
-			color: var(--text-secondary);
-			font-size: 13px;
-			font-weight: 600;
-			cursor: pointer;
-			transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-			font-family: inherit;
-		}
+}
 
 		.thread-action-btn svg {
 			width: 16px;
 			height: 16px;
 		}
 
-		.thread-action-btn:hover {
-			background: var(--bg-item-hover);
-			color: var(--text-primary);
-			border-color: rgba(74, 158, 255, 0.3);
-		}
+		
 
 		.thread-action-btn.liked {
 			color: #f44336;
@@ -1341,39 +1323,17 @@ display: flex;
 
 		/* ── Button Variants ── */
 
-		.btn-primary {
-			background: linear-gradient(135deg, #4a9eff, #667eea);
-			color: white;
-			border-color: transparent;
-		}
+		
 
-		.btn-primary:hover {
-			background: linear-gradient(135deg, #4a9eff, #667eea);
-			transform: translateY(-2px);
-			box-shadow: 0 6px 20px rgba(74, 158, 255, 0.3);
-		}
+		
 
-		.btn-danger {
-			background: rgba(244, 67, 54, 0.12);
-			color: #f44336;
-			border-color: rgba(244, 67, 54, 0.25);
-		}
+		
 
-		.btn-danger:hover {
-			background: #f44336;
-			color: white;
-		}
+		
 
-		.btn-warn {
-			background: rgba(255, 193, 7, 0.12);
-			color: #ffc107;
-			border-color: rgba(255, 193, 7, 0.25);
-		}
+		
 
-		.btn-warn:hover {
-			background: #ffc107;
-			color: #000;
-		}
+		
 
 		/* ── Toast ── */
 
@@ -1444,37 +1404,13 @@ display: flex;
 			align-items: center;
 			justify-content: center;
 			min-width: 38px;
-			height: 38px;
-			padding: 0 10px;
-			border: 1px solid var(--border-color);
-			border-radius: 10px;
-			background: var(--bg-item);
-			color: var(--text-secondary);
-			font-size: 14px;
-			font-weight: 600;
-			font-family: inherit;
-			cursor: pointer;
-			transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-		}
+}
 
-		.pagination-btn:hover:not([disabled]) {
-			background: var(--bg-item-hover);
-			color: var(--text-primary);
-			border-color: rgba(74, 158, 255, 0.35);
-			transform: translateY(-1px);
-		}
+		
 
-		.pagination-btn.active {
-			background: linear-gradient(135deg, #4a9eff, #667eea);
-			color: white;
-			border-color: transparent;
-			box-shadow: 0 4px 14px rgba(74, 158, 255, 0.3);
-		}
+		
 
-		.pagination-btn[disabled] {
-			opacity: 0.35;
-			cursor: not-allowed;
-		}
+		
 
 		.pagination-ellipsis {
 			display: inline-flex;
@@ -1636,7 +1572,6 @@ display: flex;
 		.attached-item-chip:hover {
 			background: rgba(74, 158, 255, 0.16);
 			border-color: rgba(74, 158, 255, 0.4);
-			transform: translateY(-1px);
 			box-shadow: 0 4px 12px rgba(74, 158, 255, 0.15);
 		}
 

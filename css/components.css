@@ -15,64 +15,261 @@
    ========================================================================== */
 
 
-/* ============================ BUTTONS ====================================== */
-/* The shared button "chassis" is the existing global `.btn` (see style.css).
-   Buttons written as `class="btn btn-primary"` (forum/profile/gallery) inherit
-   that chassis; here we only give them a consistent, token-driven COLOR language.
-   Compound `.btn.btn-*` selectors (specificity 0,2,0) win over both the base
-   `.btn` and any single-class page override, regardless of load order.
-   Trading's standalone `.btn-next` / `.btn-publish` / etc. are converged to the
-   same tokens directly in trading.css. */
+/* ============================ CONTROLS =====================================
+   ONE button and ONE chip for the whole site. Every legacy class below used to
+   carry its own radius / padding / gradient / hover-lift; those declarations
+   were deleted from the page files, so this block is the only place a
+   control's look is defined. Page files may still set layout (width, margin,
+   position, flex) on these classes — never appearance.
 
-.btn.btn-primary {
-    background: var(--accent-gradient);
-    color: #fff;
-    border-color: transparent;
+   The rule of thumb for shape:
+     • Buttons DO something        → rounded rectangle (--radius-md)
+     • Chips CHOOSE something      → pill (--radius-pill): filters, sort, tabs
+   No gradients, no glows, no hover lift. Hover = one step lighter; press = a
+   2% squeeze.
+
+   New markup should just use:  .btn  +  .btn-primary | .btn-success |
+   .btn-danger | .btn-warn | .btn-gold | .btn-ghost  +  .btn-sm | .btn-lg
+   and .chip (+ .active).
+   ========================================================================== */
+
+/* ── Button chassis ── */
+.btn,
+.btn-secondary,
+.btn-cancel,
+.btn-back,
+.share-btn,
+.wishlist-load-more,
+.thread-action-btn,
+.pagination-btn,
+.page-btn,
+.thread-evidence-btn,
+.btn-view-trade,
+.btn-custom-item,
+.calc-custom-btn,
+.back-btn,
+.see-all-btn,
+.view-all-button,
+.btn-primary,
+.btn-next,
+.btn-send-message,
+.stats-btn,
+.btn-make-offer,
+.join-game-btn,
+.auth-btn,
+.oauth-btn,
+.btn-success,
+.btn-publish,
+.btn-danger,
+.btn-mod-delete,
+.btn-warn,
+.donate-btn,
+.donate-now-btn,
+.achievement-close-btn,
+.celebration-close-btn,
+.btn-gold,
+.btn-ghost {
+    --btn-bg: var(--bg-2);
+    --btn-bg-hover: var(--bg-3);
+    --btn-fg: var(--text-1);
+    --btn-border: var(--border-2);
+    --btn-h: 40px;
+    --btn-px: 16px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--btn-h);
+    padding: 0 var(--btn-px);
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--btn-fg);
+    text-decoration: none;
+    white-space: nowrap;
+    background: var(--btn-bg);
+    border: 1px solid var(--btn-border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        background var(--dur-2) var(--ease-out-quart),
+        border-color var(--dur-2) var(--ease-out-quart),
+        color var(--dur-2) var(--ease-out-quart),
+        scale var(--dur-1) var(--ease-out-quart);
 }
 
-.btn.btn-primary:hover {
-    background: var(--accent-gradient);
-    filter: brightness(1.08) saturate(1.05);
-    color: #fff;
+:is(.btn, .btn-secondary, .btn-cancel, .btn-back, .share-btn, .wishlist-load-more, .thread-action-btn, .pagination-btn, .page-btn, .thread-evidence-btn, .btn-view-trade, .btn-custom-item, .calc-custom-btn, .back-btn, .see-all-btn, .view-all-button, .btn-primary, .btn-next, .btn-send-message, .stats-btn, .btn-make-offer, .join-game-btn, .auth-btn, .oauth-btn, .btn-success, .btn-publish, .btn-danger, .btn-mod-delete, .btn-warn, .donate-btn, .donate-now-btn, .achievement-close-btn, .celebration-close-btn, .btn-gold, .btn-ghost):hover {
+    background: var(--btn-bg-hover);
 }
 
-.btn.btn-success {
-    background: var(--success-gradient);
-    color: #eafff0;
-    border-color: #004600;
+:is(.btn, .btn-secondary, .btn-cancel, .btn-back, .share-btn, .wishlist-load-more, .thread-action-btn, .pagination-btn, .page-btn, .thread-evidence-btn, .btn-view-trade, .btn-custom-item, .calc-custom-btn, .back-btn, .see-all-btn, .view-all-button, .btn-primary, .btn-next, .btn-send-message, .stats-btn, .btn-make-offer, .join-game-btn, .auth-btn, .oauth-btn, .btn-success, .btn-publish, .btn-danger, .btn-mod-delete, .btn-warn, .donate-btn, .donate-now-btn, .achievement-close-btn, .celebration-close-btn, .btn-gold, .btn-ghost):active {
+    scale: 0.98;
 }
 
-.btn.btn-success:hover {
-    filter: brightness(1.08) saturate(1.05);
+:is(.btn, .btn-secondary, .btn-cancel, .btn-back, .share-btn, .wishlist-load-more, .thread-action-btn, .pagination-btn, .page-btn, .thread-evidence-btn, .btn-view-trade, .btn-custom-item, .calc-custom-btn, .back-btn, .see-all-btn, .view-all-button, .btn-primary, .btn-next, .btn-send-message, .stats-btn, .btn-make-offer, .join-game-btn, .auth-btn, .oauth-btn, .btn-success, .btn-publish, .btn-danger, .btn-mod-delete, .btn-warn, .donate-btn, .donate-now-btn, .achievement-close-btn, .celebration-close-btn, .btn-gold, .btn-ghost, .chip, .category-btn, .sort-btn, .filter-chip, .my-tab, .type-btn, .theme-btn):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
-.btn.btn-danger {
-    background: var(--danger-gradient);
-    color: #fff;
-    border-color: #810000;
-}
-
-.btn.btn-danger:hover {
-    filter: brightness(1.08) saturate(1.05);
-}
-
-.btn.btn-secondary {
-    background: var(--bg-item);
-    color: var(--text-primary);
-    border-color: var(--border-color);
-}
-
-.btn.btn-secondary:hover {
-    background: var(--bg-item-hover);
-    border-color: var(--accent);
-}
-
-.btn:disabled,
-.btn.disabled {
-    opacity: 0.55;
+:is(.btn, .btn-secondary, .btn-cancel, .btn-back, .share-btn, .wishlist-load-more, .thread-action-btn, .pagination-btn, .page-btn, .thread-evidence-btn, .btn-view-trade, .btn-custom-item, .calc-custom-btn, .back-btn, .see-all-btn, .view-all-button, .btn-primary, .btn-next, .btn-send-message, .stats-btn, .btn-make-offer, .join-game-btn, .auth-btn, .oauth-btn, .btn-success, .btn-publish, .btn-danger, .btn-mod-delete, .btn-warn, .donate-btn, .donate-now-btn, .achievement-close-btn, .celebration-close-btn, .btn-gold, .btn-ghost):is(:disabled, .disabled, [aria-disabled="true"]) {
+    opacity: 0.5;
     cursor: not-allowed;
-    filter: none;
-    transform: none;
+    scale: none;
+}
+
+/* ── Variants (colour only) ── */
+.btn-primary,
+.btn-next,
+.btn-send-message,
+.stats-btn,
+.btn-make-offer,
+.join-game-btn,
+.auth-btn,
+.oauth-btn {
+    --btn-bg: var(--accent);
+    --btn-bg-hover: var(--accent-hover);
+    --btn-fg: var(--accent-contrast);
+    --btn-border: transparent;
+}
+
+.btn-success,
+.btn-publish {
+    --btn-bg: var(--success);
+    --btn-bg-hover: color-mix(in srgb, var(--success) 88%, white);
+    --btn-fg: var(--accent-contrast);
+    --btn-border: transparent;
+}
+
+/* Destructive actions are tinted, not solid: they should be findable, not loud. */
+.btn-danger,
+.btn-mod-delete {
+    --btn-bg: var(--danger-soft);
+    --btn-bg-hover: color-mix(in srgb, var(--danger) 24%, transparent);
+    --btn-fg: var(--danger);
+    --btn-border: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.btn-warn {
+    --btn-bg: var(--warning-soft);
+    --btn-bg-hover: color-mix(in srgb, var(--warning) 24%, transparent);
+    --btn-fg: var(--warning);
+    --btn-border: color-mix(in srgb, var(--warning) 35%, transparent);
+}
+
+.donate-btn,
+.donate-now-btn,
+.achievement-close-btn,
+.celebration-close-btn,
+.btn-gold {
+    --btn-bg: var(--gold);
+    --btn-bg-hover: color-mix(in srgb, var(--gold) 88%, white);
+    --btn-fg: #1d1705;
+    --btn-border: transparent;
+}
+
+.back-btn,
+.see-all-btn,
+.view-all-button,
+.btn-ghost {
+    --btn-bg: transparent;
+    --btn-bg-hover: var(--bg-2);
+    --btn-fg: var(--text-2);
+    --btn-border: transparent;
+}
+
+/* ── Sizes ── */
+.thread-action-btn,
+.pagination-btn,
+.page-btn,
+.thread-evidence-btn,
+.btn-view-trade,
+.btn-custom-item,
+.calc-custom-btn,
+.back-btn,
+.see-all-btn,
+.view-all-button,
+.btn-make-offer,
+.btn-mod-delete,
+.btn-sm,
+.thread-admin-actions .btn {
+    --btn-h: 32px;
+    --btn-px: 12px;
+    font-size: var(--text-xs);
+    border-radius: var(--radius-sm);
+}
+
+.join-game-btn,
+.auth-btn,
+.oauth-btn,
+.donate-now-btn,
+.achievement-close-btn,
+.celebration-close-btn,
+.btn-lg {
+    --btn-h: 48px;
+    --btn-px: 24px;
+    font-size: var(--text-base);
+}
+
+/* Pager: square-ish, current page tinted. */
+.pagination-btn,
+.page-btn {
+    min-width: 32px;
+    --btn-px: 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+:is(.pagination-btn, .page-btn).active {
+    --btn-bg: var(--accent-soft);
+    --btn-bg-hover: var(--accent-soft);
+    --btn-fg: var(--accent);
+    --btn-border: var(--accent-transparent);
+}
+
+/* ── Chip: the one pill. Filters, sort toggles, segmented tabs. ── */
+.chip,
+.category-btn,
+.sort-btn,
+.filter-chip,
+.my-tab,
+.type-btn,
+.theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    font-family: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--text-2);
+    text-decoration: none;
+    white-space: nowrap;
+    background: var(--bg-item);
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+        background var(--dur-2) var(--ease-out-quart),
+        border-color var(--dur-2) var(--ease-out-quart),
+        color var(--dur-2) var(--ease-out-quart);
+}
+
+:is(.chip, .category-btn, .sort-btn, .filter-chip, .my-tab, .type-btn, .theme-btn):hover {
+    color: var(--text-1);
+    background: var(--bg-item-hover);
+}
+
+:is(.chip, .category-btn, .sort-btn, .filter-chip, .my-tab, .type-btn, .theme-btn):is(.active, .selected, [aria-pressed="true"], [aria-selected="true"]) {
+    font-weight: 600;
+    color: var(--text-1);
+    background: var(--accent-soft);
+    border-color: var(--accent);
 }
 
 
@@ -206,7 +403,6 @@
     .card--interactive:hover {
         background: var(--bg-2);
         border-color: var(--border-2);
-        transform: translateY(-1px);
     }
 }
 

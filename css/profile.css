@@ -169,7 +169,6 @@
 .user-card.tier-donator { --tier: #e480ad; }
 
 .user-card:hover {
-    transform: translateY(-4px);
     border-color: color-mix(in srgb, var(--tier) 60%, transparent);
     box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
 }
@@ -265,8 +264,6 @@
 .user-card-stat-label {
     font-size: 0.66rem;
     color: rgba(255, 255, 255, 0.42);
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
 }
 
 .no-users-message {
@@ -492,7 +489,6 @@
 .profile-roblox-link:hover {
     background: rgba(255, 255, 255, 0.15);
     color: white;
-    transform: translateY(-1px);
 }
 
 .profile-3d-model {
@@ -547,7 +543,6 @@
 }
 
 .stat-card:hover {
-    transform: translateY(-5px);
     box-shadow: 0 8px 25px rgba(107, 119, 184, 0.3);
 }
 
@@ -600,7 +595,6 @@
 }
 
 .trade-card:hover {
-    transform: translateY(-3px);
     box-shadow: 0 6px 20px rgba(107, 119, 184, 0.3);
 }
 
@@ -656,7 +650,6 @@
 }
 
 .review-card:hover {
-    transform: translateY(-3px);
     box-shadow: 0 6px 20px rgba(107, 119, 184, 0.3);
 }
 
@@ -778,8 +771,6 @@
 .wishlist-load-more {
     grid-column: 1 / -1;
     margin: 10px auto;
-    padding: 8px 20px;
-    font-size: 0.9rem;
 }
 
 /* Gallery Posts */
@@ -863,7 +854,6 @@
 }
 
 .gallery-post-card:hover {
-    transform: translateY(-5px);
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
 }
 
@@ -1297,30 +1287,6 @@
     position: unset;
 }
 
-.btn-primary {
-    border: 1px solid #183d8c;
-    background: linear-gradient(#4a7ec3, #3c539f, #193180);
-    color: white;
-}
-
-.btn-primary:hover {
-    border: 1px solid #4a7ec3;
-    background: linear-gradient(#4a7ec3,
-            #3c539f,
-            #193180);
-    box-shadow: 0 4px 12px rgba(78, 76, 175, 0.4);
-}
-
-
-.btn-secondary {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-.btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.15);
-}
 
 /* Light theme modal adjustments */
 .light-theme .modal-content {
@@ -1351,12 +1317,4 @@
     color: #000;
 }
 
-.light-theme .btn-secondary {
-    background: rgba(0, 0, 0, 0.1);
-    color: #000;
-    border-color: rgba(0, 0, 0, 0.2);
-}
 
-.light-theme .btn-secondary:hover {
-    background: rgba(0, 0, 0, 0.15);
-}

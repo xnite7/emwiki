@@ -24,28 +24,6 @@
     padding: 0 20px;
 }
 
-.category-btn {
-    padding: 8px 16px;
-    border: 2px solid var(--border-color);
-    background: var(--bg-item);
-    color: var(--text-primary);
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 14px;
-    font-weight: 500;
-    transition: all 0.3s ease;
-}
-
-.category-btn:hover {
-    background: var(--bg-hover);
-    border-color: var(--success);
-}
-
-.category-btn.active {
-    background: linear-gradient(135deg, var(--success), #8bc34a);
-    color: white;
-    border-color: var(--success);
-}
 
 /* Posts List */
 .posts-list {
@@ -66,7 +44,6 @@
 }
 
 .post-card:hover {
-    transform: translateY(-2px);
     box-shadow: 0 8px 20px var(--shadow-color);
     border-color: var(--success);
 }
@@ -272,23 +249,11 @@
 }
 
 .thread-action-btn {
-    padding: 8px 16px;
-    border: 1px solid var(--border-color);
-    background: var(--bg-hover);
-    color: var(--text-primary);
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 14px;
     display: flex;
     align-items: center;
     gap: 6px;
-    transition: all 0.2s ease;
 }
 
-.thread-action-btn:hover {
-    background: var(--bg-item);
-    border-color: var(--success);
-}
 
 .thread-action-btn.liked {
     background: rgba(76, 175, 80, 0.1);
@@ -586,8 +551,5 @@
         gap: 8px;
     }
 
-    .category-btn {
-        padding: 6px 12px;
-        font-size: 12px;
-    }
+    
 }

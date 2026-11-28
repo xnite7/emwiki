@@ -22,7 +22,6 @@ h4 {
 }
 
 
-
 small {
     letter-spacing: 0.03em;
     font-size: 0.875rem;
@@ -72,21 +71,10 @@ small {
     position: unset;
 }
 
-.btn-primary {
-    border: 1px solid #00af00;
-    background: linear-gradient(#8bc34a, #3c9f40, #19801e);
-    color: white;
-}
 
 #upload-btn svg {
     fill: none;
 }
-
-.btn-primary:hover {
-    background: linear-gradient(#8bc34a, #8bc34a, #19801e);
-    box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
-}
-
 
 
 /* Gallery Grid */
@@ -176,7 +164,6 @@ small {
 
 
 .gallery-item:hover {
-    transform: translateY(-4px);
     box-shadow: 0 8px 20px var(--shadow-color);
 }
 
@@ -220,8 +207,6 @@ small {
     fill: white;
     margin-left: 1px;
 }
-
-
 
 
 .gallery-item-info {
@@ -275,7 +260,6 @@ small {
 .profile-pill-link:hover {
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.3);
-    transform: translateY(-1px);
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
@@ -304,22 +288,19 @@ small {
 }
 
 .profile-pill-role.role-admin {
-    background: linear-gradient(135deg, var(--danger), #cc0000);
-    color: white;
-    border: 1px solid #630000;
+    background: var(--danger-soft);
+    color: var(--danger);
 }
 
 .profile-pill-role.role-moderator,
 .profile-pill-role.role-mod {
-    background: linear-gradient(135deg, #4169E1, #1E3A8A);
-    color: white;
-    border: 1px solid #4709bb;
+    background: var(--accent-soft);
+    color: var(--accent);
 }
 
 .profile-pill-role.role-vip {
-    background: linear-gradient(135deg, var(--gold), #FFA500);
-    color: #000;
-    border: 1px solid #bb6209;
+    background: var(--gold-soft);
+    color: var(--gold);
 }
 
 .profile-pill-role.role-user {
@@ -564,7 +545,6 @@ small {
 }
 
 
-
 .viewer-title {
     width: 66%;
     font-size: 26px;
@@ -761,30 +741,11 @@ small {
 }
 
 .pagination-btn {
-    padding: 10px 16px;
-    border: 2px solid var(--border-color);
-        background: var(--bg-item);
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.95rem;
-    font-weight: 500;
-    transition: all 0.2s ease;
     display: flex;
     align-items: center;
     gap: 6px;
-    font-family: 'BuilderSans', sans-serif;
 }
 
-.pagination-btn:hover:not(:disabled) {
-    background: var(--bg-item-hover);
-        border-color: var(--border-color);
-    transform: translateY(-2px);
-}
-
-.pagination-btn:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
 
 .pagination-btn svg {
     width: 16px;
@@ -823,28 +784,6 @@ small {
     font-size: 0.95rem;
 }
 
-.sort-btn {
-    padding: 8px 16px;
-    border: 2px solid var(--border-color);
-    background: var(--bg-item);
-    color: var(--text-primary);
-    border-radius: 20px;
-    cursor: pointer;
-    font-size: 0.9rem;
-    transition: all 0.2s ease;
-}
-
-.sort-btn:hover {
-    background: var(--shadow-color);
-    border-color: var(--border-color);
-}
-
-.sort-btn.active {
-    background: linear-gradient(#6ed3ffa8, #128ae5bf);
-    color: #ffffff;
-    border-color: #78c5ff;
-    font-weight: 600;
-}
 
 /* Like Button Styles */
 .likes-display {
@@ -901,29 +840,11 @@ small {
 
 /* Share Button */
 .share-btn {
-    padding: 10px 20px;
-    font-family: buildersans, Twemoji;
-    border: 2px solid var(--border-color);
-    background: var(--bg-item);
-    color: var(--text-primary);
-    border-radius: 25px;
-    cursor: pointer;
-    font-size: 1rem;
-    transition: all 0.3s ease;
     display: inline-flex;
     align-items: center;
     gap: 5px;
 }
 
-.share-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(107, 119, 184, 0.3);
-    border-color: var(--accent);
-}
-
-.share-btn:active {
-    transform: translateY(0);
-}
 
 .likes-display::after {
     font-family: Twemoji;
@@ -1153,9 +1074,7 @@ main {
     }
 
     /* Mobile pagination */
-    .pagination-btn {
-        padding: 8px 12px;
-    }
+    
 
     .pagination-prev span,
     .pagination-next span {
