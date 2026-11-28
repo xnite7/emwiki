@@ -12,7 +12,9 @@ export async function onRequest(context) {
   //    bots that still use the pages.dev address keep working unchanged
   if (url.hostname === PAGES_HOST && !url.pathname.startsWith("/api/")) {
     const req = context.request;
+    const ua = (req.headers.get("user-agent") || "").toLowerCase();
     const isNavigation =
+      !ua.includes("bot") && // link-preview bots go straight to the embed branch below
       (req.method === "GET" || req.method === "HEAD") &&
       (req.headers.get("sec-fetch-dest") === "document" ||
         (req.headers.get("accept") || "").includes("text/html"));

@@ -13,9 +13,9 @@ const Utils = {
     fixLegacyUrls(data) {
         if (data == null) return data;
         const json = JSON.stringify(data);
-        if (!json.includes('emwiki.com/')) return data;
+        if (!/emwiki\.com(?::443)?\//i.test(json)) return data;
         const origin = (typeof location !== 'undefined' && location.origin) || '';
-        return JSON.parse(json.replace(/https?:\/\/(?:www\.)?emwiki\.com\//g, `${origin}/`));
+        return JSON.parse(json.replace(/https?:\/\/(?:www\.)?emwiki\.com(?::443)?\//gi, `${origin}/`));
     },
 
 
