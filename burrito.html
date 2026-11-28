@@ -538,8 +538,10 @@
 
         $('muteBtn').addEventListener('click', () => {
             muted = !muted;
-            localStorage.setItem('mute', String(muted));
+            try { localStorage.setItem('mute', String(muted)); } catch { /* storage full or blocked */ }
             applyMute();
+            // A round that started muted never started the music.
+            if (!muted && running && !paused) music.play().catch(() => {});
         });
 
         /* ── Local best scores (same storage keys as the old game) ──────── */
@@ -721,8 +723,12 @@
                 while (sinceSpawn >= every) { sinceSpawn -= every; spawn(); }
 
                 const floor = stage.clientHeight;
+                const stageW = stage.clientWidth;
                 for (const t of things) {
                     if (t.dead) continue;
+                    // Keep things tappable if the stage narrowed mid-round.
+                    const maxX = Math.max(8, stageW - t.size - 8);
+                    if (t.x > maxX) t.x = maxX;
                     t.y += t.speed * dt;
                     t.angle += t.spin * dt;
                     t.el.style.transform = `translate(${t.x}px, ${t.y}px) rotate(${t.angle}deg)`;
@@ -796,16 +802,20 @@
             const cheated = Boolean(note);
             const previous = bestFor(playerName);
             const isBest = !cheated && score > previous;
-            if (isBest) saveBest(playerName, score);
+            let saved = true;
+            if (isBest) {
+                try { saveBest(playerName, score); } catch { saved = false; }
+            }
 
             $('finalScore').textContent = score.toLocaleString('en-US');
             $('newBest').hidden = !isBest;
             $('bestOver').textContent = bestFor(playerName).toLocaleString('en-US');
             $('bestStart').textContent = bestFor(playerName).toLocaleString('en-US');
-            $('overNote').textContent = note;
+            $('overNote').textContent = note || (saved ? '' : "Couldn't save your best on this device, but it still went to the leaderboard.");
             show('over');
 
-            if (!cheated && score > 0) submitScore(playerName, bestFor(playerName)).then(loadBoard);
+            // Submit the real best even if the local save failed.
+            if (!cheated && score > 0) submitScore(playerName, Math.max(score, bestFor(playerName))).then(loadBoard);
             else loadBoard();
         }
 
