@@ -1,5 +1,6 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
+import { Menu } from './menu.js';
 
 class Auth extends EventTarget {
     constructor() {
@@ -49,9 +50,14 @@ class Auth extends EventTarget {
                 <span>Link Account</span>
             </button>
 
-            <button class="btn" id="user-profile-btn" style="display: none;" popovertarget="profile-dropdown" popovertargetaction="toggle"></button>
+            <button class="btn" id="user-profile-btn" style="display: none;" popovertarget="profile-dropdown" popovertargetaction="toggle" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"></button>
 
         `);
+            // Hang the account menu off the account button (see js/core/menu.js).
+            Menu.anchorPopover(
+                document.getElementById('profile-dropdown'),
+                document.getElementById('user-profile-btn')
+            );
         };
         const injectAuthModal = () => {
             if (document.getElementById('auth-modal')) return; // already injected by BaseApp
@@ -1027,7 +1033,7 @@ class Auth extends EventTarget {
             </div>
             
             <div class="profile-dropdown-actions">
-                <button class="profile-action-btn" onclick="window.location.href = 'https://emwikirr.pages.dev/profile/${this.user.userId}'">
+                <button class="profile-action-btn" onclick="window.location.href = '/profile/${this.user.userId}'">
                     <svg style="width:18px;" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg> View My Profile
                 </button>
 

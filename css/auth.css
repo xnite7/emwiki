@@ -443,10 +443,57 @@
 }
 
 
+/* ── Account slot (top-right of the header) ────────────────────────────────
+   Both the signed-out "Link Account" button and the signed-in profile button
+   live here. They are centred with auto margins, NOT `transform:
+   translateY(-50%)`: .btn:active sets its own transform (the press scale),
+   which used to replace the centring one and made the button drop ~27px on
+   every click. */
+#auth-button,
+#user-profile-btn {
+    position: absolute;
+    inset-block: 0;
+    right: var(--space-4);
+    left: auto;
+    height: fit-content;
+    margin-block: auto;
+    transform-origin: center;
+}
+
 #user-profile-btn {
     padding: 5px 13px 5px 7px;
-    right: 12px;
-    left: unset;
+    max-width: 220px;
+}
+
+#user-profile-btn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#user-profile-btn[aria-expanded="true"] {
+    background: var(--bg-3);
+    border-color: var(--border-2);
+}
+
+/* Phones: the logo is centred, so the account button shrinks to its avatar /
+   icon to stay clear of it. */
+@media (max-width: 767.98px) {
+    #user-profile-btn {
+        padding: 4px;
+        gap: 0;
+    }
+
+    #user-profile-btn span,
+    #user-profile-btn .online-indicator,
+    #auth-button span {
+        display: none;
+    }
+
+    #user-profile-btn img {
+        width: 38px;
+        height: 38px;
+    }
 }
 
 
@@ -546,40 +593,48 @@
 
 
 /* Profile Dropdown Card */
+/* Hangs under the account button, right edges aligned. --menu-top /
+   --menu-right / --menu-max-h are set by Menu.anchorPopover (js/core/menu.js)
+   from the button's position, so this works in every browser — the old rule
+   used CSS anchor() without ever naming an anchor, which dropped the menu in
+   the top-left corner of the screen. */
 .profile-dropdown {
-        max-width: min-content;
+    position: fixed;
     inset: auto;
-    top: calc(anchor(bottom) + 10px);
-    justify-self: anchor-center;
-    background: linear-gradient(90deg, var(--bg-secondary) 0%, Canvas 100%);
-    border: 3px solid light-dark(rgb(166 166 166), rgb(71, 71, 71));
-    border-radius: 16px;
-    padding: 20px;
+    top: var(--menu-top, 76px);
+    right: var(--menu-right, 16px);
+    width: min(320px, calc(100vw - 16px));
+    max-height: var(--menu-max-h, calc(100dvh - 92px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     margin: 0;
-    margin-right: 18px;
-    min-width: 280px;
-    box-shadow: 0 6px 22px #0000006b;
-    transition-duration: 0.3s;
-    transition-timing-function:
-        var(--ease-spring);
-    transition-property: opacity transform overlay;
-    transition-behavior: allow-discrete;
+    padding: var(--space-4);
+    background: var(--bg-1);
+    color: var(--text-1);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-3);
+    transform-origin: top right;
     opacity: 0;
-    translate: 0 -20px;
-
-    @supports (corner-shape: squircle) {
-        corner-shape: squircle;
-        border-radius: 52px;
-    }
+    scale: 0.96;
+    translate: 0 -6px;
+    transition:
+        opacity var(--dur-2) var(--ease-out-quart),
+        scale var(--dur-2) var(--ease-out-quart),
+        translate var(--dur-2) var(--ease-out-quart),
+        overlay var(--dur-2) allow-discrete,
+        display var(--dur-2) allow-discrete;
 }
 
 .profile-dropdown:popover-open {
     opacity: 1;
+    scale: 1;
     translate: 0 0;
 
     @starting-style {
         opacity: 0;
-        translate: 0 -20px;
+        scale: 0.96;
+        translate: 0 -6px;
     }
 }
 
