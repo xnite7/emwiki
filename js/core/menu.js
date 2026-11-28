@@ -59,6 +59,9 @@ function place(panel, trigger, opts = {}) {
     }
     s.width = '';
     s.maxWidth = `${vw - EDGE * 2}px`;
+    // Measuring needs the height cap lifted for a moment, which would snap a
+    // scrolled panel back to the top — remember where it was.
+    const scrolled = panel.scrollTop;
     s.maxHeight = 'none';
 
     // offsetWidth/Height ignore transforms, so an open animation can't skew this.
@@ -92,6 +95,7 @@ function place(panel, trigger, opts = {}) {
     s.left = `${Math.round(left)}px`;
     s.top = `${Math.round(top)}px`;
     s.maxHeight = `${Math.max(120, Math.floor(maxH))}px`;
+    if (scrolled) panel.scrollTop = scrolled;
 }
 
 function refresh() {
@@ -106,7 +110,12 @@ function refresh() {
     for (const fn of popovers) fn();
 }
 
-function schedule() {
+function schedule(e) {
+    // Scrolling INSIDE a menu must not re-place it: the page hasn't moved, and
+    // re-placing reset the panel's scroll position (long menus like Chests and
+    // Made by could not be scrolled at all).
+    const t = e?.target;
+    if (e?.type === 'scroll' && t instanceof Element && t.closest('.dropdown-content, [popover]')) return;
     if (!frame) frame = requestAnimationFrame(refresh);
 }
 
@@ -170,6 +179,6 @@ window.addEventListener('scroll', schedule, { passive: true, capture: true });
 window.addEventListener('resize', schedule, { passive: true });
 window.visualViewport?.addEventListener('resize', schedule, { passive: true });
 
-const Menu = { place, track, untrack, anchorPopover, refresh: schedule };
+const Menu = { place, track, untrack, anchorPopover, refresh: () => schedule() };
 
 export { Menu };

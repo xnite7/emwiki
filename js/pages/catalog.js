@@ -421,7 +421,7 @@
                             if (!response.ok) throw new Error(`Failed to fetch ${cat} items`);
                             
                             const data = await response.json();
-                            const items = data.items || [];
+                            const items = Utils.fixLegacyUrls(data.items || []);
                             
                             items.forEach(item => {
                                 // Extract ALL seasons from description
@@ -751,7 +751,7 @@
                 try {
                     const res = await fetch('/api/chests');
                     const data = await res.json();
-                    this.chestsData = data.chests || [];
+                    this.chestsData = Utils.fixLegacyUrls(data.chests || []);
                 } catch (e) {
                     console.error('Failed to load chests:', e);
                     this.chestsData = [];
