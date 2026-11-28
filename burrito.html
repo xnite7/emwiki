@@ -811,7 +811,7 @@
             $('newBest').hidden = !isBest;
             $('bestOver').textContent = bestFor(playerName).toLocaleString('en-US');
             $('bestStart').textContent = bestFor(playerName).toLocaleString('en-US');
-            $('overNote').textContent = note || (saved ? '' : "Couldn't save your best on this device, but it still went to the leaderboard.");
+            $('overNote').textContent = note || (saved ? '' : "Couldn't save your best on this device. Still sending it to the leaderboard.");
             show('over');
 
             // Submit the real best even if the local save failed.
