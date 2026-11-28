@@ -3,7 +3,6 @@
 ============================================ */
 
 
-
 /* Filter Pills */
 .filters-container {
     max-width: 1200px;
@@ -23,29 +22,7 @@
 }
 
 .filter-chip {
-    line-height: 0;
-    padding: 8px 16px;
-    border: 2px solid var(--border-color);
-    background: var(--bg-item);
-    color: var(--text-primary);
-    border-radius: 50px;
-    cursor: pointer;
     padding-bottom: 14px;
-    transition: all 0.3s ease;
-    font-size: 14px;
-    font-weight: 600;
-}
-
-.filter-chip:hover {
-    background: var(--bg-item-hover);
-    transform: translateY(-2px);
-}
-
-.filter-chip.active {
-    background: var(--accent);
-    color: white;
-    border-color: var(--accent);
-    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
 }
 
 
@@ -107,7 +84,6 @@
     width: 24px;
     height: 24px;
 }
-
 
 
 /* Layout/positioning of this panel comes from css/menus.css (.dropdown-content

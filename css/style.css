@@ -10,18 +10,18 @@
 @layer reset, tokens, base, layout, components, pages, utilities;
 
 @import url("../css/fonts.css?v=5");
-@import url("../css/tokens.css?v=5") layer(tokens);
-@import url("../css/base.css?v=5") layer(base);
-@import url("../css/layout.css?v=6") layer(layout);
+@import url("../css/tokens.css?v=6") layer(tokens);
+@import url("../css/base.css?v=7") layer(base);
+@import url("../css/layout.css?v=7") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
-@import url("../css/components.css?v=5");
+@import url("../css/components.css?v=7");
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
-@import url("../css/auth.css?v=6");
-@import url("../css/modal.css?v=5");
-@import url("../css/chests.css?v=6");
-@import url("../css/menus.css?v=1");
+@import url("../css/auth.css?v=7");
+@import url("../css/modal.css?v=7");
+@import url("../css/chests.css?v=7");
+@import url("../css/menus.css?v=2");
 
 
 /* Smooth scroll behavior */
@@ -114,24 +114,8 @@ img {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 15px;
-    background: var(--bg-2);
-    border: 1px solid var(--border-1);
-    border-radius: var(--radius-md);
-    font-weight: 600;
-    cursor: pointer;
-    box-shadow: var(--shadow-1);
-    transition: background var(--dur-2) var(--ease-out-quart), border-color var(--dur-2) var(--ease-out-quart), transform var(--dur-1) var(--ease-out-quart);
 }
 
-.btn:hover {
-    background: var(--bg-3);
-    border-color: var(--border-2);
-}
-
-.btn:active {
-    transform: scale(0.98);
-}
 
 .theme-toggle {
     width: 31px;
@@ -325,7 +309,6 @@ img {
 
 .search-btn:hover {
     transform: translateY(-50%) scale(1.1);
-    box-shadow: 0 0 20px rgba(74, 158, 255, 0.5);
 }
 
 .search-results {
@@ -354,68 +337,21 @@ img {
     background: var(--border-color);
 }
 
-/* Quick Stats - COLORFUL CARDS */
-.quick-stats {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-    max-width: 380px;
-    margin: 0 auto 20px;
+/* Hero stats: a plain line of facts ("1965 items · 5 new"), not dashboard
+   tiles. Numbers carry the weight; no boxes, shimmer or entrance animation. */
+.quick-stats,
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px var(--space-5);
+    margin: 0 auto var(--space-4);
 }
 
 .stat-card {
-    backdrop-filter: blur(16px);
-    background: var(--bg-item);
-    padding: 15px;
-    border-radius: 12px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 0px 0px var(--shadow-color), inset -3px -3px 8px 0px rgb(0 0 0 / 13%);
-    position: relative;
-    overflow: hidden;
-    animation: fadeInScale 0.6s ease-out backwards;
-}
-
-.stat-card:nth-child(1) {
-    animation-delay: 0.2s;
-}
-
-.stat-card:nth-child(2) {
-    animation-delay: 0.3s;
-}
-
-@keyframes fadeInScale {
-    0% {
-        opacity: 0;
-        transform: scale(0.8);
-    }
-
-    100% {
-        opacity: 1;
-        transform: scale(1);
-    }
-}
-
-.stat-card::after {
-    content: '';
-    position: absolute;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: linear-gradient(45deg, transparent, rgba(74, 158, 255, 0.1), transparent);
-    transform: rotate(45deg);
-    transition: all 0.6s ease;
-    opacity: 0;
-}
-
-.stat-card:hover::after {
-    left: 100%;
-    opacity: 1;
-}
-
-.stat-card:hover {
-    transform: translateY(-3px) scale(1.02);
-    box-shadow: 0 8px 20px var(--shadow-color), inset -3px -3px 12px 0px rgb(0 0 0 / 13%);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
 }
 
 #installBtn {
@@ -429,50 +365,19 @@ img {
 }
 
 .stat-value {
-    font-weight: 1000;
-    line-height: 0.9;
-    letter-spacing: 1.1px;
-    font-family: 'BuilderSans';
-    background: linear-gradient(to bottom, var(--accent), var(--accent));
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin-bottom: 3px;
-}
-
-.stat-card:nth-child(2) .stat-value {
-    background: var(--danger);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-}
-
-/* Stats Dashboard Button */
-.stats-btn {
-    font: 100 16px pacifico;
-        white-space: nowrap;
-        height: 41px;
-        padding: 10px 20px;
-        background: linear-gradient(180deg, #b6d9f1, #39a0e9, #3373ab);
-        border: 1px solid var(--border-color);
-        border-radius: 25px;
-        color: white;
-        cursor: pointer;
-        line-height: 1;
-        transition: all 0.3s;
-}
-
-.stats-btn:hover {
-    transform: translateY(-2px);
-    background: linear-gradient(180deg, #b6d9f1, #48a7eb, #4788c2);
-    box-shadow: 0 0px 15px rgb(102 126 234);
+    margin: 0;
+    font-family: var(--font-num);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-1);
 }
 
 .stat-label {
-    color: var(--text-secondary);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    font-weight: 600;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--text-2);
+    text-transform: lowercase;
 }
 
 /* Category Nav - COMPACT */
@@ -497,13 +402,6 @@ img {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 16px;
-    background: var(--bg-item);
-    border: 2px solid var(--border-color);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-weight: 600;
 }
 
 .category-btn img {
@@ -512,17 +410,6 @@ img {
     object-fit: contain;
 }
 
-.category-btn:hover {
-    background: var(--border-color);
-    transform: translateY(-2px);
-}
-
-.category-btn.active {
-    background: var(--bg-3);
-    border-color: var(--border-2);
-    color: var(--text-1);
-    box-shadow: inset 0 0 0 1px var(--border-2);
-}
 
 /* Main Content */
 main {
@@ -615,19 +502,6 @@ main {
     background-size: contain;
 }
 
-.see-all-btn {
-    color: var(--accent);
-    text-decoration: none;
-    font-weight: 600;
-    transition: all 0.2s;
-    padding: 6px 14px;
-    border-radius: 8px;
-}
-
-.see-all-btn:hover {
-    background: var(--bg-item);
-    transform: translateX(3px);
-}
 
 .countdown {
     background: var(--bg-item);
@@ -1038,7 +912,6 @@ zoom: 1.3;
 }
 
 .info-card:hover {
-    transform: translateY(-2px);
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), inset -2px -2px 6px light-dark(transparent, #00000066);
 
 }
@@ -1119,10 +992,6 @@ line-height: 2;
     transition: box-shadow 0.2s ease;
 }
 
-.donator-item:hover .donator-avatar {
-    box-shadow: 0 0 15px rgba(255, 215, 0, 0.7);
-}
-
 .donator-name {
     color: var(--text-secondary);
     font-weight: 600;
@@ -1154,20 +1023,10 @@ line-height: 2;
 
 .donate-btn {
     width: 100%;
-    padding: 14px;
-    background: var(--gold);
-    border: 2px solid var(--gold);
-    border-radius: 10px;
-    color: #000;
-    font-weight: 800;
-    cursor: pointer;
-    transition: all 0.3s var(--ease-spring);
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    text-transform: uppercase;
-    letter-spacing: 1px;
     position: relative;
     overflow: hidden;
 }
@@ -1190,14 +1049,6 @@ line-height: 2;
     height: 300px;
 }
 
-.donate-btn:hover {
-    transform: translateY(-3px) scale(1.02);
-    box-shadow: 0 12px 35px rgba(255, 215, 0, 0.6);
-}
-
-.donate-btn:active {
-    transform: translateY(-1px) scale(0.98);
-}
 
 .donate-btn svg {
     position: relative;
@@ -1360,7 +1211,6 @@ line-height: 2;
 }
 
 .quick-link:hover {
-    transform: translateY(-3px);
     box-shadow: 0 8px 20px var(--shadow-color);
     background: var(--border-color);
 }
@@ -1389,8 +1239,6 @@ footer {
     margin-bottom: 12px;
     font-weight: 700;
     font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
     color: var(--text-3);
 }
 
@@ -2077,8 +1925,6 @@ textarea {
     font-variant: all-petite-caps;
     color: var(--text-secondary);
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 1px;
     transition: all 0.3s ease;
 }
 
@@ -2539,21 +2385,8 @@ textarea {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 12px;
-    background: transparent;
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    cursor: pointer;
-    color: inherit;
-    font-size: 14px;
-    font-weight: 500;
-    transition: all 0.2s ease;
 }
 
-.back-btn:hover {
-    background: var(--border-color);
-    transform: translateX(-2px);
-}
 
 .back-btn svg {
     width: 18px;
@@ -2954,15 +2787,8 @@ letter-spacing: 2px;
     display: none;
     align-items: center;
     justify-content: center;
-    background: transparent;
-    color: #22779b;
-    border: none;
-    font-weight: 600;
     font-variant: all-petite-caps;
-    cursor: pointer;
-    transition: all 0.3s ease;
     margin-right: 7px;
-    white-space: break-spaces;
 }
 
 .wishlist-section:has(.item:nth-child(10))~.view-all-button {
@@ -2976,7 +2802,6 @@ letter-spacing: 2px;
 
 .view-all-button:hover {
     margin-right: 4px;
-    color: #33afe4;
 }
 
 .view-all-button:active {
