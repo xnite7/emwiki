@@ -300,7 +300,8 @@ small {
 
 .profile-pill-role.role-vip {
     background: var(--gold-soft);
-    color: var(--gold);
+    /* --gold is too pale for 11px text on a light background */
+    color: light-dark(#6b5310, var(--gold));
 }
 
 .profile-pill-role.role-user {
