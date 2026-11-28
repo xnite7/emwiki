@@ -279,7 +279,7 @@ class BaseApp {
             const CACHE_TTL = 10 * 1000; //5 * 60 * 1000; // 1 hour cache
 
             if (cached && (Date.now() - cacheTime) < CACHE_TTL) {
-                this.allItems = cached;
+                this.allItems = Utils.fixLegacyUrls(cached);
                 console.log(`Loaded ${this.allItems.length} items from cache`);
                 return this.allItems;
             }
@@ -292,7 +292,7 @@ class BaseApp {
             if (!res.ok) throw new Error('Failed to fetch items');
 
             const data = await res.json();
-            this.allItems = data.items || [];
+            this.allItems = Utils.fixLegacyUrls(data.items || []);
 
             // Cache in localStorage
             Utils.saveToStorage('itemsCache', this.allItems);
@@ -668,7 +668,7 @@ class BaseApp {
                     if (!res.ok) throw new Error('Search failed');
                     
                     const data = await res.json();
-                    const items = data.items || [];
+                    const items = Utils.fixLegacyUrls(data.items || []);
                     
                     // Format results for displaySearchResults
                     const results = items.map(item => ({ item }));
