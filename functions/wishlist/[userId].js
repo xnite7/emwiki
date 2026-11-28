@@ -92,7 +92,7 @@ ${cardUrl ? '<meta property="og:image:width" content="1200">\n<meta property="og
 </html>`;
 
   return new Response(html, {
-    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=120' },
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Vary': 'User-Agent' },
   });
 }
 

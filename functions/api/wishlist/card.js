@@ -8,13 +8,33 @@
  */
 import { getRequestUser } from '../_utils/users.js';
 import { checkRateLimit } from '../_utils/rateLimit.js';
-import { uploadImageToCloudflareImages } from '../_utils/images.js';
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+const cardId = (userId) => `wishcard-${userId}-${Date.now()}`;
+const ownsCard = (id, userId) => typeof id === 'string' && new RegExp(`^wishcard-${Number(userId)}-\\d{10,16}$`).test(id);
+
+/** Upload under an id that names its owner (see ownsCard). */
+async function uploadCard(file, id, env) {
+  const accountId = env.CF_ACCOUNT_ID || 'd9fecb3357660ea0fcfee5b23d5dd2f6';
+  const accountHash = env.CF_ACCOUNT_HASH || 'I2Jsf9fuZwSztWJZaX0DJA';
+  if (!env.CF_IMAGES_API_TOKEN) throw new Error('Cloudflare Images not configured');
+  const body = new FormData();
+  body.append('file', file, `${id}.png`);
+  body.append('id', id);
+  const res = await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.CF_IMAGES_API_TOKEN}` },
+    body,
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data?.success) throw new Error(`Cloudflare Images upload failed (${res.status})`);
+  return { id: data.result.id, url: `https://imagedelivery.net/${accountHash}/${data.result.id}/public` };
+}
 
 export async function onRequestPost({ request, env }) {
   const user = await getRequestUser(request, env);
@@ -23,6 +43,10 @@ export async function onRequestPost({ request, env }) {
   if (!(await checkRateLimit(env, `wishcard:${user.user_id}`, 6, 60))) {
     return json({ error: 'Too many shares, try again in a minute' }, 429);
   }
+
+  // Refuse oversized bodies before buffering them (the PNG plus form overhead).
+  const declared = Number(request.headers.get('content-length'));
+  if (Number.isFinite(declared) && declared > MAX_BYTES + 64 * 1024) return json({ error: 'Image is too large' }, 413);
 
   let form;
   try {
@@ -51,7 +75,7 @@ export async function onRequestPost({ request, env }) {
 
   let uploaded;
   try {
-    uploaded = await uploadImageToCloudflareImages(file, `wishlist-${user.user_id}.png`, env);
+    uploaded = await uploadCard(file, cardId(user.user_id), env);
   } catch (e) {
     console.error('Wishlist card upload failed:', e);
     return json({ error: 'Could not save the image' }, 502);
@@ -70,7 +94,9 @@ export async function onRequestPost({ request, env }) {
   `).bind(user.user_id, 'wishlist_card', value, now).run();
 
   // Best effort: remove the card this one replaces so they don't pile up.
-  if (previous?.id && previous.id !== uploaded.id && /^[\w-]{8,64}$/.test(previous.id) && env.CF_IMAGES_API_TOKEN) {
+  // Only ever delete an image this endpoint created for this same user: the id
+  // embeds the user id, so a tampered preference can't point at anyone else's image.
+  if (previous?.id && previous.id !== uploaded.id && ownsCard(previous.id, user.user_id) && env.CF_IMAGES_API_TOKEN) {
     const accountId = env.CF_ACCOUNT_ID || 'd9fecb3357660ea0fcfee5b23d5dd2f6';
     try {
       await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1/${previous.id}`, {

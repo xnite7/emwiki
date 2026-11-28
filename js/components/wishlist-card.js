@@ -80,8 +80,14 @@ function wrapTwoLines(ctx, text, maxWidth) {
 }
 
 function numericPrice(price) {
-    const n = parseFloat(String(price ?? '').replace(/[^0-9.]/g, ''));
-    return Number.isFinite(n) ? n : 0;
+    // "20k", "1.5M", "20k-25k" (range → midpoint), "17k+", "1,200". O/C and text → 0.
+    const parts = String(price ?? '').toLowerCase().replace(/,/g, '').match(/\d+(?:\.\d+)?\s*[km]?/g);
+    if (!parts) return 0;
+    const nums = parts.slice(0, 2).map((p) => {
+        const n = parseFloat(p);
+        return p.includes('m') ? n * 1e6 : p.includes('k') ? n * 1e3 : n;
+    });
+    return nums.reduce((a, b) => a + b, 0) / nums.length;
 }
 
 function compact(n) {

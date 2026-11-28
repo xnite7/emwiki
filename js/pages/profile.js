@@ -473,17 +473,21 @@
             if (!btn || btn.dataset.ready) return;
             btn.dataset.ready = '1';
 
-            let isOwner = false;
-            try {
-                const token = localStorage.getItem('auth_token');
-                if (token && window.Auth) isOwner = (await this.getCurrentUserId()) === Number(this.userId);
-            } catch { /* signed out */ }
+            // Ownership is re-checked on every click: the visitor may sign in or
+            // out after the page loaded.
+            const checkOwner = async () => {
+                try {
+                    const token = localStorage.getItem('auth_token');
+                    return !!(token && window.Auth) && (await this.getCurrentUserId()) === Number(this.userId);
+                } catch { return false; }
+            };
 
-            btn.textContent = isOwner ? 'Share wishlist' : 'Copy wishlist link';
+            btn.textContent = (await checkOwner()) ? 'Share wishlist' : 'Copy wishlist link';
             btn.hidden = false;
             btn.addEventListener('click', async () => {
                 btn.disabled = true;
                 try {
+                    const isOwner = await checkOwner();
                     const { shareWishlist } = await import('/js/components/wishlist-card.js');
                     const u = this.profileData?.user || {};
                     await shareWishlist({
