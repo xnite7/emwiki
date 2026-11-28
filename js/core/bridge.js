@@ -21,6 +21,7 @@ import { PopoverManager } from './popover-manager.js';
 import { api, ApiError } from './api.js';
 import { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemName } from '../components/item-card.js';
 import { openSurface } from '../components/surface.js';
+import { Menu } from './menu.js';
 import * as ValueTiers from './valueTiers.js';
 
 // Globals first, so everything that runs later (inline page modules, classic
@@ -35,6 +36,7 @@ window.api = api;
 window.ApiError = ApiError;
 window.ItemCard = { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemName };
 window.openSurface = openSurface;
+window.Menu = Menu;
 // Value-tier system (single source of truth for tier labels/tooltips/legend).
 window.ValueTiers = ValueTiers;
 

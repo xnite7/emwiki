@@ -12,16 +12,16 @@
 @import url("../css/fonts.css?v=5");
 @import url("../css/tokens.css?v=5") layer(tokens);
 @import url("../css/base.css?v=5") layer(base);
-@import url("../css/layout.css?v=5") layer(layout);
+@import url("../css/layout.css?v=6") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
 @import url("../css/components.css?v=5");
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
-@import url("../css/auth.css?v=5");
+@import url("../css/auth.css?v=6");
 @import url("../css/modal.css?v=5");
-@import url("../css/chests.css?v=5");
-
+@import url("../css/chests.css?v=6");
+@import url("../css/menus.css?v=1");
 
 
 /* Smooth scroll behavior */
@@ -168,7 +168,6 @@ img {
 }
 
 
-
 .theme-toggle:hover::before {
     left: 5px;
 }
@@ -300,7 +299,6 @@ img {
     box-shadow: 0 25px 50px var(--shadow-color), inset 0px 3px 18px #85858536, 0 0 30px rgba(74, 158, 255, 0.3);
     border-color: var(--accent-christmas);
 }
-
 
 
 #search-bar::placeholder {
@@ -1591,7 +1589,6 @@ footer {
 }
 
 
-
 @keyframes sparkle {
     0% {
         transform: scale(1) rotate(26deg);
@@ -1611,7 +1608,6 @@ footer {
 }
 
 
-
 /* ============================================
            LOAD MORE BUTTON
 ============================================ */
@@ -1628,7 +1624,6 @@ footer {
     cursor: pointer;
     transition: all 0.3s;
 }
-
 
 
 .load-button:disabled {
@@ -1713,7 +1708,6 @@ footer {
 .item:hover .wishlist-button {
     opacity: 1;
 }
-
 
 
 /* Particle Effect Canvas */
@@ -1932,7 +1926,6 @@ svg~.badge.retired {
 }
 
 
-
 .badge.typicalgroup {
     bottom: 6px;
         left: 7px;
@@ -2013,10 +2006,6 @@ textarea {
 }
 
 
-
-
-
-
 /* ============================================
            ENHANCED CAROUSEL ANIMATIONS
 ============================================ */
@@ -2033,7 +2022,6 @@ textarea {
         transform: translateX(0) scale(1.2) translateY(-10px);
     }
 }
-
 
 
 /* Pulse glow for active category */
@@ -2203,7 +2191,6 @@ textarea {
 }
 
 
-
 /* Particle effect on selection */
 @keyframes selectPulse {
     0% {
@@ -2262,7 +2249,6 @@ textarea {
 }
 
 
-
 .recent-items {
     position: absolute;
     top: 100%;
@@ -2308,27 +2294,7 @@ textarea {
 }
 
 /* Sort Dropdown */
-.sort-dropdown,
-.season-dropdown {
-    position: relative;
-}
 
-.dropdown-btn {
-    font-variant-emoji: text;
-    padding: 10px 20px;
-    background: var(--bg-item);
-    border: 2px solid var(--border-color);
-    border-radius: 25px;
-    cursor: pointer;
-    transition: all 0.3s;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-}
-
-.dropdown-btn:hover {
-    background: var(--border-color);
-}
 
 /* Item size slider — lets users scale catalog cards bigger/smaller. */
 .item-size-control {
@@ -2399,11 +2365,6 @@ textarea {
     cursor: pointer;
 }
 
-.tag-count {
-    justify-self: flex-end;
-    margin-left: auto;
-    color: var(--border-color);
-}
 
 .color-circle {
     width: 20px;
@@ -2414,187 +2375,18 @@ textarea {
     display: inline-block;
 }
 
-.dropdown-item {
-    font-variant-emoji: text;
-    display: inline-flex;
-    width: 183px;
-    white-space: nowrap;
-    padding: 10px 15px;
-    cursor: pointer;
-    align-items: center;
-    gap: 7px;
-    border-bottom: 1px solid var(--border-color);
-    flex-direction: row;
-}
-
-.filter-page>* {
-    border-left: 1px solid var(--border-color);
-}
-
-.dropdown-item:last-child {
-    border-bottom: none;
-}
-
-.dropdown-item.selected {
-    background: var(--bg-3);
-    box-shadow: inset 0 0 0 1px var(--border-2);
-}
-
-.dropdown-item.selected:hover {
-    background: var(--bg-3);
-}
-
-.dropdown-item.disabled {
-    opacity: 0.5;
-    pointer-events: none;
-    background: var(--border-color);
-    display: none;
-}
-
-
-.tag-checkbox {
-    margin-left: 3px;
-    width: 18px;
-    min-width: 18px;
-    height: 18px;
-    border: 2px solid var(--border-color);
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.2s;
-}
-
-.dropdown-item.selected .tag-checkbox {
-    background: var(--accent);
-    border-color: var(--accent);
-}
-
-
-
-.dropdown-item.selected .tag-checkbox::after {
-    content: '✓';
-    color: white;
-    font-size: 12px;
-    font-weight: bold;
-}
-
-.dropdown-item .filter-count {
-    right: 10px;
-    position: absolute;
-    color: var(--border-color);
-    font-size: 12px;
-}
-
-.filters-dropdown {
-    position: relative;
-    display: inline-block;
-}
-
-.clear-filters-btn {
-    padding: 10px 16px;
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--danger);
-    font-size: 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    transition: background-color 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.clear-filters-btn:hover {
-    background-color: rgba(255, 107, 107, 0.1);
-}
-
-.clear-filters-btn span {
-    font-weight: bold;
-}
-
-.dropdown-item:hover {
-    background: var(--border-color);
-}
-
-.dropdown-item.active {
-    background: var(--accent);
-    color: white;
-}
-
-.dropdown-item[data-filter="retired"] {
-    display: none;
-}
-
-.dropdown-item[data-filter="retired"].show-retired {
-    display: flex;
-}
-
-.dropdown-item[data-filter="weekly"] {
-    display: none;
-}
-
-.dropdown-item[data-filter="weekly"].show-weekly {
-    display: flex;
-}
-
-.dropdown-item[data-filter="premiumparty"] {
-    display: none;
-}
-
-.dropdown-item[data-filter="premiumparty"].show-premiumparty {
-    display: flex;
-}
 
 /* Filter grouping styles */
-.filter-group-label {
-    padding: 8px 12px;
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: var(--text-secondary);
-    opacity: 0.7;
-    pointer-events: none;
-}
 
-.filter-divider {
-    height: 1px;
-    background: var(--border-color);
-    margin: 4px 0;
-}
 
 /* Sub-filter indentation */
-.dropdown-item.sub-filter {
-    padding-left: 24px;
-    position: relative;
-}
 
-.dropdown-item.sub-filter::before {
-    content: '↳';
-    position: absolute;
-    left: 8px;
-    opacity: 0.5;
-    font-size: 12px;
-}
 
 /* Custom scroll indicators */
-.filters-scroll-container {
-    max-height: 400px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    scroll-behavior: smooth;
-}
+
 
 /* Hide default scrollbar */
-.filters-scroll-container::-webkit-scrollbar {
-    width: 0;
-    display: none;
-}
 
-.filters-scroll-container {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-}
 
 .scroll-indicator {
     display: none;
@@ -2672,59 +2464,15 @@ textarea {
 
 /* Mobile-centered modal and page navigation */
 @media (max-width: 768px) {
-    .dropdown-content {
-        position: fixed !important;
-        top: 50% !important;
-        left: 50% !important;
-        transform: translate(-50%, -50%) !important;
-        max-width: 400px;
-        max-height: 80vh;
-        overflow: hidden;
-    }
+    
 
 
     /* Remove grid layout on mobile */
-    #filters-menu.show {
-        grid-template-rows: none !important;
-        grid-auto-flow: initial !important;
-    }
+    
 }
 
 /* Filter page navigation system */
-.filter-page {
-    grid-template-rows: repeat(9, auto);
-    padding: 10px 0px 0px 0px;
-    grid-auto-flow: column;
-    display: none;
-    opacity: 0;
-    transform: translateX(100%);
-    transition: transform 0.3s ease, opacity 0.3s ease;
-    width: 100%;
-    height: 100%;
-}
 
-.filter-page.active {
-    display: grid;
-    opacity: 1;
-    transform: translateX(0);
-}
-
-.filter-page.sliding-out-left {
-    transform: translateX(-100%);
-    opacity: 0;
-}
-
-.filter-page.sliding-in-right {
-    animation: slideInFromRight 0.3s ease forwards;
-}
-
-.filter-page.sliding-out-right {
-    animation: slideOutToRight 0.3s ease forwards;
-}
-
-.filter-page.sliding-in-left {
-    animation: slideInFromLeft 0.3s ease forwards;
-}
 
 @keyframes slideInFromRight {
     from {
@@ -2824,74 +2572,12 @@ textarea {
     padding: 8px 0;
 }
 
-.filters-dropdown .dropdown-btn .filter-count {
-    background: var(--accent);
-    color: white;
-    padding: 2px 6px;
-    border-radius: 12px;
-    font-weight: bold;
-    min-width: 20px;
-    text-align: center;
-}
-
-
-.filters-dropdown .submenu {
-    display: inline-flex;
-    width: -webkit-fill-available;
-    padding: 10px 15px;
-    justify-content: space-between;
-    cursor: pointer;
-    transition: background 0.2s;
-    align-items: center;
-    gap: 10px;
-}
-
-.filters-dropdown .submenu:not(:last-child) {
-    border-bottom: 1px solid var(--border-color);
-}
-
-.dropdown-content::-webkit-scrollbar {
-    width: 10px;
-}
-
-.dropdown-content::-webkit-scrollbar-thumb {
-    background: #b3b3b3;
-    box-shadow: inset -2px -2px 5px 0 rgb(0 0 0 / 31%);
-    border: 2px solid #000000;
-    border-radius: 10px;
-}
 
 #season-label,
 #favs-label {
     text-align: center;
 }
 
-.submenu.dropdown-content {
-    height: 330px;
-    top: 205px;
-}
-
-.dropdown-content {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: var(--bg-0);
-    border: 2px solid var(--border-color);
-    border-radius: 10px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    display: none;
-    z-index: 200;
-    box-shadow: 0 10px 30px var(--shadow-color);
-    animation: slideDown 0.3s ease;
-}
-
-
-
-.dropdown-content>* {
-    border-right: 1px solid var(--border-color);
-}
 
 #loadMore:not([disabled]) {
     color: #fffcee;
@@ -2903,59 +2589,8 @@ textarea {
     transition: all 0.3s;
 }
 
-.dropdown-content.show {
-    display: grid;
-    grid-template-rows: repeat(8, auto);
-    grid-auto-flow: column;
-}
-
-#credits-menu {
-    padding: 5px 0px;
-    width: 380px;
-    flex-direction: row;
-    flex-wrap: wrap;
-}
-
-#credits-menu.show {
-    display: flex;
-}
-
-#season-menu {
-    height: 286px;
-    padding: 10px 0px;
-}
-
-#event-menu {
-    grid-template-rows: repeat(6, auto);
-    height: 245px;
-}
 
 /* Smart positioning classes */
-.dropdown-content.align-right {
-    left: auto;
-    right: 0;
-}
-
-.dropdown-content.align-left {
-    left: 0;
-    right: auto;
-}
-
-.dropdown-content.flip-up {
-    top: auto;
-    bottom: 100%;
-    margin-top: 0;
-    margin-bottom: 5px;
-}
-
-
-.sort-dropdown,
-.season-dropdown,
-.filters-dropdown {
-    position: relative;
-    display: inline-block;
-}
-
 
 
 #scammer-jumpscare {
@@ -3000,7 +2635,6 @@ textarea {
     background: var(--bg-secondary);
     color: var(--text-secondary);
 }
-
 
 
 .role-badge.primary {
@@ -3127,9 +2761,6 @@ textarea {
     background: rgb(from CanvasText r g b / 0.2);
     color: var(--text-secondary);
 }
-
-
-
 
 
 .stats-dashboard {
@@ -3293,8 +2924,6 @@ letter-spacing: 2px;
 }
 
 
-
-
 .wishlist-section {
     margin-top: 6px;
     background: var(--bg-0);
@@ -3387,7 +3016,6 @@ letter-spacing: 2px;
     z-index: 3;
     font-weight: 600;
 }
-
 
 
 #wishlist-value {
@@ -3526,8 +3154,6 @@ header svg * {
 }
 
 
-
-
 .profile-dropdown-role.scammer {
     background: linear-gradient(135deg, #ff0000, #8b0000);
     color: white;
@@ -3571,38 +3197,7 @@ header svg * {
 }
 
 
-
-#auth-button {
-    position: absolute;
-    top: 50%;
-    /* aligns with #user-profile-btn, which swaps into this same slot on login */
-    right: 12px;
-    left: unset;
-    transform: translateY(-50%);
-}
-
-@media screen and (max-width: 768px) {
-    #user-profile-btn {
-        right: unset;
-        top: unset;
-        left: unset;
-        position: unset;
-    }
-
-    /* keep the account button pinned top-right (out of flow) so it can't shove
-       the centered logo; icon-only here to stay clear of the logo on phones */
-    #auth-button {
-        position: absolute;
-        top: 50%;
-        right: var(--space-4);
-        left: auto;
-        transform: translateY(-50%);
-    }
-
-    #auth-button span {
-        display: none;
-    }
-}
+/* #auth-button / #user-profile-btn positioning: see css/auth.css ("Account slot"). */
 
 @media (hover: none) {
     .remove-wishlist {
@@ -3634,8 +3229,6 @@ header svg * {
     .item:hover .heart-button.red {
         opacity: 1;
     }
-
-
 
 
     button,
@@ -3696,16 +3289,7 @@ header svg * {
         display: inline-flex;
     }
 
-    #chest-menu {
-        left: -100px;
-    }
-
-    #user-profile-btn {
-        font-size: 12px;
-        top: unset;
-        right: unset;
-        position: unset;
-    }
+    
 
 
     .stat-card {
@@ -3875,24 +3459,4 @@ header svg * {
     }
 }
 
-.spacermoney {
-    display: grid;
-    grid-template-columns: 1fr max-content 1fr;
-    grid-column-gap: 10px;
-    align-items: center;
-    font-size: 12px;
-    color: var(--text-secondary);
-}
 
-.dropdown-item:has(+ .spacermoney) {
-    border-bottom: none;
-}
-
-
-.spacermoney::before,
-.spacermoney::after {
-    content: "";
-    display: block;
-    height: 1px;
-    background-color: light-dark(rgba(0, 0, 0, 0.2), rgba(255, 255, 255, 0.1));
-}

@@ -25,7 +25,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="stylesheet" href="./css/style.css?v=2.2.3">
+    <link rel="stylesheet" href="./css/style.css?v=2.3.0">
 
 </head>
 <div class="bn">
@@ -59,26 +59,32 @@
         <div class="filters">
             <!-- Sort Dropdown -->
             <div class="sort-dropdown">
-                <button class="dropdown-btn" onclick="catalog.toggleSort()">
-                    <span>Sort by</span> <span id="sort-label">Category</span> ▼
+                <button type="button" class="dropdown-btn" onclick="catalog.toggleSort()" aria-haspopup="listbox" aria-controls="sort-menu">
+                    <span class="dropdown-btn-hint">Sort by</span> <span id="sort-label">Category</span>
+                    <span class="dropdown-caret" aria-hidden="true"></span>
                 </button>
-                <div style="grid-template-rows: repeat(9, auto);" id="sort-menu" class="dropdown-content">
-                    <small class="dropdown-item" data-sort="default">Category</small>
-                    <small class="dropdown-item" data-sort="favorites-desc">Most Favorited</small>
-                    <small class="dropdown-item" data-sort="demand-desc">Most Demanded</small>
-                    <small class="dropdown-item" data-sort="updated-desc">Recently Updated</small>
-                    
-                    <label class="spacermoney">$</label>
-                    <small class="dropdown-item" data-sort="price-desc">Price (High to Low)</small>
-                    <small class="dropdown-item" data-sort="price-asc">Price (Low to High)</small>
-                    <small class="dropdown-item" data-sort="price-updated-desc">Price (Recently Updated)</small>
-                    <small class="dropdown-item disabled" data-sort="date-desc">Date (Newest First)</small>
-                    <small class="dropdown-item disabled" data-sort="date-asc">Date (Oldest First)</small>
-                    <small class="dropdown-item disabled" data-sort="rarity-desc" id="rarity-sort-option" style="display: none;">Rarity (Rarest First)</small>
-                    <small class="dropdown-item" data-sort="color-asc">Color (Rainbow)</small>
-                    <small class="dropdown-item" data-sort="copies-desc">Copies (High to Low)</small>
-                    <small class="dropdown-item" data-sort="copies-asc">Copies (Low to High)</small>
-                    
+                <div id="sort-menu" class="dropdown-content" role="listbox" aria-label="Sort items">
+                    <div class="filter-group">
+                        <small class="dropdown-item" data-sort="default">Category</small>
+                        <small class="dropdown-item" data-sort="favorites-desc">Most Favorited</small>
+                        <small class="dropdown-item" data-sort="demand-desc">Most Demanded</small>
+                        <small class="dropdown-item" data-sort="updated-desc">Recently Updated</small>
+                    </div>
+                    <div class="filter-group">
+                        <div class="filter-group-label">Price</div>
+                        <small class="dropdown-item" data-sort="price-desc">High to Low</small>
+                        <small class="dropdown-item" data-sort="price-asc">Low to High</small>
+                        <small class="dropdown-item" data-sort="price-updated-desc">Recently Updated</small>
+                    </div>
+                    <div class="filter-group">
+                        <div class="filter-group-label">More</div>
+                        <small class="dropdown-item disabled" data-sort="date-desc">Date (Newest First)</small>
+                        <small class="dropdown-item disabled" data-sort="date-asc">Date (Oldest First)</small>
+                        <small class="dropdown-item disabled" data-sort="rarity-desc" id="rarity-sort-option" style="display: none;">Rarity (Rarest First)</small>
+                        <small class="dropdown-item" data-sort="color-asc">Color (Rainbow)</small>
+                        <small class="dropdown-item" data-sort="copies-desc">Copies (High to Low)</small>
+                        <small class="dropdown-item" data-sort="copies-asc">Copies (Low to High)</small>
+                    </div>
                 </div>
             </div>
 
@@ -105,141 +111,131 @@
 
             <!-- Filters Dropdown -->
             <div class="filters-dropdown">
-                <button class="dropdown-btn" onclick="catalog.toggleFilters()">
-                    <span>Filters:</span>
+                <button type="button" class="dropdown-btn" onclick="catalog.toggleFilters()" aria-haspopup="true" aria-controls="filters-menu">
+                    <span class="dropdown-btn-hint">Filters</span>
                     <span id="filters-label">None</span>
                     <span class="filter-count" id="filter-count" style="display: none;">0</span>
-                    <span>▼</span>
+                    <span class="dropdown-caret" aria-hidden="true"></span>
                 </button>
 
                 <div id="filters-menu" class="dropdown-content">
+                    <div class="menu-head">
+                        <span class="menu-title">Filters</span>
+                        <button type="button" class="clear-filters-btn" onclick="catalog.clearAllFilters()">Clear all</button>
+                    </div>
                     <div class="filter-page active" id="main-filters-page">
-                        <div class="clear-filters-btn" onclick="catalog.clearAllFilters()">
-                            <span style="color: #ff6b6b;">✕</span> Clear All Filters
+                        <div class="filter-group">
+                            <div class="filter-group-label">Status</div>
+                            <div class="dropdown-item" data-filter="new">
+                                <div class="tag-checkbox"></div>
+                                <span class="icon newest-icon"></span>
+                                <small class="tag-label">New</small>
+                                <small class="tag-count" id="count-new">0</small>
+                            </div>
+                            <div class="dropdown-item" data-filter="untradable">
+                                <div class="tag-checkbox"></div>
+                                <span class="icon untradable-icon"></span>
+                                <small class="tag-label">Untradable</small>
+                                <small class="tag-count" id="count-untradable">0</small>
+                            </div>
+                            <div style="display: none;" class="dropdown-item" data-filter="favorites">
+                                <div class="tag-checkbox"></div>
+                                <span class="icon favorites-icon"></span>
+                                <small class="tag-label">Favorites</small>
+                                <small class="tag-count" id="count-favorites">0</small>
+                            </div>
+                            <div class="dropdown-item" data-filter="unreleased">
+                                <span class="icon unreleased-icon"></span>
+                                <small class="tag-label">Unreleased</small>
+                                <small class="tag-count" id="count-unreleased">0</small>
+                            </div>
+                            <div class="dropdown-item" data-filter="removed">
+                                <span class="icon removed-icon"></span>
+                                <small class="tag-label">Removed</small>
+                                <small class="tag-count" id="count-removed">0</small>
+                            </div>
                         </div>
 
-                    <!-- State Filters -->
-                    <div class="filter-group-label">Status</div>
-                    <div class="dropdown-item" data-filter="new">
-                        <div class="tag-checkbox"></div>
-                        <span class="icon newest-icon"></span>
-                        <small class="tag-label">New</small>
-                        <small class="tag-count" id="count-new">0</small>
-                    </div>
+                        <div class="filter-group">
+                            <div class="filter-group-label">Shops</div>
+                            <div class="dropdown-item" data-filter="weeklystar">
+                                <span class="icon star-icon"></span>
+                                <small class="tag-label">Star Shop</small>
+                                <small class="tag-count" id="count-weeklystar">0</small>
+                            </div>
+                            <div class="dropdown-item" data-filter="tokenshop">
+                                <span class="icon token-icon"></span>
+                                <small class="tag-label">Token Shop</small>
+                                <small class="tag-count" id="count-tokenshop">0</small>
+                            </div>
+                            <div class="dropdown-item" data-filter="coinshop">
+                                <span class="icon coinshop-icon"></span>
+                                <small class="tag-label">Coin Shop</small>
+                                <small class="tag-count" id="count-coinshop">0</small>
+                            </div>
+                            <div class="dropdown-item sub-filter" data-filter="weekly">
+                                <span class="icon weekly-icon"></span>
+                                <small class="tag-label">Weekly Rotation</small>
+                                <small class="tag-count" id="count-weekly">0</small>
+                            </div>
+                        </div>
 
-                    <div class="dropdown-item" data-filter="untradable">
-                        <div class="tag-checkbox"></div>
-                        <span class="icon untradable-icon"></span>
-                        <small class="tag-label">Untradable</small>
-                        <small class="tag-count" id="count-untradable">0</small>
-                    </div>
+                        <div class="filter-group">
+                            <div class="filter-group-label">Collections</div>
+                            <div class="dropdown-item" data-filter="gamenight">
+                                <span class="icon gamenight-icon"></span>
+                                <small class="tag-label">Gamenight</small>
+                                <small class="tag-count" id="count-gamenight">0</small>
+                            </div>
+                            <div class="dropdown-item sub-filter" data-filter="retired">
+                                <div class="tag-checkbox"></div>
+                                <span class="icon retired-icon"></span>
+                                <small class="tag-label">Retired</small>
+                                <small class="tag-count" id="count-retired">0</small>
+                            </div>
+                            <div class="dropdown-item" data-filter="code">
+                                <span class="icon code-icon"></span>
+                                <small class="tag-label">Code</small>
+                                <small class="tag-count" id="count-code">0</small>
+                            </div>
+                            <div class="dropdown-item" data-filter="party">
+                                <span class="icon party-icon"></span>
+                                <small class="tag-label">Epic Party</small>
+                                <small class="tag-count" id="count-party">0</small>
+                            </div>
+                            <div class="dropdown-item sub-filter" data-filter="premiumparty">
+                                <div class="tag-checkbox"></div>
+                                <small class="tag-label">Premium Rewards</small>
+                                <small class="tag-count" id="count-premiumparty">0</small>
+                            </div>
+                        </div>
 
-                    <div style="display: none;" class="dropdown-item" data-filter="favorites">
-                        <div class="tag-checkbox"></div>
-                        <span class="icon favorites-icon"></span>
-                        <small class="tag-label">Favorites</small>
-                        <small class="tag-count" id="count-favorites">0</small>
-                    </div>
+                        <div class="filter-group">
+                            <div class="filter-group-label">Browse by</div>
+                            <div class="submenu" role="button" tabindex="0" onclick="catalog.toggleEvent()">
+                                <small class="tag-label">Events</small><span class="submenu-chevron" aria-hidden="true"></span>
+                            </div>
+                            <div class="submenu" role="button" tabindex="0" onclick="catalog.toggleSeason()">
+                                <small class="tag-label">Seasons</small><span class="submenu-chevron" aria-hidden="true"></span>
+                            </div>
+                            <div class="submenu" role="button" tabindex="0" onclick="catalog.toggleChestMenu()">
+                                <small class="tag-label">Chests</small><span class="submenu-chevron" aria-hidden="true"></span>
+                            </div>
+                            <div class="submenu" role="button" tabindex="0" onclick="catalog.toggleCredits()">
+                                <small class="tag-label">Made by</small><span class="submenu-chevron" aria-hidden="true"></span>
+                            </div>
+                        </div>
 
-                    <div class="dropdown-item" data-filter="unreleased">
-                        <span class="icon unreleased-icon"></span>
-                        <small class="tag-label">Unreleased</small>
-                        <small class="tag-count" id="count-unreleased">0</small>
                     </div>
-
-                    <div class="dropdown-item" data-filter="removed">
-                        <span class="icon removed-icon"></span>
-                        <small class="tag-label">Removed</small>
-                        <small class="tag-count" id="count-removed">0</small>
-                    </div>
-
-                    <!-- Shop Filters -->
-                    <div class="filter-group-label">Shops</div>
-                    <div class="dropdown-item" data-filter="weeklystar">
-                        <span class="icon star-icon"></span>
-                        <small class="tag-label">Star Shop</small>
-                        <small class="tag-count" id="count-weeklystar">0</small>
-                    </div>
-
-                    <div class="dropdown-item" data-filter="tokenshop">
-                        <span class="icon token-icon"></span>
-                        <small class="tag-label">Token Shop</small>
-                        <small class="tag-count" id="count-tokenshop">0</small>
-                    </div>
-
-                    <div class="dropdown-item" data-filter="coinshop">
-                        <span class="icon coinshop-icon"></span>
-                        <small class="tag-label">Coin Shop</small>
-                        <small class="tag-count" id="count-coinshop">0</small>
-                    </div>
-
-                    <div class="dropdown-item sub-filter" data-filter="weekly">
-                        <span class="icon weekly-icon"></span>
-                        <small class="tag-label">Weekly Rotation</small>
-                        <small class="tag-count" id="count-weekly">0</small>
-                    </div>
-
-
-                    <!-- Collection Submenu -->
-                    <div class="filter-group-label">Collections</div>
-                    <div class="dropdown-item" data-filter="gamenight">
-                        <span class="icon gamenight-icon"></span>
-                        <small class="tag-label">Gamenight</small>
-                        <small class="tag-count" id="count-gamenight">0</small>
-                    </div>
-
-                    <div class="dropdown-item sub-filter" data-filter="retired">
-                        <div class="tag-checkbox"></div>
-                        <span class="icon retired-icon"></span>
-                        <small class="tag-label">Retired</small>
-                        <small class="tag-count" id="count-retired">0</small>
-                    </div>
-
-                    <div class="dropdown-item" data-filter="code">
-                        <span class="icon code-icon"></span>
-                        <small class="tag-label">Code</small>
-                        <small class="tag-count" id="count-code">0</small>
-                    </div>
-
-                    <div class="dropdown-item" data-filter="party">
-                        <span class="icon party-icon"></span>
-                        <small class="tag-label">Epic Party</small>
-                        <small class="tag-count" id="count-party">0</small>
-                    </div>
-
-                    <div class="dropdown-item sub-filter" data-filter="premiumparty">
-                        <div class="tag-checkbox"></div>
-                        <small class="tag-label">Premium Rewards</small>
-                        <small class="tag-count" id="count-premiumparty">0</small>
-                    </div>
-
-                    <div class="submenu" onclick="catalog.toggleEvent()">
-                        <small class="tag-label">Events</small><small>▸</small>
-                    </div>
-                    <div class="submenu" onclick="catalog.toggleSeason()">
-                        <small class="tag-label">Seasons</small><small>▸</small>
-                    </div>
-                    <div class="submenu" onclick="catalog.toggleChestMenu()">
-                        <small class="tag-label">Chests</small><small>▸</small>
-                    </div>
-                    <div class="submenu" onclick="catalog.toggleCredits()">
-                        <small class="tag-label">Made by</small><small>▸</small>
-                    </div>
-                    </div>
-
-                   
                 </div>
             </div>
-            <div class="dropdown-content submenu" id="season-menu">
-            </div>
-            <div class="dropdown-content submenu" id="event-menu">
-            </div>
 
-            <div class="dropdown-content submenu" id="credits-menu">
-            </div>
-
-            <div class="dropdown-content submenu" id="chest-menu">
-            </div>
+            <!-- Drill-down panels: each replaces the Filters panel in place and
+                 gets a "back" row injected by catalog.openMenu(). -->
+            <div class="dropdown-content submenu" id="season-menu" data-title="Seasons"></div>
+            <div class="dropdown-content submenu" id="event-menu" data-title="Events"></div>
+            <div class="dropdown-content submenu" id="credits-menu" data-title="Made by"></div>
+            <div class="dropdown-content submenu" id="chest-menu" data-title="Chests"></div>
 
         </div>
 

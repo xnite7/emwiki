@@ -110,15 +110,22 @@
 
 
 
+/* Layout/positioning of this panel comes from css/menus.css (.dropdown-content
+   .submenu); only the wooden-chest skin lives here. */
 #chest-menu {
     background: linear-gradient(180deg, #2a1810, #1a0f08);
     border: 2px solid #7f4814;
-    border-radius: 15px;
-    min-width: 215px;
-    overflow-y: auto;
-    display: none;
     box-shadow: 0px 8px 10px 1px rgba(0, 0, 0, 0.8);
-    animation: slideDown 0.3s ease;
+}
+
+#chest-menu .menu-back {
+    color: #fff;
+    background: #2a1810;
+    border-bottom-color: rgb(205 133 63 / 35%);
+}
+
+#chest-menu .menu-back:hover {
+    background: #3a2216;
 }
 
 #chest-menu::-webkit-scrollbar {
@@ -132,9 +139,6 @@
     border-radius: 10px;
 }
 
-#chest-menu.show {
-    display: block;
-}
 
 @keyframes slideDown {
     from {

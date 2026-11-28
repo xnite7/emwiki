@@ -308,11 +308,7 @@
 
 
             toggleChestMenu() {
-                const menu = document.getElementById('chest-menu');
-                menu.classList.toggle('show');
-                document.getElementById('season-menu').classList.remove('show');
-                document.getElementById('event-menu').classList.remove('show');
-                document.getElementById('credits-menu').classList.remove('show');
+                this.openMenu('chest-menu');
             }
 
 
@@ -841,35 +837,15 @@
 
 
             toggleEvent() {
-                const menu = document.getElementById('event-menu');
-                const trigger = document.querySelector('.submenu[onclick*="toggleEvent"]');
-
-                menu.classList.toggle('show');
-
-                document.getElementById('season-menu').classList.remove('show');
-                document.getElementById('chest-menu').classList.remove('show');
-                document.getElementById('credits-menu').classList.remove('show');
+                this.openMenu('event-menu');
             }
 
             toggleSeason() {
-                const menu = document.getElementById('season-menu');
-                const trigger = document.querySelector('.submenu[onclick*="toggleSeason"]');
-
-                menu.classList.toggle('show');
-
-                document.getElementById('chest-menu').classList.remove('show');
-                document.getElementById('event-menu').classList.remove('show');
-                document.getElementById('credits-menu').classList.remove('show');
-
+                this.openMenu('season-menu');
             }
 
             toggleCredits() {
-                const menu = document.getElementById('credits-menu');
-                menu.classList.toggle('show');
-
-                document.getElementById('season-menu').classList.remove('show');
-                document.getElementById('event-menu').classList.remove('show');
-                document.getElementById('chest-menu').classList.remove('show');
+                this.openMenu('credits-menu');
             }
 
             selectChest(chest) {
@@ -929,7 +905,7 @@
                     
                     // Auto-open sort menu
                     setTimeout(() => {
-                        document.getElementById('sort-menu').classList.add('show');
+                        this.openMenu('sort-menu');
                     }, 100);
                 } else {
                     // Hide rarity sort option
@@ -1307,28 +1283,73 @@
                 this.applyFilters();
             }
 
-            toggleSort() {
-                const menu = document.getElementById('sort-menu');
-                const btn = document.querySelector('.sort-dropdown');
+            /* ── Menus ────────────────────────────────────────────────────────
+               One panel is open at a time. Sort hangs under the Sort button;
+               Filters and its drill-down panels (Events / Seasons / Chests /
+               Made by) all hang under the Filters button, so drilling in swaps
+               the panel in place instead of spawning a second floating box.
+               Positioning is done by Menu (js/core/menu.js). */
+            openMenu(id) {
+                const menu = document.getElementById(id);
+                if (!menu) return;
 
-                document.querySelectorAll('.dropdown-content').forEach(d => {
+                document.querySelectorAll('.dropdown-content.show').forEach(d => {
                     if (d !== menu) d.classList.remove('show');
                 });
 
-                menu.classList.toggle('show');
+                const isSort = id === 'sort-menu';
+                if (menu.classList.contains('submenu')) this.ensureBackRow(menu);
+
+                menu.classList.add('show');
+                menu.scrollTop = 0;
+
+                const trigger = document.querySelector(
+                    isSort ? '.sort-dropdown .dropdown-btn' : '.filters-dropdown .dropdown-btn'
+                );
+                window.Menu?.track(menu, trigger, { align: isSort ? 'start' : 'end' });
+                this.syncMenuButtons();
             }
 
+            closeMenus() {
+                document.querySelectorAll('.dropdown-content.show').forEach(d => d.classList.remove('show'));
+                this.syncMenuButtons();
+            }
 
+            // Drill-down panels get a sticky "‹ Title" row that returns to Filters.
+            // (Re-added on open because some panels rebuild their innerHTML.)
+            ensureBackRow(menu) {
+                if (menu.querySelector(':scope > .menu-back')) return;
+                const back = document.createElement('button');
+                back.type = 'button';
+                back.className = 'menu-back';
+                back.innerHTML = '<span class="menu-back-chevron" aria-hidden="true"></span><span></span>';
+                back.lastElementChild.textContent = menu.dataset.title || 'Back';
+                back.setAttribute('aria-label', `Back to filters (${menu.dataset.title || ''})`);
+                back.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.openMenu('filters-menu');
+                });
+                menu.prepend(back);
+            }
+
+            syncMenuButtons() {
+                const sortOpen = document.getElementById('sort-menu')?.classList.contains('show');
+                const filtersOpen = !!document.querySelector(
+                    '#filters-menu.show, .dropdown-content.submenu.show'
+                );
+                document.querySelector('.sort-dropdown .dropdown-btn')?.setAttribute('aria-expanded', String(!!sortOpen));
+                document.querySelector('.filters-dropdown .dropdown-btn')?.setAttribute('aria-expanded', String(filtersOpen));
+            }
+
+            toggleSort() {
+                if (document.getElementById('sort-menu').classList.contains('show')) this.closeMenus();
+                else this.openMenu('sort-menu');
+            }
 
             toggleFilters() {
-                const menu = document.getElementById('filters-menu');
-                const btn = document.querySelector('.filters-dropdown');
-
-                document.querySelectorAll('.dropdown-content').forEach(d => {
-                    if (d !== menu) d.classList.remove('show');
-                });
-
-                menu.classList.toggle('show');
+                const anyOpen = document.querySelector('#filters-menu.show, .dropdown-content.submenu.show');
+                if (anyOpen) this.closeMenus();
+                else this.openMenu('filters-menu');
             }
 
             async selectSort(sortType) {
@@ -1354,7 +1375,8 @@
                     item.classList.toggle('active', item.dataset.sort === sortType);
                 });
 
-                document.getElementById('sort-menu').classList.toggle('show');
+                document.getElementById('sort-menu').classList.remove('show');
+                this.syncMenuButtons();
 
                 // The color sort needs each item's dominant color. Extract on demand the first time
                 // it's selected (guarded so it runs at most once) instead of decoding every image on
@@ -1385,30 +1407,33 @@
                     });
                 });
 
-                window.addEventListener('resize', () => {
-                    document.querySelectorAll('.dropdown-content.show').forEach(dropdown => {
-                        dropdown.classList.remove('show');
-                    });
+                // Close menus on an outside click or Escape. (Resizing no longer
+                // closes them — Menu re-positions open panels instead, which also
+                // stops phones from dismissing a menu when the URL bar collapses.)
+                document.addEventListener('click', (e) => {
+                    // Picking a season / event / creator / chest is a final choice.
+                    if (e.target.closest('.dropdown-content.submenu .dropdown-item, .dropdown-content.submenu .chest-item')) {
+                        this.closeMenus();
+                        return;
+                    }
+                    if (e.target.closest('.dropdown-content, .dropdown-btn')) {
+                        // A pick inside a panel may have closed it — keep the buttons in sync.
+                        queueMicrotask(() => this.syncMenuButtons());
+                        return;
+                    }
+                    this.closeMenus();
                 });
 
-                // Close menus when clicking outside
-                document.addEventListener('click', (e) => {
-
-                    if (!e.target.closest('.sort-dropdown')) {
-                        document.getElementById('sort-menu').classList.remove('show');
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && document.querySelector('.dropdown-content.show')) {
+                        const sub = document.querySelector('.dropdown-content.submenu.show');
+                        if (sub) this.openMenu('filters-menu');
+                        else this.closeMenus();
                     }
-                    if (!e.target.closest('.filters-dropdown')) {
-                        document.getElementById('filters-menu').classList.remove('show');
-                        document.getElementById('season-menu').classList.remove('show');
-                        document.getElementById('event-menu').classList.remove('show');
-                        document.getElementById('chest-menu').classList.remove('show');
-                        document.getElementById('credits-menu').classList.remove('show');
-                    }
-                    if (!e.target.closest('.submenu')) {
-                        document.getElementById('season-menu').classList.remove('show');
-                        document.getElementById('chest-menu').classList.remove('show');
-                        document.getElementById('event-menu').classList.remove('show');
-                        document.getElementById('credits-menu').classList.remove('show');
+                    // Keyboard access for the "Browse by" rows (role=button divs).
+                    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('.filters-dropdown .submenu')) {
+                        e.preventDefault();
+                        e.target.click();
                     }
                 });
 
