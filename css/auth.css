@@ -24,7 +24,7 @@
     margin: auto;
     padding: 25px 40px 20px;
     max-width: 460px;
-    font-family: BuilderSans;
+    font-family: var(--font-body);
     width: 90%;
     text-align: center;
     border: 2px solid var(--border-color);
@@ -74,7 +74,7 @@
 
 #auth-modal h2 {
     margin-top: 10px;
-    font-size: 32px;
+    font-size: var(--text-3xl);
     margin-bottom: 10px;
     font-weight: 800;
     letter-spacing: -0.65px;
@@ -118,7 +118,7 @@
 #auth-modal p {
     opacity: 0.6;
     margin: 15px 0;
-    font-size: 15px;
+    font-size: var(--text-base);
     font-weight: 500;
 }
 
@@ -360,7 +360,7 @@
     display: inline-block;
     color: var(--accent);
     font-weight: 800;
-    font-size: 17px;
+    font-size: var(--text-base);
     padding: 2px 8px;
     background-color: rgba(74, 158, 255, 0.13);
     border-radius: 6px;
@@ -433,7 +433,7 @@
 #user-profile-btn span {
     color: CanvasText;
     font-weight: 600;
-    font-size: 14px;
+    font-size: var(--text-sm);
     text-shadow: 0 1px 3px var(--bg-secondary);
 }
 
@@ -473,7 +473,7 @@
     .auth-button {
         right: 10px;
         padding: 9px 16px;
-        font-size: 13px;
+        font-size: var(--text-sm);
     }
 
     .auth-actions {
@@ -502,7 +502,7 @@
 
     .copy-code-btn {
         padding: 6px 10px;
-        font-size: 11px;
+        font-size: var(--text-xs);
     }
 }
 
@@ -585,7 +585,7 @@
 }
 
 .profile-dropdown-name {
-    font-size: 16px;
+    font-size: var(--text-base);
     text-align: left;
     font-weight: 700;
     color: CanvasText;
@@ -593,7 +593,7 @@
 }
 
 .profile-dropdown-role {
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: rgba(255, 255, 255, 0.6);
     text-transform: uppercase;
     letter-spacing: 0.5px;
@@ -640,7 +640,7 @@
 }
 
 .profile-stat-value {
-    font-size: 18px;
+    font-size: var(--text-lg);
     font-weight: 600;
     background: -webkit-linear-gradient(#009bff 25%, #0062ff 50%, #00a1ff 75%);
     -webkit-background-clip: text;
@@ -649,7 +649,7 @@
 }
 
 .profile-stat-label {
-    font-size: 11px;
+    font-size: var(--text-xs);
     color: var(--text-secondary);
     margin-top: 4px;
 }
@@ -672,7 +672,7 @@
     border: 1px solid var(--border-color);
     border-radius: 10px;
     color: CanvasText;
-    font-size: 14px;
+    font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
@@ -713,7 +713,7 @@
 
 .profile-action-btn.donator.locked::after {
     content: '🔒';
-    font-size: 14px;
+    font-size: var(--text-sm);
     margin-left: auto;
 }
 
@@ -723,7 +723,7 @@
 
 /* Celebration Card */
 .celebration-card {
-    font-family: BuilderSans;
+    font-family: var(--font-body);
     position: fixed;
     top: 50%;
     left: 50%;
@@ -783,7 +783,7 @@
 }
 
 .celebration-title {
-    font-size: 28px;
+    font-size: var(--text-2xl);
     font-weight: 800;
     color: var(--success);
     margin-bottom: 10px;
@@ -795,7 +795,7 @@
 }
 
 .celebration-message {
-    font-size: 16px;
+    font-size: var(--text-base);
     color: rgba(255, 255, 255, 0.8);
     margin-bottom: 25px;
     line-height: 1.6;
@@ -902,14 +902,14 @@
 }
 
 .toast-title {
-    font-size: 14px;
+    font-size: var(--text-sm);
     font-weight: 600;
     color: var(--text-1);
     margin-bottom: 2px;
 }
 
 .toast-message {
-    font-size: 13px;
+    font-size: var(--text-sm);
     color: var(--text-2);
     line-height: 1.45;
 }
@@ -923,7 +923,7 @@
     color: var(--text-3);
     cursor: pointer;
     transition: background var(--dur-1) var(--ease-out-quart), color var(--dur-1) var(--ease-out-quart);
-    font-size: 18px;
+    font-size: var(--text-lg);
 }
 
 .toast-close:hover {
@@ -951,15 +951,15 @@
     }
 
     .toast-icon {
-        font-size: 24px;
+        font-size: var(--text-xl);
     }
 
     .toast-title {
-        font-size: 13px;
+        font-size: var(--text-sm);
     }
 
     .toast-message {
-        font-size: 12px;
+        font-size: var(--text-xs);
     }
 }
 
@@ -969,7 +969,7 @@
     }
 
     .toast-icon {
-        font-size: 22px;
+        font-size: var(--text-xl);
     }
 }
 
@@ -1036,7 +1036,7 @@
 }
 
 .donation-progress-header h3 {
-    font-size: 28px;
+    font-size: var(--text-2xl);
     font-weight: 800;
     color: var(--gold);
     margin-bottom: 8px;
@@ -1049,7 +1049,7 @@
 
 .donation-progress-subtitle {
     color: rgba(255, 255, 255, 0.7);
-    font-size: 14px;
+    font-size: var(--text-sm);
     margin: 0px 0px 20px;
 }
 
@@ -1066,9 +1066,9 @@
 }
 
 .donation-stat-value {
-    font-size: 32px;
+    font-size: var(--text-3xl);
     font-weight: 900;
-    font-family: 'BuilderSans', sans-serif;
+    font-family: var(--font-body);
     color: var(--gold);
     text-shadow:
         -1.5px -1.5px 0 #000,
@@ -1097,7 +1097,7 @@
 }
 
 .donation-stat-label {
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: rgba(255, 255, 255, 0.6);
     margin-top: 5px;
     max-height: 0px;
@@ -1186,7 +1186,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: 16px;
+    font-size: var(--text-base);
     font-weight: 800;
     color: white;
     text-shadow:
@@ -1207,7 +1207,7 @@
 }
 
 .donation-perks h4 {
-    font-size: 16px;
+    font-size: var(--text-base);
     color: var(--gold);
     margin-bottom: 15px;
     text-align: center;
@@ -1227,7 +1227,7 @@
     background: rgba(255, 255, 255, 0.05);
     border-radius: 10px;
     color: rgba(255, 255, 255, 0.9);
-    font-size: 14px;
+    font-size: var(--text-sm);
     transition: all 0.2s;
 }
 
@@ -1237,7 +1237,7 @@
 }
 
 .perk-icon {
-    font-size: 20px;
+    font-size: var(--text-xl);
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
 }
 
@@ -1336,7 +1336,7 @@
 }
 
 .achievement-title {
-    font-size: 36px;
+    font-size: var(--text-3xl);
     font-weight: 900;
     color: var(--gold);
     margin-bottom: 15px;
@@ -1372,7 +1372,7 @@
 }
 
 .achievement-message {
-    font-size: 16px;
+    font-size: var(--text-base);
     color: var(--text-secondary);
     line-height: 1.6;
     margin-bottom: 35px;
@@ -1388,7 +1388,7 @@
 }
 
 .unlocked-features h3 {
-    font-size: 20px;
+    font-size: var(--text-xl);
     color: light-dark(#000000, var(--gold));
     margin-bottom: 20px;
 }
@@ -1414,19 +1414,19 @@
 }
 
 .feature-icon {
-    font-size: 32px;
+    font-size: var(--text-3xl);
     margin-bottom: 10px;
     filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.5));
 }
 
 .feature-name {
-    font-size: 14px;
+    font-size: var(--text-sm);
     font-weight: 700;
     margin-bottom: 5px;
 }
 
 .feature-desc {
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--text-secondary);
 }
 
@@ -1440,7 +1440,7 @@
     grid-template-columns: 1fr max-content 1fr;
     grid-column-gap: 10px;
     align-items: center;
-    font-size: 12px;
+    font-size: var(--text-xs);
     color: var(--text-secondary);
     margin-bottom: 10px;
 }
@@ -1492,7 +1492,7 @@
 }
 
 .tax-mode-desc {
-    font-size: 9px;
+    font-size: var(--text-2xs);
     opacity: 0.7;
     font-weight: 400;
     white-space: nowrap;
@@ -1515,7 +1515,7 @@
 
 
     .achievement-title {
-        font-size: 28px;
+        font-size: var(--text-2xl);
         margin-bottom: 11px;
     }
 
