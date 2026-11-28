@@ -1,4 +1,5 @@
 // Profile API endpoints
+import { sendPush } from '../_utils/push.js';
 import { normalizeUserId, userIdForms, isSameUser, updateUserStats } from '../trades/_utils/helpers.js';
 
 async function handleGetProfile(request, env) {
@@ -399,6 +400,12 @@ async function handlePostReview(request, env) {
         `/profile/${userId}`,
         now
     ).run();
+    await sendPush(env, userId, {
+        title: 'New Review',
+        body: `${reviewer.username} gave you a ${ratingText} review (${rating}/5 stars)`,
+        link: `/profile/${userId}`,
+        type: 'review_received',
+    });
 
     return new Response(JSON.stringify({
         id: result.meta.last_row_id,

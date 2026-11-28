@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+import { useAuth } from '../auth';
 import { SITE, colors } from '../theme';
 
 const LINKS = [
@@ -15,9 +18,49 @@ const LINKS = [
 
 export default function MoreScreen() {
   const insets = useSafeAreaInsets();
+  const { user, push, signIn, signOut } = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   return (
     <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 40 }}>
       <Text style={styles.title}>More</Text>
+      <View style={styles.group}>
+        {user ? (
+          <>
+            <View style={[styles.row, { gap: 12, justifyContent: 'flex-start', paddingVertical: 12 }]}>
+              {user.avatarUrl ? <Image source={{ uri: user.avatarUrl }} style={styles.avatar} /> : <View style={styles.avatar} />}
+              <View style={{ flex: 1 }}>
+                <Text style={styles.name} numberOfLines={1}>{user.displayName || user.username}</Text>
+                <Text style={styles.sub} numberOfLines={1}>@{user.username}</Text>
+              </View>
+            </View>
+            <View style={[styles.row, styles.rowBorder]}>
+              <Text style={styles.rowText}>Notifications</Text>
+              <Text style={styles.sub}>
+                {push === 'on' ? 'On' : push === 'denied' ? 'Off — turn on in Settings' : push === 'unavailable' ? 'Not available on this build' : '…'}
+              </Text>
+            </View>
+            <Pressable accessibilityRole="button" onPress={signOut} style={({ pressed }) => [styles.row, styles.rowBorder, pressed && { backgroundColor: colors.cardHi }]}>
+              <Text style={[styles.rowText, { color: colors.danger }]}>Sign out</Text>
+            </Pressable>
+          </>
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            disabled={busy}
+            onPress={async () => {
+              setBusy(true);
+              setError(await signIn());
+              setBusy(false);
+            }}
+            style={({ pressed }) => [styles.row, (pressed || busy) && { backgroundColor: colors.cardHi }]}
+          >
+            <Text style={[styles.rowText, { fontWeight: '700' }]}>{busy ? 'Signing in…' : 'Sign in with Roblox'}</Text>
+            <Text style={styles.chev}>›</Text>
+          </Pressable>
+        )}
+      </View>
+      {error ? <Text style={styles.error}>{error}</Text> : null}
       <View style={styles.group}>
         {LINKS.map((l, i) => (
           <Pressable
@@ -39,10 +82,14 @@ export default function MoreScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   title: { color: colors.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.6, paddingHorizontal: 16 },
-  group: { margin: 16, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  group: { marginHorizontal: 16, marginVertical: 10, backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
   row: { minHeight: 52, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rowBorder: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   rowText: { color: colors.text, fontSize: 16 },
   chev: { color: colors.text3, fontSize: 22 },
+  avatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.cardHi },
+  name: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  sub: { color: colors.text3, fontSize: 14 },
+  error: { color: colors.danger, fontSize: 14, textAlign: 'center', marginTop: -6, marginBottom: 8, paddingHorizontal: 16 },
   foot: { color: colors.text3, fontSize: 12, textAlign: 'center' },
 });

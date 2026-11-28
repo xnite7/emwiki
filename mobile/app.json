@@ -28,7 +28,11 @@
     "plugins": [
       "expo-image",
       "expo-web-browser",
-      "expo-secure-store"
-    ]
+      "expo-secure-store",
+      "expo-notifications"
+    ],
+    "extra": {
+      "eas": {}
+    }
   }
 }

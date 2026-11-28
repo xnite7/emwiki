@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Item, loadItems, refreshItems, timeAgo } from '../api';
 import { ItemTile } from '../components/ItemTile';
 import { colors } from '../theme';
-import type { CatalogStackParams } from '../navigation';
+import type { RootStackParams } from '../navigation';
 
 const CATEGORIES = ['all', 'gears', 'pets', 'titles', 'effects', 'deaths'] as const;
 const SORTS = [
@@ -18,7 +19,8 @@ type SortKey = (typeof SORTS)[number]['key'];
 
 const numeric = (p: string) => (/^\d+(\.\d+)?$/.test(p) ? Number(p) : -1);
 
-export default function CatalogScreen({ navigation }: NativeStackScreenProps<CatalogStackParams, 'Catalog'>) {
+export default function CatalogScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParams>>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [items, setItems] = useState<Item[]>([]);

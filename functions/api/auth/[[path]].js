@@ -1023,7 +1023,21 @@ async function handleOAuthAuthorize(request, env) {
     }
 
     // Generate state parameter for CSRF protection
-    const state = crypto.randomUUID();
+    let state = crypto.randomUUID();
+
+    // Sign-in started by the phone app: it sends the SHA-256 of a secret it
+    // keeps (PKCE-style). The challenge rides along in `state` so the callback
+    // knows to hand the result back to the app instead of the website.
+    const appChallenge = new URL(request.url).searchParams.get('app_challenge');
+    if (appChallenge) {
+        if (!APP_CHALLENGE_RE.test(appChallenge)) {
+            return new Response(JSON.stringify({ error: 'Invalid app challenge' }), {
+                status: 400,
+                headers: { 'Content-Type': 'application/json' }
+            });
+        }
+        state = `${APP_STATE_PREFIX}${appChallenge}`;
+    }
 
     // Store state in a temporary table or use a different method
     // For now, we'll pass it through and verify it in the callback
@@ -1045,6 +1059,11 @@ async function handleOAuthCallback(request, env) {
     const code = url.searchParams.get('code');
     const state = url.searchParams.get('state');
     const error = url.searchParams.get('error');
+
+    const appChallenge = state && state.startsWith(APP_STATE_PREFIX) && APP_CHALLENGE_RE.test(state.slice(APP_STATE_PREFIX.length))
+        ? state.slice(APP_STATE_PREFIX.length)
+        : null;
+    if (appChallenge) return handleAppOAuthCallback(request, env, appChallenge);
 
     if (error) {
         // Redirect back to site with error
@@ -1131,6 +1150,105 @@ async function handleOAuthCallback(request, env) {
     }
 }
 
+// ---- Phone app sign-in -----------------------------------------------------
+// The app can't read the website's redirect, and putting a session token in a
+// custom-scheme URL would let another app on the phone that claims the same
+// scheme steal it. So the callback hands the app a short-lived one-time code,
+// and the app trades it for the session token by proving it knows the secret
+// whose hash it sent at the start.
+
+const APP_STATE_PREFIX = 'app.';
+const APP_CHALLENGE_RE = /^[A-Za-z0-9_-]{43}$/; // base64url SHA-256
+const APP_SCHEME = 'emwiki://auth';
+const APP_CODE_TTL_SECONDS = 120;
+
+const appRedirect = (params) =>
+    new Response(null, { status: 302, headers: { Location: `${APP_SCHEME}?${new URLSearchParams(params)}` } });
+
+async function sha256Base64Url(text) {
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function handleAppOAuthCallback(request, env, challenge) {
+    const url = new URL(request.url);
+    const code = url.searchParams.get('code');
+    if (url.searchParams.get('error')) return appRedirect({ error: 'cancelled' });
+    if (!code) return appRedirect({ error: 'no_code' });
+    if (!env.DONATIONS_KV) return appRedirect({ error: 'not_configured' });
+
+    try {
+        const tokenResponse = await fetch('https://apis.roblox.com/oauth/v1/token', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'Authorization': 'Basic ' + btoa(`${env.ROBLOX_OAUTH_CLIENT_ID}:${env.ROBLOX_OAUTH_CLIENT_SECRET}`)
+            },
+            body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: env.ROBLOX_OAUTH_REDIRECT_URI })
+        });
+        if (!tokenResponse.ok) return appRedirect({ error: 'token_exchange_failed' });
+        const { access_token: accessToken } = await tokenResponse.json();
+
+        const userInfoResponse = await fetch('https://apis.roblox.com/oauth/v1/userinfo', {
+            headers: { 'Authorization': `Bearer ${accessToken}` }
+        });
+        if (!userInfoResponse.ok) return appRedirect({ error: 'userinfo_failed' });
+        const userInfo = await userInfoResponse.json();
+        const userId = userInfo.sub;
+        const username = userInfo.preferred_username;
+        const now = Date.now();
+
+        await env.DBA.prepare(`
+            INSERT INTO users (user_id, username, display_name, avatar_url, avatar_cached_at, created_at, last_online, role)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET
+                username = excluded.username,
+                display_name = excluded.display_name,
+                avatar_url = excluded.avatar_url,
+                avatar_cached_at = excluded.avatar_cached_at,
+                last_online = excluded.last_online
+        `).bind(userId, username, userInfo.nickname || username, userInfo.picture || null, now, now, now, '["user"]').run();
+
+        const sessionToken = crypto.randomUUID();
+        await env.DBA.prepare(
+            'INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)'
+        ).bind(sessionToken, userId, now, now + (3000 * 24 * 60 * 60 * 1000)).run();
+
+        const oneTimeCode = crypto.randomUUID();
+        await env.DONATIONS_KV.put(`applogin:${oneTimeCode}`, JSON.stringify({ token: sessionToken, challenge }), {
+            expirationTtl: APP_CODE_TTL_SECONDS
+        });
+        return appRedirect({ code: oneTimeCode });
+    } catch (error) {
+        console.error('App OAuth callback error:', error);
+        return appRedirect({ error: 'unexpected_error' });
+    }
+}
+
+// POST /api/auth/app/exchange { code, verifier } -> { token }
+async function handleAppExchange(request, env) {
+    const fail = (status, error) => new Response(JSON.stringify({ error }), { status, headers: { 'Content-Type': 'application/json' } });
+    if (request.method !== 'POST') return fail(405, 'Method not allowed');
+    if (!env.DONATIONS_KV) return fail(500, 'Not configured');
+
+    const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
+    if (!(await checkRateLimit(env, `appexchange:${ip}`, 10, 60))) return fail(429, 'Too many attempts');
+
+    const body = await request.json().catch(() => null);
+    const code = typeof body?.code === 'string' ? body.code : '';
+    const verifier = typeof body?.verifier === 'string' ? body.verifier : '';
+    if (!/^[0-9a-f-]{36}$/.test(code) || verifier.length < 43 || verifier.length > 128) return fail(400, 'Invalid request');
+
+    const key = `applogin:${code}`;
+    const stored = await env.DONATIONS_KV.get(key, 'json');
+    if (!stored) return fail(400, 'This sign-in expired. Try again.');
+    // One use only, whatever happens next.
+    await env.DONATIONS_KV.delete(key);
+
+    if ((await sha256Base64Url(verifier)) !== stored.challenge) return fail(400, 'Invalid request');
+    return new Response(JSON.stringify({ token: stored.token }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+}
+
 export async function onRequest(context) {
     const { request, env } = context;
     const url = new URL(request.url);
@@ -1198,6 +1316,9 @@ export async function onRequest(context) {
                 break;
             case 'oauth/callback':
                 response = await handleOAuthCallback(request, env);
+                break;
+            case 'app/exchange':
+                response = await handleAppExchange(request, env);
                 break;
             default:
                 response = new Response(JSON.stringify({ error: 'Not found' }), {

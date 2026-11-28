@@ -1,3 +1,4 @@
+import { sendPush } from '../../_utils/push.js';
 // Forum Comments API - Handles forum comment operations
 
 // Notification helper
@@ -7,6 +8,7 @@ async function createNotification(env, userId, type, title, message, link = null
       'INSERT INTO notifications (user_id, type, title, message, link, created_at) VALUES (?, ?, ?, ?, ?, ?)'
     ).bind(userId, type, title, message, link, Math.floor(Date.now() / 1000)).run();
   } catch (e) { /* non-blocking */ }
+  await sendPush(env, userId, { title, body: message, link, type });
 }
 
 // Helper to get user from session token

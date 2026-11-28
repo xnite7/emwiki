@@ -1,13 +1,19 @@
+import { useState } from 'react';
 import { ScrollView, Share, StyleSheet, Text, View, useWindowDimensions, Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle, Path } from 'react-native-svg';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { PricePoint, formatPrice } from '../api';
 import { ItemArt } from '../components/ItemTile';
 import { SITE, categoryColor, colors } from '../theme';
-import type { CatalogStackParams } from '../navigation';
+import { useAuth } from '../auth';
+import type { RootStackParams } from '../navigation';
 
-export default function ItemScreen({ route }: NativeStackScreenProps<CatalogStackParams, 'Item'>) {
+export default function ItemScreen({ route }: NativeStackScreenProps<RootStackParams, 'Item'>) {
   const { item } = route.params;
+  const { user, wishlist, toggleWishlist, signIn } = useAuth();
+  const [note, setNote] = useState<string | null>(null);
+  const wished = wishlist.includes(item.name);
   const { width } = useWindowDimensions();
   const tint = categoryColor[item.category] ?? colors.cardHi;
   const history = (item.priceHistory ?? []).filter((p) => Number.isFinite(Number(p.price)));
@@ -61,6 +67,27 @@ export default function ItemScreen({ route }: NativeStackScreenProps<CatalogStac
             <Text style={styles.lore}>{item.lore}</Text>
           </View>
         ) : null}
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: wished }}
+          style={({ pressed }) => [styles.wish, wished && styles.wishOn, pressed && { opacity: 0.8 }]}
+          onPress={async () => {
+            setNote(null);
+            if (!user) {
+              const error = await signIn();
+              if (error) setNote(error);
+              return;
+            }
+            if (!(await toggleWishlist(item.name))) setNote("Couldn't save that. Check your connection and try again.");
+          }}
+        >
+          <Ionicons name={wished ? 'star' : 'star-outline'} size={20} color={wished ? '#1a1400' : colors.text} />
+          <Text style={[styles.wishText, wished && { color: '#1a1400' }]}>
+            {!user ? 'Sign in to add to wishlist' : wished ? 'On your wishlist' : 'Add to wishlist'}
+          </Text>
+        </Pressable>
+        {note ? <Text style={styles.note}>{note}</Text> : null}
 
         <Pressable
           style={({ pressed }) => [styles.share, pressed && { opacity: 0.8 }]}
@@ -145,6 +172,10 @@ const styles = StyleSheet.create({
   lore: { color: colors.text, fontSize: 16, lineHeight: 23 },
   axis: { flexDirection: 'row', justifyContent: 'space-between' },
   axisText: { color: colors.text3, fontSize: 12 },
-  share: { height: 48, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  wish: { height: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  wishOn: { backgroundColor: colors.gold, borderColor: colors.gold },
+  wishText: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  note: { color: colors.danger, fontSize: 14, textAlign: 'center' },
+  share: { height: 48, borderRadius: 12, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   shareText: { color: '#04121f', fontSize: 16, fontWeight: '700' },
 });
