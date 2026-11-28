@@ -17,6 +17,8 @@
 .tiers-page h1 {
     font-family: var(--font-display);
     font-size: var(--text-3xl);
+    font-weight: 800;
+    letter-spacing: -0.02em;
     text-align: center;
     margin: var(--space-5) 0 var(--space-2);
 }

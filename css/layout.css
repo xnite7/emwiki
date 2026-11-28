@@ -80,7 +80,7 @@ svg:hover #cloud {
 }
 
 .nav-link {
-    font-family: 'BuilderSans';
+    font-family: var(--font-body);
     font-weight: 500;
     padding: 8px 16px 7px;
     border-radius: var(--radius-md);

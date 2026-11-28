@@ -47,9 +47,13 @@
     --gold-soft: light-dark(rgb(168 134 46 / .12), rgb(212 180 90 / .15));
 
     /* ── Typography ── */
-    --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif, 'Twemoji';
-    --font-display: 'Slapstick', var(--font-body);
-    --font-num: 'BuilderSans', var(--font-body);
+    /* One typeface for the whole UI. Apple devices get San Francisco (their
+       system font — it can't be shipped to other platforms); everything else
+       gets Inter, the open typeface drawn to match it. Slapstick now lives
+       only in the logo. */
+    --font-body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif, 'Twemoji';
+    --font-display: var(--font-body);
+    --font-num: var(--font-body);
     --text-xs: 0.75rem;
     --text-sm: 0.85rem;
     --text-base: 0.95rem;

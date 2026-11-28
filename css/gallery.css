@@ -211,7 +211,7 @@ small {
 
 .gallery-item-info {
     padding: 11px 15px;
-    font-family: 'BuilderSans', 'Twemoji';
+    font-family: var(--font-body);
 }
 
 .gallery-item-title {
@@ -540,7 +540,7 @@ small {
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: space-between;
-    font-family: 'BuilderSans', 'Twemoji';
+    font-family: var(--font-body);
     padding: 20px;
     border-top: 3px solid #323232;
 }
@@ -1012,7 +1012,7 @@ main {
 
 .time-display {
     color: white;
-    font-family: 'BuilderSans', monospace;
+    font-family: var(--font-body);
     white-space: nowrap;
     flex-shrink: 0;
 }

@@ -24,7 +24,7 @@
     margin: auto;
     padding: 25px 40px 20px;
     max-width: 460px;
-    font-family: BuilderSans;
+    font-family: var(--font-body);
     width: 90%;
     text-align: center;
     border: 2px solid var(--border-color);
@@ -723,7 +723,7 @@
 
 /* Celebration Card */
 .celebration-card {
-    font-family: BuilderSans;
+    font-family: var(--font-body);
     position: fixed;
     top: 50%;
     left: 50%;
@@ -1068,7 +1068,7 @@
 .donation-stat-value {
     font-size: 32px;
     font-weight: 900;
-    font-family: 'BuilderSans', sans-serif;
+    font-family: var(--font-body);
     color: var(--gold);
     text-shadow:
         -1.5px -1.5px 0 #000,
