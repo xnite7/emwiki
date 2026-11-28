@@ -1,0 +1,86 @@
+/**
+ * POST /api/wishlist/card — save the signed-in user's wishlist share card.
+ *
+ * The card is drawn in the owner's browser (js/components/wishlist-card.js)
+ * and uploaded here as a PNG. It goes to Cloudflare Images and its URL is kept
+ * in user_preferences under `wishlist_card`; functions/wishlist/[userId].js
+ * serves it to link-preview bots (Discord etc.).
+ */
+import { getRequestUser } from '../_utils/users.js';
+import { checkRateLimit } from '../_utils/rateLimit.js';
+import { uploadImageToCloudflareImages } from '../_utils/images.js';
+
+const MAX_BYTES = 2 * 1024 * 1024;
+const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+export async function onRequestPost({ request, env }) {
+  const user = await getRequestUser(request, env);
+  if (!user) return json({ error: 'Sign in to share your wishlist' }, 401);
+
+  if (!(await checkRateLimit(env, `wishcard:${user.user_id}`, 6, 60))) {
+    return json({ error: 'Too many shares, try again in a minute' }, 429);
+  }
+
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return json({ error: 'Expected a form upload' }, 400);
+  }
+
+  const file = form.get('file');
+  if (!file || typeof file === 'string') return json({ error: 'No image uploaded' }, 400);
+  if (file.size > MAX_BYTES) return json({ error: 'Image is too large' }, 413);
+
+  // Only accept a real PNG (the card is always exported as one).
+  const head = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+  if (head.length < 8 || !PNG_MAGIC.every((b, i) => head[i] === b)) {
+    return json({ error: 'Image must be a PNG' }, 415);
+  }
+
+  let previous = null;
+  try {
+    const row = await env.DBA.prepare(
+      'SELECT preference_value FROM user_preferences WHERE user_id = ? AND preference_key = ?'
+    ).bind(user.user_id, 'wishlist_card').first();
+    if (row?.preference_value) previous = JSON.parse(row.preference_value);
+  } catch { /* first share, or unreadable old value */ }
+
+  let uploaded;
+  try {
+    uploaded = await uploadImageToCloudflareImages(file, `wishlist-${user.user_id}.png`, env);
+  } catch (e) {
+    console.error('Wishlist card upload failed:', e);
+    return json({ error: 'Could not save the image' }, 502);
+  }
+
+  const count = Math.max(0, Math.min(9999, parseInt(form.get('count'), 10) || 0));
+  const now = Date.now();
+  const value = JSON.stringify({ id: uploaded.id, url: uploaded.url, count, updated_at: now });
+
+  await env.DBA.prepare(`
+    INSERT INTO user_preferences (user_id, preference_key, preference_value, updated_at)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(user_id, preference_key) DO UPDATE SET
+      preference_value = excluded.preference_value,
+      updated_at = excluded.updated_at
+  `).bind(user.user_id, 'wishlist_card', value, now).run();
+
+  // Best effort: remove the card this one replaces so they don't pile up.
+  if (previous?.id && previous.id !== uploaded.id && /^[\w-]{8,64}$/.test(previous.id) && env.CF_IMAGES_API_TOKEN) {
+    const accountId = env.CF_ACCOUNT_ID || 'd9fecb3357660ea0fcfee5b23d5dd2f6';
+    try {
+      await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1/${previous.id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${env.CF_IMAGES_API_TOKEN}` },
+      });
+    } catch (e) {
+      console.warn('Could not delete previous wishlist card:', e);
+    }
+  }
+
+  return json({ ok: true, url: uploaded.url, link: `${new URL(request.url).origin}/wishlist/${user.user_id}` });
+}

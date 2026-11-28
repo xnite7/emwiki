@@ -120,6 +120,11 @@
     scale: none;
 }
 
+/* The chassis sets `display`, which would otherwise beat the `hidden` attribute. */
+:is(button, a)[hidden] {
+    display: none !important;
+}
+
 /* ── Variants (colour only) ── */
 .btn-primary,
 .btn-next,
