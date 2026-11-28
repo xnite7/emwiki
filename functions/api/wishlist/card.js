@@ -36,6 +36,20 @@ async function uploadCard(file, id, env) {
   return { id: data.result.id, url: `https://imagedelivery.net/${accountHash}/${data.result.id}/public` };
 }
 
+/** Best-effort delete; never throws. */
+async function deleteCard(id, env) {
+  if (!env.CF_IMAGES_API_TOKEN) return;
+  const accountId = env.CF_ACCOUNT_ID || 'd9fecb3357660ea0fcfee5b23d5dd2f6';
+  try {
+    await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${env.CF_IMAGES_API_TOKEN}` },
+    });
+  } catch (e) {
+    console.warn('Could not delete wishlist card image:', e);
+  }
+}
+
 export async function onRequestPost({ request, env }) {
   const user = await getRequestUser(request, env);
   if (!user) return json({ error: 'Sign in to share your wishlist' }, 401);
@@ -85,27 +99,26 @@ export async function onRequestPost({ request, env }) {
   const now = Date.now();
   const value = JSON.stringify({ id: uploaded.id, url: uploaded.url, count, updated_at: now });
 
-  await env.DBA.prepare(`
-    INSERT INTO user_preferences (user_id, preference_key, preference_value, updated_at)
-    VALUES (?, ?, ?, ?)
-    ON CONFLICT(user_id, preference_key) DO UPDATE SET
-      preference_value = excluded.preference_value,
-      updated_at = excluded.updated_at
-  `).bind(user.user_id, 'wishlist_card', value, now).run();
+  try {
+    await env.DBA.prepare(`
+      INSERT INTO user_preferences (user_id, preference_key, preference_value, updated_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(user_id, preference_key) DO UPDATE SET
+        preference_value = excluded.preference_value,
+        updated_at = excluded.updated_at
+    `).bind(user.user_id, 'wishlist_card', value, now).run();
+  } catch (e) {
+    // Don't leave an unreferenced image behind; the previous card stays as it was.
+    console.error('Wishlist card save failed:', e);
+    await deleteCard(uploaded.id, env);
+    return json({ error: 'Could not save the card' }, 500);
+  }
 
   // Best effort: remove the card this one replaces so they don't pile up.
   // Only ever delete an image this endpoint created for this same user: the id
   // embeds the user id, so a tampered preference can't point at anyone else's image.
-  if (previous?.id && previous.id !== uploaded.id && ownsCard(previous.id, user.user_id) && env.CF_IMAGES_API_TOKEN) {
-    const accountId = env.CF_ACCOUNT_ID || 'd9fecb3357660ea0fcfee5b23d5dd2f6';
-    try {
-      await fetch(`https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1/${previous.id}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${env.CF_IMAGES_API_TOKEN}` },
-      });
-    } catch (e) {
-      console.warn('Could not delete previous wishlist card:', e);
-    }
+  if (previous?.id && previous.id !== uploaded.id && ownsCard(previous.id, user.user_id)) {
+    await deleteCard(previous.id, env);
   }
 
   return json({ ok: true, url: uploaded.url, link: `${new URL(request.url).origin}/wishlist/${user.user_id}` });

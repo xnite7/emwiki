@@ -32,8 +32,11 @@ function loadImage(src) {
         const img = new Image();
         img.crossOrigin = 'anonymous'; // imagedelivery.net sends ACAO: *
         img.decoding = 'async';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
+        // Never let one stalled image hold up the whole card.
+        const done = (result) => { clearTimeout(timer); img.onload = img.onerror = null; resolve(result); };
+        const timer = setTimeout(() => done(null), 8000);
+        img.onload = () => done(img);
+        img.onerror = () => done(null);
         img.src = src;
     });
 }
