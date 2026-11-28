@@ -668,7 +668,7 @@ class BaseApp {
                     if (!res.ok) throw new Error('Search failed');
                     
                     const data = await res.json();
-                    const items = data.items || [];
+                    const items = Utils.fixLegacyUrls(data.items || []);
                     
                     // Format results for displaySearchResults
                     const results = items.map(item => ({ item }));

@@ -4,8 +4,9 @@ const Utils = {
     /**
      * Some stored URLs still point at the old emwiki.com domain, which the
      * site no longer owns (it expired in 2026). Anything that lived on the
-     * site itself (/imgs, /css…) is served from the current origin, so turn
-     * those absolute URLs into root-relative ones. Applied to API payloads
+     * site itself (/imgs, /css…) is served from the current origin, so point
+     * those URLs at it. They stay ABSOLUTE on purpose: getOptimizedImage()
+     * treats relative paths as image-API keys, which these are not. Applied to API payloads
      * as they are loaded. (cdn.emwiki.com uploads are a separate host and are
      * NOT covered — those need the CDN moved.)
      */
@@ -13,7 +14,8 @@ const Utils = {
         if (data == null) return data;
         const json = JSON.stringify(data);
         if (!json.includes('emwiki.com/')) return data;
-        return JSON.parse(json.replace(/https?:\/\/(?:www\.)?emwiki\.com\//g, '/'));
+        const origin = (typeof location !== 'undefined' && location.origin) || '';
+        return JSON.parse(json.replace(/https?:\/\/(?:www\.)?emwiki\.com\//g, `${origin}/`));
     },
 
 
