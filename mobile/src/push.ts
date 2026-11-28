@@ -39,13 +39,15 @@ export async function enablePush(sessionToken: string): Promise<PushResult> {
     if (status !== 'granted') return 'denied';
 
     const { data: pushToken } = await Notifications.getExpoPushTokenAsync({ projectId });
+    // Remember the token before the server learns it, so a sign-out that lands
+    // mid-registration still knows what to unregister.
+    await AsyncStorage.setItem(PUSH_TOKEN_KEY, pushToken);
     const res = await fetch(`${SITE}/api/push/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionToken}` },
       body: JSON.stringify({ token: pushToken, platform: Platform.OS }),
     });
     if (!res.ok) return 'unavailable';
-    await AsyncStorage.setItem(PUSH_TOKEN_KEY, pushToken);
     return 'on';
   } catch {
     return 'unavailable';
@@ -57,12 +59,19 @@ export async function disablePush(sessionToken: string): Promise<void> {
   try {
     const pushToken = await AsyncStorage.getItem(PUSH_TOKEN_KEY);
     if (!pushToken) return;
-    await AsyncStorage.removeItem(PUSH_TOKEN_KEY);
-    await fetch(`${SITE}/api/push/unregister`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionToken}` },
-      body: JSON.stringify({ token: pushToken }),
-    });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await fetch(`${SITE}/api/push/unregister`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sessionToken}` },
+        body: JSON.stringify({ token: pushToken }),
+      }).catch(() => null);
+      // Forget the token only once the server has confirmed it is gone.
+      if (res?.ok) {
+        await AsyncStorage.removeItem(PUSH_TOKEN_KEY);
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 1200));
+    }
   } catch {
     /* best effort */
   }

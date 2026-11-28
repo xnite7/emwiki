@@ -11,7 +11,7 @@ import type { RootStackParams } from '../navigation';
 
 export default function ItemScreen({ route }: NativeStackScreenProps<RootStackParams, 'Item'>) {
   const { item } = route.params;
-  const { user, wishlist, toggleWishlist, signIn } = useAuth();
+  const { user, wishlist, wishlistLoaded, toggleWishlist, refreshWishlist, signIn } = useAuth();
   const [note, setNote] = useState<string | null>(null);
   const wished = wishlist.includes(item.name);
   const { width } = useWindowDimensions();
@@ -77,6 +77,11 @@ export default function ItemScreen({ route }: NativeStackScreenProps<RootStackPa
             if (!user) {
               const error = await signIn();
               if (error) setNote(error);
+              return;
+            }
+            // The list must be read before it can be changed, or a save would wipe it.
+            if (!wishlistLoaded && !(await refreshWishlist())) {
+              setNote("Couldn't load your wishlist. Check your connection and try again.");
               return;
             }
             if (!(await toggleWishlist(item.name))) setNote("Couldn't save that. Check your connection and try again.");

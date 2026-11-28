@@ -3,7 +3,7 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Tex
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Item, formatPrice, loadItems } from '../api';
+import { Item, formatPrice, loadItems, refreshItems } from '../api';
 import { useAuth } from '../auth';
 import { ItemTile } from '../components/ItemTile';
 import { colors } from '../theme';
@@ -13,20 +13,41 @@ export default function WishlistScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParams>>();
-  const { ready, user, wishlist, signIn, refreshWishlist } = useAuth();
+  const { ready, user, wishlist, wishlistLoaded, signIn, refreshWishlist } = useAuth();
   const [items, setItems] = useState<Item[]>([]);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [catalogFailed, setCatalogFailed] = useState(false);
+
   useEffect(() => {
-    loadItems(setItems).then((r) => setItems(r.items)).catch(() => {});
+    loadItems(setItems)
+      .then((r) => setItems(r.items))
+      .catch(() => setCatalogFailed(true));
   }, []);
+
+  const reload = useCallback(async () => {
+    const [, fresh] = await Promise.all([refreshWishlist(), refreshItems().catch(() => null)]);
+    // Keep the saved catalog if the refresh failed.
+    if (fresh) {
+      setItems(fresh);
+      setCatalogFailed(false);
+    } else if (!items.length) {
+      setCatalogFailed(true);
+    }
+  }, [refreshWishlist, items.length]);
+
+  const loadProblem = !wishlistLoaded
+    ? "Couldn't load your wishlist. Pull down to try again."
+    : catalogFailed && !items.length
+      ? "Couldn't load the catalog. Pull down to try again."
+      : null;
 
   // Pick up changes made on the website.
   useFocusEffect(
     useCallback(() => {
-      if (user) refreshWishlist().catch(() => {});
+      if (user) refreshWishlist();
     }, [user, refreshWishlist]),
   );
 
@@ -81,7 +102,7 @@ export default function WishlistScreen() {
               tintColor={colors.accent}
               onRefresh={async () => {
                 setRefreshing(true);
-                await refreshWishlist().catch(() => {});
+                await reload();
                 setRefreshing(false);
               }}
             />
@@ -89,8 +110,8 @@ export default function WishlistScreen() {
           renderItem={({ item }) => <ItemTile item={item} size={tile} onPress={() => navigation.navigate('Item', { item })} />}
           ListEmptyComponent={
             <View style={styles.center}>
-              <Text style={styles.lead}>Nothing on your wishlist yet</Text>
-              <Text style={styles.body}>Open any item in Browse and tap the star to add it.</Text>
+              <Text style={styles.lead}>{loadProblem ? 'Something went wrong' : 'Nothing on your wishlist yet'}</Text>
+              <Text style={styles.body}>{loadProblem ?? 'Open any item in Browse and tap the star to add it.'}</Text>
             </View>
           }
         />

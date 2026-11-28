@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Scammer, loadScammers } from '../api';
@@ -12,12 +12,20 @@ export default function ScammersScreen() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
 
-  useEffect(() => {
-    loadScammers()
-      .then(setList)
-      .catch(() => setError("Couldn't load the list. Check your connection."))
-      .finally(() => setLoading(false));
+  const [refreshing, setRefreshing] = useState(false);
+
+  const load = useCallback(async () => {
+    try {
+      setList(await loadScammers());
+      setError(null);
+    } catch {
+      setError("Couldn't load the list. Pull down to try again.");
+    }
   }, []);
+
+  useEffect(() => {
+    load().finally(() => setLoading(false));
+  }, [load]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -48,6 +56,17 @@ export default function ScammersScreen() {
           keyExtractor={(s, i) => `${s.user_id}-${i}`}
           contentContainerStyle={{ padding: 16, gap: 10, paddingBottom: 32 }}
           keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              tintColor={colors.accent}
+              onRefresh={async () => {
+                setRefreshing(true);
+                await load();
+                setRefreshing(false);
+              }}
+            />
+          }
           renderItem={({ item: s }) => (
             <View style={styles.card}>
               {s.avatar ? <Image source={{ uri: s.avatar }} style={styles.avatar} /> : <View style={styles.avatar} />}

@@ -49,7 +49,9 @@ async function getLikeCount(commentId, env) {
 }
 
 // POST /api/forum/comments
-async function handlePost({ request, env, params }) {
+async function handlePost({ request, env, params, waitUntil }) {
+  // Keep notification work alive after the response is sent.
+  const later = (promise) => (waitUntil ? waitUntil(promise) : promise);
   const path = params.path ? params.path.join('/') : '';
 
   // Get auth token
@@ -192,10 +194,10 @@ async function handlePost({ request, env, params }) {
 
     // Notify post owner about new comment
     if (post.user_id !== user.user_id) {
-      createNotification(env, post.user_id, 'forum_comment',
+      later(createNotification(env, post.user_id, 'forum_comment',
         'New comment on your post',
         `${authorName} commented on "${post.title}"`,
-        `/forum/${post_id}`);
+        `/forum/${post_id}`));
     }
 
     // If reply, notify parent comment author
@@ -204,10 +206,10 @@ async function handlePost({ request, env, params }) {
         'SELECT user_id FROM forum_comments WHERE id = ?'
       ).bind(parent_comment_id).first();
       if (parentComment && parentComment.user_id !== user.user_id && parentComment.user_id !== post.user_id) {
-        createNotification(env, parentComment.user_id, 'forum_reply',
+        later(createNotification(env, parentComment.user_id, 'forum_reply',
           'New reply to your comment',
           `${authorName} replied to your comment`,
-          `/forum/${post_id}`);
+          `/forum/${post_id}`));
       }
     }
 
@@ -376,7 +378,7 @@ export async function onRequest(context) {
 
     switch (request.method) {
       case 'POST':
-        response = await handlePost({ request, env, params });
+        response = await handlePost({ request, env, params, waitUntil: (p) => context.waitUntil(p) });
         break;
       case 'PUT':
         response = await handlePut({ request, env, params });

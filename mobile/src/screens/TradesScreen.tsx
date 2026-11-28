@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,9 +15,17 @@ export default function TradesScreen() {
   const [more, setMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // Bumped on every reset; a page that was requested before a reset is dropped.
+  const epoch = useRef(0);
+  const paging = useRef(false);
+
   const load = useCallback(async (reset: boolean, from: number) => {
+    if (!reset && paging.current) return;
+    const mine = reset ? ++epoch.current : epoch.current;
+    if (!reset) paging.current = true;
     try {
       const page = await loadListings(reset ? 0 : from, PAGE);
+      if (mine !== epoch.current) return;
       setMore(page.length === PAGE);
       setListings((prev) => {
         if (reset) return page;
@@ -26,7 +34,9 @@ export default function TradesScreen() {
       });
       setError(null);
     } catch {
-      setError("Couldn't load trades. Pull down to try again.");
+      if (mine === epoch.current) setError("Couldn't load trades. Pull down to try again.");
+    } finally {
+      if (!reset) paging.current = false;
     }
   }, []);
 

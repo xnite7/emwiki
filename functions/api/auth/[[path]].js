@@ -1165,6 +1165,20 @@ const APP_CODE_TTL_SECONDS = 120;
 const appRedirect = (params) =>
     new Response(null, { status: 302, headers: { Location: `${APP_SCHEME}?${new URLSearchParams(params)}` } });
 
+let appCodeTableReady = false;
+async function ensureAppCodeTable(env) {
+    if (appCodeTableReady) return;
+    await env.DBA.prepare(`
+        CREATE TABLE IF NOT EXISTS app_login_codes (
+            code TEXT PRIMARY KEY,
+            token TEXT NOT NULL,
+            challenge TEXT NOT NULL,
+            expires_at INTEGER NOT NULL
+        )
+    `).run();
+    appCodeTableReady = true;
+}
+
 async function sha256Base64Url(text) {
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
     return btoa(String.fromCharCode(...new Uint8Array(digest))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -1175,7 +1189,6 @@ async function handleAppOAuthCallback(request, env, challenge) {
     const code = url.searchParams.get('code');
     if (url.searchParams.get('error')) return appRedirect({ error: 'cancelled' });
     if (!code) return appRedirect({ error: 'no_code' });
-    if (!env.DONATIONS_KV) return appRedirect({ error: 'not_configured' });
 
     try {
         const tokenResponse = await fetch('https://apis.roblox.com/oauth/v1/token', {
@@ -1215,9 +1228,12 @@ async function handleAppOAuthCallback(request, env, challenge) {
         ).bind(sessionToken, userId, now, now + (3000 * 24 * 60 * 60 * 1000)).run();
 
         const oneTimeCode = crypto.randomUUID();
-        await env.DONATIONS_KV.put(`applogin:${oneTimeCode}`, JSON.stringify({ token: sessionToken, challenge }), {
-            expirationTtl: APP_CODE_TTL_SECONDS
-        });
+        await ensureAppCodeTable(env);
+        await env.DBA.batch([
+            env.DBA.prepare('DELETE FROM app_login_codes WHERE expires_at < ?').bind(now),
+            env.DBA.prepare('INSERT INTO app_login_codes (code, token, challenge, expires_at) VALUES (?, ?, ?, ?)')
+                .bind(oneTimeCode, sessionToken, challenge, now + APP_CODE_TTL_SECONDS * 1000),
+        ]);
         return appRedirect({ code: oneTimeCode });
     } catch (error) {
         console.error('App OAuth callback error:', error);
@@ -1229,8 +1245,6 @@ async function handleAppOAuthCallback(request, env, challenge) {
 async function handleAppExchange(request, env) {
     const fail = (status, error) => new Response(JSON.stringify({ error }), { status, headers: { 'Content-Type': 'application/json' } });
     if (request.method !== 'POST') return fail(405, 'Method not allowed');
-    if (!env.DONATIONS_KV) return fail(500, 'Not configured');
-
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     if (!(await checkRateLimit(env, `appexchange:${ip}`, 10, 60))) return fail(429, 'Too many attempts');
 
@@ -1239,11 +1253,13 @@ async function handleAppExchange(request, env) {
     const verifier = typeof body?.verifier === 'string' ? body.verifier : '';
     if (!/^[0-9a-f-]{36}$/.test(code) || verifier.length < 43 || verifier.length > 128) return fail(400, 'Invalid request');
 
-    const key = `applogin:${code}`;
-    const stored = await env.DONATIONS_KV.get(key, 'json');
+    // Take the code out in one statement, so two requests racing on the same
+    // code can't both get it — and it is used up whatever happens next.
+    await ensureAppCodeTable(env);
+    const stored = await env.DBA.prepare(
+        'DELETE FROM app_login_codes WHERE code = ? AND expires_at > ? RETURNING token, challenge'
+    ).bind(code, Date.now()).first();
     if (!stored) return fail(400, 'This sign-in expired. Try again.');
-    // One use only, whatever happens next.
-    await env.DONATIONS_KV.delete(key);
 
     if ((await sha256Base64Url(verifier)) !== stored.challenge) return fail(400, 'Invalid request');
     return new Response(JSON.stringify({ token: stored.token }), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
