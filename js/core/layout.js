@@ -115,7 +115,7 @@ const Layout = {
     const { showPet = false, showReportScammer = false } = opts;
     const isHome = !document.body?.dataset?.activeNav && (window.location.pathname || '/').replace(/\/$/, '').match(/^(\/|\/index\.html?)$/);
     const contactExtra = '<a id="kypsus" href="https://docs.google.com/spreadsheets/d/11qKj8UTf2-x0Z7bNMuguEFKALCWI1v7QtkDbNlBzy9M"><strong>@Kypsus</strong>\'s Google Sheet</a>';
-    const footerBottom = '<p>© 2025 emwiki.com • made with ❤ by <span id="xnite-link" style="cursor: pointer; text-decoration: underline;">xnite</span></p>';
+    const footerBottom = '<p>© 2025 emwiki.net • made with ❤ by <span id="xnite-link" style="cursor: pointer; text-decoration: underline;">xnite</span></p>';
     const petHtml = showPet ? '\n\t\t<!-- Pet -->\n\t\t<div id="petContainer"><div id="pet"></div></div>' : '';
 
     return `<footer>
