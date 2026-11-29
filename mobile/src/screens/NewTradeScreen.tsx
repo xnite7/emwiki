@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { loadItems } from '../api';
+import { loadItems, refreshItems } from '../api';
 import { useAuth } from '../auth';
 import { ItemPicker, Picked, emptyPick, fromTradeItems, pickCount, toTradeItems, tradeTitle } from '../components/ItemPicker';
 import { signals } from '../events';
@@ -24,11 +24,13 @@ export default function NewTradeScreen({ navigation, route }: NativeStackScreenP
   useEffect(() => {
     if (!editing) return;
     let live = true;
-    loadItems()
-      .then((r) => {
+    // Use the current item list (a cached one could be missing new items); fall back to the saved copy offline.
+    refreshItems()
+      .catch(() => loadItems().then((r) => r.items))
+      .then((items) => {
         if (!live) return;
-        const off = fromTradeItems(editing.offering_items, r.items);
-        const seek = fromTradeItems(editing.seeking_items, r.items);
+        const off = fromTradeItems(editing.offering_items, items);
+        const seek = fromTradeItems(editing.seeking_items, items);
         const saved = [...(editing.offering_items ?? []), ...(editing.seeking_items ?? [])].filter((i) => i.type !== 'robux').length;
         setMissing(Math.max(0, saved - off.items.length - seek.items.length));
         setOffering(off);
@@ -76,6 +78,8 @@ export default function NewTradeScreen({ navigation, route }: NativeStackScreenP
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={88}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+        {ready ? (
+          <>
         <View style={styles.card}>
           <Text style={[styles.label, { color: colors.brand }]}>You're offering</Text>
           <ItemPicker value={offering} onChange={setOffering} robuxLabel="Robux you'll add (optional)" />
@@ -97,6 +101,8 @@ export default function NewTradeScreen({ navigation, route }: NativeStackScreenP
             maxLength={500}
           />
         </View>
+          </>
+        ) : null}
         {loadFailed ? <Text style={styles.error}>Couldn't load the item list, so this trade can't be edited right now. Go back and try again.</Text> : null}
         {missing > 0 ? <Text style={styles.error}>{missing} item{missing > 1 ? 's' : ''} from this trade couldn't be found in the item list and will be dropped if you save.</Text> : null}
         {editing && !ready && !loadFailed ? <Text style={styles.hint}>Loading your trade…</Text> : null}
