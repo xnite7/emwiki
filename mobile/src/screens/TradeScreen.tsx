@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Item, TradeItem, formatPrice, loadItems, timeAgo } from '../api';
+import { TradeItem, formatPrice, timeAgo } from '../api';
+import { ItemPicker, Picked, emptyPick, pickCount, toTradeItems } from '../components/ItemPicker';
 import { useAuth } from '../auth';
 import { SITE, categoryColor, colors } from '../theme';
 import type { RootStackParams } from '../navigation';
-
-const MAX_ITEMS = 12;
-const MAX_ROBUX = 10_000_000;
 
 export default function TradeScreen({ route, navigation }: NativeStackScreenProps<RootStackParams, 'Trade'>) {
   const { listing } = route.params;
@@ -17,28 +15,13 @@ export default function TradeScreen({ route, navigation }: NativeStackScreenProp
   const mine = user?.userId === String(listing.user_id);
 
   const [composing, setComposing] = useState(false);
-  const [catalog, setCatalog] = useState<Item[]>([]);
-  const [query, setQuery] = useState('');
-  const [picked, setPicked] = useState<Item[]>([]);
-  const [robux, setRobux] = useState('');
+  const [pick, setPick] = useState<Picked>(emptyPick);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
 
-  useEffect(() => {
-    if (composing && !catalog.length) loadItems(setCatalog).then((r) => setCatalog(r.items)).catch(() => setNote("Couldn't load the catalog. Check your connection."));
-  }, [composing, catalog.length]);
-
-  const matches = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    const chosen = new Set(picked.map((p) => p.id));
-    return catalog.filter((i) => !i.removed && i.tradable && !chosen.has(i.id) && i.name.toLowerCase().includes(q)).slice(0, 8);
-  }, [catalog, query, picked]);
-
-  const robuxAmount = Math.min(MAX_ROBUX, Math.max(0, parseInt(robux.replace(/\D/g, ''), 10) || 0));
-  const canSend = (picked.length > 0 || robuxAmount > 0) && !busy;
+  const canSend = pickCount(pick) > 0 && !busy;
 
   const start = async () => {
     setNote(null);
@@ -54,10 +37,7 @@ export default function TradeScreen({ route, navigation }: NativeStackScreenProp
     if (!canSend) return;
     setBusy(true);
     setNote(null);
-    const offered_items: TradeItem[] = [
-      ...picked.map((i) => ({ type: 'game-item', item_name: i.name, item_image: i.img ?? undefined, category: i.category })),
-      ...(robuxAmount > 0 ? [{ type: 'robux', amount: robuxAmount }] : []),
-    ];
+    const offered_items = toTradeItems(pick);
     try {
       await request('/api/trades/offers', {
         method: 'POST',
@@ -97,53 +77,7 @@ export default function TradeScreen({ route, navigation }: NativeStackScreenProp
         ) : composing ? (
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Your offer</Text>
-            {picked.length ? (
-              <View style={styles.items}>
-                {picked.map((i) => (
-                  <Pressable key={i.id} onPress={() => setPicked((p) => p.filter((x) => x.id !== i.id))} accessibilityLabel={`Remove ${i.name}`} style={[styles.thumb, { backgroundColor: categoryColor[i.category] ?? colors.cardHi }]}>
-                    {i.img ? <Image source={{ uri: i.img }} style={{ width: 36, height: 36 }} contentFit="contain" /> : <Text style={styles.thumbText} numberOfLines={2}>{i.name}</Text>}
-                    <View style={styles.remove}><Text style={styles.removeText}>×</Text></View>
-                  </Pressable>
-                ))}
-              </View>
-            ) : null}
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder={picked.length >= MAX_ITEMS ? `Up to ${MAX_ITEMS} items` : 'Search an item to add'}
-              editable={picked.length < MAX_ITEMS}
-              placeholderTextColor={colors.text3}
-              style={styles.input}
-              autoCorrect={false}
-            />
-            {matches.map((i) => (
-              <Pressable
-                key={i.id}
-                onPress={() => {
-                  setPicked((p) => [...p, i]);
-                  setQuery('');
-                }}
-                style={({ pressed }) => [styles.match, pressed && { backgroundColor: colors.cardHi }]}
-              >
-                <View style={[styles.matchArt, { backgroundColor: categoryColor[i.category] ?? colors.cardHi }]}>
-                  {i.img ? <Image source={{ uri: i.img }} style={{ width: 26, height: 26 }} contentFit="contain" /> : null}
-                </View>
-                <Text style={styles.matchName} numberOfLines={1}>{i.name}</Text>
-                <Text style={styles.matchPrice}>{formatPrice(i.price)}</Text>
-              </Pressable>
-            ))}
-            <TextInput
-              value={robux}
-              onChangeText={(t) => {
-                // Show exactly what will be sent: digits only, capped.
-                const n = parseInt(t.replace(/\D/g, ''), 10);
-                setRobux(Number.isFinite(n) && n > 0 ? String(Math.min(MAX_ROBUX, n)) : '');
-              }}
-              placeholder="Robux to add (optional)"
-              placeholderTextColor={colors.text3}
-              keyboardType="number-pad"
-              style={styles.input}
-            />
+            <ItemPicker value={pick} onChange={setPick} robuxLabel="Robux to add (optional)" />
             <TextInput
               value={message}
               onChangeText={setMessage}

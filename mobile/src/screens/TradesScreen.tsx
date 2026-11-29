@@ -1,17 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParams } from '../navigation';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Listing, TradeItem, formatPrice, loadListings, timeAgo } from '../api';
+import { useAuth } from '../auth';
+import { signals } from '../events';
 import { categoryColor, colors } from '../theme';
 
 const PAGE = 20;
 
 export default function TradesScreen() {
   const insets = useSafeAreaInsets();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParams>>();
+  const { user, signIn } = useAuth();
+  const [mine, setMine] = useState(false);
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -24,11 +29,12 @@ export default function TradesScreen() {
 
   const load = useCallback(async (reset: boolean, from: number) => {
     if (!reset && paging.current) return;
-    const mine = reset ? ++epoch.current : epoch.current;
+    const mineOnly = mine && user ? user.userId : undefined;
+    const run = reset ? ++epoch.current : epoch.current;
     if (!reset) paging.current = true;
     try {
-      const page = await loadListings(reset ? 0 : from, PAGE);
-      if (mine !== epoch.current) return;
+      const page = await loadListings(reset ? 0 : from, PAGE, mineOnly);
+      if (run !== epoch.current) return;
       setMore(page.length === PAGE);
       setListings((prev) => {
         if (reset) return page;
@@ -37,19 +43,61 @@ export default function TradesScreen() {
       });
       setError(null);
     } catch {
-      if (mine === epoch.current) setError("Couldn't load trades. Pull down to try again.");
+      if (run === epoch.current) setError("Couldn't load trades. Pull down to try again.");
     } finally {
       if (!reset) paging.current = false;
     }
-  }, []);
+  }, [mine, user]);
 
   useEffect(() => {
+    setLoading(true);
     load(true, 0).finally(() => setLoading(false));
   }, [load]);
 
+  // Back from posting a trade: show mine, freshly loaded.
+  useFocusEffect(
+    useCallback(() => {
+      if (!signals.tradePosted) return;
+      signals.tradePosted = false;
+      if (mine) load(true, 0);
+      else setMine(true);
+    }, [mine, load]),
+  );
+
+  // Signed out while looking at "Mine": fall back to everything.
+  useEffect(() => {
+    if (!user && mine) setMine(false);
+  }, [user, mine]);
+
+  const newTrade = async () => {
+    if (!user) {
+      const problem = await signIn();
+      if (problem) setError(problem);
+      return;
+    }
+    navigation.navigate('NewTrade');
+  };
+
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 8 }]}>
-      <Text style={styles.title}>Trades</Text>
+      <View style={styles.header}>
+        <Text style={styles.title}>Trades</Text>
+        <Pressable onPress={newTrade} accessibilityRole="button" style={({ pressed }) => [styles.newBtn, pressed && { opacity: 0.7 }]}>
+          <Text style={styles.newBtnText}>New trade</Text>
+        </Pressable>
+      </View>
+      {user ? (
+        <View style={styles.chips}>
+          {[
+            { label: 'All trades', on: !mine, set: false },
+            { label: 'Mine', on: mine, set: true },
+          ].map((c) => (
+            <Pressable key={c.label} onPress={() => setMine(c.set)} accessibilityRole="button" accessibilityState={{ selected: c.on }} style={[styles.chip, c.on && styles.chipOn]}>
+              <Text style={[styles.chipText, c.on && styles.chipTextOn]}>{c.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
       {error ? <Text style={styles.notice}>{error}</Text> : null}
       {loading ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 48 }} />
@@ -72,7 +120,7 @@ export default function TradesScreen() {
           onEndReachedThreshold={0.6}
           onEndReached={() => more && listings.length > 0 && load(false, listings.length)}
           renderItem={({ item }) => <TradeCard listing={item} />}
-          ListEmptyComponent={<Text style={styles.empty}>{error ? '' : 'No active trades right now.'}</Text>}
+          ListEmptyComponent={<Text style={styles.empty}>{error ? '' : mine ? "You have no active trades. Tap New trade to post one." : 'No active trades right now.'}</Text>}
           ListFooterComponent={more && listings.length ? <ActivityIndicator color={colors.text3} style={{ marginVertical: 16 }} /> : undefined}
         />
       )}
@@ -142,7 +190,15 @@ function Side({ label, items, tint }: { label: string; items: TradeItem[]; tint:
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  title: { color: colors.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.6, paddingHorizontal: 16 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
+  title: { color: colors.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.6 },
+  newBtn: { height: 38, paddingHorizontal: 14, borderRadius: 10, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  newBtnText: { color: '#04121f', fontSize: 14, fontWeight: '700' },
+  chips: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingTop: 10 },
+  chip: { height: 34, paddingHorizontal: 14, borderRadius: 999, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.text, borderColor: colors.text },
+  chipText: { color: colors.text2, fontSize: 14, fontWeight: '600' },
+  chipTextOn: { color: '#000' },
   notice: { color: colors.text3, fontSize: 12, paddingHorizontal: 16, paddingTop: 6 },
   empty: { color: colors.text3, fontSize: 14, textAlign: 'center', marginTop: 48 },
   card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 14, gap: 12 },

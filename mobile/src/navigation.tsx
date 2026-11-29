@@ -14,6 +14,7 @@ import WishlistScreen from './screens/WishlistScreen';
 import ScammersScreen from './screens/ScammersScreen';
 import MoreScreen from './screens/MoreScreen';
 import TradeScreen from './screens/TradeScreen';
+import NewTradeScreen from './screens/NewTradeScreen';
 import InboxScreen from './screens/InboxScreen';
 import ChatScreen from './screens/ChatScreen';
 import { useAuth } from './auth';
@@ -22,6 +23,7 @@ export type RootStackParams = {
   Tabs: undefined;
   Item: { item: Item };
   Trade: { listing: Listing };
+  NewTrade: undefined;
   Inbox: { tab?: 'Notifications' | 'Offers' | 'Messages' } | undefined;
   Chat: { userId: string; username: string; listingId?: number };
 };
@@ -84,6 +86,7 @@ export default function Navigation() {
         <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Item" component={ItemScreen} options={({ route }) => ({ title: route.params.item.name, headerBackTitle: 'Back' })} />
         <Stack.Screen name="Trade" component={TradeScreen} options={{ title: 'Trade', headerBackTitle: 'Trades' }} />
+        <Stack.Screen name="NewTrade" component={NewTradeScreen} options={{ title: 'New trade', headerBackTitle: 'Trades' }} />
         <Stack.Screen name="Inbox" component={InboxScreen} options={{ title: 'Inbox', headerBackTitle: 'Back' }} />
         <Stack.Screen name="Chat" component={ChatScreen} options={({ route }) => ({ title: route.params.username, headerBackTitle: 'Inbox' })} />
       </Stack.Navigator>

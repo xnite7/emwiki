@@ -107,8 +107,9 @@ export async function refreshItems(): Promise<Item[]> {
   return items;
 }
 
-export async function loadListings(offset = 0, limit = 20): Promise<Listing[]> {
-  const data = await getJson<{ listings: Listing[] }>(`/api/trades/listings?limit=${limit}&offset=${offset}`);
+export async function loadListings(offset = 0, limit = 20, userId?: string): Promise<Listing[]> {
+  const who = userId ? `&user_id=${encodeURIComponent(userId)}` : '';
+  const data = await getJson<{ listings: Listing[] }>(`/api/trades/listings?limit=${limit}&offset=${offset}${who}`);
   return data.listings || [];
 }
 
