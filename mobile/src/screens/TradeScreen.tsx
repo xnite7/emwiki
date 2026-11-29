@@ -134,7 +134,11 @@ export default function TradeScreen({ route, navigation }: NativeStackScreenProp
             ))}
             <TextInput
               value={robux}
-              onChangeText={(t) => setRobux(t.replace(/\D/g, '').slice(0, 8))}
+              onChangeText={(t) => {
+                // Show exactly what will be sent: digits only, capped.
+                const n = parseInt(t.replace(/\D/g, ''), 10);
+                setRobux(Number.isFinite(n) && n > 0 ? String(Math.min(MAX_ROBUX, n)) : '');
+              }}
               placeholder="Robux to add (optional)"
               placeholderTextColor={colors.text3}
               keyboardType="number-pad"
