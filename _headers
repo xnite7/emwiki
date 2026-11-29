@@ -52,3 +52,7 @@ https://emwikirr.pages.dev/*
 # Item pictures are named after their image id and never change in place.
 /imgs/items/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Web preview of the phone app (built from mobile/). Not meant for search results.
+/app-preview/*
+  X-Robots-Tag: noindex

@@ -150,7 +150,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadAccount]);
 
   const signIn = useCallback(async (): Promise<string | null> => {
-    if (Platform.OS === 'web') return 'Sign-in works in the phone app.';
+    if (Platform.OS === 'web') return 'This is the web preview. Sign in on emwiki.net first, then reload this page.';
     try {
       const bytes = await Crypto.getRandomBytesAsync(48);
       const verifier = base64Url(btoa(String.fromCharCode(...bytes)));
