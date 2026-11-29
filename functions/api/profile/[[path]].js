@@ -390,22 +390,28 @@ async function handlePostReview(request, env) {
                       rating === 3 ? 'okay' :
                       rating === 2 ? 'poor' : 'bad';
 
-    await env.DBA.prepare(
-        'INSERT INTO trade_notifications (user_id, type, title, message, link, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-    ).bind(
-        userId,
-        'review_received',
-        'New Review',
-        `${reviewer.username} gave you a ${ratingText} review (${rating}/5 stars)`,
-        `/profile/${userId}`,
-        now
-    ).run();
-    await sendPush(env, userId, {
-        title: 'New Review',
-        body: `${reviewer.username} gave you a ${ratingText} review (${rating}/5 stars)`,
-        link: `/profile/${userId}`,
-        type: 'review_received',
-    });
+    // The review is already saved: a failed notification must not fail the request
+    // (the client would retry and be told it already reviewed this user).
+    try {
+        await env.DBA.prepare(
+            'INSERT INTO trade_notifications (user_id, type, title, message, link, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+        ).bind(
+            userId,
+            'review_received',
+            'New Review',
+            `${reviewer.username} gave you a ${ratingText} review (${rating}/5 stars)`,
+            `/profile/${userId}`,
+            now
+        ).run();
+        await sendPush(env, userId, {
+            title: 'New Review',
+            body: `${reviewer.username} gave you a ${ratingText} review (${rating}/5 stars)`,
+            link: `/profile/${userId}`,
+            type: 'review_received',
+        });
+    } catch (error) {
+        console.error('Review notification failed:', error);
+    }
 
     return new Response(JSON.stringify({
         id: result.meta.last_row_id,

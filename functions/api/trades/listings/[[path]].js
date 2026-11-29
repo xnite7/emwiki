@@ -226,6 +226,27 @@ async function handleLikeToggle(env, listingId, user) {
     return successResponse({ liked, like_count: count });
 }
 
+// Validate item types and robux amounts (shared by create and edit)
+function validateItems(items, fieldName) {
+    for (const item of items) {
+        if (item.type === 'robux') {
+            const amount = parseInt(item.amount);
+            if (isNaN(amount) || amount < 0 || amount > 1000000) {
+                return `Invalid robux amount in ${fieldName}: must be between 0 and 1,000,000`;
+            }
+        } else if (item.type === 'other-game') {
+            if (!item.game_name || !item.item_name) {
+                return `Invalid other-game item in ${fieldName}: game_name and item_name are required`;
+            }
+        } else if (item.type === 'game-item') {
+            if (!item.item_name) {
+                return `Invalid game-item in ${fieldName}: item_name is required`;
+            }
+        }
+    }
+    return null;
+}
+
 // Handle POST requests
 async function handlePost(request, env, path, user) {
     if (!user || !isAuthorized(user)) {
@@ -276,27 +297,6 @@ async function handlePost(request, env, path, user) {
         if (!Array.isArray(offering_items) || offering_items.length === 0) {
             return errorResponse('offering_items must be a non-empty array');
         }
-
-        // Validate item types and robux amounts
-        const validateItems = (items, fieldName) => {
-            for (const item of items) {
-                if (item.type === 'robux') {
-                    const amount = parseInt(item.amount);
-                    if (isNaN(amount) || amount < 0 || amount > 1000000) {
-                        return `Invalid robux amount in ${fieldName}: must be between 0 and 1,000,000`;
-                    }
-                } else if (item.type === 'other-game') {
-                    if (!item.game_name || !item.item_name) {
-                        return `Invalid other-game item in ${fieldName}: game_name and item_name are required`;
-                    }
-                } else if (item.type === 'game-item') {
-                    if (!item.item_name) {
-                        return `Invalid game-item in ${fieldName}: item_name is required`;
-                    }
-                }
-            }
-            return null;
-        };
 
         const offeringError = validateItems(offering_items, 'offering_items');
         if (offeringError) {
@@ -407,6 +407,22 @@ async function handlePut(request, env, path, user) {
         seeking_items,
         status
     } = data;
+
+    // Same checks as creating a listing, so an edit can't store what a create would reject.
+    if (offering_items !== undefined) {
+        if (!Array.isArray(offering_items) || offering_items.length === 0) {
+            return errorResponse('offering_items must be a non-empty array');
+        }
+        const offeringError = validateItems(offering_items, 'offering_items');
+        if (offeringError) return errorResponse(offeringError);
+    }
+    if (seeking_items !== undefined) {
+        if (!Array.isArray(seeking_items)) {
+            return errorResponse('seeking_items must be an array');
+        }
+        const seekingError = validateItems(seeking_items, 'seeking_items');
+        if (seekingError) return errorResponse(seekingError);
+    }
 
     // Build update query dynamically
     const updates = [];

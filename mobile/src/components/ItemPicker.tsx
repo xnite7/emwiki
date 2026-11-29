@@ -19,6 +19,34 @@ export function toTradeItems(pick: Picked): TradeItem[] {
   ];
 }
 
+/** True when every entry is something the picker can show (catalog items and Robux). */
+export const canEditInApp = (items: TradeItem[] | null | undefined) => (items ?? []).every((i) => i.type === 'game-item' || i.type === 'robux');
+
+/** Turn a saved trade side back into a picker value, matching catalog items by name. */
+export function fromTradeItems(items: TradeItem[] | null | undefined, catalog: Item[]): Picked {
+  const out: Item[] = [];
+  let robux = 0;
+  for (const it of items ?? []) {
+    if (it.type === 'robux') {
+      robux += Number(it.amount ?? it.robux_amount ?? 0) || 0;
+      continue;
+    }
+    const found = catalog.find((c) => c.name === it.item_name && (!it.category || c.category === it.category)) ?? catalog.find((c) => c.name === it.item_name);
+    if (found && !out.some((o) => o.id === found.id)) out.push(found);
+  }
+  return { items: out.slice(0, MAX_PICK), robux: robux > 0 ? String(Math.min(robux, MAX_ROBUX)) : '' };
+}
+
+/** Same automatic title the site gives a trade. */
+export function tradeTitle(offering: TradeItem[], seeking: TradeItem[]): string {
+  const side = (list: TradeItem[]) => {
+    const first = list[0];
+    const text = first.type === 'robux' ? `${first.amount} R$` : first.item_name ?? 'Item';
+    return list.length > 1 ? `${text} + ${list.length - 1} more` : text;
+  };
+  return seeking.length > 0 ? `Trading ${side(offering)} for ${side(seeking)}` : `Trading ${side(offering)}`;
+}
+
 export const pickCount = (pick: Picked) => pick.items.length + ((parseInt(pick.robux, 10) || 0) > 0 ? 1 : 0);
 
 /** Search the catalog to add items, plus an optional Robux amount. */

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -17,7 +17,12 @@ type Profile = {
 
 export default function ProfileScreen({ route, navigation }: NativeStackScreenProps<RootStackParams, 'Profile'>) {
   const { userId, username } = route.params;
-  const { user } = useAuth();
+  const { user, request } = useAuth();
+  const [stars, setStars] = useState(0);
+  const [comment, setComment] = useState('');
+  const [sending, setSending] = useState(false);
+  const [reviewNote, setReviewNote] = useState<string | null>(null);
+  const [reviewed, setReviewed] = useState(false);
   const [profile, setProfile] = useState<Profile | null>(null);
   // null until the first successful load, so "none" is only said once we know
   const [listings, setListings] = useState<Listing[] | null>(null);
@@ -70,6 +75,25 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
       load().finally(() => setLoading(false));
     }, [load]),
   );
+
+  const sendReview = async () => {
+    if (stars < 1 || sending) return;
+    setSending(true);
+    setReviewNote(null);
+    try {
+      await request(`/api/profile/${encodeURIComponent(userId)}/review`, {
+        method: 'POST',
+        body: JSON.stringify({ rating: stars, comment: comment.trim() || undefined }),
+      });
+      setReviewed(true);
+      load();
+    } catch (e) {
+      // Keep the stars and text so they can retry.
+      setReviewNote((e as Error).message || "Couldn't send the review. Try again.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   const u = profile?.user;
   const stats = profile?.stats ?? {};
@@ -152,6 +176,42 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
             </>
           ) : null}
 
+          {!isMe && user ? (
+            reviewed ? (
+              <Text style={styles.muted}>Thanks — your review is posted.</Text>
+            ) : (
+              <View style={styles.card}>
+                <Text style={styles.section}>Leave a review</Text>
+                <View style={{ flexDirection: 'row', gap: 4 }}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Pressable
+                      key={n}
+                      onPress={() => setStars(n)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`}
+                      accessibilityState={{ selected: stars === n }}
+                      hitSlop={4}
+                      style={styles.starBtn}
+                    >
+                      <Text style={[styles.star, n <= stars && { color: colors.gold }]}>{n <= stars ? '★' : '☆'}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <TextInput
+                  value={comment}
+                  onChangeText={setComment}
+                  placeholder="How did the trade go? (optional)"
+                  placeholderTextColor={colors.text3}
+                  style={styles.input}
+                  multiline
+                  maxLength={500}
+                />
+                {reviewNote ? <Text style={styles.error}>{reviewNote}</Text> : null}
+                <Btn label={sending ? 'Sending…' : 'Post review'} primary disabled={stars < 1 || sending} onPress={sendReview} />
+              </View>
+            )
+          ) : null}
+
           <Btn label="Open full profile on emwiki.net" onPress={() => Linking.openURL(`${SITE}/profile/${userId}`)} />
         </>
       ) : null}
@@ -168,9 +228,9 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Btn({ label, onPress, primary }: { label: string; onPress: () => void; primary?: boolean }) {
+function Btn({ label, onPress, primary, disabled }: { label: string; onPress: () => void; primary?: boolean; disabled?: boolean }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.btn, primary && styles.btnPrimary, pressed && { opacity: 0.6 }]}>
+    <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" style={({ pressed }) => [styles.btn, primary && styles.btnPrimary, (pressed || disabled) && { opacity: 0.55 }]}>
       <Text style={[styles.btnText, primary && { color: '#04121f' }]}>{label}</Text>
     </Pressable>
   );
@@ -195,6 +255,9 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 8 },
   cardTitle: { color: colors.gold, fontSize: 14, fontWeight: '700' },
   body: { color: colors.text2, fontSize: 14, lineHeight: 20 },
+  starBtn: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  star: { color: colors.text3, fontSize: 30 },
+  input: { minHeight: 64, borderRadius: 12, backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border, color: colors.text, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, fontSize: 16, textAlignVertical: 'top' },
   btn: { height: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   btnPrimary: { backgroundColor: colors.accent, borderColor: colors.accent },
   btnText: { color: colors.text, fontSize: 16, fontWeight: '700' },
