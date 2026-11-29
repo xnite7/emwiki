@@ -3,7 +3,10 @@ import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-na
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Constants from 'expo-constants';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../auth';
+import type { RootStackParams } from '../navigation';
 import { SITE, colors } from '../theme';
 
 const LINKS = [
@@ -18,7 +21,8 @@ const LINKS = [
 
 export default function MoreScreen() {
   const insets = useSafeAreaInsets();
-  const { user, push, signIn, signOut } = useAuth();
+  const { user, push, unread, signIn, signOut } = useAuth();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParams>>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
@@ -34,6 +38,10 @@ export default function MoreScreen() {
                 <Text style={styles.sub} numberOfLines={1}>@{user.username}</Text>
               </View>
             </View>
+            <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Inbox', undefined)} style={({ pressed }) => [styles.row, styles.rowBorder, pressed && { backgroundColor: colors.cardHi }]}>
+              <Text style={styles.rowText}>Inbox</Text>
+              <Text style={[styles.sub, unread > 0 && { color: colors.accent, fontWeight: '700' }]}>{unread > 0 ? `${unread} new  ›` : '›'}</Text>
+            </Pressable>
             <View style={[styles.row, styles.rowBorder]}>
               <Text style={styles.rowText}>Notifications</Text>
               <Text style={styles.sub}>

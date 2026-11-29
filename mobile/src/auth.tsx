@@ -22,6 +22,11 @@ type AuthState = {
   toggleWishlist: (itemName: string) => Promise<boolean>;
   /** Resolves false if the wishlist could not be read. */
   refreshWishlist: () => Promise<boolean>;
+  /** Unread notifications + messages, for badges. */
+  unread: number;
+  refreshUnread: () => Promise<void>;
+  /** Signed-in request to the site API. Throws (with `.status` and the server's message) on failure. */
+  request: <T>(path: string, init?: RequestInit) => Promise<T>;
 };
 
 const TOKEN_KEY = 'session-token';
@@ -36,7 +41,10 @@ async function api<T>(path: string, token: string, init?: RequestInit): Promise<
     ...init,
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...(init?.headers ?? {}) },
   });
-  if (!res.ok) throw Object.assign(new Error(`Request failed (${res.status})`), { status: res.status });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw Object.assign(new Error(body?.error || `Request failed (${res.status})`), { status: res.status });
+  }
   return (await res.json()) as T;
 }
 
@@ -46,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlistState] = useState<string[]>([]);
   const [wishlistLoaded, setWishlistLoaded] = useState(false);
   const [push, setPush] = useState<PushResult | null>(null);
+  const [unread, setUnread] = useState(0);
 
   const tokenRef = useRef<string | null>(null);
   // Bumped on every sign-in and sign-out. Anything async captures it first and
@@ -57,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pendingSave = useRef<string[] | null>(null);
   const saving = useRef<Promise<boolean> | null>(null);
   const pendingPush = useRef<Promise<unknown> | null>(null);
+  const unreadSeq = useRef(0);
 
   const setWishlist = useCallback((list: string[]) => {
     wishlistRef.current = list;
@@ -83,6 +93,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [setWishlist],
   );
 
+  const request = useCallback(<T,>(path: string, init?: RequestInit): Promise<T> => {
+    const token = tokenRef.current;
+    if (!token) return Promise.reject(Object.assign(new Error('Sign in first'), { status: 401 }));
+    return api<T>(path, token, init);
+  }, []);
+
+  const refreshUnread = useCallback(async () => {
+    const token = tokenRef.current;
+    if (!token) return;
+    const gen = generation.current;
+    const seq = ++unreadSeq.current; // only the newest refresh may set the badge
+    const count = (path: string) =>
+      api<{ unread_count?: number }>(path, token)
+        .then((r) => Number(r.unread_count) || 0)
+        .catch(() => 0);
+    const counts = await Promise.all([
+      count('/api/trades/notifications/unread-count'),
+      count('/api/trades/messages/unread'),
+      count('/api/notifications/unread-count'),
+    ]);
+    if (gen === generation.current && seq === unreadSeq.current) setUnread(counts.reduce((a, b) => a + b, 0));
+  }, []);
+
   const loadAccount = useCallback(
     async (token: string) => {
       const gen = ++generation.current;
@@ -93,12 +126,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // A failed read leaves the wishlist "not loaded" (and read-only) rather than empty.
       await readWishlist(token, gen);
       if (gen !== generation.current) return;
+      refreshUnread();
       const registering = enablePush(token).then((result) => {
         if (gen === generation.current) setPush(result);
       });
       pendingPush.current = registering;
     },
-    [readWishlist],
+    [readWishlist, refreshUnread],
   );
 
   useEffect(() => {
@@ -157,6 +191,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setWishlist([]);
     setWishlistLoaded(false);
     setPush(null);
+    setUnread(0);
     await secret.remove(TOKEN_KEY).catch(() => {});
     if (token) {
       // Let an in-flight registration land first, so there is something to remove.
@@ -216,8 +251,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ ready, user, wishlist, wishlistLoaded, push, signIn, signOut, toggleWishlist, refreshWishlist }),
-    [ready, user, wishlist, wishlistLoaded, push, signIn, signOut, toggleWishlist, refreshWishlist],
+    () => ({ ready, user, wishlist, wishlistLoaded, push, unread, signIn, signOut, toggleWishlist, refreshWishlist, refreshUnread, request }),
+    [ready, user, wishlist, wishlistLoaded, push, unread, signIn, signOut, toggleWishlist, refreshWishlist, refreshUnread, request],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
