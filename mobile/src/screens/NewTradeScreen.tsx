@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { loadItems, refreshItems } from '../api';
+import { refreshItems } from '../api';
 import { useAuth } from '../auth';
 import { ItemPicker, Picked, emptyPick, fromTradeItems, pickCount, toTradeItems, tradeTitle } from '../components/ItemPicker';
 import { signals } from '../events';
@@ -24,9 +24,9 @@ export default function NewTradeScreen({ navigation, route }: NativeStackScreenP
   useEffect(() => {
     if (!editing) return;
     let live = true;
-    // Use the current item list (a cached one could be missing new items); fall back to the saved copy offline.
+    // Only the current item list will do: restoring from an old cached copy could
+    // drop a newer item on save. If it can't be fetched, editing isn't offered.
     refreshItems()
-      .catch(() => loadItems().then((r) => r.items))
       .then((items) => {
         if (!live) return;
         const off = fromTradeItems(editing.offering_items, items);
