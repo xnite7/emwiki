@@ -19,7 +19,8 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
   const { userId, username } = route.params;
   const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [listings, setListings] = useState<Listing[]>([]);
+  // null until the first successful load, so "none" is only said once we know
+  const [listings, setListings] = useState<Listing[] | null>(null);
   // null = not known (still loading, or the check failed)
   const [flagged, setFlagged] = useState<boolean | null>(null);
   const [checkFailed, setCheckFailed] = useState(false);
@@ -124,7 +125,9 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
           ) : null}
 
           <Text style={styles.section}>{isMe ? 'Your active trades' : 'Active trades'}</Text>
-          {listingsFailed && listings.length === 0 ? (
+          {listings === null && !listingsFailed ? (
+            <Text style={styles.muted}>Loading trades…</Text>
+          ) : listings === null || (listingsFailed && listings.length === 0) ? (
             <Text style={styles.error}>Couldn't load trades. Pull down to try again.</Text>
           ) : listings.length === 0 ? (
             <Text style={styles.muted}>{isMe ? 'You have no active trades.' : 'No active trades right now.'}</Text>
