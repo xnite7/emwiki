@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { TradeItem, formatPrice, timeAgo } from '../api';
+import { TradeItem, timeAgo } from '../api';
 import { useAuth } from '../auth';
-import { SITE, categoryColor, colors } from '../theme';
+import { confirm } from '../confirm';
+import { TradeThumbs } from '../components/TradeThumbs';
+import { SITE, colors } from '../theme';
 import type { RootStackParams } from '../navigation';
 
 type Person = { user_id: string; username: string; display_name?: string; avatar_url?: string | null } | null;
@@ -29,14 +31,6 @@ type Tab = (typeof TABS)[number];
 
 // Trade notifications store milliseconds, site notifications store seconds.
 const toMs = (t: number) => (t < 1e12 ? t * 1000 : t);
-
-function confirm(title: string, message: string, action: string, onYes: () => void) {
-  if (Platform.OS === 'web') {
-    onYes();
-    return;
-  }
-  Alert.alert(title, message, [{ text: 'Cancel', style: 'cancel' }, { text: action, onPress: onYes }]);
-}
 
 export default function InboxScreen({ navigation, route }: NativeStackScreenProps<RootStackParams, 'Inbox'>) {
   const { user, request, refreshUnread } = useAuth();
@@ -211,19 +205,7 @@ export default function InboxScreen({ navigation, route }: NativeStackScreenProp
                   <Text style={[styles.status, pending && { color: colors.gold }]}>{o.status}</Text>
                 </View>
                 <Text style={styles.when} numberOfLines={1}>On “{o.listing_title}” · {timeAgo(o.created_at)}</Text>
-                <View style={styles.items}>
-                  {(o.offered_items ?? []).slice(0, 8).map((it, i) =>
-                    it.type === 'robux' ? (
-                      <View key={i} style={styles.robux}>
-                        <Text style={styles.robuxText}>R$ {formatPrice(it.amount ?? it.robux_amount ?? 0)}</Text>
-                      </View>
-                    ) : (
-                      <View key={i} style={[styles.thumb, { backgroundColor: categoryColor[it.category ?? ''] ?? colors.cardHi }]}>
-                        {it.item_image ? <Image source={{ uri: it.item_image }} style={{ width: 32, height: 32 }} contentFit="contain" /> : <Text style={styles.thumbText} numberOfLines={2}>{it.item_name}</Text>}
-                      </View>
-                    ),
-                  )}
-                </View>
+                <View style={{ marginTop: 4 }}><TradeThumbs items={o.offered_items ?? []} max={Infinity} size={42} /></View>
                 {o.message ? <Text style={styles.cardBody}>“{o.message}”</Text> : null}
                 {pending ? (
                   <View style={styles.actions}>
@@ -298,11 +280,6 @@ const styles = StyleSheet.create({
   cardBody: { color: colors.text2, fontSize: 14, lineHeight: 20 },
   when: { color: colors.text3, fontSize: 12 },
   status: { color: colors.text3, fontSize: 12, fontWeight: '700', textTransform: 'capitalize' },
-  items: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 4 },
-  thumb: { width: 42, height: 42, borderRadius: 10, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  thumbText: { color: '#fff', fontSize: 9, fontWeight: '700', textAlign: 'center', padding: 2 },
-  robux: { height: 42, borderRadius: 10, paddingHorizontal: 12, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardHi },
-  robuxText: { color: colors.text, fontSize: 14, fontWeight: '800' },
   actions: { flexDirection: 'row', gap: 8, marginTop: 8 },
   btn: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardHi, alignItems: 'center', justifyContent: 'center' },
   btnPrimary: { backgroundColor: colors.accent, borderColor: colors.accent },

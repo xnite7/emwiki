@@ -192,15 +192,21 @@ async function handlePost(request, env, path, user) {
             now
         ).run();
 
-        // Create notification for listing owner
-        await createNotification(
-            env,
-            listing.user_id,
-            'new_offer',
-            'New Trade Offer',
-            `${user.username} made an offer on your listing: ${listing.title}`,
-            `/trading/${listing_id}`
-        );
+        // Create notification for listing owner. The offer is already saved:
+        // a failed notification must not fail the request, or the sender would
+        // retry and create a duplicate offer.
+        try {
+            await createNotification(
+                env,
+                listing.user_id,
+                'new_offer',
+                'New Trade Offer',
+                `${user.username} made an offer on your listing: ${listing.title}`,
+                `/trading/${listing_id}`
+            );
+        } catch (e) {
+            console.error('Offer notification failed:', e);
+        }
 
         return successResponse({
             id: result.meta.last_row_id,
