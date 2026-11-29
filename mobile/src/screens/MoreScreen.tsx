@@ -31,13 +31,19 @@ export default function MoreScreen() {
       <View style={styles.group}>
         {user ? (
           <>
-            <View style={[styles.row, { gap: 12, justifyContent: 'flex-start', paddingVertical: 12 }]}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open your profile"
+              onPress={() => navigation.navigate('Profile', { userId: user.userId, username: user.username })}
+              style={({ pressed }) => [styles.row, { gap: 12, justifyContent: 'flex-start', paddingVertical: 12 }, pressed && { backgroundColor: colors.cardHi }]}
+            >
               {user.avatarUrl ? <Image source={{ uri: user.avatarUrl }} style={styles.avatar} /> : <View style={styles.avatar} />}
               <View style={{ flex: 1 }}>
                 <Text style={styles.name} numberOfLines={1}>{user.displayName || user.username}</Text>
                 <Text style={styles.sub} numberOfLines={1}>@{user.username}</Text>
               </View>
-            </View>
+              <Text style={styles.sub}>Profile ›</Text>
+            </Pressable>
             <Pressable accessibilityRole="button" onPress={() => navigation.navigate('Inbox', undefined)} style={({ pressed }) => [styles.row, styles.rowBorder, pressed && { backgroundColor: colors.cardHi }]}>
               <Text style={styles.rowText}>Inbox</Text>
               <Text style={[styles.sub, unread > 0 && { color: colors.accent, fontWeight: '700' }]}>{unread > 0 ? `${unread} new  ›` : '›'}</Text>

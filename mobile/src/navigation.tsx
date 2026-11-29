@@ -17,6 +17,7 @@ import TradeScreen from './screens/TradeScreen';
 import NewTradeScreen from './screens/NewTradeScreen';
 import InboxScreen from './screens/InboxScreen';
 import ChatScreen from './screens/ChatScreen';
+import ProfileScreen from './screens/ProfileScreen';
 import { useAuth } from './auth';
 
 export type RootStackParams = {
@@ -26,6 +27,7 @@ export type RootStackParams = {
   NewTrade: undefined;
   Inbox: { tab?: 'Notifications' | 'Offers' | 'Messages' } | undefined;
   Chat: { userId: string; username: string; listingId?: number };
+  Profile: { userId: string; username: string };
 };
 
 const navigationRef = createNavigationContainerRef<RootStackParams>();
@@ -89,6 +91,7 @@ export default function Navigation() {
         <Stack.Screen name="NewTrade" component={NewTradeScreen} options={{ title: 'New trade', headerBackTitle: 'Trades' }} />
         <Stack.Screen name="Inbox" component={InboxScreen} options={{ title: 'Inbox', headerBackTitle: 'Back' }} />
         <Stack.Screen name="Chat" component={ChatScreen} options={({ route }) => ({ title: route.params.username, headerBackTitle: 'Inbox' })} />
+        <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile', headerBackTitle: 'Back' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

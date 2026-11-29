@@ -56,13 +56,18 @@ export default function TradeScreen({ route, navigation }: NativeStackScreenProp
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={88}>
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-        <View style={styles.who}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Open ${owner.username ?? 'trader'}'s profile`}
+          onPress={() => navigation.navigate('Profile', { userId: String(listing.user_id), username: owner.username ?? 'Trader' })}
+          style={({ pressed }) => [styles.who, pressed && { opacity: 0.6 }]}
+        >
           {owner.avatar_url ? <Image source={{ uri: owner.avatar_url }} style={styles.avatar} /> : <View style={styles.avatar} />}
           <View style={{ flex: 1 }}>
             <Text style={styles.user} numberOfLines={1}>{owner.username ?? 'Trader'}</Text>
-            <Text style={styles.when}>Posted {timeAgo(listing.created_at)}</Text>
+            <Text style={styles.when}>Posted {timeAgo(listing.created_at)} · View profile ›</Text>
           </View>
-        </View>
+        </Pressable>
 
         <Side label="Offering" items={listing.offering_items} tint={colors.brand} />
         <Side label="Looking for" items={listing.seeking_items} tint={colors.gold} />
