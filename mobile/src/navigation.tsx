@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Linking } from 'react-native';
-import { NavigationContainer, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DarkTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,8 +13,18 @@ import TradesScreen from './screens/TradesScreen';
 import WishlistScreen from './screens/WishlistScreen';
 import ScammersScreen from './screens/ScammersScreen';
 import MoreScreen from './screens/MoreScreen';
+import InboxScreen from './screens/InboxScreen';
+import ChatScreen from './screens/ChatScreen';
+import { useAuth } from './auth';
 
-export type RootStackParams = { Tabs: undefined; Item: { item: Item } };
+export type RootStackParams = {
+  Tabs: undefined;
+  Item: { item: Item };
+  Inbox: { tab?: 'Notifications' | 'Offers' | 'Messages' } | undefined;
+  Chat: { userId: string; username: string; listingId?: number };
+};
+
+const navigationRef = createNavigationContainerRef<RootStackParams>();
 
 const Stack = createNativeStackNavigator<RootStackParams>();
 const Tabs = createBottomTabNavigator();
@@ -33,6 +43,7 @@ const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 };
 
 function TabsScreen() {
+  const { unread } = useAuth();
   return (
     <Tabs.Navigator
       screenOptions={({ route }) => ({
@@ -47,20 +58,31 @@ function TabsScreen() {
       <Tabs.Screen name="Trades" component={TradesScreen} />
       <Tabs.Screen name="Wishlist" component={WishlistScreen} />
       <Tabs.Screen name="Scammers" component={ScammersScreen} />
-      <Tabs.Screen name="More" component={MoreScreen} />
+      <Tabs.Screen name="More" component={MoreScreen} options={{ tabBarBadge: unread > 0 ? (unread > 99 ? '99+' : unread) : undefined }} />
     </Tabs.Navigator>
   );
 }
 
 export default function Navigation() {
-  // Tapping a push notification opens what it is about on the site.
-  useEffect(() => onNotificationTap((link) => Linking.openURL(`${SITE}${link}`)), []);
+  const { user } = useAuth();
+
+  // Tapping a push notification opens the inbox (or the site link when signed out).
+  useEffect(
+    () =>
+      onNotificationTap((link) => {
+        if (user && navigationRef.isReady()) navigationRef.navigate('Inbox', undefined);
+        else Linking.openURL(`${SITE}${link}`);
+      }),
+    [user],
+  );
 
   return (
-    <NavigationContainer theme={theme}>
+    <NavigationContainer theme={theme} ref={navigationRef}>
       <Stack.Navigator screenOptions={{ headerStyle: { backgroundColor: colors.bg }, headerTintColor: colors.text, headerShadowVisible: false }}>
         <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Item" component={ItemScreen} options={({ route }) => ({ title: route.params.item.name, headerBackTitle: 'Back' })} />
+        <Stack.Screen name="Inbox" component={InboxScreen} options={{ title: 'Inbox', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="Chat" component={ChatScreen} options={({ route }) => ({ title: route.params.username, headerBackTitle: 'Inbox' })} />
       </Stack.Navigator>
     </NavigationContainer>
   );
