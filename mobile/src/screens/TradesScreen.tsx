@@ -51,6 +51,9 @@ export default function TradesScreen() {
   }, [mine, user]);
 
   useEffect(() => {
+    // New filter: drop the old filter's results so a failed load can't leave them on screen.
+    setListings([]);
+    setMore(false);
     setLoading(true);
     load(true, 0).finally(() => setLoading(false));
   }, [load]);

@@ -20,7 +20,10 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
   const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [listings, setListings] = useState<Listing[]>([]);
-  const [flagged, setFlagged] = useState(false);
+  // null = not known (still loading, or the check failed)
+  const [flagged, setFlagged] = useState<boolean | null>(null);
+  const [checkFailed, setCheckFailed] = useState(false);
+  const [listingsFailed, setListingsFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,11 +38,19 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
     } catch {
       setError("Couldn't load this profile. Pull down to try again.");
     }
-    // Extras: failures here just leave the section out.
-    loadListings(0, 10, String(userId)).then(setListings).catch(() => {});
+    // Extras load on their own; a failure is shown as "couldn't check", never as "none".
+    loadListings(0, 10, String(userId))
+      .then((list) => {
+        setListings(list);
+        setListingsFailed(false);
+      })
+      .catch(() => setListingsFailed(true));
     loadScammers()
-      .then((list) => setFlagged(list.some((s) => String(s.user_id) === String(userId))))
-      .catch(() => {});
+      .then((list) => {
+        setFlagged(list.some((s) => String(s.user_id) === String(userId)));
+        setCheckFailed(false);
+      })
+      .catch(() => setCheckFailed(true));
   }, [userId]);
 
   // Reload whenever the screen comes back into view (e.g. after closing a trade).
@@ -84,6 +95,9 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
         </View>
       ) : null}
 
+      {checkFailed && !flagged ? (
+        <Text style={styles.error}>Couldn't check the scammers list for this player. Pull down to try again.</Text>
+      ) : null}
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {loading ? (
         <ActivityIndicator color={colors.accent} style={{ marginTop: 24 }} />
@@ -100,7 +114,9 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
           ) : null}
 
           <Text style={styles.section}>{isMe ? 'Your active trades' : 'Active trades'}</Text>
-          {listings.length === 0 ? (
+          {listingsFailed && listings.length === 0 ? (
+            <Text style={styles.error}>Couldn't load trades. Pull down to try again.</Text>
+          ) : listings.length === 0 ? (
             <Text style={styles.muted}>{isMe ? 'You have no active trades.' : 'No active trades right now.'}</Text>
           ) : (
             listings.map((l) => (
