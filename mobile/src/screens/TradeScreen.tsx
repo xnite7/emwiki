@@ -5,6 +5,8 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TradeItem, formatPrice, timeAgo } from '../api';
 import { ItemPicker, Picked, emptyPick, pickCount, toTradeItems } from '../components/ItemPicker';
 import { useAuth } from '../auth';
+import { confirm } from '../confirm';
+import { signals } from '../events';
 import { SITE, categoryColor, colors } from '../theme';
 import type { RootStackParams } from '../navigation';
 
@@ -22,6 +24,22 @@ export default function TradeScreen({ route, navigation }: NativeStackScreenProp
   const [sent, setSent] = useState(false);
 
   const canSend = pickCount(pick) > 0 && !busy;
+
+  const close = () => {
+    if (busy) return;
+    confirm('Close this trade?', "It comes off the trades list and people can't send offers on it anymore.", 'Close trade', async () => {
+      setBusy(true);
+      setNote(null);
+      try {
+        await request(`/api/trades/listings/${listing.id}`, { method: 'DELETE' });
+        signals.tradePosted = true; // Trades tab reloads "Mine" when we land back on it
+        navigation.goBack();
+      } catch (e) {
+        setNote((e as Error).message || "Couldn't close the trade. Try again.");
+        setBusy(false);
+      }
+    });
+  };
 
   const start = async () => {
     setNote(null);
@@ -100,7 +118,11 @@ export default function TradeScreen({ route, navigation }: NativeStackScreenProp
           <>
             {note ? <Text style={styles.error}>{note}</Text> : null}
             {mine ? (
-              <Text style={styles.desc}>This is your listing. Offers on it show up under Inbox → Offers.</Text>
+              <>
+                <Text style={styles.desc}>This is your listing. Offers on it show up under Inbox → Offers.</Text>
+                <Btn label="See offers" primary onPress={() => navigation.navigate('Inbox', { tab: 'Offers' })} />
+                <Btn label={busy ? 'Closing…' : 'Close this trade'} disabled={busy} onPress={close} />
+              </>
             ) : (
               <>
                 <Btn label={user ? 'Make an offer' : 'Sign in to make an offer'} primary onPress={start} />

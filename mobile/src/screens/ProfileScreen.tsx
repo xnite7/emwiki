@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
+import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Listing, formatPrice, loadListings, loadScammers, timeAgo } from '../api';
 import { useAuth } from '../auth';
@@ -40,9 +41,12 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
       .catch(() => {});
   }, [userId]);
 
-  useEffect(() => {
-    load().finally(() => setLoading(false));
-  }, [load]);
+  // Reload whenever the screen comes back into view (e.g. after closing a trade).
+  useFocusEffect(
+    useCallback(() => {
+      load().finally(() => setLoading(false));
+    }, [load]),
+  );
 
   const u = profile?.user;
   const stats = profile?.stats ?? {};

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TradeItem, formatPrice, timeAgo } from '../api';
 import { useAuth } from '../auth';
+import { confirm } from '../confirm';
 import { SITE, categoryColor, colors } from '../theme';
 import type { RootStackParams } from '../navigation';
 
@@ -29,14 +30,6 @@ type Tab = (typeof TABS)[number];
 
 // Trade notifications store milliseconds, site notifications store seconds.
 const toMs = (t: number) => (t < 1e12 ? t * 1000 : t);
-
-function confirm(title: string, message: string, action: string, onYes: () => void) {
-  if (Platform.OS === 'web') {
-    onYes();
-    return;
-  }
-  Alert.alert(title, message, [{ text: 'Cancel', style: 'cancel' }, { text: action, onPress: onYes }]);
-}
 
 export default function InboxScreen({ navigation, route }: NativeStackScreenProps<RootStackParams, 'Inbox'>) {
   const { user, request, refreshUnread } = useAuth();
