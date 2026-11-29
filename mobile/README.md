@@ -20,6 +20,9 @@ React Native (Expo) app for iPhone and Android. Reads the same API as emwiki.net
 
 ## Put it on your iPhone (one time, on any computer with Node.js)
 
+Needs the paid Apple Developer membership. The `preview` build only installs
+on iPhones registered to that account; the build asks to register yours.
+
 ```bash
 cd mobile
 npm install

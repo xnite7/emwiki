@@ -88,11 +88,23 @@ export default function InboxScreen({ navigation, route }: NativeStackScreenProp
   useEffect(() => navigation.addListener('focus', () => void load().then(refreshUnread)), [navigation, load, refreshUnread]);
 
   const markAllRead = async () => {
+    const before = notes;
     setNotes((list) => list.map((n) => ({ ...n, read: 1 })));
-    await Promise.all([
-      request('/api/trades/notifications/read-all', { method: 'POST' }).catch(() => {}),
-      request('/api/notifications/read-all', { method: 'POST' }).catch(() => {}),
-    ]);
+    const done = async (source: Note['source'], path: string) => {
+      try {
+        await request(path, { method: 'POST' });
+        return null;
+      } catch {
+        return source;
+      }
+    };
+    const failed = (await Promise.all([done('trade', '/api/trades/notifications/read-all'), done('site', '/api/notifications/read-all')])).filter(Boolean);
+    if (failed.length) {
+      // Put the dots back for whichever half didn't save, so it can be retried.
+      const unreadBefore = new Set(before.filter((n) => !n.read && failed.includes(n.source)).map((n) => n.key));
+      setNotes((list) => list.map((n) => (unreadBefore.has(n.key) ? { ...n, read: 0 } : n)));
+      setError("Couldn't mark everything as read. Try again.");
+    }
     refreshUnread();
   };
 
@@ -100,7 +112,7 @@ export default function InboxScreen({ navigation, route }: NativeStackScreenProp
     if (!n.read) {
       setNotes((list) => list.map((x) => (x.key === n.key ? { ...x, read: 1 } : x)));
       request(`${n.source === 'trade' ? '/api/trades/notifications' : '/api/notifications'}/${n.id}/read`, { method: 'POST' })
-        .catch(() => {})
+        .catch(() => setNotes((list) => list.map((x) => (x.key === n.key ? { ...x, read: 0 } : x))))
         .then(refreshUnread);
     }
     if (n.link?.startsWith('/')) Linking.openURL(`${SITE}${n.link}`);

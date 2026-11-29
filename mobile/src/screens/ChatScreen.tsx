@@ -19,17 +19,20 @@ export default function ChatScreen({ route }: NativeStackScreenProps<RootStackPa
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const list = useRef<FlatList<Message>>(null);
+  const loadSeq = useRef(0);
 
   const query = `with_user_id=${encodeURIComponent(userId)}${listingId ? `&listing_id=${listingId}` : ''}`;
 
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
     try {
       const data = await request<{ messages: Message[] }>(`/api/trades/messages?${query}`);
+      if (seq !== loadSeq.current) return; // an older poll must not replace a newer list
       setMessages(data.messages);
       setError(null);
       refreshUnread(); // reading the thread marks it read on the server
     } catch {
-      setError("Couldn't load messages.");
+      if (seq === loadSeq.current) setError("Couldn't load messages.");
     }
   }, [request, query, refreshUnread]);
 
@@ -49,7 +52,8 @@ export default function ChatScreen({ route }: NativeStackScreenProps<RootStackPa
         method: 'POST',
         body: JSON.stringify({ to_user_id: userId, message: text, ...(listingId ? { listing_id: listingId } : {}) }),
       });
-      setDraft('');
+      // Only clear what was sent; keep anything typed in the meantime.
+      setDraft((current) => (current.trim() === text ? '' : current));
       await load();
     } catch (e) {
       // Keep what they typed so nothing is lost.

@@ -66,6 +66,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pendingSave = useRef<string[] | null>(null);
   const saving = useRef<Promise<boolean> | null>(null);
   const pendingPush = useRef<Promise<unknown> | null>(null);
+  const unreadSeq = useRef(0);
 
   const setWishlist = useCallback((list: string[]) => {
     wishlistRef.current = list;
@@ -102,6 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const token = tokenRef.current;
     if (!token) return;
     const gen = generation.current;
+    const seq = ++unreadSeq.current; // only the newest refresh may set the badge
     const count = (path: string) =>
       api<{ unread_count?: number }>(path, token)
         .then((r) => Number(r.unread_count) || 0)
@@ -111,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       count('/api/trades/messages/unread'),
       count('/api/notifications/unread-count'),
     ]);
-    if (gen === generation.current) setUnread(counts.reduce((a, b) => a + b, 0));
+    if (gen === generation.current && seq === unreadSeq.current) setUnread(counts.reduce((a, b) => a + b, 0));
   }, []);
 
   const loadAccount = useCallback(
