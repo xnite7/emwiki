@@ -53,11 +53,11 @@ Scan the QR code with the Expo Go app (sign-in works, push does not).
 
 `emwiki.net/app-preview` is this app built for the browser, for looking at screens without installing anything. It uses your emwiki.net login if you are signed in on the site. Push notifications and the native sign-in don't run there.
 
-To rebuild it, temporarily add `"experiments": { "baseUrl": "/app-preview" }` under `expo` in `app.json`, then:
+To rebuild it:
 
 ```
 cd mobile
-npx expo export --platform web --output-dir ../app-preview
+node scripts/build-preview.mjs
 ```
 
-Remove the `experiments` line again and commit the `app-preview/` folder.
+Then commit the `app-preview/` folder.
