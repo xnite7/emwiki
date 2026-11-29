@@ -543,6 +543,14 @@ const Utils = {
      */
     getOptimizedImage(imageUrl, options = {}) {
         if (!imageUrl) return null;
+
+        // Item pictures served from this site (/imgs/items/): pick the small copy
+        // for grid-sized requests, the full one otherwise. No query params, so
+        // the browser caches each file once.
+        const local = /^((?:https?:\/\/[^/]+)?\/imgs\/items\/)([A-Za-z0-9-]+\.webp)$/.exec(imageUrl);
+        if (local) {
+            return options.width && options.width <= 220 ? `${local[1]}t/${local[2]}` : imageUrl;
+        }
         
         // If it's already a Cloudflare Images URL, add query params directly
         if (imageUrl.includes('imagedelivery.net')) {

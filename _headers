@@ -48,3 +48,7 @@ https://emwikirr.pages.dev/*
 
 /*.webp
   Cache-Control: public, max-age=2592000, immutable
+
+# Item pictures are named after their image id and never change in place.
+/imgs/items/*
+  Cache-Control: public, max-age=31536000, immutable

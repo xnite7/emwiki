@@ -61,6 +61,12 @@ export type Scammer = {
   robloxAlts: unknown[];
 };
 
+/** Small copy of an item picture for grids; other URLs come back unchanged. */
+export function thumbOf(url: string): string {
+  const m = /^(https?:\/\/[^/]+\/imgs\/items\/)([A-Za-z0-9-]+\.webp)$/.exec(url);
+  return m ? `${m[1]}t/${m[2]}` : url;
+}
+
 const ITEMS_KEY = 'items:v1';
 const ITEMS_MAX_AGE = 30 * 60 * 1000;
 

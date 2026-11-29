@@ -1,6 +1,7 @@
 // API endpoints for items
 import { getRequestUser, isAdmin } from '../_utils/users.js';
 import { uploadImageToCloudflareImages } from '../_utils/images.js';
+import { localItemImage, storedItemImage } from '../_utils/item-images.js';
 
 function unauthorized(corsHeaders) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
@@ -29,12 +30,13 @@ async function requireAdmin(request, env, corsHeaders) {
  * If image is already a Cloudflare Images URL, return as-is.
  * Otherwise, convert local paths to our image API endpoint which will redirect to Cloudflare Images.
  */
-function normalizeImageUrl(imgPath) {
+function normalizeImageUrl(imgPath, origin) {
     if (!imgPath) return null;
     
-    // If already a full URL (Cloudflare Images or other), return as-is
+    // Full URL: use this site's own copy of the picture when there is one
+    // (free static file) instead of Cloudflare Images (billed per delivery).
     if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
-        return imgPath;
+        return localItemImage(imgPath, origin);
     }
     
     // Convert Windows backslashes to forward slashes
@@ -90,19 +92,19 @@ export async function onRequest(context) {
 
             // GET /api/items/homepage - Get items for homepage (new, weekly, weeklystar, random)
             if (path === 'homepage') {
-                return await getHomepageItems(env, corsHeaders);
+                return await getHomepageItems(env, corsHeaders, url.origin);
             }
 
             // GET /api/items/random - Get a single random item
             if (path === 'random') {
-                return await getRandomItem(env, corsHeaders);
+                return await getRandomItem(env, corsHeaders, url.origin);
             }
 
             // GET /api/items/:category/:name - Get single item
             const pathMatch = path.match(/^([^/]+)\/(.+)$/);
             if (pathMatch) {
                 const [, category, name] = pathMatch;
-                return await getItem(category, decodeURIComponent(name), env, corsHeaders);
+                return await getItem(category, decodeURIComponent(name), env, corsHeaders, url.origin);
             }
 
             // GET /api/items - List items with pagination and filtering
@@ -181,7 +183,7 @@ async function getCategories(env, corsHeaders) {
 }
 
 // Get items for homepage (new, weekly, weeklystar items + random item + stats)
-async function getHomepageItems(env, corsHeaders) {
+async function getHomepageItems(env, corsHeaders, origin) {
     // Run queries in parallel for better performance
     const [featuredResults, statsResult, randomResult] = await Promise.all([
         // Get all featured items (new, weekly, or weeklystar)
@@ -218,7 +220,7 @@ async function getHomepageItems(env, corsHeaders) {
     // Transform items helper
     const transformItem = (item) => ({
         ...item,
-        img: normalizeImageUrl(item.img),
+        img: normalizeImageUrl(item.img, origin),
         tradable: item.tradable === 1,
         new: item.new === 1,
         weekly: item.weekly === 1,
@@ -256,7 +258,7 @@ async function getHomepageItems(env, corsHeaders) {
 }
 
 // Get a single random item
-async function getRandomItem(env, corsHeaders) {
+async function getRandomItem(env, corsHeaders, origin) {
     const item = await env.DBA.prepare(`
         SELECT id, name, category, img, svg, price, "from", price_code_rarity,
                tradable, "new", weekly, weeklystar, retired, premium, removed, unstable, demand,
@@ -275,7 +277,7 @@ async function getRandomItem(env, corsHeaders) {
 
     const result = {
         ...item,
-        img: normalizeImageUrl(item.img),
+        img: normalizeImageUrl(item.img, origin),
         tradable: item.tradable === 1,
         new: item.new === 1,
         weekly: item.weekly === 1,
@@ -299,6 +301,7 @@ async function getRandomItem(env, corsHeaders) {
 
 // Search items by name (optimized for autocomplete)
 async function searchItems(request, env, corsHeaders) {
+    const origin = new URL(request.url).origin;
     const url = new URL(request.url);
     const query = url.searchParams.get('q') || '';
     const category = url.searchParams.get('category') || '';
@@ -331,7 +334,7 @@ async function searchItems(request, env, corsHeaders) {
 
     const items = (results || []).map(item => ({
         ...item,
-        img: normalizeImageUrl(item.img), // Normalize image URL to use R2
+        img: normalizeImageUrl(item.img, origin), // Normalize image URL to use R2
         tradable: item.tradable === 1,
         new: item.new === 1,
         weekly: item.weekly === 1,
@@ -351,6 +354,7 @@ async function searchItems(request, env, corsHeaders) {
 
 // Batch fetch items by name (for wishlists, etc.)
 async function batchGetItems(request, env, corsHeaders) {
+    const origin = new URL(request.url).origin;
     let data;
     try {
         data = await request.json();
@@ -387,7 +391,7 @@ async function batchGetItems(request, env, corsHeaders) {
 
     const items = (results || []).map(item => ({
         ...item,
-        img: normalizeImageUrl(item.img),
+        img: normalizeImageUrl(item.img, origin),
         tradable: item.tradable === 1,
         new: item.new === 1,
         weekly: item.weekly === 1,
@@ -407,7 +411,7 @@ async function batchGetItems(request, env, corsHeaders) {
 }
 
 // Get single item by category and name
-async function getItem(category, name, env, corsHeaders) {
+async function getItem(category, name, env, corsHeaders, origin) {
     const item = await env.DBA.prepare(`
         SELECT id, name, category, img, svg, price, "from", price_code_rarity,
                tradable, "new", weekly, weeklystar, retired, premium, removed, typicalgroup, unstable,
@@ -425,7 +429,7 @@ async function getItem(category, name, env, corsHeaders) {
 
     const result = {
         ...item,
-        img: normalizeImageUrl(item.img), // Normalize image URL to use R2
+        img: normalizeImageUrl(item.img, origin), // Normalize image URL to use R2
         tradable: item.tradable === 1,
         new: item.new === 1,
         weekly: item.weekly === 1,
@@ -447,6 +451,9 @@ async function getItem(category, name, env, corsHeaders) {
 
 // List items with pagination and filtering
 async function listItems(request, env, corsHeaders) {
+    // ?raw_images=1 keeps the stored picture URLs (used by scripts/sync-item-images.mjs).
+    const reqUrl = new URL(request.url);
+    const origin = reqUrl.searchParams.get('raw_images') === '1' ? null : reqUrl.origin;
     const url = new URL(request.url);
     
     // Pagination
@@ -545,7 +552,7 @@ async function listItems(request, env, corsHeaders) {
 
     const items = (results || []).map(item => ({
         ...item,
-        img: normalizeImageUrl(item.img), // Normalize image URL to use R2
+        img: normalizeImageUrl(item.img, origin), // Normalize image URL to use R2
         tradable: item.tradable === 1,
         new: item.new === 1,
         weekly: item.weekly === 1,
@@ -852,7 +859,7 @@ async function createItem(request, env, corsHeaders) {
                 CASE WHEN ? > 0 THEN strftime('%s', 'now') ELSE NULL END,
                 strftime('%s', 'now'), strftime('%s', 'now'))
     `).bind(
-        name, category, img || null, svg || null, price || null, from || null,
+        name, category, storedItemImage(img, env) || null, svg || null, price || null, from || null,
         price_code_rarity || null,
         tradable !== false ? 1 : 0,
         newItem === true ? 1 : 0,
@@ -1046,7 +1053,7 @@ async function updateItem(id, request, env, corsHeaders) {
             updated_at = strftime('%s', 'now')
         WHERE id = ?
     `).bind(
-        name, category, img, svg, price, from, price_code_rarity,
+        name, category, storedItemImage(img, env), svg, price, from, price_code_rarity,
         tradable !== undefined ? (tradable ? 1 : 0) : null,
         newItem !== undefined ? (newItem ? 1 : 0) : null,
         weekly !== undefined ? (weekly ? 1 : 0) : null,

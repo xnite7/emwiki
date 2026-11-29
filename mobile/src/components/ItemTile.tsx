@@ -2,12 +2,12 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { SvgXml } from 'react-native-svg';
-import { Item, formatPrice } from '../api';
+import { Item, formatPrice , thumbOf } from '../api';
 import { categoryColor, colors } from '../theme';
 
 export function ItemArt({ item, size }: { item: Pick<Item, 'img' | 'svg' | 'name'>; size: number }) {
   if (item.img) {
-    return <Image source={{ uri: item.img }} style={{ width: size, height: size }} contentFit="contain" transition={120} />;
+    return <Image source={{ uri: size <= 110 ? thumbOf(item.img) : item.img }} style={{ width: size, height: size }} contentFit="contain" transition={120} />;
   }
   if (item.svg && item.svg.trim().startsWith('<svg')) {
     return <SvgXml xml={item.svg} width={size} height={size * 0.6} />;
