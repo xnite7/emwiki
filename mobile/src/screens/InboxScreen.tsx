@@ -205,7 +205,7 @@ export default function InboxScreen({ navigation, route }: NativeStackScreenProp
                   <Text style={[styles.status, pending && { color: colors.gold }]}>{o.status}</Text>
                 </View>
                 <Text style={styles.when} numberOfLines={1}>On “{o.listing_title}” · {timeAgo(o.created_at)}</Text>
-                <View style={{ marginTop: 4 }}><TradeThumbs items={o.offered_items ?? []} max={100} size={42} /></View>
+                <View style={{ marginTop: 4 }}><TradeThumbs items={o.offered_items ?? []} max={Infinity} size={42} /></View>
                 {o.message ? <Text style={styles.cardBody}>“{o.message}”</Text> : null}
                 {pending ? (
                   <View style={styles.actions}>
