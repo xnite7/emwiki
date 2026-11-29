@@ -3,9 +3,10 @@ import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, Styl
 import { Image } from 'expo-image';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Listing, formatPrice, loadListings, loadScammers, timeAgo } from '../api';
+import { Listing, loadListings, loadScammers, timeAgo } from '../api';
 import { useAuth } from '../auth';
-import { SITE, categoryColor, colors } from '../theme';
+import { TradeThumbs } from '../components/TradeThumbs';
+import { SITE, colors } from '../theme';
 import type { RootStackParams } from '../navigation';
 
 type Profile = {
@@ -104,17 +105,7 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
           ) : (
             listings.map((l) => (
               <Pressable key={l.id} onPress={() => navigation.navigate('Trade', { listing: l })} style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}>
-                <View style={styles.items}>
-                  {(l.offering_items ?? []).slice(0, 6).map((it, i) =>
-                    it.type === 'robux' ? (
-                      <View key={i} style={styles.robux}><Text style={styles.robuxText}>R$ {formatPrice(it.amount ?? it.robux_amount ?? 0)}</Text></View>
-                    ) : (
-                      <View key={i} style={[styles.thumb, { backgroundColor: categoryColor[it.category ?? ''] ?? colors.cardHi }]}>
-                        {it.item_image ? <Image source={{ uri: it.item_image }} style={{ width: 30, height: 30 }} contentFit="contain" /> : null}
-                      </View>
-                    ),
-                  )}
-                </View>
+                <TradeThumbs items={l.offering_items} max={6} size={40} />
                 <Text style={styles.muted}>Posted {timeAgo(l.created_at)}</Text>
               </Pressable>
             ))
@@ -175,10 +166,6 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.border, padding: 12, gap: 8 },
   cardTitle: { color: colors.gold, fontSize: 14, fontWeight: '700' },
   body: { color: colors.text2, fontSize: 14, lineHeight: 20 },
-  items: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  thumb: { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  robux: { height: 40, borderRadius: 10, paddingHorizontal: 10, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardHi },
-  robuxText: { color: colors.text, fontSize: 14, fontWeight: '800' },
   btn: { height: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
   btnPrimary: { backgroundColor: colors.accent, borderColor: colors.accent },
   btnText: { color: colors.text, fontSize: 16, fontWeight: '700' },

@@ -156,7 +156,7 @@ function Side({ label, items, tint }: { label: string; items: TradeItem[]; tint:
           ) : (
             <View key={i} style={styles.line}>
               <View style={[styles.lineArt, { backgroundColor: categoryColor[it.category ?? ''] ?? colors.cardHi }]}>
-                {it.item_image ? <Image source={{ uri: it.item_image }} style={{ width: 30, height: 30 }} contentFit="contain" /> : null}
+                {it.item_image ? <Image source={{ uri: it.item_image }} style={{ width: 30, height: 30 }} contentFit="contain" /> : <Text style={styles.rs}>{it.category === 'titles' ? 'Aa' : '?'}</Text>}
               </View>
               <Text style={styles.lineName} numberOfLines={1}>{it.item_name ?? 'Item'}</Text>
             </View>

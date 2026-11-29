@@ -5,10 +5,11 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParams } from '../navigation';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Listing, TradeItem, formatPrice, loadListings, timeAgo } from '../api';
+import { Listing, TradeItem, loadListings, timeAgo } from '../api';
 import { useAuth } from '../auth';
+import { TradeThumbs } from '../components/TradeThumbs';
 import { signals } from '../events';
-import { categoryColor, colors } from '../theme';
+import { colors } from '../theme';
 
 const PAGE = 20;
 
@@ -153,37 +154,10 @@ function TradeCard({ listing }: { listing: Listing }) {
 }
 
 function Side({ label, items, tint }: { label: string; items: TradeItem[]; tint: string }) {
-  const shown = (items ?? []).slice(0, 7);
-  const extra = (items?.length ?? 0) - shown.length;
   return (
     <View style={{ gap: 6 }}>
       <Text style={[styles.side, { color: tint }]}>{label}</Text>
-      {shown.length === 0 ? (
-        <Text style={styles.open}>Open to offers</Text>
-      ) : (
-        <View style={styles.items}>
-          {shown.map((it, i) =>
-            it.type === 'robux' ? (
-              <View key={i} style={styles.robux}>
-                <Text style={styles.robuxText}>R$ {formatPrice(it.amount ?? it.robux_amount ?? 0)}</Text>
-              </View>
-            ) : (
-              <View key={i} style={[styles.thumb, { backgroundColor: categoryColor[it.category ?? ''] ?? colors.cardHi }]}>
-                {it.item_image ? (
-                  <Image source={{ uri: it.item_image }} style={{ width: 34, height: 34 }} contentFit="contain" />
-                ) : (
-                  <Text style={styles.thumbText} numberOfLines={2}>{it.item_name}</Text>
-                )}
-              </View>
-            ),
-          )}
-          {extra > 0 ? (
-            <View style={[styles.thumb, { backgroundColor: colors.cardHi }]}>
-              <Text style={styles.more}>+{extra}</Text>
-            </View>
-          ) : null}
-        </View>
-      )}
+      {(items ?? []).length === 0 ? <Text style={styles.open}>Open to offers</Text> : <TradeThumbs items={items} max={7} />}
     </View>
   );
 }
@@ -207,12 +181,6 @@ const styles = StyleSheet.create({
   user: { color: colors.text, fontSize: 16, fontWeight: '700' },
   when: { color: colors.text3, fontSize: 12 },
   side: { fontSize: 12, fontWeight: '700' },
-  items: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  thumb: { width: 44, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  thumbText: { color: '#fff', fontSize: 9, fontWeight: '700', textAlign: 'center', padding: 2 },
-  more: { color: colors.text2, fontSize: 12, fontWeight: '700' },
-  robux: { height: 44, borderRadius: 10, paddingHorizontal: 12, justifyContent: 'center', borderWidth: 1, borderColor: colors.border, backgroundColor: colors.cardHi },
-  robuxText: { color: colors.text, fontSize: 14, fontWeight: '800' },
   open: { color: colors.text2, fontSize: 14, fontStyle: 'italic' },
   desc: { color: colors.text2, fontSize: 14, lineHeight: 20 },
 });
