@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useFocusEffect } from '@react-navigation/native';
@@ -24,33 +24,43 @@ export default function ProfileScreen({ route, navigation }: NativeStackScreenPr
   const [flagged, setFlagged] = useState<boolean | null>(null);
   const [checkFailed, setCheckFailed] = useState(false);
   const [listingsFailed, setListingsFailed] = useState(false);
+  const seq = useRef(0); // only the newest load may update the screen
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const isMe = user?.userId === String(userId);
 
   const load = useCallback(async () => {
+    const run = ++seq.current;
     try {
       const res = await fetch(`${SITE}/api/profile/${encodeURIComponent(userId)}`, { headers: { Accept: 'application/json' } });
       if (!res.ok) throw new Error(String(res.status));
-      setProfile((await res.json()) as Profile);
+      const data = (await res.json()) as Profile;
+      if (run !== seq.current) return;
+      setProfile(data);
       setError(null);
     } catch {
-      setError("Couldn't load this profile. Pull down to try again.");
+      if (run === seq.current) setError("Couldn't load this profile. Pull down to try again.");
     }
     // Extras load on their own; a failure is shown as "couldn't check", never as "none".
     loadListings(0, 10, String(userId))
       .then((list) => {
+        if (run !== seq.current) return;
         setListings(list);
         setListingsFailed(false);
       })
-      .catch(() => setListingsFailed(true));
+      .catch(() => {
+        if (run === seq.current) setListingsFailed(true);
+      });
     loadScammers()
       .then((list) => {
+        if (run !== seq.current) return;
         setFlagged(list.some((s) => String(s.user_id) === String(userId)));
         setCheckFailed(false);
       })
-      .catch(() => setCheckFailed(true));
+      .catch(() => {
+        if (run === seq.current) setCheckFailed(true);
+      });
   }, [userId]);
 
   // Reload whenever the screen comes back into view (e.g. after closing a trade).
