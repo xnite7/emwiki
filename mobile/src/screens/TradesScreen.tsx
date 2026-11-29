@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import type { RootStackParams } from '../navigation';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Listing, TradeItem, formatPrice, loadListings, timeAgo } from '../api';
-import { SITE, categoryColor, colors } from '../theme';
+import { categoryColor, colors } from '../theme';
 
 const PAGE = 20;
 
@@ -79,12 +82,13 @@ export default function TradesScreen() {
 
 function TradeCard({ listing }: { listing: Listing }) {
   const user = listing.user ?? {};
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParams>>();
   return (
     <Pressable
       style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
-      onPress={() => Linking.openURL(`${SITE}/trading?trade=${listing.id}`)}
-      accessibilityRole="link"
-      accessibilityLabel={`Trade by ${user.username ?? 'a trader'}. Opens on emwiki.net`}
+      onPress={() => navigation.navigate('Trade', { listing })}
+      accessibilityRole="button"
+      accessibilityLabel={`Trade by ${user.username ?? 'a trader'}`}
     >
       <View style={styles.who}>
         {user.avatar_url ? <Image source={{ uri: user.avatar_url }} style={styles.avatar} /> : <View style={styles.avatar} />}
