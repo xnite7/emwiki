@@ -16,7 +16,7 @@ React Native (Expo) app for iPhone and Android. Reads the same API as emwiki.net
 
 ## Not built yet
 
-- Editing or closing your own listing inside the app (opens the website)
+- Editing your own listing inside the app (closing works; editing opens the website)
 - Store listing text and screenshots
 
 ## Put it on your iPhone (one time, on any computer with Node.js)
