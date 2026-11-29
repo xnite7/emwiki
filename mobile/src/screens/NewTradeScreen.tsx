@@ -1,40 +1,73 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { loadItems } from '../api';
 import { useAuth } from '../auth';
-import { ItemPicker, Picked, emptyPick, pickCount, toTradeItems } from '../components/ItemPicker';
+import { ItemPicker, Picked, emptyPick, fromTradeItems, pickCount, toTradeItems, tradeTitle } from '../components/ItemPicker';
 import { signals } from '../events';
 import { colors } from '../theme';
 import type { RootStackParams } from '../navigation';
 
-export default function NewTradeScreen({ navigation }: NativeStackScreenProps<RootStackParams, 'NewTrade'>) {
+export default function NewTradeScreen({ navigation, route }: NativeStackScreenProps<RootStackParams, 'NewTrade'>) {
   const { request } = useAuth();
+  const editing = route.params?.listing;
   const [offering, setOffering] = useState<Picked>(emptyPick);
   const [seeking, setSeeking] = useState<Picked>(emptyPick);
-  const [description, setDescription] = useState('');
+  const [description, setDescription] = useState(editing?.description ?? '');
+  // Editing: wait for the catalog so the saved items can be shown before anything is saved over them.
+  const [ready, setReady] = useState(!editing);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [missing, setMissing] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canPost = pickCount(offering) > 0 && !busy;
+  useEffect(() => {
+    if (!editing) return;
+    let live = true;
+    loadItems()
+      .then((r) => {
+        if (!live) return;
+        const off = fromTradeItems(editing.offering_items, r.items);
+        const seek = fromTradeItems(editing.seeking_items, r.items);
+        const saved = [...(editing.offering_items ?? []), ...(editing.seeking_items ?? [])].filter((i) => i.type !== 'robux').length;
+        setMissing(Math.max(0, saved - off.items.length - seek.items.length));
+        setOffering(off);
+        setSeeking(seek);
+        setReady(true);
+      })
+      .catch(() => live && setLoadFailed(true));
+    return () => {
+      live = false;
+    };
+  }, [editing]);
+
+  const canPost = ready && pickCount(offering) > 0 && !busy;
 
   const post = async () => {
     if (!canPost) return;
     setBusy(true);
     setError(null);
     try {
+      const offering_items = toTradeItems(offering);
+      const seeking_items = toTradeItems(seeking);
+      if (editing) {
+        await request(`/api/trades/listings/${editing.id}`, {
+          method: 'PUT',
+          body: JSON.stringify({ offering_items, seeking_items, description: description.trim(), title: tradeTitle(offering_items, seeking_items) }),
+        });
+        signals.tradePosted = true;
+        navigation.popToTop(); // the open trade page would show the old version
+        return;
+      }
       await request('/api/trades/listings', {
         method: 'POST',
-        body: JSON.stringify({
-          offering_items: toTradeItems(offering),
-          seeking_items: toTradeItems(seeking),
-          description: description.trim() || undefined,
-        }),
+        body: JSON.stringify({ offering_items, seeking_items, description: description.trim() || undefined }),
       });
       signals.tradePosted = true;
       navigation.goBack();
     } catch (e) {
       // Everything stays filled in so they can retry.
-      setError((e as Error).message || "Couldn't post the trade. Try again.");
+      setError((e as Error).message || (editing ? "Couldn't save the trade. Try again." : "Couldn't post the trade. Try again."));
     } finally {
       setBusy(false);
     }
@@ -64,11 +97,14 @@ export default function NewTradeScreen({ navigation }: NativeStackScreenProps<Ro
             maxLength={500}
           />
         </View>
+        {loadFailed ? <Text style={styles.error}>Couldn't load the item list, so this trade can't be edited right now. Go back and try again.</Text> : null}
+        {missing > 0 ? <Text style={styles.error}>{missing} item{missing > 1 ? 's' : ''} from this trade couldn't be found in the item list and will be dropped if you save.</Text> : null}
+        {editing && !ready && !loadFailed ? <Text style={styles.hint}>Loading your trade…</Text> : null}
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Pressable onPress={post} disabled={!canPost} accessibilityRole="button" style={({ pressed }) => [styles.btn, (pressed || !canPost) && { opacity: 0.55 }]}>
-          <Text style={styles.btnText}>{busy ? 'Posting…' : 'Post trade'}</Text>
+          <Text style={styles.btnText}>{editing ? (busy ? 'Saving…' : 'Save changes') : busy ? 'Posting…' : 'Post trade'}</Text>
         </Pressable>
-        {pickCount(offering) === 0 ? <Text style={styles.hint}>Add at least one item or some Robux to offer.</Text> : null}
+        {ready && pickCount(offering) === 0 ? <Text style={styles.hint}>Add at least one item or some Robux to offer.</Text> : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );

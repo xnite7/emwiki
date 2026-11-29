@@ -24,7 +24,7 @@ export type RootStackParams = {
   Tabs: undefined;
   Item: { item: Item };
   Trade: { listing: Listing };
-  NewTrade: undefined;
+  NewTrade: { listing?: Listing } | undefined;
   Inbox: { tab?: 'Notifications' | 'Offers' | 'Messages' } | undefined;
   Chat: { userId: string; username: string; listingId?: number };
   Profile: { userId: string; username: string };
@@ -88,7 +88,7 @@ export default function Navigation() {
         <Stack.Screen name="Tabs" component={TabsScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Item" component={ItemScreen} options={({ route }) => ({ title: route.params.item.name, headerBackTitle: 'Back' })} />
         <Stack.Screen name="Trade" component={TradeScreen} options={{ title: 'Trade', headerBackTitle: 'Trades' }} />
-        <Stack.Screen name="NewTrade" component={NewTradeScreen} options={{ title: 'New trade', headerBackTitle: 'Trades' }} />
+        <Stack.Screen name="NewTrade" component={NewTradeScreen} options={({ route }) => ({ title: route.params?.listing ? 'Edit trade' : 'New trade', headerBackTitle: 'Back' })} />
         <Stack.Screen name="Inbox" component={InboxScreen} options={{ title: 'Inbox', headerBackTitle: 'Back' }} />
         <Stack.Screen name="Chat" component={ChatScreen} options={({ route }) => ({ title: route.params.username, headerBackTitle: 'Inbox' })} />
         <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile', headerBackTitle: 'Back' }} />

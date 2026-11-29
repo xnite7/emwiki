@@ -9,14 +9,15 @@ React Native (Expo) app for iPhone and Android. Reads the same API as emwiki.net
 - Trades: live listings, your own listings, post a new trade, trade page, make an offer (items + Robux + message), message the trader
 - Wishlist: the same list as the website, synced both ways
 - Sign in with Roblox
-- Player profiles (stats, active trades, reviews, scammer warning)
+- Player profiles (stats, active trades, reviews, scammer warning) and leaving a review
+- Editing your own trade
 - Inbox: notifications, offers (accept / decline / cancel) and messages
 - Push notifications for trade offers, messages, reviews and forum replies
 - Scammers: searchable list
 
 ## Not built yet
 
-- Editing your own listing inside the app (closing works; editing opens the website)
+- Editing a trade that has items from other games (opens the website)
 - Store listing text and screenshots
 
 ## Put it on your iPhone (one time, on any computer with Node.js)

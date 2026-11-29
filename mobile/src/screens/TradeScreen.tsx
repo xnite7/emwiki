@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, StyleSh
 import { Image } from 'expo-image';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { TradeItem, formatPrice, timeAgo } from '../api';
-import { ItemPicker, Picked, emptyPick, pickCount, toTradeItems } from '../components/ItemPicker';
+import { ItemPicker, Picked, canEditInApp, emptyPick, pickCount, toTradeItems } from '../components/ItemPicker';
 import { useAuth } from '../auth';
 import { confirm } from '../confirm';
 import { signals } from '../events';
@@ -121,6 +121,15 @@ export default function TradeScreen({ route, navigation }: NativeStackScreenProp
               <>
                 <Text style={styles.desc}>This is your listing. Offers on it show up under Inbox → Offers.</Text>
                 <Btn label="See offers" primary onPress={() => navigation.navigate('Inbox', { tab: 'Offers' })} />
+                <Btn
+                  label="Edit trade"
+                  disabled={busy}
+                  onPress={() =>
+                    canEditInApp(listing.offering_items) && canEditInApp(listing.seeking_items)
+                      ? navigation.navigate('NewTrade', { listing })
+                      : Linking.openURL(`${SITE}/trading?trade=${listing.id}`) // has items from other games: edit on the site
+                  }
+                />
                 <Btn label={busy ? 'Closing…' : 'Close this trade'} disabled={busy} onPress={close} />
               </>
             ) : (
