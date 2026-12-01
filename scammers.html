@@ -34,6 +34,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="stylesheet" href="./css/style.css?v=2.9.5">
     <script type="text/javascript" src="./js/sparkles.js"></script>
+    <script src="./js/main/masonry.pkgd.min.js"></script>
 </head>
 
 <style>
@@ -131,8 +132,15 @@
         /* The whole scammer list is rendered in one pass (no pagination), so
            off-screen blocks skip style/layout/paint. `auto` remembers each block's
            real height once measured, keeping the scrollbar stable. */
-        content-visibility: auto;
-        contain-intrinsic-size: auto 168px;
+    }
+
+    /* Phones only: on desktop Masonry measures every card's real height to
+       stack them, and a skipped card would report its placeholder size. */
+    @media (max-width: 767.98px) {
+        .scammer-block {
+            content-visibility: auto;
+            contain-intrinsic-size: auto 168px;
+        }
     }
 
 
@@ -316,20 +324,35 @@
         position: relative;
     }
 
-    /* Even columns of equal-width cards instead of loose, uneven ones. */
+    /* Desktop: cards stack the way trade cards do — Masonry packs fixed-width
+       cards into columns with no gaps under short ones (see layoutCards in
+       js/pages/scammers.js). Phones get a plain single column below. */
     #scammers-container {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        justify-items: stretch;
-        align-items: start;
-        gap: 16px;
+        display: block;
+        margin: 0 auto;
     }
 
-    #scammers-container .scammer-block {
-        width: auto;
+    #scammers-container .scammer-block,
+    #scammers-container .scammer-skeleton {
+        width: 300px;
         max-width: none;
-        margin: 0;
+        margin: 0 0 14px;
         box-sizing: border-box;
+    }
+
+    /* Long names wrap inside the fixed-width card instead of spilling out. */
+    #scammers-container .scammer-info h2 {
+        text-wrap-mode: wrap;
+        overflow-wrap: anywhere;
+    }
+
+    #scammers-container .scammer-block.is-hidden {
+        display: none;
+    }
+
+    #scammers-container .scammer-skeleton {
+        display: inline-block;
+        margin-right: 10px;
     }
 
     /* Long usernames wrap inside the card instead of being cut off. */
@@ -343,19 +366,12 @@
     .thread-evidence-btn {
         margin-top: 10px;
         font-variant: all-petite-caps;
+        font-size: 19px;
         corner-shape: notch;
         display: flex;
         align-items: center;
-        gap: 6px;
         width: 100%;
         justify-content: center;
-}
-
-    
-
-    .thread-evidence-btn svg {
-        width: 16px;
-        height: 16px;
     }
 
     /* Thread Evidence Modal */
@@ -644,9 +660,18 @@
 
         #scammers-container {
             zoom: 0.87;
+            display: grid;
             grid-template-columns: 1fr;
             justify-items: stretch;
             gap: 12px;
+            width: auto !important;
+            height: auto !important;
+        }
+
+        #scammers-container .scammer-block,
+        #scammers-container .scammer-skeleton {
+            width: auto;
+            margin: 0;
         }
 
         #scammerdiscordpill {
@@ -699,7 +724,7 @@
             <p class="hero-subtitle">Stay safe—check reported Epic Minigames scammers before trading</p>
 
             <div class="search-container">
-                <input id="search-bar" type="text" placeholder="Search scammers..." oninput="filterItems()">
+                <input id="search-bar" type="text" placeholder="Search scammers...">
                 <button class="search-btn">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <circle cx="11" cy="11" r="8"></circle>
@@ -746,4 +771,4 @@
 
 
 <script type="module" src="./js/core/bridge.js"></script>
-<script type="module" src="/js/pages/scammers.js"></script>
+<script type="module" src="/js/pages/scammers.js?v=2"></script>

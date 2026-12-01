@@ -138,9 +138,11 @@
             const details = item.querySelector('.scammer-info')?.textContent.toLowerCase() || "";
             const isMatch = name.includes(searchValue) || details.includes(searchValue);
 
-            item.style.display = isMatch ? 'block' : 'none';
+            item.classList.toggle('is-hidden', !isMatch);
             if (isMatch) visibleCount++;
         });
+
+        layoutCards();
 
         // Update count if search is active
         if (searchValue && $('#scammer-count')) {
@@ -149,6 +151,27 @@
         } else if ($('#scammer-count')) {
             updateScammerCount(items.length);
         }
+    }
+
+    // Stack the cards like the trade cards: Masonry on desktop, plain column on
+    // phones. Hidden (filtered-out) cards are left out of the layout.
+    let cardLayout = null;
+    function layoutCards() {
+        cardLayout?.destroy();
+        cardLayout = null;
+
+        const container = $('#scammers-container');
+        if (!container || typeof Masonry === 'undefined') return;
+        if (window.matchMedia('(max-width: 767.98px)').matches) return;
+        if (!container.querySelector('.scammer-block:not(.is-hidden)')) return;
+
+        cardLayout = new Masonry(container, {
+            columnWidth: 300,
+            itemSelector: '.scammer-block:not(.is-hidden)',
+            gutter: 14,
+            fitWidth: true,
+            transitionDuration: 0
+        });
     }
 
     // Update scammer count display
@@ -195,18 +218,10 @@
             ? '<span class="scammer-warning">⚠️ High Risk</span>'
             : "";
 
-        // Thread evidence button
+        // Thread evidence button. No inline onclick: this file is a module, so
+        // its functions are not globals — the click is handled by delegation.
         const threadButton = hasThreadEvidence && user_id
-            ? `<button class="thread-evidence-btn" onclick="viewThreadEvidence('${user_id}', '${robloxUser}')" title="View investigation evidence">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                  <polyline points="14 2 14 8 20 8"></polyline>
-                  <line x1="16" y1="13" x2="8" y2="13"></line>
-                  <line x1="16" y1="17" x2="8" y2="17"></line>
-                  <polyline points="10 9 9 9 8 9"></polyline>
-                </svg>
-                Evidence
-              </button>`
+            ? `<button class="thread-evidence-btn" type="button" data-evidence-user="${escapeHtml(String(user_id))}" data-evidence-name="${escapeHtml(String(robloxUser ?? robloxDisplay))}" title="View investigation evidence">Evidence</button>`
             : "";
 
         block.innerHTML = `
@@ -300,7 +315,8 @@
                     createScammerBlock(scammer, container);
                 });
 
-                console.log(`✅ Loaded ${data.scammers.length} scammers`);
+                layoutCards();
+                document.fonts?.ready.then(layoutCards);
             } else {
                 throw new Error("Invalid data format");
             }
@@ -339,6 +355,22 @@
     document.addEventListener("DOMContentLoaded", () => {
         initPage();
         loadScammers();
+
+        // Evidence buttons and the modal's close button (rendered as HTML strings).
+        document.addEventListener('click', (e) => {
+            const btn = e.target.closest('.thread-evidence-btn');
+            if (btn) {
+                viewThreadEvidence(btn.dataset.evidenceUser, btn.dataset.evidenceName);
+                return;
+            }
+            if (e.target.closest('#thread-evidence-modal .close-btn')) closeThreadModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeThreadModal();
+        });
+
+        // Crossing the phone/desktop width switches between column and Masonry.
+        window.matchMedia('(max-width: 767.98px)').addEventListener('change', layoutCards);
 
         // Add debounced search
         const searchBar = $('#search-bar');
@@ -409,10 +441,10 @@
         let html = `
             <div class="thread-header">
                 <h2>⁕⁖ Evidence of Scamming</h2>
-                <button class="close-btn" onclick="closeThreadModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+                <button class="close-btn" type="button" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
             </div>
             <div class="thread-info">
-                <p><strong>Evidence Against:</strong> <a href="/scammers?userId=${userId}" target="_blank">${robloxUser}</a></p>
+                <p><strong>Evidence Against:</strong> <a href="https://www.roblox.com/users/${encodeURIComponent(userId)}/profile" target="_blank" rel="noopener noreferrer">${escapeHtml(robloxUser)}</a></p>
                 <p><strong>Messages:</strong> ${messages.length}</p>
             </div>
             <div class="thread-messages">
