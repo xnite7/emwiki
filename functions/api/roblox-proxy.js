@@ -1,3 +1,4 @@
+import { avatar2d, readAvatar3d } from './_utils/avatar3d.js';
 /**
  * ============================================================================
  * ROBLOX PROXY API - Main API endpoint for Roblox/Discord data
@@ -1172,33 +1173,39 @@ export async function onRequestGet(context) {
 
   // Handle 3D avatar mode
   if (mode === "avatar-3d" && userId) {
+    const json = (body, status = 200) => new Response(JSON.stringify(body), {
+      status,
+      headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
+    });
     try {
-      // Fetch 3D avatar data
-      const avatar3dResponse = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-3d?userId=${userId}`);
-      const avatar3dData = await avatar3dResponse.json();
-
-      if (avatar3dData.state !== 'Completed' || !avatar3dData.imageUrl) {
-        return new Response(JSON.stringify({
-          error: 'Avatar not ready',
-          state: avatar3dData.state
-        }), {
-          status: 404,
-          headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
-        });
+      // ?flat=1: the page already tried the 3D model and couldn't load it.
+      if (url.searchParams.get("flat") === "1") {
+        return json({ error: 'Avatar not ready', image: await avatar2d(userId) }, 404);
       }
 
-      // Fetch the metadata
-      const metadataResponse = await fetch(avatar3dData.imageUrl);
-      const metadata = await metadataResponse.json();
+      // 1. A model saved when this player last signed in (see _utils/avatar3d.js).
+      const cached = await readAvatar3d(env, userId);
+      if (cached) return json(cached);
 
-      return new Response(JSON.stringify(metadata), {
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
-      });
+      // 2. Roblox directly. This needs a signed-in request these days, so it
+      //    normally fails; kept in case that changes back.
+      let state;
+      try {
+        const avatar3dResponse = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-3d?userId=${encodeURIComponent(userId)}`);
+        const avatar3dData = await avatar3dResponse.json();
+        state = avatar3dData.state;
+        if (avatar3dData.state === 'Completed' && avatar3dData.imageUrl) {
+          const metadataResponse = await fetch(avatar3dData.imageUrl);
+          if (metadataResponse.ok) return json(await metadataResponse.json());
+        }
+      } catch (err) {
+        console.error('avatar-3d lookup failed:', err);
+      }
+
+      // 3. No 3D model: hand back the flat avatar picture so the page can show that.
+      return json({ error: 'Avatar not ready', state, image: await avatar2d(userId) }, 404);
     } catch (err) {
-      return new Response(JSON.stringify({ error: err.message }), {
-        status: 500,
-        headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" }
-      });
+      return json({ error: err.message }, 500);
     }
   }
 

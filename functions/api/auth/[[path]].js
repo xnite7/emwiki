@@ -1,4 +1,5 @@
 import { checkRateLimit } from '../_utils/rateLimit.js';
+import { cacheAvatar3d } from '../_utils/avatar3d.js';
 
 // Preference keys the client may not write through the generic save endpoints.
 const RESERVED_PREFERENCE_KEYS = new Set(['wishlist_card']);
@@ -1119,6 +1120,11 @@ async function handleOAuthCallback(request, env) {
         const username = userInfo.preferred_username;
         const displayName = userInfo.nickname || username;
         const avatarUrl = userInfo.picture || null;
+
+        // Roblox only gives out 3D avatars to signed-in requests now. This is the
+        // one moment we hold the player's token, so save their model for the
+        // welcome animation and their profile. Best effort: never blocks login.
+        await cacheAvatar3d(env, userId, accessToken);
 
         // Create or update user in database
         const now = Date.now();
