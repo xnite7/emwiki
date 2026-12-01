@@ -1596,6 +1596,23 @@
 }
 
 
+/* Flat avatar picture shown when Roblox has no 3D model to give us. */
+.avatar-2d-fallback {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    animation: avatarFallbackIn .35s ease-out both;
+}
+
+@keyframes avatarFallbackIn {
+    from { opacity: 0; transform: scale(.92); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar-2d-fallback { animation: none; }
+}
+
 #player-model-container canvas {
     background: transparent;
     scale: 0;

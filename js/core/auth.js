@@ -651,6 +651,7 @@ class Auth extends EventTarget {
     // loop, stop observing it, drop the WebGL context and remove the canvas) so
     // the same container can be re-rendered without leaking a context.
     _disposeContainerModel(container) {
+        container?.querySelector(':scope > .avatar-2d-fallback')?.remove();
         const model = container && container._model3D;
         if (!model) return;
         if (model.animationId) cancelAnimationFrame(model.animationId);
@@ -661,6 +662,27 @@ class Auth extends EventTarget {
         }
         container._model3D = null;
         if (this._model3D === model) this._model3D = null;
+    }
+
+    // Roblox no longer hands out 3D avatars to requests that aren't signed in to
+    // Roblox, so the 3D model is often unavailable. Show the flat avatar picture
+    // instead of leaving the spinner up forever.
+    _show2DAvatar(container, imageUrl) {
+        container._model3DLoading = false;
+        container.style.display = '';
+        if (!imageUrl) {
+            container.className = ''; // nothing to show: just stop the spinner
+            return;
+        }
+        container.querySelector(':scope > .avatar-2d-fallback')?.remove();
+        const img = document.createElement('img');
+        img.className = 'avatar-2d-fallback';
+        img.alt = 'Roblox avatar';
+        img.decoding = 'async';
+        img.onerror = () => { img.remove(); container.className = ''; };
+        img.src = imageUrl;
+        container.appendChild(img);
+        container.className = 'active';
     }
 
     // Render a spinning 3D Roblox avatar for `userId` into `container`.
@@ -682,23 +704,41 @@ class Auth extends EventTarget {
         container.className = 'loadin';
 
         // Wait for Three.js to load
-        await _sharedScriptsReady;
-        if (typeof THREE === 'undefined') {
-            console.error('Three.js failed to load');
-            container.style.display = '';
-            container._model3DLoading = false;
-            return;
-        }
+        try { await _sharedScriptsReady; } catch (e) { /* handled below: THREE will be missing */ }
+        // The flat picture to fall back to, filled in from the API's answer.
+        let fallbackImage = null;
+        let askedForFlat = false; // the API has already been asked for the flat picture
+        const fallback = async (reason) => {
+            if (reason) console.warn('3D avatar unavailable, showing the 2D avatar:', reason);
+            if (!fallbackImage && !askedForFlat) {
+                askedForFlat = true;
+                // The model was offered but wouldn't load: ask for the flat picture.
+                try {
+                    const res = await fetch(`/api/roblox-proxy?mode=avatar-3d&flat=1&userId=${userId}`);
+                    fallbackImage = (await res.json().catch(() => ({}))).image || null;
+                } catch (e) { /* no picture either: the spinner just stops */ }
+            }
+            this._show2DAvatar(container, fallbackImage);
+        };
 
         try {
             const response = await fetch(`/api/roblox-proxy?mode=avatar-3d&userId=${userId}`);
             if (!response.ok) {
-                console.error('Failed to load 3D model:', response.status);
-                container.style.display = '';
-                container._model3DLoading = false;
+                const body = await response.json().catch(() => ({}));
+                fallbackImage = body.image || null;
+                askedForFlat = true; // this answer already carries the picture, or says there is none
+                fallback(`status ${response.status}`);
+                return;
+            }
+            if (typeof THREE === 'undefined') {
+                fallback('Three.js failed to load');
                 return;
             }
             const metadata = await response.json();
+            if (!metadata || !metadata.obj || !metadata.mtl) {
+                fallback('incomplete model data');
+                return;
+            }
             const { obj: objUrl, mtl: mtlUrl, camera: cameraData, aabb } = metadata;
 
             // Setup scene
@@ -840,13 +880,19 @@ class Auth extends EventTarget {
                     container.className = 'active';
                     container.style.display = '';
                     container._model3DLoading = false;
+                }, undefined, () => {
+                    try { renderer.dispose(); } catch (e) { /* ignore */ }
+                    renderer.domElement.remove();
+                    fallback('model file failed to load');
                 });
+            }, undefined, () => {
+                try { renderer.dispose(); } catch (e) { /* ignore */ }
+                renderer.domElement.remove();
+                fallback('material file failed to load');
             });
         } catch (error) {
             console.error('Error rendering 3D model:', error);
-            container.className = 'active';
-            container.style.display = '';
-            container._model3DLoading = false;
+            fallback('render error');
         }
     }
 
