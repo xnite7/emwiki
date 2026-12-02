@@ -92,7 +92,16 @@ if (typeof document !== 'undefined') {
             // (createItemElement pushed one entry per card, repeats included.)
             this.modal.maxDisplayed = Infinity;
             this.modal.displayed = [...new Set(nights.flatMap((n) => n.items))];
+
             await this.modal.handleURLParams();
+
+            // A ?item= link can open the window before the list above exists;
+            // point it at that prize's place in the list so Prev/Next work.
+            const open = this.modal.currentItem;
+            if (open) {
+                this.modal.currentIndex = this.modal.displayed.findIndex((i) => i.name === open.name);
+                this.modal.updateNavButtons();
+            }
         }
 
         render(nights, summary, list) {
