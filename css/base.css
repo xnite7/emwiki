@@ -66,27 +66,10 @@ a, [role="button"], label {
     font-variant-numeric: tabular-nums;
 }
 
-/* ── Cross-document page transitions (progressive enhancement) ──
-   Chrome/Edge/Safari 18.2+; Firefox simply navigates instantly. */
-@view-transition {
-    navigation: auto;
-}
-
-::view-transition-old(root) {
-    animation: vt-fade-out var(--dur-2) var(--ease-out-quart) both;
-}
-
-::view-transition-new(root) {
-    animation: vt-fade-in var(--dur-2) var(--ease-out-quart) both;
-}
-
-@keyframes vt-fade-out {
-    to { opacity: 0; transform: translateY(-4px); }
-}
-
-@keyframes vt-fade-in {
-    from { opacity: 0; transform: translateY(4px); }
-}
+/* Cross-document page transitions (@view-transition) were removed: the
+   browser snapshots the whole old page on every link click, and on these
+   long, image-heavy pages that was crashing the tab in Chrome/Edge
+   (STATUS_BREAKPOINT). Pages now swap instantly. */
 
 /* ── Touch feel: mobile gets active-state feedback instead of hover ── */
 @media (hover: none) {
@@ -108,10 +91,6 @@ a, [role="button"], label {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
-    }
-
-    @view-transition {
-        navigation: none;
     }
 }
 
