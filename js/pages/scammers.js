@@ -23,83 +23,6 @@
                 main.style.scale = '1';
             }
         }
-
-        loadTheme() {
-            const theme = localStorage.getItem('theme') || 'dark';
-            if (theme === 'light') {
-                document.body.classList.add('light-theme');
-            }
-
-            // Theme toggle
-            const themeToggle = document.querySelector('.theme-toggle');
-            if (themeToggle) {
-                themeToggle.addEventListener('click', this.toggleTheme.bind(this));
-            }
-
-            this.updateSeasonalTheme();
-        }
-
-        toggleTheme() {
-            document.body.classList.toggle('light-theme');
-            const isLight = document.body.classList.contains('light-theme');
-            localStorage.setItem('theme', isLight ? 'light' : 'dark');
-        }
-
-        updateSeasonalTheme() {
-            // Copy the seasonal theme logic from BaseApp
-            function pickRandom(rarities) {
-                var filler = 100 - rarities.map(r => r.chance).reduce((sum, current) => sum + current);
-                if (filler <= 0) return;
-                var probability = rarities.map((r, i) => Array(r.chance === 0 ? filler : r.chance).fill(i)).reduce((c, v) => c.concat(v), []);
-                var pIndex = Math.floor(Math.random() * 100);
-                return rarities[probability[pIndex]].type;
-            }
-
-            const now = new Date();
-            let rarities = [
-                { type: "https://emwikirr.pages.dev/imgs/epicfaces/tran.webp", chance: 10 },
-                { type: "https://emwikirr.pages.dev/imgs/epicfaces/3d.png", chance: 2 },
-                { type: "https://emwikirr.pages.dev/imgs/epicfaces/Epic_Banana.webp", chance: 8 },
-                { type: "https://emwikirr.pages.dev/imgs/epicfaces/XRmpB1c.png", chance: 0 },
-                { type: "https://emwikirr.pages.dev/imgs/burrito.png", chance: 3 }
-            ];
-            let titleColors = [['#24ff5d', '#ff0']];
-
-            if (now.getMonth() === 9) {
-                rarities = [
-                    { type: "https://emwikirr.pages.dev/imgs/epicfaces/kitta.png", chance: 15 },
-                    { type: "https://emwikirr.pages.dev/imgs/epicfaces/devlil.png", chance: 15 },
-                    { type: "https://emwikirr.pages.dev/imgs/epicfaces/Ghost_Epic_Face.webp", chance: 15 },
-                    { type: "https://emwikirr.pages.dev/imgs/epicfaces/pmupkin.png", chance: 0 },
-                    { type: "https://emwikirr.pages.dev/imgs/epicfaces/Uncanny_Epic_Face.webp", chance: 3 }
-                ];
-                titleColors = [['#ff7518', '#000000']];
-            } else if (now.getMonth() === 11) {
-                rarities = [
-                    { type: "https://emwikirr.pages.dev/imgs/epicfaces/xmas.png", chance: 20 },
-                    { type: "https://emwikirr.pages.dev/imgs/epicfaces/rudolf.png", chance: 20 },
-                    { type: "https://emwikirr.pages.dev/imgs/epicfaces/santa.png", chance: 0 }
-                ];
-                titleColors = [['red', 'white']];
-            }
-
-            const grad1Stops = document.querySelectorAll('#eppp1 stop');
-            const grad2Stops = document.querySelectorAll('#eppp2 stop');
-
-            if (grad1Stops.length >= 2) {
-                grad1Stops[0].setAttribute('style', `stop-color: ${titleColors[0][1]}`);
-                grad1Stops[1].setAttribute('style', `stop-color: ${titleColors[0][0]}`);
-            }
-            if (grad2Stops.length >= 2) {
-                grad2Stops[0].setAttribute('style', `stop-color: ${titleColors[0][1]}`);
-                grad2Stops[1].setAttribute('style', `stop-color: ${titleColors[0][0]}`);
-            }
-
-            const epicImage = document.getElementById('epic-image');
-            if (epicImage) {
-                epicImage.setAttribute('href', pickRandom(rarities));
-            }
-        }
     }
 
 
@@ -107,25 +30,6 @@
     // Utility: Safe DOM query
     const $ = (selector) => document.querySelector(selector);
     const $$ = (selector) => document.querySelectorAll(selector);
-
-    // Initial page setup
-    function initPage() {
-        const blackscreen = $('.blackscreen');
-        if (blackscreen) {
-            blackscreen.style.background = 'rgba(0,0,0,0)';
-            blackscreen.addEventListener('transitionend', () => {
-                blackscreen.style.display = 'none';
-            });
-        }
-
-        document.documentElement.style.overflow = "scroll";
-        document.documentElement.style.overflowX = "hidden";
-        const main = $("main");
-        if (main) {
-            main.style.filter = 'unset';
-            main.style.scale = '1';
-        }
-    }
 
     // Filter/Search function - Fixed selector
     function filterItems() {
@@ -188,7 +92,7 @@
             user_id = null,
             robloxDisplay = "Unknown",
             robloxUser = null,
-            avatar = "imgs/plr.jpg",
+            avatar = "/imgs/plr.jpg",
             discordDisplay = null,
             discordId = null,
             victims = null,
@@ -201,57 +105,59 @@
         const block = document.createElement('section');
         block.className = 'scammer-block';
 
-        // Build alt accounts HTML
+        // Everything below comes from the Discord scammer threads, so it is
+        // escaped before going into the card's HTML.
+        const esc = (value) => escapeHtml(String(value ?? ''));
+        const shown = (value) => typeof value === 'string' && value.trim() !== '' && value.trim() !== 'NA';
+        const profileUrl = (id) => `https://www.roblox.com/users/${encodeURIComponent(id)}/profile`;
+
         const altsHTML = Array.isArray(robloxAlts) && robloxAlts.length > 0
             ? `<p><strong>Alts:</strong> ${robloxAlts.map(alt =>
-                `<a href="https://www.roblox.com/users/${alt.userId}/profile" target="_blank" rel="noopener noreferrer">${alt.name}</a>`
+                `<a href="${profileUrl(alt.userId)}" target="_blank" rel="noopener noreferrer">${esc(alt.name)}</a>`
             ).join(", ")}</p>`
             : "";
 
-        // Build Discord display - removed inline styles, using CSS instead
-        const discordHTML = discordDisplay && discordDisplay.trim() !== "NA"
-            ? `<a id="scammerdiscordpill" ${discordId ? `href="https://discord.com/users/${discordId}"` : ``} target="_blank" rel="noopener noreferrer"><img src="./imgs/discord.png" alt="Discord"> ${discordDisplay}</a>`
+        const discordHTML = shown(discordDisplay)
+            ? `<a id="scammerdiscordpill" ${discordId ? `href="https://discord.com/users/${encodeURIComponent(discordId)}"` : ``} target="_blank" rel="noopener noreferrer"><img src="/imgs/discord.png" alt="Discord"> ${esc(discordDisplay)}</a>`
             : "";
 
-        // Optional: High severity warning badge
         const warningBadge = severity === "high"
             ? '<span class="scammer-warning">⚠️ High Risk</span>'
             : "";
 
-        // Thread evidence button. No inline onclick: this file is a module, so
-        // its functions are not globals — the click is handled by delegation.
+        // No inline onclick: this file is a module, so its functions are not
+        // globals — the click is handled by delegation.
         const threadButton = hasThreadEvidence && user_id
-            ? `<button class="thread-evidence-btn" type="button" data-evidence-user="${escapeHtml(String(user_id))}" data-evidence-name="${escapeHtml(String(robloxUser ?? robloxDisplay))}" title="View investigation evidence">Evidence</button>`
+            ? `<button class="thread-evidence-btn" type="button" data-evidence-user="${esc(user_id)}" data-evidence-name="${esc(robloxUser ?? robloxDisplay)}" title="View investigation evidence">Evidence</button>`
             : "";
 
-        block.innerHTML = `
-    ${warningBadge}
-    <div class="scammer-content">
-      <img class="scammer-img" src="${avatar}"
-           alt="Avatar of @${robloxUser}"
-           loading="lazy"
-           decoding="async"
-           onerror="this.src='imgs/plr.jpg'" />
-      <div class="scammer-info">
-        <a href="https://www.roblox.com/users/${user_id}/profile" target="_blank" rel="noopener noreferrer">
+        const name = `
           <h2>
-            ${robloxDisplay}
+            ${esc(robloxDisplay)}
             <svg xmlns="http://www.w3.org/2000/svg" style="fill:transparent" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 5l7 7-7 7"></path>
               <path d="M5 12h14"></path>
             </svg>
-          </h2>
-        </a>
-        ${robloxUser && robloxUser !== robloxDisplay && robloxUser !== robloxDisplay
-                ? `<p style="margin-top: -5px; margin-bottom: 8px; font-size: 14px; color: var(--text-secondary); opacity: 0.8;">@${robloxUser}</p>`
+          </h2>`;
+
+        block.innerHTML = `
+    ${warningBadge}
+    <div class="scammer-content">
+      <img class="scammer-img" src="${esc(avatar || '/imgs/plr.jpg')}"
+           alt="Avatar of @${esc(robloxUser)}"
+           loading="lazy"
+           decoding="async"
+           onerror="this.onerror=null;this.src='/imgs/plr.jpg'" />
+      <div class="scammer-info">
+        ${user_id
+                ? `<a href="${profileUrl(user_id)}" target="_blank" rel="noopener noreferrer">${name}</a>`
+                : name}
+        ${robloxUser && robloxUser !== robloxDisplay
+                ? `<p class="scammer-username">@${esc(robloxUser)}</p>`
                 : ""}
         ${discordHTML}
-        ${victims && victims.trim() !== "NA"
-                ? `<p><strong>Victims:</strong> ${victims}</p>`
-                : ""}
-        ${itemsScammed && itemsScammed.trim() !== "NA"
-                ? `<p><strong>Items Scammed:</strong> ${itemsScammed}</p>`
-                : ""}
+        ${shown(victims) ? `<p><strong>Victims:</strong> ${esc(victims)}</p>` : ""}
+        ${shown(itemsScammed) ? `<p><strong>Items Scammed:</strong> ${esc(itemsScammed)}</p>` : ""}
         ${altsHTML}
         ${threadButton}
       </div>
@@ -325,7 +231,7 @@
             container.innerHTML = `
       <p class="error">
         ⚠️ Failed to load scammers list. Please try again later.
-        <br><small>${error.message}</small>
+        <br><small>${escapeHtml(error.message)}</small>
       </p>
     `;
 
@@ -353,7 +259,6 @@
 
     // Initialize on DOM ready
     document.addEventListener("DOMContentLoaded", () => {
-        initPage();
         loadScammers();
 
         // Evidence buttons and the modal's close button (rendered as HTML strings).
@@ -413,7 +318,7 @@
 
             if (!data.thread_evidence) {
                 const errorMsg = data.debug ? `${data.error} (${data.debug})` : data.error || 'No evidence found';
-                modalContent.innerHTML = `<div class="thread-error">${errorMsg}</div>`;
+                modalContent.innerHTML = `<div class="thread-error">${escapeHtml(errorMsg)}</div>`;
                 return;
             }
 
@@ -421,7 +326,7 @@
             renderThreadEvidence(data.thread_evidence, modalContent, userId, robloxUser);
         } catch (error) {
             console.error('Failed to fetch thread evidence:', error);
-            modalContent.innerHTML = `<div class="thread-error">Failed to load evidence: ${error.message}</div>`;
+            modalContent.innerHTML = `<div class="thread-error">Failed to load evidence: ${escapeHtml(error.message)}</div>`;
         }
     }
 
@@ -467,9 +372,9 @@
                 html += `
                     <div class="thread-message" data-index="${index}">
                         <div class="message-header">
-                            <img src="${authorAvatar}" alt="${authorName}" class="message-avatar" />
+                            <img src="${safeUrl(authorAvatar)}" alt="${escapeHtml(authorName)}" class="message-avatar" />
                             <div class="message-author">
-                                <strong>${authorName}</strong>
+                                <strong>${escapeHtml(authorName)}</strong>
                                 <span class="message-timestamp">${timestamp}</span>
                             </div>
                         </div>
@@ -487,22 +392,22 @@
                         
                         if (isImage) {
                             // Use Cloudflare Images URL (cf_url), fallback to Discord URL
-                            const imageUrl = att.cf_url || att.url;
+                            const imageUrl = safeUrl(att.cf_url || att.url);
                             html += `
                                 <div class="attachment-image">
-                                    <img src="${imageUrl}" alt="${att.filename}" loading="lazy" />
+                                    <img src="${imageUrl}" alt="${escapeHtml(att.filename)}" loading="lazy" />
                                     <a href="${imageUrl}" target="_blank" rel="noopener noreferrer" class="attachment-link">View Full Size</a>
                                 </div>
                             `;
                         } else if (isVideo) {
-                            const videoId = `video-${att.id}-${index}`;
+                            const videoId = `video-${escapeHtml(att.id)}-${index}`;
                             
                             if (att.stream_uid) {
                                 // Use Cloudflare Stream iframe embed for best playback
                                 html += `
                                     <div class="attachment-video">
                                         <iframe 
-                                            src="https://iframe.videodelivery.net/${att.stream_uid}" 
+                                            src="https://iframe.videodelivery.net/${encodeURIComponent(att.stream_uid)}" 
                                             style="width: 100%; max-width: 600px; aspect-ratio: 16/9; border: none; border-radius: 4px;"
                                             allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture"
                                             allowfullscreen>
@@ -514,7 +419,7 @@
                                 html += `
                                     <div class="attachment-video">
                                         <video id="${videoId}" controls playsinline preload="metadata" style="width: 100%; max-width: 600px; height: auto; background: #000; border-radius: 4px;">
-                                            <source src="${att.url}" type="${att.content_type || 'video/mp4'}">
+                                            <source src="${safeUrl(att.url)}" type="${escapeHtml(att.content_type || 'video/mp4')}">
                                             Your browser does not support the video tag.
                                         </video>
                                     </div>
@@ -523,8 +428,8 @@
                         } else {
                             html += `
                                 <div class="attachment-file">
-                                    <a href="${att.url}" target="_blank" rel="noopener noreferrer">
-                                        📎 ${att.filename} ${att.size ? `(${formatFileSize(att.size)})` : ''}
+                                    <a href="${safeUrl(att.url)}" target="_blank" rel="noopener noreferrer">
+                                        📎 ${escapeHtml(att.filename)} ${att.size ? `(${formatFileSize(att.size)})` : ''}
                                     </a>
                                 </div>
                             `;
@@ -541,8 +446,8 @@
                             <div class="embed">
                                 ${embed.title ? `<div class="embed-title">${escapeHtml(embed.title)}</div>` : ''}
                                 ${embed.description ? `<div class="embed-description">${escapeHtml(embed.description)}</div>` : ''}
-                                ${embed.image ? `<img src="${embed.image.proxy_url || embed.image.url}" alt="Embed image" class="embed-image" />` : ''}
-                                ${embed.thumbnail ? `<img src="${embed.thumbnail.proxy_url || embed.thumbnail.url}" alt="Embed thumbnail" class="embed-thumbnail" />` : ''}
+                                ${embed.image ? `<img src="${safeUrl(embed.image.proxy_url || embed.image.url)}" alt="Embed image" class="embed-image" />` : ''}
+                                ${embed.thumbnail ? `<img src="${safeUrl(embed.thumbnail.proxy_url || embed.thumbnail.url)}" alt="Embed thumbnail" class="embed-thumbnail" />` : ''}
                             </div>
                         `;
                     });
@@ -568,10 +473,16 @@
     }
 
     // Utility functions
+    // Safe for both text and attribute values (quotes included).
     function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        return String(text ?? '').replace(/[&<>"']/g, (c) => (
+            { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+        ));
+    }
+
+    // Only http(s) links from evidence threads are ever put into the page.
+    function safeUrl(url) {
+        return /^https?:\/\//i.test(String(url ?? '')) ? escapeHtml(url) : '';
     }
 
     function formatFileSize(bytes) {
