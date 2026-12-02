@@ -124,7 +124,6 @@ svg:hover #cloud {
     backdrop-filter: blur(16px);
     border-top: 1px solid var(--border-1);
     padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
-    view-transition-name: dock;
 }
 
 .dock-item {
@@ -192,11 +191,6 @@ svg:hover #cloud {
         /* the logo's clouds render above its viewBox — give them headroom */
         margin-top: 14px;
     }
-}
-
-/* ── Keep header pinned through cross-document view transitions ── */
-header {
-    view-transition-name: site-header;
 }
 
 /* ── More sheet ── */
