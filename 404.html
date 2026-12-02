@@ -106,13 +106,18 @@
         .lost-nav a:focus-visible {
             background: rgba(255, 255, 255, 0.18);
             border-color: rgba(255, 255, 255, 0.6);
-            outline: none;
         }
 
         .lost-nav a.lost-home {
             background: #fff;
             color: #000;
             border-color: #fff;
+        }
+
+        /* The white button can't show focus by turning white, so it gets a ring. */
+        .lost-nav a:focus-visible {
+            outline: 2px solid #7bd9de;
+            outline-offset: 3px;
         }
     </style>
 <h1>Error 404</h1>
