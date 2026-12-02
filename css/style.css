@@ -10,9 +10,9 @@
 @layer reset, tokens, base, layout, components, pages, utilities;
 
 @import url("../css/fonts.css?v=5");
-@import url("../css/tokens.css?v=10") layer(tokens);
+@import url("../css/tokens.css?v=11") layer(tokens);
 @import url("../css/base.css?v=9") layer(base);
-@import url("../css/layout.css?v=11") layer(layout);
+@import url("../css/layout.css?v=12") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
 @import url("../css/components.css?v=11");
@@ -1310,6 +1310,28 @@ footer {
     width: 104px;
     height: 104px;
     color: white;
+}
+
+/* Phones: the arrow used to sit at the very bottom, half hidden behind the
+   dock. It now floats just above it, at a thumb-sized scale. */
+@media (max-width: 767.98px) {
+    .back-to-top {
+        right: 6px;
+        bottom: calc(var(--dock-height) + 22px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .back-to-top img {
+        width: 60px;
+        height: 60px;
+    }
+
+    /* Four shop cards don't fit a phone's width: scroll the row like the
+       other rows instead of spilling off the right edge. */
+    #weekly-shop-grid {
+        overflow-x: auto;
+        overflow-y: hidden;
+        justify-content: flex-start;
+    }
 }
 
 @keyframes bounceIn {
