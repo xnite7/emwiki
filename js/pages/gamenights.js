@@ -79,9 +79,19 @@ if (typeof document !== 'undefined') {
                 return;
             }
 
-            this.loadPreferences?.();
+            // Saved hearts / wishlist stars must be known before cards are built.
+            try {
+                await this.loadPreferences?.();
+            } catch (error) {
+                console.warn('Gamenights: preferences unavailable', error);
+            }
             const nights = groupByGamenight(this.allItems);
             this.render(nights, summary, list);
+
+            // Prev/Next in the item window walks each prize once, in page order.
+            // (createItemElement pushed one entry per card, repeats included.)
+            this.modal.maxDisplayed = Infinity;
+            this.modal.displayed = [...new Set(nights.flatMap((n) => n.items))];
             await this.modal.handleURLParams();
         }
 
