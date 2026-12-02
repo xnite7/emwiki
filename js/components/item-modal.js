@@ -420,7 +420,7 @@ class ItemModal {
 
         this.elements.svg.addEventListener("click", () => {
             if (this.elements.svg.id === "wonkySvg") {
-                const wonkySound = new Audio('https://emwikirr.pages.dev/imgs/boing.wav');
+                const wonkySound = new Audio('/imgs/boing.wav');
                 wonkySound.volume = 1.0;
                 wonkySound.play();
             } else if (this.elements.svg.id === "alinz") {
@@ -727,17 +727,17 @@ class ItemModal {
 
         // Add icons for special currencies
         const icons = {
-            unobtainable: "https://emwikirr.pages.dev/imgs/Red_x.png",
-            robux: "https://emwikirr.pages.dev/imgs/cf8ZvY7.png",
-            coins: "https://emwikirr.pages.dev/imgs/Coin.webp",
-            stars: "https://emwikirr.pages.dev/imgs/WKeX5AS.png",
-            visors: "https://emwikirr.pages.dev/imgs/7IoLZCN.png",
-            pumpkins: "https://emwikirr.pages.dev/imgs/bHRBTrU.png",
-            eggs: "https://emwikirr.pages.dev/imgs/qMxjgQy.png",
-            opals: "https://emwikirr.pages.dev/imgs/wwMMAvr.png",
-            baubles: "https://emwikirr.pages.dev/imgs/bauble.png",
-            tokens: "https://emwikirr.pages.dev/imgs/Cy9r140.png",
-            candies: "https://emwikirr.pages.dev/imgs/candy.png"
+            unobtainable: "/imgs/Red_x.png",
+            robux: "/imgs/cf8ZvY7.png",
+            coins: "/imgs/Coin.webp",
+            stars: "/imgs/WKeX5AS.png",
+            visors: "/imgs/7IoLZCN.png",
+            pumpkins: "/imgs/bHRBTrU.png",
+            eggs: "/imgs/qMxjgQy.png",
+            opals: "/imgs/wwMMAvr.png",
+            baubles: "/imgs/bauble.png",
+            tokens: "/imgs/Cy9r140.png",
+            candies: "/imgs/candy.png"
         };
         const styles = {
             unobtainable: "filter: saturate(0) brightness(4.5);font-family: var(--font-body);color: #3d3d3d;",

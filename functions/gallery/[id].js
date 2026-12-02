@@ -2,7 +2,7 @@
 export async function onRequest(context) {
   const { params, request, env } = context;
   const postId = params.id;
-  const base = 'https://emwikirr.pages.dev';
+  const base = 'https://emwiki.net';
 
   // Helper: bot detection for Discord, Twitter, Facebook crawlers
   function isBot(ua) {

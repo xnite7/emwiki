@@ -8,19 +8,16 @@
     <meta name="description" content="Error vro page not found 🥀">
     <meta name="robots" content="noindex">
     <meta property="og:title" content="404 - Epic Catalogue">
-    <meta property="og:image" content="https://emwikirr.pages.dev/imgs/QgWIUWf.png">
-    <link rel="icon" href="./imgs/favicon.png" type="image/png">
-    <link rel="apple-touch-icon" href="./imgs/app.png">
+    <meta property="og:image" content="https://emwiki.net/imgs/QgWIUWf.png">
+    <link rel="icon" href="/imgs/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="/imgs/app.png">
     <link rel="manifest" href="/site.webmanifest">
     <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <style type=text/css></style>
-    
-<script>document.title = "Title";window.history.pushState(stateObj, "title", "url");</script>
-
-<script src="./js/CCapture.all.min.js"></script>
+    <link rel="stylesheet" href="/css/fonts.css">
+    <script src="/js/CCapture.all.min.js"></script>
 </head>
 
 <body>
@@ -45,14 +42,16 @@
         }
 
         h1 {
-            margin: 78px 0;
+            margin: 0;
+            position: absolute;
+            top: 78px;
+            left: 0;
+            right: 0;
+            text-align: center;
             font-size: 11vw;
             pointer-events: none;
             user-select: none;
-            position: absolute;
-            place-self: anchor-center;
-            margin-bottom: auto;
-            font-family: "Courier Prime";
+            font-family: "Courier Prime", "Courier New", monospace;
 
             filter: url(#f1);
             color: rgba(255, 255, 255, 0.8);
@@ -68,8 +67,68 @@
                 -webkit-text-fill-color: transparent;
             }
 
+
+        /* A way back: the page used to be a dead end. */
+        .lost-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 90px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            padding: 0 16px;
+            font-family: "Builder Sans", system-ui, sans-serif;
+        }
+
+        .lost-nav p {
+            flex-basis: 100%;
+            margin: 0 0 6px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 17px;
+        }
+
+        .lost-nav a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 700;
+            padding: 11px 22px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(255, 255, 255, 0.08);
+            transition: background 0.15s, border-color 0.15s;
+        }
+
+        .lost-nav a:hover,
+        .lost-nav a:focus-visible {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.6);
+        }
+
+        .lost-nav a.lost-home {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+
+        /* The white button can't show focus by turning white, so it gets a ring. */
+        .lost-nav a:focus-visible {
+            outline: 2px solid #7bd9de;
+            outline-offset: 3px;
+        }
     </style>
 <h1>Error 404</h1>
+
+<nav class="lost-nav" aria-label="Get back to the site">
+    <p>This page doesn't exist.</p>
+    <a class="lost-home" href="/">Back Home</a>
+    <a href="/catalog">Catalog</a>
+    <a href="/trading">Trading</a>
+    <a href="/scammers">Scammers</a>
+</nav>
 
 <div class="text" contenteditable="false">@xnite</div>
 			<svg id="svg" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -90,6 +149,6 @@
 					</filter>
 				</defs>
 			</svg>
-<script src="./js/ccp.js"></script>
+<script src="/js/ccp.js"></script>
 </body>
 </html>
