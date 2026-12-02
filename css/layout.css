@@ -110,55 +110,114 @@ svg:hover #cloud {
 
 /* Account button positioning lives in css/auth.css (#auth-button, #user-profile-btn). */
 
-/* ── Mobile dock (tab bar) ── */
+/* ── Mobile dock (tab bar) ──
+   A floating bar that reads as one solid object: near-opaque so page content
+   doesn't smear through it, and the current tab is a lit chip rather than
+   just a recoloured icon. The chip is the svg itself (padding + background),
+   so the markup stays `<svg/><span>label</span>`. */
 .dock {
     position: fixed;
-    left: 7px;
-        right: 7px;
-            border-radius: 20px;
-        bottom: 9px;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: var(--z-dock);
     display: none;
-    background: light-dark(rgb(255 255 255 / .88), rgb(21 26 33 / .88));
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
-    border-top: 1px solid var(--border-1);
-    padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+    gap: 2px;
+    padding: 6px;
+    border-radius: 24px;
+    background: light-dark(rgb(255 255 255 / .95), rgb(18 21 28 / .95));
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    backdrop-filter: blur(20px) saturate(1.5);
+    border: 1px solid light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .10));
+    box-shadow:
+        0 12px 32px light-dark(rgb(0 0 0 / .18), rgb(0 0 0 / .55)),
+        0 2px 6px light-dark(rgb(0 0 0 / .08), rgb(0 0 0 / .35)),
+        inset 0 1px 0 light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .07));
 }
 
 .dock-item {
     flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
-    min-height: 52px;
-    padding: var(--space-1) 0;
+    gap: 3px;
+    min-height: 54px;
+    padding: 4px 0 3px;
     border: none;
     background: none;
-    border-radius: var(--radius-md);
-    color: var(--text-3);
+    border-radius: 18px;
+    color: light-dark(#6b7280, #8b93a1);
     text-decoration: none;
-    font-size: var(--text-2xs);
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.1;
     font-weight: 600;
     letter-spacing: 0.01em;
+    cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: color var(--dur-2) var(--ease-out-quart), transform var(--dur-1) var(--ease-out-quart);
+    transition: color var(--dur-2) var(--ease-out-quart);
+}
+
+.dock-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .dock-item svg {
-    width: 24px;
-    height: 24px;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 52px;
+    height: 30px;
+    padding: 4px 0;
+    border-radius: 15px;
+    /* !important: style.css has an unlayered `svg { fill: CanvasText }`, which
+       outranks anything in this layer. Outline when idle, solid when current. */
+    fill: none !important;
     pointer-events: none;
+    transition:
+        background-color var(--dur-2) var(--ease-out-quart),
+        color var(--dur-2) var(--ease-out-quart),
+        transform var(--dur-1) var(--ease-out-quart),
+        box-shadow var(--dur-2) var(--ease-out-quart);
 }
 
-.dock-item:active {
-    transform: scale(0.92);
+/* The More dots are drawn filled, not stroked; the current tab's icon fills in. */
+.dock-item.dock-more svg,
+.dock-item.active svg {
+    fill: currentColor !important;
+}
+
+.dock-item:active svg {
+    transform: scale(0.9);
+}
+
+.dock-item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
 }
 
 .dock-item.active {
-    color: var(--accent);
+    color: light-dark(#111827, #ffffff);
+    font-weight: 700;
+}
+
+.dock-item.active svg {
+    color: #ffffff;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow:
+        0 4px 12px rgb(47 111 208 / .45),
+        inset 0 1px 0 rgb(255 255 255 / .35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dock-item,
+    .dock-item svg {
+        transition: none;
+    }
 }
 
 /* ── Mobile: slim header, dock takes over navigation ── */

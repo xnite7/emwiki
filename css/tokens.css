@@ -104,7 +104,7 @@
     --z-toast: 1100;
 
     /* ── App shell ── */
-    --dock-height: 64px;
+    --dock-height: 84px;
 
     /* ================= LEGACY ALIASES (do not use in new code) ============
        Old token names re-pointed at the new palette so unmigrated CSS picks
