@@ -107,15 +107,55 @@ const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime
 const VIDEO_NAME = /^gallery-[A-Za-z0-9_-]+\.(mp4|webm|mov)$/;
 const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
 const STORED_VIDEO_URL = /^\/api\/gallery\/video\/([^/?#]+)$/;
+const OWN_HOSTS = new Set(['emwiki.net', 'www.emwiki.net', 'emwikirr.pages.dev']);
 
-/* The file name of a stored video if `mediaUrl` points at one that `userId`
-   uploaded, else null. Upload names start with gallery-<uploader id>-, and a
-   post's link comes from the browser, so this is what stops a member from
-   attaching (and then deleting) somebody else's video. */
-function ownStoredVideo(mediaUrl, userId) {
+/* A post's media link comes from the browser. If it points at this site's
+   video route in any spelling (absolute, with a query string, ...), this
+   returns the one canonical form, `/api/gallery/video/<file>`; a link under
+   that route that isn't a valid file gives ''. Anything else (Cloudflare
+   Images, old Stream links) comes back untouched. */
+function canonicalMediaUrl(mediaUrl) {
+  if (typeof mediaUrl !== 'string') return mediaUrl;
+  let parsed;
+  try {
+    parsed = new URL(mediaUrl.trim(), 'https://emwiki.net');
+  } catch {
+    return mediaUrl;
+  }
+  const ours = OWN_HOSTS.has(parsed.hostname) || parsed.hostname.endsWith('.emwikirr.pages.dev');
+  if (!ours || !parsed.pathname.toLowerCase().startsWith('/api/gallery/video')) return mediaUrl;
+  return STORED_VIDEO_URL.test(parsed.pathname) && VIDEO_NAME.test(parsed.pathname.split('/').pop())
+    ? parsed.pathname
+    : '';
+}
+
+/* The file name of a stored video if `mediaUrl` (canonical form) is one that
+   `userId` uploaded, else null. The uploader is read from the object's own
+   metadata, written at upload time, so the link's spelling can't claim
+   somebody else's file. */
+async function ownStoredVideo(env, mediaUrl, userId) {
   const match = STORED_VIDEO_URL.exec(mediaUrl || '');
-  if (!match || !VIDEO_NAME.test(match[1])) return null;
-  return match[1].startsWith(`gallery-${userId}-`) ? match[1] : null;
+  if (!match || !VIDEO_NAME.test(match[1]) || !env.MY_BUCKET) return null;
+  const head = await env.MY_BUCKET.head(VIDEO_PREFIX + match[1]);
+  if (!head || head.customMetadata?.user_id !== String(userId)) return null;
+  return match[1];
+}
+
+/* R2 hands back no body when any condition in the request did not hold. HTTP
+   checks If-Match, then If-Unmodified-Since, before the cache validators, and
+   a failure of either of those is 412 whatever else was sent. */
+function preconditionFailed(headers, object) {
+  const ifMatch = headers.get('if-match');
+  if (ifMatch !== null) {
+    const tags = ifMatch.split(',').map(t => t.trim());
+    return !(tags.includes('*') || tags.includes(object.httpEtag));
+  }
+  const since = headers.get('if-unmodified-since');
+  if (since !== null) {
+    const limit = Date.parse(since);
+    return Number.isFinite(limit) && object.uploaded instanceof Date && object.uploaded.getTime() > limit + 999;
+  }
+  return false;
 }
 
 /* Streams a stored video. Phones (Safari above all) will only play a video
@@ -143,8 +183,7 @@ async function serveVideo(request, env, name) {
   // (If-None-Match / If-Modified-Since) that is "your copy is still good";
   // for If-Match / If-Unmodified-Since it is a failed precondition.
   if (!object.body) {
-    const cacheCheck = request.headers.has('if-none-match') || request.headers.has('if-modified-since');
-    return new Response(null, { status: cacheCheck ? 304 : 412, headers });
+    return new Response(null, { status: preconditionFailed(request.headers, object) ? 412 : 304, headers });
   }
 
   if (object.range) {
@@ -569,14 +608,15 @@ async function handlePost({ request, env, params }) {
   if (path === 'submit') {
     try {
       const data = await request.json();
-      const { title, description, media_url, thumbnail_url } = data;
+      const { title, description, thumbnail_url } = data;
+      const media_url = canonicalMediaUrl(data.media_url);
       // Unknown ids are dropped rather than rejected: an old page or a typo
       // shouldn't cost someone their upload.
       const effect = GALLERY_EFFECTS.includes(data.effect) ? data.effect : null;
       const music = GALLERY_TRACKS.includes(data.music) ? data.music : null;
 
       // A link to a stored video must be to one this member uploaded.
-      if (STORED_VIDEO_URL.test(media_url || '') && !ownStoredVideo(media_url, user.user_id)) {
+      if (STORED_VIDEO_URL.test(media_url || '') && !(await ownStoredVideo(env, media_url, user.user_id))) {
         return new Response(JSON.stringify({ error: 'That video was not uploaded from your account.' }), {
           status: 403,
           headers: { 'Content-Type': 'application/json', ...CORS_HEADERS }
@@ -840,16 +880,16 @@ async function handleDelete({ request, env, params }) {
   // Delete from Cloudflare Images or Stream
   // A video kept in R2: remove the file too, but only one the post's owner
   // uploaded, and only when no other post still shows it.
-  const storedName = ownStoredVideo(item.media_url, item.user_id);
-  if (storedName && env.MY_BUCKET) {
-    try {
+  try {
+    const storedName = await ownStoredVideo(env, item.media_url, item.user_id);
+    if (storedName) {
       const others = await env.DBA.prepare(
         'SELECT COUNT(*) AS n FROM gallery_items WHERE media_url = ?'
       ).bind(item.media_url).first();
       if (!others?.n) await env.MY_BUCKET.delete(VIDEO_PREFIX + storedName);
-    } catch (err) {
-      console.error('Failed to delete video from R2:', err);
     }
+  } catch (err) {
+    console.error('Failed to delete video from R2:', err);
   }
 
   const accountId = env.CLOUDFLARE_ACCOUNT_ID;
