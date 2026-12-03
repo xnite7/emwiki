@@ -266,7 +266,10 @@ class BaseApp {
         this.showPrices = Utils.loadFromStorage('showPrices', true);
         this.LoadPrice();
 
-        await this.selectTax(this.taxMode);
+        // Apply the loaded mode without saving it back: if the load above
+        // failed and fell back to the default, saving would overwrite the
+        // user's real choice.
+        await this.selectTax(this.taxMode, { persist: false });
         // Don't await here - let it update async in background
         this.updateStatsIfOpen();
     }
@@ -284,15 +287,24 @@ class BaseApp {
                 return this.allItems;
             }
 
-            // Fetch all items at once (no category filter) - single API call
-            const url = new URL('/api/items', window.location.origin);
-            url.searchParams.set('limit', '2000');
+            // Fetch every item (no category filter). One request covers the
+            // catalog today; keep asking while a page comes back full, so
+            // nothing is cut off once the catalog passes the page size.
+            const PAGE = 2000;
+            const all = [];
+            for (let offset = 0; offset < 20 * PAGE; offset += PAGE) {
+                const url = new URL('/api/items', window.location.origin);
+                url.searchParams.set('limit', String(PAGE));
+                if (offset > 0) url.searchParams.set('offset', String(offset));
 
-            const res = await fetch(url.toString());
-            if (!res.ok) throw new Error('Failed to fetch items');
+                const res = await fetch(url.toString());
+                if (!res.ok) throw new Error('Failed to fetch items');
 
-            const data = await res.json();
-            this.allItems = Utils.fixLegacyUrls(data.items || []);
+                const page = (await res.json()).items || [];
+                all.push(...page);
+                if (page.length < PAGE) break;
+            }
+            this.allItems = Utils.fixLegacyUrls(all);
 
             // Cache in localStorage
             Utils.saveToStorage('itemsCache', this.allItems);
@@ -761,35 +773,57 @@ class BaseApp {
     }
 
     async toggleFavorite(name) {
-        const index = this.favorites.indexOf(name);
-        if (index > -1) {
-            this.favorites.splice(index, 1);
-        } else {
-            this.favorites.push(name);
-        }
-
-        if (this.isLoggedIn) {
-            await Utils.saveToAccount('favorites', this.favorites);
-        } else {
-            Utils.saveToStorage('favorites', this.favorites);
-        }
-
-        this.updateStatsIfOpen();
-        this.updateCatalogItemButtons(name);
+        await this.toggleListItem('favorites', name);
     }
 
     async toggleWishlist(name) {
-        const index = this.wishlist.indexOf(name);
-        if (index > -1) {
-            this.wishlist.splice(index, 1);
-        } else {
-            this.wishlist.push(name);
-        }
+        await this.toggleListItem('wishlist', name);
+    }
+
+    /* Heart (favorites) / star (wishlist) one item.
+       Signed in: the change is sent as "add/remove this one item" and the
+       server's resulting list replaces ours — never the other way round — so a
+       list that failed to load can't overwrite the saved one. If it doesn't
+       save, the button goes back and the user is told. */
+    async toggleListItem(key, name) {
+        const list = this[key];
+        const wasOn = list.includes(name);
+        const setLocal = (on) => {
+            const index = list.indexOf(name);
+            if (on && index === -1) list.push(name);
+            if (!on && index > -1) list.splice(index, 1);
+        };
+
+        // Show the change straight away.
+        setLocal(!wasOn);
+        this.updateCatalogItemButtons(name);
 
         if (this.isLoggedIn) {
-            await Utils.saveToAccount('wishlist', this.wishlist);
+            const saved = await Utils.toggleAccountListItem(key, name, !wasOn);
+            if (saved) {
+                // The server's list can differ from ours by more than this one
+                // item (ours may have failed to load, or be stale). Redraw the
+                // buttons of everything that changed, or a restored item would
+                // still look un-hearted and the next tap would remove it.
+                const before = new Set(list);
+                const after = new Set(saved);
+                // Same array object: cards and the item window hold a reference.
+                list.splice(0, list.length, ...saved);
+                for (const other of new Set([...before, ...after])) {
+                    if (other !== name && before.has(other) !== after.has(other)) {
+                        this.updateCatalogItemButtons(other);
+                    }
+                }
+            } else {
+                setLocal(wasOn);
+                Utils.showToast?.(
+                    'Not saved',
+                    `Couldn't update your ${key === 'favorites' ? 'favorites' : 'wishlist'}. Check your connection and try again.`,
+                    'error'
+                );
+            }
         } else {
-            Utils.saveToStorage('wishlist', this.wishlist);
+            Utils.saveToStorage(key, list);
         }
 
         this.updateStatsIfOpen();
@@ -994,13 +1028,15 @@ class BaseApp {
         });
     }
 
-    async selectTax(taxMode) {
+    async selectTax(taxMode, { persist = true } = {}) {
         this.taxMode = taxMode;
 
-        if (this.isLoggedIn) {
-            await Utils.saveToAccount('taxMode', taxMode);
-        } else {
-            Utils.saveToStorage('taxMode', taxMode);
+        if (persist) {
+            if (this.isLoggedIn) {
+                await Utils.saveToAccount('taxMode', taxMode);
+            } else {
+                Utils.saveToStorage('taxMode', taxMode);
+            }
         }
 
         document.querySelectorAll('.tax-mode-btn').forEach(btn => {

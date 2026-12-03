@@ -751,9 +751,14 @@ content: '';
 }
 
 /* Skeleton loader */
+/* Loading placeholder shaped like a real trade card (trader row, then two
+   rows of item tiles) instead of one blank slab, so the page reads as
+   "loading trades" and not "broken". Shapes are painted with gradients. */
 .trade-card.skeleton {
     pointer-events: none;
     min-height: 180px;
+    position: relative;
+    overflow: hidden;
 }
 
 .skeleton-inner {
@@ -761,15 +766,65 @@ content: '';
 }
 
 .trade-card.skeleton .skeleton-inner::before {
+    --bone: var(--bg-item-hover);
     content: '';
     display: block;
     width: 100%;
-    height: 100%;
-    min-height: 160px;
+    height: 156px;
+    background-repeat: no-repeat;
+    background-image:
+        radial-gradient(circle 18px at 18px 18px, var(--bone) 98%, transparent),
+        linear-gradient(var(--bone), var(--bone)),
+        linear-gradient(var(--bone), var(--bone)),
+        linear-gradient(var(--bone), var(--bone)),
+        linear-gradient(var(--bone), var(--bone)),
+        linear-gradient(var(--bone), var(--bone)),
+        linear-gradient(var(--bone), var(--bone)),
+        linear-gradient(var(--bone), var(--bone)),
+        linear-gradient(var(--bone), var(--bone));
+    background-size:
+        36px 36px,
+        120px 12px,
+        70px 10px,
+        48px 48px, 48px 48px, 48px 48px,
+        48px 48px, 48px 48px, 48px 48px;
+    background-position:
+        0 0,
+        48px 5px,
+        48px 23px,
+        0 52px, 56px 52px, 112px 52px,
+        0 108px, 56px 108px, 112px 108px;
     border-radius: 8px;
+}
+
+/* One soft highlight sweeping across the whole card. */
+.trade-card.skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .06) 50%, transparent 70%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+/* The hero count is empty until the first load finishes: show a small
+   pulsing bar where the number will be, not "--". */
+#statActiveTrades:empty {
+    display: inline-block;
+    width: 1.6em;
+    height: 0.8em;
+    border-radius: 6px;
+    vertical-align: baseline;
     background: linear-gradient(90deg, var(--bg-item) 25%, var(--bg-item-hover) 50%, var(--bg-item) 75%);
     background-size: 200% 100%;
     animation: shimmer 1.5s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .trade-card.skeleton::after,
+    #statActiveTrades:empty {
+        animation: none;
+    }
 }
 
 @keyframes shimmer {

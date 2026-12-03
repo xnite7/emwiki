@@ -12,14 +12,14 @@
 @import url("../css/fonts.css?v=5");
 @import url("../css/tokens.css?v=11") layer(tokens);
 @import url("../css/base.css?v=9") layer(base);
-@import url("../css/layout.css?v=12") layer(layout);
+@import url("../css/layout.css?v=13") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
 @import url("../css/components.css?v=11");
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
 @import url("../css/auth.css?v=11");
-@import url("../css/modal.css?v=10");
+@import url("../css/modal.css?v=11");
 @import url("../css/chests.css?v=10");
 @import url("../css/menus.css?v=10");
 
@@ -470,6 +470,45 @@ main {
     translate: 0 6px;
     display: inline-block;
     background-size: contain;
+}
+
+/* Bulletin and Weekly Shop used emoji (📌 📆) next to drawn icons on the other
+   headings; these match the white-with-black-outline set. */
+.section-title--bulletin::before,
+.section-title--shop::before {
+    content: '';
+    width: 30px;
+    height: 30px;
+    margin-right: 6px;
+    position: relative;
+    translate: 0 6px;
+    display: inline-block;
+    background: no-repeat center / contain;
+}
+
+.section-title--bulletin::before {
+    background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22white%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20paint-order%3D%22stroke%22%3E%3Cpath%20d%3D%22M19%203l10%2010-3%202-1.5-.5-5%205%20.5%205-2.500%202.500-6-6-7.500%208-1-1%208-7.500-6-6L7.500%2012l5%20.5%205-5L17%206z%22%2F%3E%3C%2Fsvg%3E');
+}
+
+.section-title--shop::before {
+    background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22white%22%20stroke%3D%22black%22%20stroke-width%3D%223%22%20stroke-linejoin%3D%22round%22%20paint-order%3D%22stroke%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M9%203h3v3h8V3h3v3h3a2%202%200%200%201%202%202v18a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V8a2%202%200%200%201%202-2h3zM7.500%2013v12.500h17V13zm3%203h4v4h-4z%22%2F%3E%3C%2Fsvg%3E');
+}
+
+/* Phones: every home row starts at the left edge. Sections were shrink-wrapped
+   and spread with space-around, which centred the short Weekly Rotation row
+   while the others sat left. */
+@media (max-width: 767.98px) {
+    .lists-grid {
+        justify-content: flex-start;
+    }
+
+    .lists-grid .content-section {
+        width: 100%;
+    }
+
+    .lists-grid .items-grid {
+        justify-content: flex-start;
+    }
 }
 
 .donators-card .card-title::before {
@@ -1310,6 +1349,29 @@ footer {
     width: 104px;
     height: 104px;
     color: white;
+}
+
+/* Phones: the footer was one long centred column. Browse and Community sit
+   side by side as two left-aligned lists; Contact runs full width below. */
+@media (max-width: 767.98px) {
+    .footer-content {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px 16px;
+        padding: 0 20px;
+        text-align: left;
+    }
+
+    .footer-section:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .footer-section a {
+        padding: 7px 0;
+    }
+}
+
+.footer-section a[hidden] {
+    display: none;
 }
 
 /* Phones: the arrow used to sit at the very bottom, half hidden behind the
@@ -3360,5 +3422,104 @@ header svg * {
 @media (max-width: 384px) {
     .catalog-grid {
         zoom: 0.9;
+    }
+}
+
+/* ── Catalog controls on phones ──────────────────────────────────────────────
+   The bar is sticky, so every row it has is a row of items you can't see. It
+   used to be four rows (search, sort, slider + filters, a collapse handle);
+   now it is two: search + My Lists, then Sort | Filters | size on one line.
+   With the bar this short the collapse handle isn't needed. */
+@media (max-width: 767.98px) {
+    .controls-bar {
+        padding: 10px 12px;
+    }
+
+    .controls-bar .search-container {
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .controls-bar .filters {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+    }
+
+    .controls-bar .sort-dropdown,
+    .controls-bar .filters-dropdown {
+        display: block;
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    /* "Sort by Category" is the longer label, so it gets the wider share. */
+    .controls-bar .sort-dropdown {
+        flex-grow: 1.3;
+    }
+
+    .controls-bar .dropdown-btn {
+        width: 100%;
+        min-height: 40px;
+        padding: 0 8px 0 12px;
+        gap: 5px;
+        font-size: 14px;
+        justify-content: space-between;
+    }
+
+    .controls-bar .dropdown-btn #sort-label,
+    .controls-bar .dropdown-btn #filters-label {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        text-align: left;
+    }
+
+    .controls-bar .item-size-control {
+        order: 3;
+        flex: 0 0 62px;
+        min-height: 40px;
+        box-sizing: border-box;
+        padding: 0 10px;
+        border-width: 1px;
+    }
+
+    .controls-bar .item-size-control .size-icon {
+        display: none;
+    }
+
+    .controls-bar .item-size-slider {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .controls-bar .chest-expand-toggle {
+        display: none;
+    }
+}
+
+/* Very narrow phones: there isn't room for the size slider beside two
+   readable buttons, and two columns of cards leave little to resize. */
+@media (max-width: 359.98px) {
+    .controls-bar .item-size-control {
+        display: none;
+    }
+}
+
+/* The ✦ button toggles the mouse sparkle trail (js/sparkles.js). There is no
+   mouse on a touch screen, and there it sat on top of the dock's More tab. */
+@media (hover: none) {
+    button.sparkle {
+        display: none !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+    button.sparkle {
+        right: auto !important;
+        left: 10px !important;
+        bottom: calc(var(--dock-height) + 12px + env(safe-area-inset-bottom, 0px)) !important;
     }
 }

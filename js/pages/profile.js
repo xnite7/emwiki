@@ -160,6 +160,7 @@
                     <h3 class="user-card-name">${this.escapeHtml(user.display_name)}</h3>
                     <p class="user-card-username">@${this.escapeHtml(user.username)}</p>
                 </div>
+                ${rating > 0 || trades > 0 ? `
                 <div class="user-card-stats">
                     <div class="user-card-stat">
                         <span class="user-card-stat-value user-card-rating">${star}${ratingLabel}</span>
@@ -169,7 +170,8 @@
                         <span class="user-card-stat-value">${trades.toLocaleString()}</span>
                         <span class="user-card-stat-label">${trades === 1 ? 'Trade' : 'Trades'}</span>
                     </div>
-                </div>
+                </div>` : `
+                <div class="user-card-stats user-card-stats--empty">New trader</div>`}
             `;
 
             return card;

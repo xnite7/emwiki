@@ -11,6 +11,8 @@ const DOCK_ICONS = {
   more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
   gallery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 4.5-4.5 3 3L16 11l4 4.5"/></svg>',
   shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.1 7 10 4-1.9 7-5.5 7-10V6l-7-3Z"/></svg>',
+  tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V5a1.5 1.5 0 0 1 1.5-1.5h7.200a1.500 1.500 0 0 1 1.060.44l7.300 7.300a1.500 1.500 0 0 1 0 2.120l-7.200 7.200a1.500 1.500 0 0 1-2.120 0l-7.300-7.300a1.500 1.500 0 0 1-.44-1.060Z"/><circle cx="8.2" cy="8.2" r="1.3"/></svg>',
+  chat: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v11H10l-4.500 3.500v-3.500H4z"/><path d="M8.500 9.500h7M8.500 12.500h4.500"/></svg>',
   calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4m8-4v4"/></svg>',
 };
 
@@ -32,10 +34,13 @@ const Layout = {
     { href: '/profile', label: 'Profile', key: 'profile', icon: 'profile' },
   ],
 
+  // Everything the five dock tabs don't cover. `external` opens a new tab.
   moreItems: [
     { href: '/gallery', label: 'Gallery', icon: 'gallery' },
-    { href: '/gamenights', label: 'Gamenight Prizes', icon: 'calendar' },
-    { href: '/scammers', label: 'Scammers List', icon: 'shield' },
+    { href: '/gamenights', label: 'Gamenights', icon: 'calendar' },
+    { href: '/scammers', label: 'Scammers', icon: 'shield' },
+    { href: '/value-tiers', label: 'Value Symbols', icon: 'tag' },
+    { href: 'https://discord.gg/WZwRgZuEyQ', label: 'Discord', icon: 'chat', external: true },
   ],
 
   getActiveNav() {
@@ -67,10 +72,18 @@ const Layout = {
   openMoreSheet() {
     const list = document.createElement('div');
     list.className = 'more-sheet-list';
-    for (const { href, label, icon } of this.moreItems) {
+    const here = (window.location.pathname || '').replace(/\/$/, '');
+    for (const { href, label, icon, external } of this.moreItems) {
       const a = document.createElement('a');
       a.className = 'more-sheet-link';
       a.href = href;
+      if (external) {
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+      } else if (here === href || here.startsWith(href + '/')) {
+        a.classList.add('active');
+        a.setAttribute('aria-current', 'page');
+      }
       a.innerHTML = `${DOCK_ICONS[icon]}<span>${label}</span>`;
       list.appendChild(a);
     }
@@ -126,7 +139,7 @@ const Layout = {
 				<a href="/gamenights">Gamenight Prizes</a>
 				<a href="/value-tiers">Value Symbols (+, O/C, !)</a>
 				<a href="/scammers">Scammers List</a>
-				<a href="/admin">Admin Portal</a>
+				<a href="/admin" data-staff-only hidden>Admin Portal</a>
 				<a href="/privacy-policy">Privacy Policy</a>
 
 			</div>
@@ -147,6 +160,14 @@ const Layout = {
 			${footerBottom}
 		</div>${petHtml}
 	</footer>`;
+  },
+
+  // The Admin Portal link is only useful to staff; it stays hidden until the
+  // signed-in user turns out to be one. (The page itself checks access.)
+  revealStaffLinks(user) {
+    const roles = Array.isArray(user?.role) ? user.role : [];
+    if (!roles.includes('admin') && !roles.includes('moderator')) return;
+    document.querySelectorAll('[data-staff-only]').forEach((el) => { el.hidden = false; });
   },
 
   init() {

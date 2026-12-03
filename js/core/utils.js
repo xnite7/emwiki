@@ -92,6 +92,39 @@ const Utils = {
         }
     },
 
+    /* Add or remove ONE item on the account's favorites / wishlist.
+       The server changes its own copy of the list and sends it back, so a
+       browser whose copy failed to load (or is stale from another tab) can't
+       wipe what was saved. Returns the saved list, or null if it didn't save. */
+    async toggleAccountListItem(key, item, on) {
+        const token = localStorage.getItem('auth_token');
+        if (!token) return null;
+
+        if (window.Auth?.waitForSession) {
+            await window.Auth.waitForSession();
+        }
+
+        const currentToken = localStorage.getItem('auth_token');
+        if (!currentToken) return null;
+
+        try {
+            const response = await fetch('/api/auth/user/preferences', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${currentToken}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ toggle: { key, item, on } })
+            });
+            if (!response.ok) return null;
+            const data = await response.json();
+            return Array.isArray(data.value) ? data.value : null;
+        } catch (error) {
+            console.error('Failed to update saved list:', error);
+            return null;
+        }
+    },
+
     async loadFromAccount(key, defaultValue) {
         const token = localStorage.getItem('auth_token');
         if (!token) return defaultValue;

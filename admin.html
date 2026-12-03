@@ -547,7 +547,36 @@
     <!-- Save Button -->
 
 
-    <script src="/js/pages/admin.js"></script>
+    <!-- The admin app, in load order (see js/pages/admin/). Classic scripts: they
+         share top-level declarations, and inline onclick handlers use them. -->
+    <script src="/js/pages/admin/01-config-state.js"></script>
+    <script src="/js/pages/admin/02-change-tracking.js"></script>
+    <script src="/js/pages/admin/03-item-adder.js"></script>
+    <script src="/js/pages/admin/04-utils.js"></script>
+    <script src="/js/pages/admin/05-api.js"></script>
+    <script src="/js/pages/admin/06-ui.js"></script>
+    <script src="/js/pages/admin/07-price-history-editor.js"></script>
+    <script src="/js/pages/admin/08-quick-editor.js"></script>
+    <script src="/js/pages/admin/09-history.js"></script>
+    <script src="/js/pages/admin/10-json-import.js"></script>
+    <script src="/js/pages/admin/11-notes-panels.js"></script>
+    <script src="/js/pages/admin/12-publish.js"></script>
+    <script src="/js/pages/admin/13-app.js"></script>
+    <script src="/js/pages/admin/14-draggable-panels.js"></script>
+    <script src="/js/pages/admin/15-chests-gallery-users.js"></script>
+    <script src="/js/pages/admin/16-startup-demand-review.js"></script>
+    <script>
+        // Part 16 checks that parts 1-15 loaded. This covers part 16 itself:
+        // if it didn't arrive, nothing would start and nothing would say why.
+        if (typeof startAdmin === 'undefined') {
+            console.error('[Admin Panel] Not starting: failed to load 16-startup-demand-review');
+            var adminLoadNotice = document.createElement('div');
+            adminLoadNotice.setAttribute('role', 'alert');
+            adminLoadNotice.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#0e1116;color:#fff;font:16px system-ui,sans-serif;text-align:center';
+            adminLoadNotice.innerHTML = '<p>The admin panel didn\'t finish loading. Check your connection and reload.</p><button type="button" onclick="location.reload()" style="padding:10px 22px;border-radius:10px;border:0;background:#3574c4;color:#fff;font:inherit;font-weight:600;cursor:pointer">Reload</button>';
+            document.body.appendChild(adminLoadNotice);
+        }
+    </script>
     <script src="/js/pages/admin-svg-builder.js"></script>
 </body>
 

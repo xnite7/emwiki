@@ -388,7 +388,10 @@ class TradingHub {
         const statCompleted = document.getElementById('statCompleted');
         const statTraders = document.getElementById('statTraders');
 
-        if (statActive) statActive.textContent = activeTrades;
+        if (statActive) {
+            statActive.textContent = activeTrades;
+            statActive.removeAttribute("aria-label");
+        }
         if (statCompleted) statCompleted.textContent = completed;
         if (statTraders) statTraders.textContent = uniqueTraders;
     }

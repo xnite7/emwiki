@@ -101,6 +101,8 @@ if (typeof document !== 'undefined') {
             if (open) {
                 this.modal.currentIndex = this.modal.displayed.findIndex((i) => i.name === open.name);
                 this.modal.updateNavButtons();
+                // It may also have opened before saved hearts/wishlist loaded.
+                this.modal.updateActionButtons();
             }
         }
 
