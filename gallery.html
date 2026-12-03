@@ -27,8 +27,10 @@
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-	<link rel="stylesheet" href="./css/style.css?v=2.9.8">
-	<link rel="stylesheet" href="./css/gallery.css?v=2.9.5">
+	<link rel="stylesheet" href="./css/style.css?v=3.0.0">
+	<link rel="stylesheet" href="./css/gallery.css?v=2.9.6">
+	<link rel="stylesheet" href="./css/gallery-fx.css?v=1">
+	<link rel="stylesheet" href="./css/gallery-feed.css?v=2">
 	<style>
 		body {
 			min-height: 100vh;
@@ -38,6 +40,9 @@
 
 <body data-active-nav="gallery">
 	<div id="site-header"></div>
+
+	<!-- Phone: full-screen swipe feed (js/gallery-feed.js). Desktop: the grid below. -->
+	<div id="gallery-feed" class="gfeed" hidden></div>
 
 	<!-- Gallery Content -->
 	<section class="hero-section">
@@ -73,7 +78,7 @@
 				<button class="modal-close">&times;</button>
 			</div>
 			<div class="modal-body">
-				<form id="upload-form">
+				<form id="upload-form" data-extras="off">
 					<div class="form-group">
 						<label for="media-file">Select Image or Video</label>
 						<input type="file" id="media-file" accept="image/*,video/*" required>
@@ -81,6 +86,17 @@
 					</div>
 
 					<div id="preview-container" class="preview-container"></div>
+
+					<div class="form-group" id="fx-group" hidden>
+						<label id="fx-label">Animated filter</label>
+						<div class="chip-row" id="fx-picker" role="group" aria-labelledby="fx-label"></div>
+					</div>
+
+					<div class="form-group" id="music-group">
+						<label id="music-label">Sound</label>
+						<div class="chip-row" id="music-picker" role="group" aria-labelledby="music-label"></div>
+						<small class="picker-note">Tap a sound to hear it. On a video it plays instead of the clip's own audio.</small>
+					</div>
 
 					<div class="form-group">
 						<label for="media-title">Title *</label>
@@ -162,7 +178,9 @@
 		});
 	</script>
 	<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
-	<script src="./js/gallery.js"></script>
+	<script src="./js/gallery-sound.js?v=3"></script>
+	<script src="./js/gallery-feed.js?v=1"></script>
+	<script src="./js/gallery.js?v=2"></script>
 </body>
 
 </html>

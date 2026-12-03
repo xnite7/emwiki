@@ -1,0 +1,206 @@
+/* Animated filters for gallery pictures.
+   Markup: <div class="gfx gfx-NAME" style="--fx-img:url(...)"><img></div>
+   The wrapper is the picture's box; overlays are drawn in its pseudo-elements
+   and never intercept taps. Ids match GALLERY_EFFECTS in the gallery API. */
+.gfx {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.gfx::before,
+.gfx::after {
+    content: none;
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Slow zoom: drifts in and back out */
+.gfx-zoom > img {
+    animation: gfx-zoom 11s ease-in-out infinite alternate;
+}
+
+@keyframes gfx-zoom {
+    from { transform: scale(1) translate(0, 0); }
+    to   { transform: scale(1.2) translate(-2%, 1.5%); }
+}
+
+/* Pulse: thumps like it's on the beat */
+.gfx-pulse > img {
+    animation: gfx-pulse 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+}
+
+@keyframes gfx-pulse {
+    0%   { transform: scale(1.06); filter: brightness(1.18) saturate(1.2); }
+    35%  { transform: scale(1); filter: none; }
+    100% { transform: scale(1); filter: none; }
+}
+
+/* Glitch: every so often the colour channels split and slices jump.
+   Between bursts the picture is left alone. */
+.gfx-glitch::before,
+.gfx-glitch::after {
+    content: '';
+    background: var(--fx-img) center / contain no-repeat;
+    mix-blend-mode: screen;
+    opacity: 0;
+}
+
+.gfx-glitch::before {
+    filter: sepia(1) saturate(8) hue-rotate(-50deg);
+    animation: gfx-glitch-a 2.4s steps(1) infinite;
+}
+
+.gfx-glitch::after {
+    filter: sepia(1) saturate(8) hue-rotate(140deg);
+    animation: gfx-glitch-b 2.4s steps(1) infinite;
+}
+
+.gfx-glitch > img {
+    animation: gfx-glitch-shake 2.4s steps(1) infinite;
+}
+
+@keyframes gfx-glitch-a {
+    0%, 20%, 62%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+    12%  { opacity: 0.85; transform: translate(-12px, 2px); clip-path: inset(18% 0 62% 0); }
+    16%  { opacity: 0.85; transform: translate(8px, -2px); clip-path: inset(64% 0 12% 0); }
+    58%  { opacity: 0.85; transform: translate(-16px, 0); clip-path: inset(40% 0 44% 0); }
+}
+
+@keyframes gfx-glitch-b {
+    0%, 20%, 62%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+    12%  { opacity: 0.85; transform: translate(12px, -2px); clip-path: inset(52% 0 30% 0); }
+    16%  { opacity: 0.85; transform: translate(-8px, 2px); clip-path: inset(8% 0 78% 0); }
+    58%  { opacity: 0.85; transform: translate(16px, 0); clip-path: inset(72% 0 10% 0); }
+}
+
+@keyframes gfx-glitch-shake {
+    0%, 20%, 62%, 100% { transform: none; filter: none; }
+    12% { transform: translate(5px, 0) skewX(-2deg); filter: saturate(1.6) contrast(1.15); }
+    16% { transform: translate(-5px, 0) skewX(2deg); filter: saturate(1.6) contrast(1.15); }
+    58% { transform: translate(-4px, 1px); filter: hue-rotate(25deg); }
+}
+
+/* VHS: scanlines, a tracking bar and a little wobble */
+.gfx-vhs > img {
+    filter: saturate(1.35) contrast(1.08) blur(0.3px);
+    animation: gfx-vhs-wobble 0.32s steps(2) infinite;
+}
+
+.gfx-vhs::before {
+    content: '';
+    background: repeating-linear-gradient(0deg, rgb(0 0 0 / .26) 0 1px, transparent 1px 3px);
+    mix-blend-mode: multiply;
+}
+
+.gfx-vhs::after {
+    content: '';
+    inset: auto 0 100% 0;
+    height: 14%;
+    background: linear-gradient(180deg, transparent, rgb(255 255 255 / .16) 45%, rgb(255 255 255 / .05) 55%, transparent);
+    animation: gfx-vhs-bar 4.5s linear infinite;
+}
+
+@keyframes gfx-vhs-wobble {
+    0%   { transform: translateX(0.6px); }
+    100% { transform: translateX(-0.6px); }
+}
+
+@keyframes gfx-vhs-bar {
+    from { transform: translateY(0); }
+    to   { transform: translateY(820%); }
+}
+
+/* Rainbow: colours cycle all the way round */
+.gfx-rainbow > img {
+    animation: gfx-rainbow 6s linear infinite;
+}
+
+@keyframes gfx-rainbow {
+    from { filter: hue-rotate(0deg) saturate(1.3); }
+    to   { filter: hue-rotate(360deg) saturate(1.3); }
+}
+
+/* Sparkle: twinkles drifting over the picture */
+.gfx-sparkle::before,
+.gfx-sparkle::after {
+    content: '';
+    background-image:
+        radial-gradient(circle, #fff 0 1.5px, rgb(255 255 255 / .35) 2px, transparent 4px),
+        radial-gradient(circle, #fff8c9 0 1px, transparent 3px),
+        radial-gradient(circle, #fff 0 2px, rgb(255 255 255 / .3) 3px, transparent 6px);
+    background-size: 130px 150px, 90px 110px, 210px 190px;
+    background-position: 20px 30px, 60px 80px, 110px 10px;
+}
+
+.gfx-sparkle::before {
+    animation: gfx-twinkle 1.7s ease-in-out infinite alternate;
+}
+
+.gfx-sparkle::after {
+    background-position: 85px 100px, 15px 20px, 40px 130px;
+    animation: gfx-twinkle 2.3s ease-in-out -1.1s infinite alternate;
+}
+
+@keyframes gfx-twinkle {
+    from { opacity: 0; transform: scale(1) translateY(0); }
+    to   { opacity: 1; transform: scale(1.04) translateY(-6px); }
+}
+
+/* Snow: two layers falling at different speeds. Each layer is one tall sheet
+   that slides down (a transform, so it never repaints); 1200px is a common
+   multiple of the three tile sizes, which makes the loop seamless. */
+.gfx-snow::before,
+.gfx-snow::after {
+    content: '';
+    inset: -1200px 0 0 0;
+    background-image:
+        radial-gradient(circle, rgb(255 255 255 / .95) 0 2px, transparent 3px),
+        radial-gradient(circle, rgb(255 255 255 / .8) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle, rgb(255 255 255 / .9) 0 3px, transparent 4px);
+    background-size: 120px 120px, 80px 80px, 200px 200px;
+    background-position: 10px 0, 50px 40px, 130px 90px;
+    will-change: transform;
+}
+
+.gfx-snow::before {
+    animation: gfx-snow 7s linear infinite;
+}
+
+.gfx-snow::after {
+    opacity: 0.55;
+    background-position: 70px 60px, 10px 0, 30px 150px;
+    animation: gfx-snow 12s linear -4s infinite;
+}
+
+@keyframes gfx-snow {
+    from { transform: translateY(0); }
+    to   { transform: translateY(1200px); }
+}
+
+/* Float: bobs gently, like it's hanging in the air */
+.gfx-float > img {
+    animation: gfx-float 4.6s ease-in-out infinite alternate;
+}
+
+@keyframes gfx-float {
+    from { transform: translateY(-9px) rotate(-1.4deg) scale(0.96); }
+    to   { transform: translateY(9px) rotate(1.4deg) scale(0.96); }
+}
+
+/* Anything that isn't on screen (or is asked to hold still) stops animating. */
+.gfx.gfx-paused > img,
+.gfx.gfx-paused::before,
+.gfx.gfx-paused::after {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gfx > img,
+    .gfx::before,
+    .gfx::after {
+        animation: none !important;
+    }
+}

@@ -213,9 +213,41 @@ svg:hover #cloud {
         inset 0 1px 0 rgb(255 255 255 / .35);
 }
 
+/* One chip that slides between tabs (Layout.setupDockChip). Until the script
+   has placed it, the current tab's own icon carries the chip look above. */
+.dock-chip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    display: none;
+    border-radius: 15px;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow:
+        0 4px 12px rgb(47 111 208 / .45),
+        inset 0 1px 0 rgb(255 255 255 / .35);
+    pointer-events: none;
+    transition: transform 0.34s cubic-bezier(0.3, 1.25, 0.45, 1), width 0.2s ease;
+}
+
+.dock.has-chip .dock-chip {
+    display: block;
+}
+
+.dock.has-chip .dock-item {
+    position: relative;
+    z-index: 1;
+}
+
+.dock.has-chip .dock-item.active svg {
+    background: none;
+    box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .dock-item,
-    .dock-item svg {
+    .dock-item svg,
+    .dock-chip {
         transition: none;
     }
 }

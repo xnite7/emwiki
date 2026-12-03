@@ -24,6 +24,42 @@ class Gallery {
         }
         this.setupEventListeners();
         this.setupLazyLoading();
+
+        // Phones get the full-screen swipe feed; wider screens keep the grid.
+        // Each side is only set up the first time it's actually shown.
+        this.phoneQuery = window.matchMedia('(max-width: 767.98px)');
+        this.phoneQuery.addEventListener('change', () => this.applyLayout());
+        await this.applyLayout();
+    }
+
+    /* A post was deleted while the grid wasn't showing. If a page is already
+       loading, loadGallery() runs this again when that request finishes. */
+    async refreshStaleGrid() {
+        if (!this.gridStale || this.feedMode || this.isLoading) return;
+        this.gridStale = false;
+        await this.loadGallery();
+    }
+
+    get feedMode() {
+        return !!this.phoneQuery?.matches && !!window.GalleryFeed;
+    }
+
+    async applyLayout() {
+        if (this.feedMode) {
+            this.stopViewerSound();
+            const viewer = document.getElementById('viewer-modal');
+            if (viewer.classList.contains('active')) this.closeModal(viewer);
+            this.feed = this.feed || new window.GalleryFeed(this);
+            this.feed.show();
+            return;
+        }
+        this.feed?.hide();
+        if (this.gridStarted) {
+            await this.refreshStaleGrid();
+            return;
+        }
+        this.gridStarted = true;
+        this.gridStale = false;
         await this.loadGallery();
         // Check for direct post link
         const hash = window.location.hash;
@@ -157,11 +193,20 @@ class Gallery {
         closeBtn.addEventListener('click', () => this.closeModal(modal));
         cancelBtn.addEventListener('click', () => this.closeModal(modal));
 
+        this.setupPickers();
+
         // File preview
         fileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
+            // Animated filters are for pictures; a video already moves.
+            const isImage = !!file && file.type.startsWith('image/');
+            document.getElementById('fx-group').hidden = !isImage;
+            if (!isImage) this.pickEffect(null);
             if (file) {
                 this.previewFile(file, previewContainer);
+            } else {
+                previewContainer.classList.remove('active');
+                previewContainer.textContent = '';
             }
         });
 
@@ -193,20 +238,108 @@ class Gallery {
         });
     }
 
-    previewFile(file, container) {
-        const reader = new FileReader();
+    /* Filter and sound chips in the post sheet. Ids must match the lists in
+       functions/api/gallery/[[path]].js. */
+    static EFFECTS = [
+        ['zoom', 'Slow zoom'], ['pulse', 'Pulse'], ['glitch', 'Glitch'], ['vhs', 'VHS'],
+        ['rainbow', 'Rainbow'], ['sparkle', 'Sparkle'], ['snow', 'Snow'], ['float', 'Float']
+    ];
 
-        reader.onload = (e) => {
-            container.classList.add('active');
-
-            if (file.type.startsWith('image/')) {
-                container.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
-            } else if (file.type.startsWith('video/')) {
-                container.innerHTML = `<video src="${e.target.result}" controls></video>`;
-            }
+    setupPickers() {
+        this.pickedEffect = null;
+        this.pickedMusic = null;
+        const chip = (id, label) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'pick-chip';
+            button.dataset.id = id ?? '';
+            button.setAttribute('aria-pressed', id === null ? 'true' : 'false');
+            button.textContent = label;
+            return button;
         };
 
-        reader.readAsDataURL(file);
+        const fx = document.getElementById('fx-picker');
+        fx.appendChild(chip(null, 'None'));
+        for (const [id, label] of Gallery.EFFECTS) fx.appendChild(chip(id, label));
+        fx.addEventListener('click', (e) => {
+            const button = e.target.closest('.pick-chip');
+            if (button) this.pickEffect(button.dataset.id || null);
+        });
+
+        const music = document.getElementById('music-picker');
+        const tracks = window.GallerySound?.tracks || [];
+        if (!tracks.length) { document.getElementById('music-group').hidden = true; return; }
+        music.appendChild(chip(null, 'No sound'));
+        for (const { id, name } of tracks) music.appendChild(chip(id, `♪ ${name}`));
+        music.addEventListener('click', (e) => {
+            const button = e.target.closest('.pick-chip');
+            if (button) this.pickMusic(button.dataset.id || null, true);
+        });
+    }
+
+    /* Whether the server can store a post's filter and sound yet (it reports
+       this with every page of posts). Until it can, the pickers stay hidden
+       rather than offering a choice that would be thrown away. */
+    setExtras(ready) {
+        document.getElementById('upload-form').dataset.extras = ready ? 'on' : 'off';
+    }
+
+    markPicked(pickerId, id) {
+        document.querySelectorAll(`#${pickerId} .pick-chip`).forEach(button =>
+            button.setAttribute('aria-pressed', String((button.dataset.id || null) === id)));
+    }
+
+    pickEffect(id) {
+        this.pickedEffect = id;
+        this.markPicked('fx-picker', id);
+        const frame = document.querySelector('#preview-container .gfx');
+        if (frame) frame.className = `gfx${id ? ` gfx-${id}` : ''}`;
+    }
+
+    /* Picking a sound plays it so you know what you're choosing. */
+    pickMusic(id, preview = false) {
+        this.pickedMusic = id;
+        this.markPicked('music-picker', id);
+        if (!preview || !window.GallerySound) return;
+        if (!id) { window.GallerySound.stop(); return; }
+        window.GallerySound.request(id);
+    }
+
+    resetUploadForm() {
+        document.getElementById('upload-form').reset();
+        const preview = document.getElementById('preview-container');
+        if (this._previewUrl) { URL.revokeObjectURL(this._previewUrl); this._previewUrl = null; }
+        preview.classList.remove('active');
+        preview.textContent = '';
+        document.getElementById('fx-group').hidden = true;
+        this.pickEffect(null);
+        this.pickMusic(null);
+    }
+
+    previewFile(file, container) {
+        // An object URL instead of a data: URL: instant, and a 100MB video
+        // doesn't have to be read into memory as base64 first.
+        if (this._previewUrl) URL.revokeObjectURL(this._previewUrl);
+        const url = this._previewUrl = URL.createObjectURL(file);
+        container.classList.add('active');
+        container.textContent = '';
+
+        if (file.type.startsWith('image/')) {
+            const frame = document.createElement('div');
+            frame.className = `gfx${this.pickedEffect ? ` gfx-${this.pickedEffect}` : ''}`;
+            frame.style.setProperty('--fx-img', `url("${url}")`);
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = 'Preview';
+            frame.appendChild(img);
+            container.appendChild(frame);
+        } else if (file.type.startsWith('video/')) {
+            const video = document.createElement('video');
+            video.src = url;
+            video.controls = true;
+            video.playsInline = true;
+            container.appendChild(video);
+        }
     }
 
     async handleUpload() {
@@ -301,7 +434,9 @@ class Gallery {
                     description,
                     media_url: url,
                     media_type: mediaType,
-                    thumbnail_url: thumbnailUrl
+                    thumbnail_url: thumbnailUrl,
+                    effect: mediaType === 'image' ? this.pickedEffect : null,
+                    music: this.pickedMusic
                 })
             });
 
@@ -319,8 +454,7 @@ class Gallery {
             // Close modal and reset form
             setTimeout(() => {
                 this.closeModal(document.getElementById('upload-modal'));
-                document.getElementById('upload-form').reset();
-                document.getElementById('preview-container').classList.remove('active');
+                this.resetUploadForm();
                 progressContainer.style.display = 'none';
                 progressFill.style.width = '0%';
             }, 1000);
@@ -345,7 +479,8 @@ class Gallery {
             const response = await fetch(`/api/gallery?limit=${this.itemsPerPage}&offset=${offset}&sort=${this.currentSort}`, {
                 headers
             });
-            const { items, total } = await response.json();
+            const { items, total, extras } = await response.json();
+            this.setExtras(extras);
 
             this.totalItems = total || items.length;
             this.totalPages = Math.ceil(this.totalItems / this.itemsPerPage);
@@ -379,6 +514,7 @@ class Gallery {
             this.showToast('Failed to load gallery', 'error');
         } finally {
             this.isLoading = false;
+            this.refreshStaleGrid();
         }
     }
 
@@ -435,7 +571,13 @@ class Gallery {
         const likesCount = item.likes_count || 0;
         const profilePill = this.createProfilePill(item.username, item.avatar_url, item.role, item.user_id);
 
+        const trackName = item.music ? window.GallerySound?.name(item.music) : null;
+        const tags = (item.effect && item.media_type !== 'video') || trackName
+            ? `<div class="gallery-item-tags">${item.effect && item.media_type !== 'video' ? '<span>Animated</span>' : ''}${trackName ? '<span>♪ Sound</span>' : ''}</div>`
+            : '';
+
         div.innerHTML = `
+            ${tags}
             ${mediaElement}
             <div class="gallery-item-info">
                 <h3 class="gallery-item-title">${this.escapeHtml(item.title)}</h3>
@@ -529,8 +671,11 @@ class Gallery {
 
             this.setupCustomVideoPlayer(mediaContainer);
         } else {
-            mediaContainer.innerHTML = `<img src="${item.media_url}" alt="${this.escapeHtml(item.title)}" oncontextmenu="return false;">`;
+            const known = Gallery.EFFECTS.some(([id]) => id === item.effect);
+            mediaContainer.innerHTML = `<div class="gfx${known ? ` gfx-${item.effect}` : ''}"><img src="${this.escapeHtml(item.media_url)}" alt="${this.escapeHtml(item.title)}" oncontextmenu="return false;"></div>`;
+            mediaContainer.firstElementChild.style.setProperty('--fx-img', `url("${String(item.media_url).replace(/["\\\n\r]/g, encodeURIComponent)}")`);
         }
+        this.stopViewerSound();
         // Set info
         title.textContent = item.title;
         const profilePill = this.createProfilePill(item.username, item.avatar_url, item.role, item.user_id);
@@ -565,6 +710,27 @@ class Gallery {
                         this.toggleLike(item.id, likeBtn);
                 });
                 actionsContainer.innerHTML = '';
+
+                // A post with a soundtrack: off until asked for (browsers need a click anyway).
+                const trackName = item.music ? window.GallerySound?.name(item.music) : null;
+                if (trackName) {
+                    const soundBtn = document.createElement('button');
+                    soundBtn.type = 'button';
+                    soundBtn.className = 'viewer-sound';
+                    soundBtn.setAttribute('aria-pressed', 'false');
+                    soundBtn.textContent = `♪ ${trackName}`;
+                    soundBtn.title = 'Play this post\'s sound';
+                    soundBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const on = soundBtn.getAttribute('aria-pressed') !== 'true';
+                        soundBtn.setAttribute('aria-pressed', String(on));
+                        const video = mediaContainer.querySelector('video');
+                        if (video) video.muted = on;
+                        if (on) window.GallerySound.request(item.music);
+                        else window.GallerySound.stop();
+                    });
+                    actionsContainer.appendChild(soundBtn);
+                }
 
                 actionsContainer.appendChild(likeBtn);
 
@@ -606,6 +772,7 @@ class Gallery {
         const container = document.getElementById('my-submissions-list');
 
         container.innerHTML = '<p class="loading">Loading...</p>';
+        this.feed?.suspend();
         modal.classList.add('active');
 
         try {
@@ -707,12 +874,24 @@ class Gallery {
             return;
         }
 
+        // The feed goes quiet while the post sheet is up, so previews are audible.
+        this.feed?.suspend();
         const modal = document.getElementById('upload-modal');
         modal.classList.add('active');
     }
 
+    stopViewerSound() {
+        window.GallerySound?.stop();
+    }
+
     closeModal(modal) {
         modal.classList.remove('active');
+        // Whatever was playing (a post's sound, or a preview in the post sheet) stops with it.
+        if (modal.id === 'viewer-modal' || modal.id === 'upload-modal' || modal.id === 'submissions-modal') {
+            this.stopViewerSound();
+            // The feed's own playback comes back when the sheet over it closes.
+            this.feed?.resume();
+        }
 
         // Clear URL hash when closing viewer
         if (modal.id === 'viewer-modal' && window.location.hash) {
@@ -736,10 +915,15 @@ class Gallery {
         this.loadGallery();
     }
 
+    /* Safe for both element text and quoted attributes: titles, names and
+       captions are written by anyone, and they're placed in alt="…" too. */
     escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        return String(text ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     formatDate(timestamp) {
@@ -927,6 +1111,14 @@ class Gallery {
             }
 
             this.showToast('Item deleted successfully', 'success');
+
+            // Both layouts may hold the post: drop it from the feed now, and
+            // refresh the grid (now on desktop, or next time it's shown).
+            this.feed?.remove(Number(itemId));
+            if (this.feedMode) {
+                this.gridStale = true;
+                return;
+            }
 
             // Close viewer modal
             const viewerModal = document.getElementById('viewer-modal');

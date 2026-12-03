@@ -536,8 +536,8 @@ class BaseApp {
                 return;
             }
 
-            // Anywhere else on the card opens the modal
-            this.modal.open(item);
+            // Anywhere else on the card opens the modal, growing out of the tile
+            this.modal.open(item, card);
         });
 
         // Mobile long-press → context menu, delegated once (mirrors the old per-card 500 ms timer).

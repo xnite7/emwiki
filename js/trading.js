@@ -117,12 +117,28 @@ class TradingHub {
         if (this.autoRefreshTimer) clearInterval(this.autoRefreshTimer);
         this.autoRefreshTimer = setInterval(() => this.refreshActivePanel(), TradingHub.FEED_REFRESH_MS);
 
+        window.setupPullToRefresh?.({ onRefresh: () => this.pullRefresh() });
+
         // Catch up immediately when the user returns to the tab.
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState !== 'visible') return;
             this.refreshActivePanel();
             if (this.currentUser) this.refreshBadges();
         });
+    }
+
+    /* Pull-to-refresh: reload whatever tab is showing, and say when it's done
+       (the background poll above stays silent; this one was asked for). */
+    async pullRefresh() {
+        if (this.activeTab === 'my-trades' && this.currentUser) {
+            await this.loadMyTrades();
+            this.renderMyTrades();
+        } else {
+            await this.loadTrades(this.browsePage);
+            this.renderTrades();
+            this.updateStats();
+        }
+        if (this.currentUser) this.refreshBadges();
     }
 
     refreshActivePanel() {

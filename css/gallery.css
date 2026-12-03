@@ -1105,3 +1105,18 @@ main {
         transition: none;
     }
 }
+
+/* Filter / sound badges sit on the card's corner. */
+.gallery-item {
+    position: relative;
+}
+
+.form-group[hidden] {
+    display: none;
+}
+
+/* Filters and sounds appear once the server says it can save them. */
+#upload-form[data-extras="off"] #fx-group,
+#upload-form[data-extras="off"] #music-group {
+    display: none;
+}

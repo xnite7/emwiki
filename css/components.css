@@ -586,3 +586,53 @@ dialog.surface::backdrop {
         animation: none;
     }
 }
+
+
+/* ============================ PULL TO REFRESH ============================== */
+/* js/components/pull-refresh.js */
+
+.pull-refresh {
+    position: fixed;
+    top: -46px;
+    left: 50%;
+    z-index: 950;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bg-1);
+    border: 1px solid var(--border-1);
+    box-shadow: var(--shadow-2);
+    color: var(--text-2);
+    opacity: 0;
+    transform: translate(-50%, 0);
+    transition: transform 0.28s var(--ease-out-quart), opacity 0.2s ease, color 0.15s ease, background-color 0.15s ease;
+    pointer-events: none;
+}
+
+.pull-refresh.pulling {
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.pull-refresh svg {
+    width: 22px;
+    height: 22px;
+    fill: none !important;
+}
+
+.pull-refresh.armed,
+.pull-refresh.refreshing {
+    color: #fff;
+    background: var(--accent);
+    border-color: transparent;
+    opacity: 1;
+}
+
+.pull-refresh.refreshing svg {
+    animation: pull-refresh-spin 0.7s linear infinite;
+}
+
+@keyframes pull-refresh-spin {
+    to { transform: rotate(360deg); }
+}
