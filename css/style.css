@@ -1906,15 +1906,16 @@ position: absolute;
 }
 
 /* Star-shop tiles have no fill of their own (the dark page shows through), and
-   ink multiplied onto near-black disappears: use lighter ink, unblended. */
+   ink multiplied onto near-black disappears: unblended ink there, lighter in
+   the dark theme and the normal dark ink on the light one. */
 .item[style*="unset"] .badge.new,
 .item[style*="unset"] .badge.retired {
     mix-blend-mode: normal;
-    color: #ff5a5f;
+    color: light-dark(#a30d16, #ff5a5f);
 }
 
 .item[style*="unset"] .badge.new {
-    color: #7fa2ff;
+    color: light-dark(#14309c, #7fa2ff);
 }
 
 svg~.badge.retired {
