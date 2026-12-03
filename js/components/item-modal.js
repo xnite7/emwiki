@@ -1447,7 +1447,6 @@ class ItemModal {
             write('0');
         }
     }
-    }
 
     updateURL(itemName) {
         const slug = itemName.toLowerCase().replace(/\s+/g, '-');
