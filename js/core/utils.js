@@ -676,6 +676,28 @@ const Utils = {
         return (formatted ?? str) + (hasPlus ? '+' : '');
     },
 
+    /* A light tick under the finger. Android vibrates; iOS Safari has no
+       vibrate(), but toggling a native switch plays its system haptic, so a
+       hidden one is flipped instead (iOS 17.4+, silently nothing before that). */
+    haptic(ms = 8) {
+        try {
+            if (navigator.vibrate) { navigator.vibrate(ms); return; }
+            if (!this._hapticLabel) {
+                const label = document.createElement('label');
+                label.setAttribute('aria-hidden', 'true');
+                label.style.cssText = 'position:fixed;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none';
+                const input = document.createElement('input');
+                input.type = 'checkbox';
+                input.setAttribute('switch', '');
+                input.tabIndex = -1;
+                label.appendChild(input);
+                document.body.appendChild(label);
+                this._hapticLabel = label;
+            }
+            this._hapticLabel.click();
+        } catch { /* haptics are a nicety */ }
+    },
+
     showToast(title, message, type = 'info') {
         const container = document.getElementById('toast-container');
         if (!container) return;
@@ -684,6 +706,7 @@ const Utils = {
 
         const toast = document.createElement('div');
         toast.className = `toast ${type}`;
+        toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
 
         const icons = {
             error: '<svg style="width: 24px; height: 24px;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
@@ -698,16 +721,67 @@ const Utils = {
                 <div class="toast-title">${title}</div>
                 <div class="toast-message">${message}</div>
             </div>
-            <button class="toast-close" onclick="this.parentElement.remove()">×</button>
+            <button class="toast-close" aria-label="Dismiss">×</button>
         `;
+
+        let timer = null;
+        const dismiss = (flingX = 0) => {
+            if (toast._leaving) return;
+            toast._leaving = true;
+            clearTimeout(timer);
+            if (flingX) {
+                // Thrown sideways: keep going the way it was thrown.
+                toast.classList.add('flung');
+                toast.style.transform = `translateX(${Math.sign(flingX) * (toast.offsetWidth + 40)}px)`;
+                toast.style.opacity = '0';
+            } else {
+                toast.classList.add('hiding');
+            }
+            setTimeout(() => toast.remove(), 300);
+        };
+        toast.querySelector('.toast-close').addEventListener('click', () => dismiss());
+
+        // Swipe sideways to throw it away; let go early and it slides back.
+        let startX = 0, startY = 0, dx = 0, dragging = false, startTime = 0;
+        toast.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            startTime = performance.now();
+            dx = 0;
+            dragging = false;
+        }, { passive: true });
+        toast.addEventListener('touchmove', (e) => {
+            dx = e.touches[0].clientX - startX;
+            const dy = e.touches[0].clientY - startY;
+            if (!dragging) {
+                if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+                dragging = true;
+                toast.classList.add('dragging');
+            }
+            if (e.cancelable) e.preventDefault();
+            toast.style.transform = `translateX(${dx}px)`;
+            toast.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 260));
+        }, { passive: false });
+        const release = () => {
+            if (!dragging) return;
+            dragging = false;
+            toast.classList.remove('dragging');
+            const speed = Math.abs(dx) / Math.max(1, performance.now() - startTime);
+            if (Math.abs(dx) > 80 || (Math.abs(dx) > 24 && speed > 0.5)) {
+                dismiss(dx);
+            } else {
+                toast.style.transform = '';
+                toast.style.opacity = '';
+            }
+        };
+        toast.addEventListener('touchend', release);
+        toast.addEventListener('touchcancel', release);
 
         container.appendChild(toast);
 
         // Auto remove after 5 seconds
-        setTimeout(() => {
-            toast.classList.add('hiding');
-            setTimeout(() => toast.remove(), 300);
-        }, 5000);
+        timer = setTimeout(() => dismiss(), 5000);
     }
 };
 

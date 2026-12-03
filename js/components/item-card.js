@@ -105,6 +105,13 @@ export function renderItemCard(item, ctx = {}) {
         img.alt = item.name || '';
         img.src = Utils.getOptimizedImage(item.img, { width: 70, height: 70, format: 'webp', fit: 'scale-down' }) || item.img;
         Utils.protectImage(img);
+        // Shimmer on the tile until the picture arrives, then fade it in.
+        if (!img.complete) {
+            div.classList.add('img-loading');
+            const shown = () => div.classList.remove('img-loading');
+            img.addEventListener('load', shown, { once: true });
+            img.addEventListener('error', shown, { once: true });
+        }
         div.appendChild(img);
     } else if (item.svg) {
         div.insertAdjacentHTML('beforeend', item.svg);

@@ -856,15 +856,16 @@
     position: relative;
 }
 
+/* Slides in from the edge it lives on: the left on desktop, the top on phones. */
 @keyframes toastSlideIn {
     from {
         opacity: 0;
-        transform: translateY(12px) scale(0.97);
+        transform: translateX(-28px);
     }
 
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateX(0);
     }
 }
 
@@ -875,7 +876,51 @@
 @keyframes toastSlideOut {
     to {
         opacity: 0;
-        transform: translateY(8px) scale(0.97);
+        transform: translateX(-28px);
+    }
+}
+
+/* Swipe to dismiss (Utils.showToast): follows the finger, then either slides
+   back or keeps going the way it was thrown. */
+.toast {
+    touch-action: pan-y;
+    transition: transform 0.26s var(--ease-out-quart), opacity 0.26s ease;
+}
+
+.toast.dragging {
+    animation: none;
+    transition: none;
+}
+
+.toast.flung {
+    animation: none;
+}
+
+@media screen and (max-width: 768px) {
+    @keyframes toastSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-22px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes toastSlideOut {
+        to {
+            opacity: 0;
+            transform: translateY(-22px);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast,
+    .toast.hiding {
+        animation-duration: 1ms;
     }
 }
 

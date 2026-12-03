@@ -11,7 +11,6 @@ const PriceGraph = {
         priceHistory = priceHistory.filter(h => h.price !== 0 && h.price !== '0');
 
         // Re-check if we still have enough data points after filtering
-        console.log(priceHistory.length);
         if (priceHistory.length < 2) return null;
 
         const canvas = document.createElement('canvas');
@@ -128,7 +127,10 @@ class ItemModal {
             <button class="modal-nav modal-prev"></button>
             <button class="modal-nav modal-next"></button>
 
+            <div class="modal-peek" aria-hidden="true"></div>
+
             <div class="modal-container">
+                <div class="modal-glare" aria-hidden="true"></div>
                 <!-- Credits displayed vertically on the right -->
                 
                 <div class="modal-content-wrapper">
@@ -152,13 +154,8 @@ class ItemModal {
                         <div class="modal-details"></div>
                         <div class="modal-updated" hidden></div>
                         
-                        <div class="modal-badges">
-                            <span class="badge-premium" style="display:none;">Roblox Plus</span>
-                            <span class="badge-typicalgroup" style="display:none;">Typical Games</span>
-                            <span class="badge-retired" style="display:none;">Retired</span>
-                            <span class="badge-removed" style="display:none;">Removed</span>
-                            <span class="badge-untradable" style="display:none;">Untradable</span>
-                        </div>
+                        <div class="modal-stamps" aria-hidden="true"></div>
+                        <div class="modal-tags"></div>
                         
                         
                     </div>
@@ -243,13 +240,10 @@ class ItemModal {
             metadataSection: document.querySelector('.modal-metadata-section'),
             loreSection: document.getElementById('modal-lore-section'),
             loreContent: document.getElementById('modal-lore-content'),
-            badges: {
-                premium: document.querySelector('.badge-premium'),
-                typicalgroup: document.querySelector('.badge-typicalgroup'),
-                retired: document.querySelector('.badge-retired'),
-                removed: document.querySelector('.badge-removed'),
-                untradable: document.querySelector('.badge-untradable')
-            },
+            stamps: document.querySelector('.modal-stamps'),
+            tags: document.querySelector('.modal-tags'),
+            peek: document.querySelector('.modal-peek'),
+            glare: document.querySelector('.modal-glare'),
             quantity: document.getElementById('modal-quantity')
         };
     }
@@ -271,6 +265,12 @@ class ItemModal {
         // Flip button
         this.elements.flipBtn.addEventListener('click', () => {
             const isFlipped = this.elements.contentWrapper.classList.toggle('flipped');
+            // Hand the transform back to the stylesheet so the flip animates,
+            // and keep the hover tilt out of its way until it lands.
+            this.elements.container.classList.remove('tilting');
+            this.elements.container.style.transform = '';
+            this._tiltPausedUntil = performance.now() + 650;
+            Utils.haptic();
             this.blurWhileFlipping();
             if (!isFlipped) {
                 this.elements.contentWrapper.classList.add('unflipping');
@@ -286,6 +286,8 @@ class ItemModal {
             if (this.currentItem) {
                 this.catalog.toggleWishlist(this.currentItem.name);
                 this.updateActionButtons();
+                this.popButton(this.elements.wishlistBtn);
+                Utils.haptic();
             }
         });
 
@@ -295,6 +297,8 @@ class ItemModal {
                 const wasFavorite = this.catalog.favorites.includes(this.currentItem.name);
                 this.catalog.toggleFavorite(this.currentItem.name);
                 this.updateActionButtons();
+                this.popButton(this.elements.favoriteBtn);
+                Utils.haptic();
                 if (!wasFavorite && this.catalog.particleSystem) {
                     this.catalog.particleSystem.createParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
                 }
@@ -316,6 +320,8 @@ class ItemModal {
 
         this.setupSwipe();
         this.setupScrollLock();
+        this.setupTilt();
+        this.setupDoubleTap();
     }
 
     /* Motion blur for the flip: the faces blur while the card turns and sharpen
@@ -353,61 +359,176 @@ class ItemModal {
         this.elements.modal.addEventListener('wheel', block, { passive: false });
     }
 
-    /* Swipe the card like a deck: it sticks to the finger, tilts as it moves,
-       and past a threshold (or with a quick flick) flies off while the next one
-       comes in from the other side. Let go early and it springs back. */
+    /* Local-pixel numbers for moving the card. The card is zoomed on phones, so
+       a translate of 1px isn't 1px on screen; `scale` converts between them. */
+    cardMetrics() {
+        const container = this.elements.container;
+        const rect = container.getBoundingClientRect();
+        const localWidth = parseFloat(getComputedStyle(container).width) || rect.width || 1;
+        const scale = (rect.width / localWidth) || 1;
+        return {
+            scale,
+            // Far enough that a resting neighbour sits just past the screen edge.
+            spacing: (window.innerWidth / 2 + rect.width / 2 + 14) / scale
+        };
+    }
+
+    flipPart() {
+        return this.elements.contentWrapper.classList.contains('flipped') ? ' rotateY(180deg)' : '';
+    }
+
+    /* The neighbour that peeks in from the screen edge while you drag: a light
+       stand-in (colour, name, picture) in the real card's box. The real card
+       takes over from it the moment the swipe commits. */
+    fillPeek(item) {
+        const peek = this.elements.peek;
+        if (this._peekItem === item) return;
+        this._peekItem = item;
+        const colors = { gears: '#37cd44', deaths: '#dd592e', titles: '#9a2dd1', pets: '#2766dd', effects: '#f3a425' };
+        const style = getComputedStyle(this.elements.container);
+        peek.style.width = style.width;
+        peek.style.height = style.height;
+        peek.style.zoom = style.zoom || '';
+        peek.style.backgroundColor = colors[item.category] || '#333';
+        peek.textContent = '';
+        const inner = document.createElement('div');
+        inner.className = 'modal-peek-inner';
+        const name = document.createElement('div');
+        name.className = 'modal-peek-name';
+        name.textContent = item.name;
+        inner.appendChild(name);
+        if (item.img) {
+            const img = document.createElement('img');
+            img.alt = '';
+            img.draggable = false;
+            img.src = Utils.getOptimizedImage(item.img, { width: 800, quality: 90, format: 'webp', fit: 'scale-down' }) || item.img;
+            inner.appendChild(img);
+        } else if (item.svg) {
+            inner.insertAdjacentHTML('beforeend', item.svg);
+        }
+        peek.appendChild(inner);
+    }
+
+    hidePeek() {
+        this.elements.peek.classList.remove('visible');
+        this.elements.peek.style.transform = '';
+    }
+
+    /* Touch on the card:
+         sideways  → swipe through the deck. The card sticks to the finger and
+                     the next one peeks in from the screen edge it will come from.
+         downwards → pull the card away to close it.
+       Let go early and it springs back. */
     setupSwipe() {
         const container = this.elements.container;
-        const DISTANCE = 90;      // px of travel that commits the swipe
+        const overlay = this.elements.overlay;
+        const DISTANCE = 90;      // px of travel that commits a swipe
         const FLICK = 0.45;       // px/ms that commits it regardless of travel
-        let startX = 0, startY = 0, startTime = 0, dx = 0;
-        let mode = null;          // null (undecided) | 'swipe' | 'ignore'
+        const CLOSE_DISTANCE = 110;
+        let startX = 0, startY = 0, startTime = 0, dx = 0, dy = 0, shownX = 0;
+        let metrics = { scale: 1, spacing: 400 };
+        let mode = null;          // null (undecided) | 'swipe' | 'dismiss' | 'ignore'
 
-        const flipPart = () => (this.elements.contentWrapper.classList.contains('flipped') ? ' rotateY(180deg)' : '');
+        const scrolledAncestor = (node) => {
+            for (let el = node; el && el !== container; el = el.parentElement) {
+                if (el.scrollHeight > el.clientHeight + 1 && el.scrollTop > 0) return el;
+            }
+            return null;
+        };
+
         const place = (x) => {
+            const direction = x < 0 ? 1 : -1;
             // Dragging toward a side with no card behind it resists.
-            const blocked = (x < 0 && !this.canNavigate(1)) || (x > 0 && !this.canNavigate(-1));
-            const shown = blocked ? x * 0.25 : x;
-            container.style.transform = `translateX(${shown}px) rotate(${shown / 22}deg)${flipPart()}`;
+            const open = this.canNavigate(direction);
+            shownX = (open ? x : x * 0.25) / metrics.scale;
+            container.style.transform = `translateX(${shownX}px) rotate(${shownX / 26}deg)${this.flipPart()}`;
+            this.elements.glare.style.opacity = Math.min(Math.abs(shownX) / 260, 0.28);
+            this.elements.glare.style.setProperty('--gx', `${50 + shownX / 4}%`);
+            if (open) {
+                this.fillPeek(this.displayed[this.currentIndex + direction]);
+                this.elements.peek.classList.add('visible');
+                this.elements.peek.style.transform = `translateX(${shownX + direction * metrics.spacing}px)`;
+            } else {
+                this.hidePeek();
+            }
+        };
+
+        const pull = (y) => {
+            const shown = Math.max(0, y) / metrics.scale;
+            const progress = Math.min(shown / 420, 1);
+            container.style.transform = `translateY(${shown}px) scale(${1 - progress * 0.18})${this.flipPart()}`;
+            overlay.style.opacity = String(1 - progress * 0.75);
         };
 
         container.addEventListener('touchstart', (e) => {
-            if (e.touches.length !== 1 || this._navigating) { mode = 'ignore'; return; }
+            if (e.touches.length !== 1 || this._navigating || this._closing) { mode = 'ignore'; return; }
             startX = e.touches[0].clientX;
             startY = e.touches[0].clientY;
             startTime = performance.now();
-            dx = 0;
+            dx = dy = shownX = 0;
             mode = null;
         }, { passive: true });
 
         container.addEventListener('touchmove', (e) => {
             if (mode === 'ignore' || e.touches.length !== 1) return;
             dx = e.touches[0].clientX - startX;
-            const dy = e.touches[0].clientY - startY;
+            dy = e.touches[0].clientY - startY;
             if (mode === null) {
                 if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-                // Mostly vertical: leave it to the back face's own scrolling.
-                mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'ignore';
+                if (Math.abs(dx) > Math.abs(dy)) mode = 'swipe';
+                // Pulling down closes, unless that would scroll the back face up.
+                else if (dy > 0 && !scrolledAncestor(e.target)) mode = 'dismiss';
+                else mode = 'ignore';
                 if (mode === 'ignore') return;
+                metrics = this.cardMetrics();
+                container.classList.remove('tilting', 'settling');
                 container.classList.add('dragging');
+                if (mode === 'dismiss') overlay.classList.add('dragging');
             }
-            place(dx);
-        }, { passive: true });
+            if (e.cancelable) e.preventDefault();
+            if (mode === 'swipe') place(dx); else pull(dy);
+        }, { passive: false });
 
-        const release = () => {
-            if (mode !== 'swipe') { mode = null; return; }
+        const settle = () => {
+            container.classList.add('settling');
+            container.style.transform = '';
+            this.elements.glare.style.opacity = '';
+            overlay.style.opacity = '';
+            this.elements.peek.classList.add('settling');
+            this.hidePeek();
+            setTimeout(() => {
+                container.classList.remove('settling');
+                this.elements.peek.classList.remove('settling');
+            }, 320);
+        };
+
+        const release = (e) => {
+            const was = mode;
             mode = null;
+            if (was !== 'swipe' && was !== 'dismiss') return;
             container.classList.remove('dragging');
-            const speed = Math.abs(dx) / Math.max(1, performance.now() - startTime);
+            overlay.classList.remove('dragging');
+            const elapsed = Math.max(1, performance.now() - startTime);
+            const cancelled = e.type === 'touchcancel';
+
+            if (was === 'dismiss') {
+                const committed = !cancelled && (dy > CLOSE_DISTANCE || (dy > 40 && dy / elapsed > FLICK));
+                if (committed) {
+                    Utils.haptic();
+                    this.close({ pulled: true });
+                } else {
+                    settle();
+                }
+                return;
+            }
+
             const direction = dx < 0 ? 1 : -1;
-            const committed = Math.abs(dx) > DISTANCE || (Math.abs(dx) > 30 && speed > FLICK);
+            const committed = !cancelled && (Math.abs(dx) > DISTANCE || (Math.abs(dx) > 30 && Math.abs(dx) / elapsed > FLICK));
             if (committed && this.canNavigate(direction)) {
-                this.navigate(direction);
+                Utils.haptic();
+                this.navigate(direction, shownX);
             } else {
-                // Spring back to rest.
-                container.classList.add('settling');
-                container.style.transform = '';
-                setTimeout(() => container.classList.remove('settling'), 320);
+                settle();
             }
         };
         container.addEventListener('touchend', release);
@@ -417,6 +538,215 @@ class ItemModal {
     canNavigate(direction) {
         const index = this.currentIndex + direction;
         return index >= 0 && index < this.displayed.length;
+    }
+
+    /* Mouse only: the card leans toward the pointer and a soft highlight
+       follows it, like tilting a real card under a light. */
+    setupTilt() {
+        const container = this.elements.container;
+        const glare = this.elements.glare;
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const MAX = 7; // degrees
+
+        container.addEventListener('mousemove', (e) => {
+            if (this._navigating || this._closing || performance.now() < (this._tiltPausedUntil || 0)) return;
+            if (container.classList.contains('card-opening')) return;
+            const rect = container.getBoundingClientRect();
+            const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+            const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+            const flipped = this.elements.contentWrapper.classList.contains('flipped');
+            container.classList.add('tilting');
+            container.style.transform =
+                `rotateX(${((0.5 - py) * 2 * MAX).toFixed(2)}deg) rotateY(${((px - 0.5) * 2 * MAX).toFixed(2)}deg)${this.flipPart()}`;
+            // The highlight is drawn on the card, so on the back it's mirrored.
+            glare.style.setProperty('--gx', `${(flipped ? 1 - px : px) * 100}%`);
+            glare.style.setProperty('--gy', `${py * 100}%`);
+            glare.style.opacity = '0.3';
+        });
+
+        container.addEventListener('mouseleave', () => {
+            if (this._navigating || this._closing || !container.classList.contains('tilting')) return;
+            container.classList.remove('tilting');
+            container.classList.add('settling');
+            container.style.transform = '';
+            glare.style.opacity = '';
+            setTimeout(() => container.classList.remove('settling'), 320);
+        });
+    }
+
+    /* Double-tap (or double-click) the card to heart it. A second double-tap
+       doesn't un-heart — that's what the heart button is for. */
+    setupDoubleTap() {
+        const front = this.elements.frontContent;
+        const interactive = 'a, button, .modal-price, .modal-tag, .modal-quantity';
+        let lastTap = 0, lastX = 0, lastY = 0, lastFired = 0;
+
+        const heart = (x, y) => {
+            if (!this.currentItem || performance.now() - lastFired < 500) return;
+            lastFired = performance.now();
+            this.heartBurst(x, y);
+            Utils.haptic();
+            if (!this.catalog.favorites.includes(this.currentItem.name)) {
+                this.catalog.toggleFavorite(this.currentItem.name);
+                this.updateActionButtons();
+                this.popButton(this.elements.favoriteBtn);
+            }
+        };
+
+        front.addEventListener('touchend', (e) => {
+            if (e.changedTouches.length !== 1 || e.target.closest(interactive)) return;
+            if (this.elements.container.classList.contains('settling') || this._navigating) return;
+            const t = e.changedTouches[0];
+            const now = performance.now();
+            const near = Math.hypot(t.clientX - lastX, t.clientY - lastY) < 36;
+            if (now - lastTap < 320 && near) {
+                lastTap = 0;
+                heart(t.clientX, t.clientY);
+            } else {
+                lastTap = now; lastX = t.clientX; lastY = t.clientY;
+            }
+        });
+        front.addEventListener('dblclick', (e) => {
+            if (e.target.closest(interactive)) return;
+            heart(e.clientX, e.clientY);
+        });
+    }
+
+    heartBurst(x, y) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const heart = document.createElement('div');
+        heart.className = 'modal-heart-burst';
+        heart.style.left = `${x}px`;
+        heart.style.top = `${y}px`;
+        heart.style.setProperty('--tilt', `${(Math.random() * 30 - 15).toFixed(1)}deg`);
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 800);
+    }
+
+    popButton(button) {
+        button.classList.remove('pop');
+        void button.offsetWidth;
+        button.classList.add('pop');
+        clearTimeout(button._popTimer);
+        button._popTimer = setTimeout(() => button.classList.remove('pop'), 450);
+    }
+
+    /* Retired / Removed are stamped across the card; everything else uses the
+       same icons the tiles (and the game) use. Tap or hover an icon for its name. */
+    renderTags(item) {
+        const { stamps, tags } = this.elements;
+        stamps.textContent = '';
+        tags.textContent = '';
+
+        const stamp = (text, kind) => {
+            const el = document.createElement('span');
+            el.className = `modal-stamp modal-stamp--${kind}`;
+            el.textContent = text;
+            stamps.appendChild(el);
+        };
+        if (item.retired) stamp('Retired', 'retired');
+        if (item.removed) stamp('Removed', 'removed');
+        // Screen readers get the words; the stamp itself is decoration.
+        const spoken = [item.retired && 'Retired', item.removed && 'Removed'].filter(Boolean);
+
+        const tag = (label, kind, html) => {
+            const el = document.createElement('button');
+            el.type = 'button';
+            el.className = `modal-tag modal-tag--${kind}`;
+            el.setAttribute('aria-label', label);
+            el.dataset.label = label;
+            el.innerHTML = html;
+            el.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const wasOpen = el.classList.contains('show-label');
+                tags.querySelectorAll('.show-label').forEach(t => t.classList.remove('show-label'));
+                el.classList.toggle('show-label', !wasOpen);
+            });
+            tags.appendChild(el);
+        };
+        const from = (item.from || '').toLowerCase();
+        if (item.premium) tag('Roblox Plus', 'plus', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13.855 2.56a4.382 4.382 0 014.29 0l8.71 4.908A4.17 4.17 0 0129 11.093v9.814a4.169 4.169 0 01-2.145 3.625l-8.71 4.907-.252.131a4.385 4.385 0 01-3.786 0l-.252-.13-2.837-1.6A2.001 2.001 0 0110 26.099V12a2 2 0 012-2h8a2 2 0 012 2v7a2 2 0 01-2 2h-4a1 1 0 010-2h4v-7h-8v14.098l2.837 1.598a2.382 2.382 0 002.326 0l8.711-4.908A2.168 2.168 0 0027 20.907v-9.814c0-.756-.414-1.48-1.126-1.882l-8.71-4.908a2.383 2.383 0 00-2.327 0L6.126 9.21A2.169 2.169 0 005 11.093v9.814c0 .757.414 1.48 1.126 1.882l.364.205a1.001 1.001 0 01-.981 1.743l-.364-.205A4.169 4.169 0 013 20.907v-9.814a4.16 4.16 0 011.901-3.478l.244-.147 8.71-4.907z"/></svg>');
+        if (item.typicalgroup) tag('Typical Games group', 'group', '<img src="/imgs/tggroup.png" alt="">');
+        if (from.includes('unreleased') || from.includes('@zarabelle') || from.includes('@typicaltype')) {
+            tag('Staff / Unreleased', 'staff', '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M31.25 7.4a44 44 0 0 1-6.62-2.35 45 45 0 0 1-6.08-3.21L18 1.5l-.54.35a45 45 0 0 1-6.08 3.21A44 44 0 0 1 4.75 7.4L4 7.59v8.34c0 13.39 13.53 18.4 13.66 18.45l.34.12.34-.12c.14 0 13.66-5.05 13.66-18.45V7.59Z"/></svg>');
+        }
+        if (!item.tradable) tag('Untradable', 'untradable', '<svg viewBox="-1 0 77 77" aria-hidden="true"><path fill="#fff" d="M14 22v11h26v4l27-10-27-9v4zm47 32V43H35v-4L8 49l27 9v-4z"/><path fill="#ff3b3b" d="M37.5 8.5c6.7 0 12.85 2.25 17.85 6L13.6 56.25c-3.75-5-6-11.15-6-17.85C7.6 21.95 21 8.55 37.5 8.5m0 59.75c-6.7 0-12.85-2.25-17.85-6L61.4 20.5c3.75 5 6 11.15 6 17.85C67.4 54.8 54 68.2 37.55 68.2m38.4-29.85c0-21.2-17.2-38.4-38.4-38.4s-38.4 17.2-38.4 38.4 17.2 38.4 38.4 38.4 38.4-17.2 38.4-38.4"/></svg>');
+        if (item.new) tag('New', 'new', '<img src="/imgs/new.png" alt="">');
+
+        if (spoken.length) {
+            const sr = document.createElement('span');
+            sr.className = 'visually-hidden';
+            sr.textContent = spoken.join(', ');
+            tags.appendChild(sr);
+        }
+    }
+
+    /* Open: the card grows out of the tile that was tapped. */
+    growFrom(origin) {
+        const container = this.elements.container;
+        container.classList.remove('card-opening');
+        if (!origin || !origin.isConnected) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const from = origin.getBoundingClientRect();
+        const to = container.getBoundingClientRect();
+        if (!from.width || !to.width) return;
+        const { scale } = this.cardMetrics();
+        const dx = (from.left + from.width / 2 - (to.left + to.width / 2)) / scale;
+        const dy = (from.top + from.height / 2 - (to.top + to.height / 2)) / scale;
+        const size = Math.max(from.width / to.width, 0.12);
+
+        container.classList.add('card-parked');
+        container.style.transform = `translate(${dx}px, ${dy}px) scale(${size})`;
+        container.style.opacity = '0.4';
+        void container.offsetWidth;
+        container.classList.remove('card-parked');
+        container.classList.add('card-opening');
+        container.style.transform = '';
+        container.style.opacity = '';
+        clearTimeout(this._openTimer);
+        this._openTimer = setTimeout(() => container.classList.remove('card-opening'), 460);
+    }
+
+    /* The tile on the page for the card that's showing, if it's on screen. */
+    tileFor(item) {
+        if (!item) return null;
+        for (const tile of document.querySelectorAll('.item')) {
+            if (tile._item !== item && tile._item?.name !== item.name) continue;
+            const rect = tile.getBoundingClientRect();
+            if (rect.width && rect.bottom > 0 && rect.top < window.innerHeight && rect.right > 0 && rect.left < window.innerWidth) {
+                return tile;
+            }
+        }
+        return null;
+    }
+
+    /* The value ticks up from zero when a card appears. Anything that isn't a
+       plain number ("O/C", ranges) is left alone. */
+    countUpPrice() {
+        const el = this.elements.price.querySelector('.price-num');
+        cancelAnimationFrame(this._countFrame);
+        if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const final = el.textContent;
+        const match = final.match(/^(\d[\d,]*)(\.\d+)?([a-zA-Z]?\+?)$/);
+        if (!match) return;
+        const grouped = match[1].includes(',');
+        const decimals = match[2] ? match[2].length - 1 : 0;
+        const target = parseFloat((match[1] + (match[2] || '')).replace(/,/g, ''));
+        if (!Number.isFinite(target) || target === 0) return;
+        const suffix = match[3];
+        const start = performance.now();
+        const DURATION = 520;
+        const step = (now) => {
+            const t = Math.min(1, (now - start) / DURATION);
+            if (t >= 1 || !el.isConnected) { if (el.isConnected) el.textContent = final; return; }
+            const value = target * (1 - Math.pow(1 - t, 3));
+            const fixed = value.toFixed(decimals);
+            el.textContent = (grouped ? Number(fixed).toLocaleString('en-US', { minimumFractionDigits: decimals }) : fixed) + suffix;
+            this._countFrame = requestAnimationFrame(step);
+        };
+        el.style.minWidth = `${el.offsetWidth}px`;
+        this._countFrame = requestAnimationFrame(step);
     }
 
     async handleURLParams(reset = false) {
@@ -457,8 +787,9 @@ class ItemModal {
             }
         } else {
             if (this.isOpen) {
-                this.elements.modal.classList.remove('active');
+                this.elements.modal.classList.remove('active', 'closing');
                 this.isOpen = false;
+                this.resetCardMotion();
                 document.body.style.overflow = '';
             }
         }
@@ -466,7 +797,9 @@ class ItemModal {
 
     
 
-    open(item) {
+    /* `origin` is the tile that was tapped, when there is one: the card grows
+       out of it instead of just appearing. */
+    open(item, origin = null) {
         this.currentItem = item;
         this.currentIndex = this.displayed.findIndex(i => i.name === item.name);
 
@@ -503,9 +836,13 @@ class ItemModal {
         this.resetCardMotion();
 
         // Show modal
+        clearTimeout(this._closeTimer);
+        this.elements.modal.classList.remove('closing');
         this.elements.modal.classList.add('active');
         this.isOpen = true;
         document.body.style.overflow = 'hidden';
+        this.growFrom(origin);
+        this.countUpPrice();
 
         // Update URL
         this.updateURL(item.name);
@@ -700,17 +1037,19 @@ class ItemModal {
             delete this.elements.quantity.dataset.tooltipSub;
         }
 
-        this.elements.image.style.scale = 0;
+        this.elements.image.classList.remove('is-loaded');
 
         // Image/SVG
         if (item.img) {
             const ctx = this.elements.image.getContext('2d');
             const img = new Image();
             img.onload = function () {
+                // A slow picture for a card that's already been swiped past.
+                if (this.currentItem !== item) return;
                 this.elements.image.width = img.width;
                 this.elements.image.height = img.height;
                 ctx.drawImage(img, 0, 0);
-                this.elements.image.style.scale = 1;
+                this.elements.image.classList.add('is-loaded');
             }.bind(this);
             // Use optimized image for modal (higher quality, larger size)
             img.src = Utils.getOptimizedImage(item.img, { width: 800, quality: 90, format: 'webp', fit: 'scale-down' }) || item.img;
@@ -756,12 +1095,8 @@ class ItemModal {
         }
 
 
-        // Badges
-        this.elements.badges.premium.style.display = item.premium ? 'inline-block' : 'none';
-        this.elements.badges.typicalgroup.style.display = item.typicalgroup ? 'inline-block' : 'none';
-        this.elements.badges.retired.style.display = item.retired ? 'inline-block' : 'none';
-        this.elements.badges.removed.style.display = item.removed ? 'inline-block' : 'none';
-        this.elements.badges.untradable.style.display = !item.tradable ? 'inline-block' : 'none';
+        // Tags: a stamp for Retired / Removed, in-game icons for the rest
+        this.renderTags(item);
 
         // Set theme color based on category
         const colors = {
@@ -864,76 +1199,89 @@ class ItemModal {
         return formatted;
     }
 
-    /* Go to the previous (-1) or next (+1) card. The current card leaves toward
-       the side it was pushed to and the new one arrives from the opposite side. */
-    navigate(direction) {
-        if (this._navigating || !this.canNavigate(direction)) return;
+    /* Go to the previous (-1) or next (+1) card. Both cards move together like
+       a deck laid side by side: the current one slides off toward the side it
+       was pushed to while the next arrives from the opposite screen edge.
+       `fromX` is where the finger left the card (0 for buttons and keys). */
+    navigate(direction, fromX = 0) {
+        if (this._navigating || this._closing || !this.canNavigate(direction)) return;
+
+        const container = this.elements.container;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const { spacing } = this.cardMetrics();
+
+        // A stand-in for the card that's leaving, so the real one can already
+        // carry the next item. Inserted after it: lookups by id still find the real one.
+        let leaving = null;
+        if (!reduced) {
+            leaving = container.cloneNode(true);
+            const sourceCanvases = container.querySelectorAll('canvas');
+            leaving.querySelectorAll('canvas').forEach((canvas, i) => {
+                const source = sourceCanvases[i];
+                if (!source || !source.width || !source.height) return;
+                canvas.width = source.width;
+                canvas.height = source.height;
+                try { canvas.getContext('2d').drawImage(source, 0, 0); } catch { /* leave it blank */ }
+            });
+            const style = getComputedStyle(container);
+            leaving.classList.remove('dragging', 'settling', 'tilting', 'card-opening', 'flip-blur');
+            leaving.classList.add('card-ghost');
+            leaving.setAttribute('aria-hidden', 'true');
+            leaving.inert = true;
+            leaving.style.width = style.width;
+            leaving.style.height = style.height;
+            leaving.style.transform = `translateX(${fromX}px) rotate(${fromX / 26}deg)${this.flipPart()}`;
+            container.after(leaving);
+        }
 
         this.currentIndex += direction;
         this.currentItem = this.displayed[this.currentIndex];
 
-        const container = this.elements.container;
-        const swap = () => {
-            this.updateContent(this.currentItem);
-            // Check if item has back content
-            const hasHistory = this.currentItem.priceHistory && this.currentItem.priceHistory.filter(h => h.price !== 0 && h.price !== '0').length >= 2;
-            const hasMetadata = this.currentItem.author;
-            const hasLore = this.currentItem.lore && this.currentItem.lore.trim() !== '';
-            const hasBackContent = hasHistory || hasMetadata || hasLore;
+        this.updateContent(this.currentItem);
+        const hasHistory = this.currentItem.priceHistory && this.currentItem.priceHistory.filter(h => h.price !== 0 && h.price !== '0').length >= 2;
+        const hasMetadata = this.currentItem.author;
+        const hasLore = this.currentItem.lore && this.currentItem.lore.trim() !== '';
+        const hasBackContent = hasHistory || hasMetadata || hasLore;
+        this.elements.flipBtn.classList.toggle('hidden', !hasBackContent);
+        if (hasBackContent) this.updateBackContent(this.currentItem);
 
-            // Show/hide flip button
-            this.elements.flipBtn.classList.toggle('hidden', !hasBackContent);
-            // Update back content if exists
-            if (hasBackContent) {
-                this.updateBackContent(this.currentItem);
-            }
+        // Reset to front side
+        this.elements.contentWrapper.classList.remove('flipped');
+        this.updateFlipButton(false);
+        this.updateNavButtons();
+        this.updateActionButtons();
+        this.updateURL(this.currentItem.name);
+        this.catalog.addToRecentlyViewed(this.currentItem.name);
 
-            // Reset to front side
-            this.elements.contentWrapper.classList.remove('flipped');
-            this.updateFlipButton(false);
+        container.classList.remove('dragging', 'settling', 'tilting', 'card-opening');
+        this.elements.glare.style.opacity = '';
+        this.hidePeek();
+        this._peekItem = null;
 
-            this.updateNavButtons();
-            this.updateActionButtons();
-            this.updateURL(this.currentItem.name);
-            this.catalog.addToRecentlyViewed(this.currentItem.name);
-        };
-
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (reduced) {
             container.style.transform = '';
-            swap();
             return;
         }
 
         this._navigating = true;
-        const away = -direction;                   // next (+1) leaves to the left
-        const flipped = this.elements.contentWrapper.classList.contains('flipped') ? ' rotateY(180deg)' : '';
-        const distance = Math.max(window.innerWidth, 600);
+        // The real card takes the peeking card's place, then both glide over.
+        container.classList.add('card-parked');
+        container.style.transform = `translateX(${fromX + direction * spacing}px)`;
+        void container.offsetWidth;
+        container.classList.remove('card-parked');
+        container.classList.add('card-entering');
+        container.style.transform = '';
+        leaving.style.transform = `translateX(${-direction * spacing}px) rotate(${-direction * 8}deg)${leaving.querySelector('.flipped') ? ' rotateY(180deg)' : ''}`;
+        this.countUpPrice();
 
-        // 1) current card flies off, from wherever the finger left it
-        container.classList.remove('dragging', 'settling');
-        container.classList.add('card-leaving');
-        container.style.transform = `translateX(${away * distance}px) rotate(${away * 16}deg)${flipped}`;
-        container.style.opacity = '0';
-
-        setTimeout(() => {
-            // 2) swap the content while it's off screen and park it on the other side
-            container.classList.remove('card-leaving');
-            container.classList.add('card-parked');
-            swap();
-            container.style.transform = `translateX(${-away * distance * 0.6}px) rotate(${-away * 10}deg)`;
-            void container.offsetWidth;
-
-            // 3) new card glides in and settles
-            container.classList.remove('card-parked');
-            container.classList.add('card-entering');
-            container.style.transform = '';
-            container.style.opacity = '';
-            setTimeout(() => {
-                container.classList.remove('card-entering');
-                this._navigating = false;
-            }, 380);
-        }, 190);
+        clearTimeout(this._navTimer);
+        this._navTimer = setTimeout(() => {
+            leaving.remove();
+            container.classList.remove('card-entering');
+            this._navigating = false;
+        }, 400);
     }
+
 
     /* "Updated 12 Jun 2026" under the details. `updated_at` is unix seconds and
        is set by the server whenever staff save the item. */
@@ -1004,23 +1352,72 @@ class ItemModal {
 
     resetCardMotion() {
         const container = this.elements.container;
-        container.classList.remove('dragging', 'settling', 'card-leaving', 'card-parked', 'card-entering', 'flip-blur');
+        container.classList.remove('dragging', 'settling', 'tilting', 'card-leaving', 'card-parked', 'card-entering', 'card-opening', 'flip-blur');
         container.style.transform = '';
         container.style.opacity = '';
+        this.elements.overlay.classList.remove('dragging');
+        this.elements.overlay.style.opacity = '';
+        this.elements.glare.style.opacity = '';
+        this.elements.modal.querySelectorAll('.card-ghost').forEach(ghost => ghost.remove());
+        this.hidePeek();
+        this._peekItem = null;
+        clearTimeout(this._navTimer);
         this._navigating = false;
+        this._closing = false;
     }
 
-    close() {
-        this.elements.modal.classList.remove('active');
+    /* Close. The card shrinks back into its tile when that tile is on screen,
+       or drops away when it was pulled down; otherwise it just fades. */
+    close({ pulled = false } = {}) {
+        if (!this.isOpen || this._closing) return;
+        const { modal, container, overlay } = this.elements;
+        const finish = () => {
+            modal.classList.remove('active', 'closing');
+            this.resetCardMotion();
+        };
+
         this.isOpen = false;
-        this.resetCardMotion();
         document.body.style.overflow = '';
 
         // Clear URL
         const url = new URL(window.location);
         url.searchParams.delete('item');
         history.pushState(null, '', url.toString());
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            finish();
+            return;
+        }
+
+        this._closing = true;
+        const tile = pulled ? null : this.tileFor(this.currentItem);
+        container.classList.remove('dragging', 'settling', 'tilting', 'card-opening', 'card-entering');
+        overlay.classList.remove('dragging');
+        modal.classList.add('closing');
+        container.classList.add('card-leaving');
+        if (tile) {
+            const flipped = this.flipPart();
+            container.style.transform = flipped;      // measure from the resting spot
+            container.classList.add('card-parked');
+            const from = container.getBoundingClientRect();
+            container.classList.remove('card-parked');
+            const to = tile.getBoundingClientRect();
+            const { scale } = this.cardMetrics();
+            const dx = (to.left + to.width / 2 - (from.left + from.width / 2)) / scale;
+            const dy = (to.top + to.height / 2 - (from.top + from.height / 2)) / scale;
+            void container.offsetWidth;
+            container.style.transform = `translate(${dx}px, ${dy}px) scale(${Math.max(to.width / from.width, 0.12)})${flipped}`;
+        } else if (pulled) {
+            container.style.transform = `translateY(${window.innerHeight}px) scale(0.8)${this.flipPart()}`;
+        } else {
+            container.style.transform = `scale(0.92)${this.flipPart()}`;
+        }
+        container.style.opacity = '0';
+        overlay.style.opacity = '0';
+        clearTimeout(this._closeTimer);
+        this._closeTimer = setTimeout(finish, 240);
     }
+
 
     updatePriceDisplay() {
         const item = this.currentItem;
@@ -1053,7 +1450,7 @@ class ItemModal {
         const tierTip = item.unstable ? null : tooltipForPrice(item.price, this.catalog.taxMode);
 
         this.elements.price.innerHTML = `
-            <h2${item.unstable ? ` class="unstable" title="${UNSTABLE_TOOLTIP}"` : ''}${tierTip ? ' class="has-tier-tooltip" onclick="event.stopPropagation(); this.classList.toggle(\'show-tooltip\')"' : ''}>${convertedPrice}${item.unstable ? '<span class="unstable-mark">!</span>' : ''}${tierTip ? `<span class="tax-tooltip tier-tooltip">${tierTip}</span>` : ''}</h2>
+            <h2${item.unstable ? ` class="unstable" title="${UNSTABLE_TOOLTIP}"` : ''}${tierTip ? ' class="has-tier-tooltip" onclick="event.stopPropagation(); this.classList.toggle(\'show-tooltip\')"' : ''}><span class="price-num">${convertedPrice}</span>${item.unstable ? '<span class="unstable-mark">!</span>' : ''}${tierTip ? `<span class="tax-tooltip tier-tooltip">${tierTip}</span>` : ''}</h2>
 
             ${this.catalog.taxMode !== 'nt' ? `
                 <span class="modal-tax-indicator" onclick="event.stopPropagation(); this.classList.toggle('show-tooltip')">

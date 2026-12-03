@@ -185,7 +185,57 @@ const Layout = {
     if (headerEl && !document.querySelector('.dock')) {
       document.body.insertAdjacentHTML('beforeend', this.renderDock());
       document.querySelector('.dock-more')?.addEventListener('click', () => this.openMoreSheet());
+      this.setupDockChip();
     }
+  },
+
+  /* The lit chip behind the current tab is one element that slides to the tab
+     you tap, instead of each tab lighting up on its own. The tapped tab is
+     marked current straight away; the page it leads to draws the chip in the
+     same place, so it reads as one continuous move across the navigation. */
+  setupDockChip() {
+    const dock = document.querySelector('.dock');
+    if (!dock) return;
+    const chip = document.createElement('span');
+    chip.className = 'dock-chip';
+    chip.setAttribute('aria-hidden', 'true');
+    dock.prepend(chip);
+    const home = dock.querySelector('.dock-item.active');
+
+    const place = (animate) => {
+      const icon = dock.querySelector('.dock-item.active svg');
+      if (!icon || !dock.offsetWidth) { dock.classList.remove('has-chip'); return; }
+      const box = dock.getBoundingClientRect();
+      const rect = icon.getBoundingClientRect();
+      if (!animate) chip.style.transition = 'none';
+      chip.style.width = `${rect.width}px`;
+      chip.style.height = `${rect.height}px`;
+      chip.style.transform = `translate(${rect.left - box.left - dock.clientLeft}px, ${rect.top - box.top - dock.clientTop}px)`;
+      if (!animate) { void chip.offsetWidth; chip.style.transition = ''; }
+      dock.classList.add('has-chip');
+    };
+    const setActive = (item) => {
+      dock.querySelectorAll('.dock-item.active').forEach(el => el.classList.remove('active'));
+      item?.classList.add('active');
+    };
+
+    place(false);
+    window.addEventListener('resize', () => place(false));
+    document.fonts?.ready.then(() => place(false));
+
+    dock.addEventListener('click', (e) => {
+      const tab = e.target.closest('a.dock-item');
+      if (!tab || tab.classList.contains('active')) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // opening elsewhere
+      setActive(tab);
+      place(true);
+    });
+    // Back from the page cache: this page's own tab is the current one again.
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      setActive(home);
+      place(false);
+    });
   }
 };
 
