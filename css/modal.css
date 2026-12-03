@@ -77,9 +77,63 @@ body:has(.item-modal.active) {
 }
 
 
-.modal-container.transitioning {
-    transform: scale(0.95);
-    opacity: 0.8;
+/* ── Card motion (js/components/item-modal.js) ────────────────────────────
+   dragging     follows the finger 1:1, so no transition at all
+   settling     let go early: springs back with a little overshoot
+   card-leaving flies off to the side it was pushed toward
+   card-parked  repositioned off the other side with no animation
+   card-entering the next card glides in and settles */
+.modal-container.dragging,
+.modal-container.card-parked {
+    transition: none;
+}
+
+.modal-container.settling {
+    transition: transform 0.32s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.modal-container.card-leaving {
+    transition: transform 0.2s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease-in;
+}
+
+.modal-container.card-entering {
+    transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease-out;
+}
+
+/* Flip motion blur: the faces smear at the middle of the turn and sharpen as
+   the card lands. On the faces, not the card — a filter there would flatten
+   its 3D and break the flip. */
+.modal-container.flip-blur .modal-front,
+.modal-container.flip-blur .modal-back {
+    animation: card-flip-blur 0.6s ease-in-out;
+}
+
+@keyframes card-flip-blur {
+    0%, 100% { filter: blur(0); }
+    45%, 55% { filter: blur(7px); }
+}
+
+/* Nothing behind the card scrolls or rubber-bands. Vertical panning is only
+   allowed where the card itself scrolls (the back face). */
+html:has(.item-modal.active) {
+    overflow: hidden;
+}
+
+.item-modal {
+    overscroll-behavior: contain;
+    touch-action: pinch-zoom;
+}
+
+.item-modal .modal-back {
+    touch-action: pan-y pinch-zoom;
+    overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .modal-container.flip-blur .modal-front,
+    .modal-container.flip-blur .modal-back {
+        animation: none;
+    }
 }
 
 /* Box/appearance unified in components.css (.btn-close group); position only. */

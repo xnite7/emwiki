@@ -271,6 +271,7 @@ class ItemModal {
         // Flip button
         this.elements.flipBtn.addEventListener('click', () => {
             const isFlipped = this.elements.contentWrapper.classList.toggle('flipped');
+            this.blurWhileFlipping();
             if (!isFlipped) {
                 this.elements.contentWrapper.classList.add('unflipping');
                 setTimeout(() => {
@@ -313,21 +314,109 @@ class ItemModal {
 
 
 
-        // Touch gestures
-        let touchStartX = 0;
+        this.setupSwipe();
+        this.setupScrollLock();
+    }
 
-        this.elements.container.addEventListener('touchstart', (e) => {
-            touchStartX = e.touches[0].clientX;
-        });
+    /* Motion blur for the flip: the faces blur while the card turns and sharpen
+       as it lands. The blur goes on the two faces, not the card — a filter on
+       the card itself would flatten its 3D and break the flip. */
+    blurWhileFlipping() {
+        const container = this.elements.container;
+        container.classList.remove('flip-blur');
+        void container.offsetWidth; // restart the animation on a quick double tap
+        container.classList.add('flip-blur');
+        clearTimeout(this._flipBlurTimer);
+        this._flipBlurTimer = setTimeout(() => container.classList.remove('flip-blur'), 620);
+    }
 
-        this.elements.container.addEventListener('touchend', (e) => {
-            const touchEndX = e.changedTouches[0].clientX;
-            const diff = touchStartX - touchEndX;
-
-            if (Math.abs(diff) > 50) {
-                this.navigate(diff > 0 ? 1 : -1);
+    /* Nothing behind the card scrolls while it's open. `overflow: hidden` on the
+       body isn't enough on iOS, so touch moves and wheel turns are swallowed
+       unless they happen inside something on the card that really scrolls
+       (the back face). */
+    setupScrollLock() {
+        const scrollableAncestor = (node) => {
+            for (let el = node; el && el !== this.elements.modal; el = el.parentElement) {
+                if (el.scrollHeight > el.clientHeight + 1) {
+                    const overflowY = getComputedStyle(el).overflowY;
+                    if (overflowY === 'auto' || overflowY === 'scroll') return el;
+                }
             }
-        });
+            return null;
+        };
+        const block = (e) => {
+            if (!this.isOpen) return;
+            if (e.type === 'touchmove' && e.touches.length > 1) return; // pinch-zoom stays
+            if (!scrollableAncestor(e.target)) e.preventDefault();
+        };
+        this.elements.modal.addEventListener('touchmove', block, { passive: false });
+        this.elements.modal.addEventListener('wheel', block, { passive: false });
+    }
+
+    /* Swipe the card like a deck: it sticks to the finger, tilts as it moves,
+       and past a threshold (or with a quick flick) flies off while the next one
+       comes in from the other side. Let go early and it springs back. */
+    setupSwipe() {
+        const container = this.elements.container;
+        const DISTANCE = 90;      // px of travel that commits the swipe
+        const FLICK = 0.45;       // px/ms that commits it regardless of travel
+        let startX = 0, startY = 0, startTime = 0, dx = 0;
+        let mode = null;          // null (undecided) | 'swipe' | 'ignore'
+
+        const flipPart = () => (this.elements.contentWrapper.classList.contains('flipped') ? ' rotateY(180deg)' : '');
+        const place = (x) => {
+            // Dragging toward a side with no card behind it resists.
+            const blocked = (x < 0 && !this.canNavigate(1)) || (x > 0 && !this.canNavigate(-1));
+            const shown = blocked ? x * 0.25 : x;
+            container.style.transform = `translateX(${shown}px) rotate(${shown / 22}deg)${flipPart()}`;
+        };
+
+        container.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1 || this._navigating) { mode = 'ignore'; return; }
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+            startTime = performance.now();
+            dx = 0;
+            mode = null;
+        }, { passive: true });
+
+        container.addEventListener('touchmove', (e) => {
+            if (mode === 'ignore' || e.touches.length !== 1) return;
+            dx = e.touches[0].clientX - startX;
+            const dy = e.touches[0].clientY - startY;
+            if (mode === null) {
+                if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+                // Mostly vertical: leave it to the back face's own scrolling.
+                mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'ignore';
+                if (mode === 'ignore') return;
+                container.classList.add('dragging');
+            }
+            place(dx);
+        }, { passive: true });
+
+        const release = () => {
+            if (mode !== 'swipe') { mode = null; return; }
+            mode = null;
+            container.classList.remove('dragging');
+            const speed = Math.abs(dx) / Math.max(1, performance.now() - startTime);
+            const direction = dx < 0 ? 1 : -1;
+            const committed = Math.abs(dx) > DISTANCE || (Math.abs(dx) > 30 && speed > FLICK);
+            if (committed && this.canNavigate(direction)) {
+                this.navigate(direction);
+            } else {
+                // Spring back to rest.
+                container.classList.add('settling');
+                container.style.transform = '';
+                setTimeout(() => container.classList.remove('settling'), 320);
+            }
+        };
+        container.addEventListener('touchend', release);
+        container.addEventListener('touchcancel', release);
+    }
+
+    canNavigate(direction) {
+        const index = this.currentIndex + direction;
+        return index >= 0 && index < this.displayed.length;
     }
 
     async handleURLParams(reset = false) {
@@ -409,6 +498,9 @@ class ItemModal {
         // Reset to front side
         this.elements.contentWrapper.classList.remove('flipped');
         this.updateFlipButton(false);
+
+        // A card left mid-swipe by the last close starts centred again.
+        this.resetCardMotion();
 
         // Show modal
         this.elements.modal.classList.add('active');
@@ -772,43 +864,75 @@ class ItemModal {
         return formatted;
     }
 
+    /* Go to the previous (-1) or next (+1) card. The current card leaves toward
+       the side it was pushed to and the new one arrives from the opposite side. */
     navigate(direction) {
-        const newIndex = this.currentIndex + direction;
+        if (this._navigating || !this.canNavigate(direction)) return;
 
-        if (newIndex >= 0 && newIndex < this.displayed.length) {
-            this.currentIndex = newIndex;
-            this.currentItem = this.displayed[newIndex];
+        this.currentIndex += direction;
+        this.currentItem = this.displayed[this.currentIndex];
 
-            // Animate transition
-            this.elements.container.classList.add('transitioning');
+        const container = this.elements.container;
+        const swap = () => {
+            this.updateContent(this.currentItem);
+            // Check if item has back content
+            const hasHistory = this.currentItem.priceHistory && this.currentItem.priceHistory.filter(h => h.price !== 0 && h.price !== '0').length >= 2;
+            const hasMetadata = this.currentItem.author;
+            const hasLore = this.currentItem.lore && this.currentItem.lore.trim() !== '';
+            const hasBackContent = hasHistory || hasMetadata || hasLore;
 
-            setTimeout(() => {
-                this.updateContent(this.currentItem);
-                // Check if item has back content
-                const hasHistory = this.currentItem.priceHistory && this.currentItem.priceHistory.filter(h => h.price !== 0 && h.price !== '0').length >= 2;
-                const hasMetadata = this.currentItem.author;
-                const hasLore = this.currentItem.lore && this.currentItem.lore.trim() !== '';
-                const hasBackContent = hasHistory || hasMetadata || hasLore;
+            // Show/hide flip button
+            this.elements.flipBtn.classList.toggle('hidden', !hasBackContent);
+            // Update back content if exists
+            if (hasBackContent) {
+                this.updateBackContent(this.currentItem);
+            }
 
-                // Show/hide flip button
-                this.elements.flipBtn.classList.toggle('hidden', !hasBackContent);
-                // Update back content if exists
-                if (hasBackContent) {
-                    this.updateBackContent(this.currentItem);
-                }
+            // Reset to front side
+            this.elements.contentWrapper.classList.remove('flipped');
+            this.updateFlipButton(false);
 
-                // Reset to front side
-                this.elements.contentWrapper.classList.remove('flipped');
-                this.updateFlipButton(false);
+            this.updateNavButtons();
+            this.updateActionButtons();
+            this.updateURL(this.currentItem.name);
+            this.catalog.addToRecentlyViewed(this.currentItem.name);
+        };
 
-
-                this.updateNavButtons();
-                this.updateActionButtons();
-                this.updateURL(this.currentItem.name);
-                this.catalog.addToRecentlyViewed(this.currentItem.name);
-                this.elements.container.classList.remove('transitioning');
-            }, 150);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            container.style.transform = '';
+            swap();
+            return;
         }
+
+        this._navigating = true;
+        const away = -direction;                   // next (+1) leaves to the left
+        const flipped = this.elements.contentWrapper.classList.contains('flipped') ? ' rotateY(180deg)' : '';
+        const distance = Math.max(window.innerWidth, 600);
+
+        // 1) current card flies off, from wherever the finger left it
+        container.classList.remove('dragging', 'settling');
+        container.classList.add('card-leaving');
+        container.style.transform = `translateX(${away * distance}px) rotate(${away * 16}deg)${flipped}`;
+        container.style.opacity = '0';
+
+        setTimeout(() => {
+            // 2) swap the content while it's off screen and park it on the other side
+            container.classList.remove('card-leaving');
+            container.classList.add('card-parked');
+            swap();
+            container.style.transform = `translateX(${-away * distance * 0.6}px) rotate(${-away * 10}deg)`;
+            void container.offsetWidth;
+
+            // 3) new card glides in and settles
+            container.classList.remove('card-parked');
+            container.classList.add('card-entering');
+            container.style.transform = '';
+            container.style.opacity = '';
+            setTimeout(() => {
+                container.classList.remove('card-entering');
+                this._navigating = false;
+            }, 380);
+        }, 190);
     }
 
     /* "Updated 12 Jun 2026" under the details. `updated_at` is unix seconds and
@@ -878,9 +1002,18 @@ class ItemModal {
         history.pushState(null, '', url.toString());
     }
 
+    resetCardMotion() {
+        const container = this.elements.container;
+        container.classList.remove('dragging', 'settling', 'card-leaving', 'card-parked', 'card-entering', 'flip-blur');
+        container.style.transform = '';
+        container.style.opacity = '';
+        this._navigating = false;
+    }
+
     close() {
         this.elements.modal.classList.remove('active');
         this.isOpen = false;
+        this.resetCardMotion();
         document.body.style.overflow = '';
 
         // Clear URL
