@@ -1207,6 +1207,7 @@ class ItemModal {
 
 
             Utils.getRobloxUsername(item.credits).then(username => {
+                if (this.currentItem !== item) return;   // swiped on before this arrived
                 creditsEl.textContent = username;
                 // Calculate font size based on text length (between 15px and 20px)
                 // Longer text = smaller font, shorter text = larger font
@@ -1427,19 +1428,25 @@ class ItemModal {
 
     async updateFavoriteCount(zeed = true) {
         if (!this.currentItem || !this.elements.favoriteCount) return;
+        // Cards can be swiped faster than this answers: only the card that is
+        // still showing gets to write its count.
+        const item = this.currentItem;
+        const write = (text) => {
+            if (this.currentItem === item) this.elements.favoriteCount.textContent = text;
+        };
         try {
-            const response = await fetch(`/api/auth/user/preferences/stats?item=${encodeURIComponent(this.currentItem.name)}`);
+            const response = await fetch(`/api/auth/user/preferences/stats?item=${encodeURIComponent(item.name)}`);
             if (response.ok) {
                 const data = await response.json();
-                const totalCount = (data.favorites_count || 0) + (data.wishlist_count || 0);
-                this.elements.favoriteCount.textContent = totalCount.toLocaleString();
+                write(((data.favorites_count || 0) + (data.wishlist_count || 0)).toLocaleString());
             } else {
-                this.elements.favoriteCount.textContent = '0';
+                write('0');
             }
         } catch (e) {
             console.error('Error fetching favorite count:', e);
-            this.elements.favoriteCount.textContent = '0';
+            write('0');
         }
+    }
     }
 
     updateURL(itemName) {
