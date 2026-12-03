@@ -1549,6 +1549,8 @@ class ItemModal {
         this.elements.overlay.classList.remove('dragging');
         this.elements.overlay.style.opacity = '';
         this.elements.glare.style.opacity = '';
+        this.elements.actions.style.opacity = '';
+        this.elements.dim.style.opacity = '';
         this.elements.modal.querySelectorAll('.card-ghost').forEach(ghost => ghost.remove());
         this.hidePeek();
         this._peekItem = null;

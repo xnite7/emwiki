@@ -16,6 +16,10 @@
  */
 
 const PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
+// A name we could not re-check for this long is dropped rather than shown forever.
+const PROFILE_MAX_STALE_MS = 30 * PROFILE_TTL_MS;
+// Roblox lookups (and the KV writes that follow) allowed per leaderboard request.
+const PROFILE_REFRESH_BUDGET = 60;
 
 /**
  * Replace aggregated totals for a user (used when recalculating from scratch)
@@ -447,6 +451,7 @@ export async function onRequest(context) {
   if (request.method === 'GET') {
     try {
       const list = await kv.list({ prefix: 'purchase:', limit: 1000 });
+      let refreshBudget = PROFILE_REFRESH_BUDGET;
 
       const users = await Promise.all(
         list.keys.map(async (entry) => {
@@ -464,8 +469,9 @@ export async function onRequest(context) {
             const profileKey = `profile:${userId}`;
             let cached = null;
             try { cached = JSON.parse(await kv.get(profileKey) || 'null'); } catch { cached = null; }
-            let profile = cached || {};
-            if (!cached || Date.now() - (cached.at || 0) > PROFILE_TTL_MS) {
+            const age = cached ? Date.now() - (cached.at || 0) : Infinity;
+            let profile = cached && age <= PROFILE_MAX_STALE_MS ? cached : {};
+            if (age > PROFILE_TTL_MS && refreshBudget-- > 0) {
               try {
                 const res = await fetch(`https://emwikirr.pages.dev/api/roblox-proxy?userId=${userId}&mode=lite`);
                 const fresh = res.ok ? await res.json() : null;

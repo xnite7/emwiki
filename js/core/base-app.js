@@ -919,7 +919,11 @@ class BaseApp {
         if (btn?.disabled) return;
         if (btn) btn.disabled = true;
         try {
-            await this.ensureItemsLoaded?.();
+            // The loader follows whichever tab is showing: point it at the
+            // wishlist, since that is what gets shared.
+            const mode = this.currentListMode;
+            this.currentListMode = 'wishlist';
+            try { await this.ensureItemsLoaded(); } finally { this.currentListMode = mode; }
             const items = this.wishlist.map(name => this.allItems.find(i => i.name === name)).filter(Boolean);
             const { shareWishlist } = await import('/js/components/wishlist-card.js');
             await shareWishlist({
