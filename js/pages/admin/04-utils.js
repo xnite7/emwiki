@@ -1,7 +1,7 @@
 /* Admin panel, part 4 of 16: Helpers, DOM lookups, live-collaboration sockets, performance monitor.
    Classic script on purpose: these files share top-level declarations and are
    loaded in order by admin.html. Split from the old single js/pages/admin.js;
-   the code below is unchanged. */
+   the code is unchanged apart from the ResizeObserver line moved to part 16. */
         // ============================
         // Utility Functions
         // ============================
@@ -294,7 +294,8 @@
             }
         };
 
-        new ResizeObserver(Utils.resizer).observe(DOM.get('lists-section'));
+        // (The lists-section ResizeObserver that used to start here now starts in
+        // 16-startup-demand-review.js — see the note there.)
         // ============================
         // WebSocket Manager
         // ============================

@@ -287,15 +287,24 @@ class BaseApp {
                 return this.allItems;
             }
 
-            // Fetch all items at once (no category filter) - single API call
-            const url = new URL('/api/items', window.location.origin);
-            url.searchParams.set('limit', '2000');
+            // Fetch every item (no category filter). One request covers the
+            // catalog today; keep asking while a page comes back full, so
+            // nothing is cut off once the catalog passes the page size.
+            const PAGE = 2000;
+            const all = [];
+            for (let offset = 0; offset < 20 * PAGE; offset += PAGE) {
+                const url = new URL('/api/items', window.location.origin);
+                url.searchParams.set('limit', String(PAGE));
+                if (offset > 0) url.searchParams.set('offset', String(offset));
 
-            const res = await fetch(url.toString());
-            if (!res.ok) throw new Error('Failed to fetch items');
+                const res = await fetch(url.toString());
+                if (!res.ok) throw new Error('Failed to fetch items');
 
-            const data = await res.json();
-            this.allItems = Utils.fixLegacyUrls(data.items || []);
+                const page = (await res.json()).items || [];
+                all.push(...page);
+                if (page.length < PAGE) break;
+            }
+            this.allItems = Utils.fixLegacyUrls(all);
 
             // Cache in localStorage
             Utils.saveToStorage('itemsCache', this.allItems);
@@ -792,8 +801,19 @@ class BaseApp {
         if (this.isLoggedIn) {
             const saved = await Utils.toggleAccountListItem(key, name, !wasOn);
             if (saved) {
+                // The server's list can differ from ours by more than this one
+                // item (ours may have failed to load, or be stale). Redraw the
+                // buttons of everything that changed, or a restored item would
+                // still look un-hearted and the next tap would remove it.
+                const before = new Set(list);
+                const after = new Set(saved);
                 // Same array object: cards and the item window hold a reference.
                 list.splice(0, list.length, ...saved);
+                for (const other of new Set([...before, ...after])) {
+                    if (other !== name && before.has(other) !== after.has(other)) {
+                        this.updateCatalogItemButtons(other);
+                    }
+                }
             } else {
                 setLocal(wasOn);
                 Utils.showToast?.(

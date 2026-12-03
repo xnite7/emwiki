@@ -3,19 +3,71 @@
    calls before the declaration (function hoisting only works within one file).
    Classic script on purpose: these files share top-level declarations and are
    loaded in order by admin.html. Split from the old single js/pages/admin.js;
-   the code below is unchanged. */
+   the code is unchanged apart from the load check in startAdmin() and the
+   ResizeObserver line moved in from part 4. */
 
         // ============================
         // Initialize on DOM ready
         // ============================
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => {
-                Auth.init();
-                initializeDemandReview();
-            });
-        } else {
+        // The panel is 16 scripts now. If one fails to download, the rest still
+        // run, so check that every part defined what it should before starting —
+        // a half-loaded panel must not sign in or show the workspace. (With the
+        // old single file, a failed download simply started nothing.)
+        function adminPartsMissing() {
+            const parts = {
+                '01-config-state': typeof CONFIG !== 'undefined' && typeof state !== 'undefined',
+                '02-change-tracking': typeof ChangeTracker !== 'undefined' && typeof UndoRedoManager !== 'undefined',
+                '03-item-adder': typeof ItemAdder !== 'undefined',
+                '04-utils': typeof Utils !== 'undefined' && typeof DOM !== 'undefined' && typeof PerformanceMonitor !== 'undefined',
+                '05-api': typeof API !== 'undefined',
+                '06-ui': typeof UI !== 'undefined',
+                '07-price-history-editor': typeof PriceHistoryEditor !== 'undefined',
+                '08-quick-editor': typeof QuickEditor !== 'undefined',
+                '09-history': typeof HistoryManager !== 'undefined',
+                '10-json-import': typeof JSONImportManager !== 'undefined',
+                '11-notes-panels': typeof NotesManager !== 'undefined' && typeof PanelsManager !== 'undefined',
+                '12-publish': typeof PublishManager !== 'undefined',
+                '13-app': typeof Auth !== 'undefined' && typeof App !== 'undefined' && typeof UpdateChecker !== 'undefined',
+                '14-draggable-panels': typeof DraggablePanelManager !== 'undefined',
+                '15-chests-gallery-users': typeof ChestManager !== 'undefined' && typeof GalleryMod !== 'undefined' && typeof UserManagement !== 'undefined'
+            };
+            return Object.keys(parts).filter((name) => !parts[name]);
+        }
+
+        function startAdmin() {
+            const missing = adminPartsMissing();
+            if (missing.length > 0) {
+                console.error('[Admin Panel] Not starting: failed to load', missing);
+                const notice = document.createElement('div');
+                notice.setAttribute('role', 'alert');
+                notice.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#0e1116;color:#fff;font:16px system-ui,sans-serif;text-align:center';
+                const message = document.createElement('p');
+                message.textContent = "The admin panel didn't finish loading. Check your connection and reload.";
+                const reload = document.createElement('button');
+                reload.type = 'button';
+                reload.textContent = 'Reload';
+                reload.style.cssText = 'padding:10px 22px;border-radius:10px;border:0;background:#3574c4;color:#fff;font:inherit;font-weight:600;cursor:pointer';
+                reload.addEventListener('click', () => location.reload());
+                notice.append(message, reload);
+                document.body.appendChild(notice);
+                return;
+            }
             Auth.init();
             initializeDemandReview();
+        }
+
+        // Moved here from part 4. Its callback calls UI.renderItems(), and a
+        // ResizeObserver fires on its own schedule — with separate script files
+        // that could be before part 6 (UI) had loaded. Starting it last keeps the
+        // old guarantee that everything exists by the time it first fires.
+        if (adminPartsMissing().length === 0) {
+            new ResizeObserver(Utils.resizer).observe(DOM.get('lists-section'));
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', startAdmin);
+        } else {
+            startAdmin();
         }
 
         // Initialize Demand Review when section becomes visible
