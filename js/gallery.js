@@ -359,6 +359,13 @@ class Gallery {
             return;
         }
 
+        // Say so before a long upload, not after it. (The server checks too.)
+        const limitMb = file.type.startsWith('video/') ? 50 : 10;
+        if (file.size > limitMb * 1024 * 1024) {
+            this.showToast(`That file is too big. ${file.type.startsWith('video/') ? 'Videos' : 'Pictures'} can be up to ${limitMb}MB.`, 'error');
+            return;
+        }
+
         try {
             // Show progress
             progressContainer.style.display = 'block';

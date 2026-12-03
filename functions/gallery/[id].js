@@ -59,9 +59,13 @@ export async function onRequest(context) {
     const likesCount = likes.length;
 
     // Use thumbnail for videos, direct URL for images
-    const imageUrl = mediaType === 'video' && galleryItem.thumbnail_url
+    // (Videos kept in R2 have a site-relative link: previews need the full one.)
+    const rawImageUrl = mediaType === 'video' && galleryItem.thumbnail_url
       ? galleryItem.thumbnail_url
       : galleryItem.media_url;
+    const imageUrl = rawImageUrl && rawImageUrl.startsWith('/')
+      ? `https://emwiki.net${rawImageUrl}`
+      : rawImageUrl;
 
     // Format metadata description with stats
     const metaDescription = description
