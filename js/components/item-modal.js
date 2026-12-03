@@ -523,6 +523,8 @@ class ItemModal {
         };
 
         const release = (e) => {
+            // One of several fingers lifted: stay ignored until they're all up.
+            if (mode === 'ignore' && e.touches.length > 0) return;
             const was = mode;
             mode = null;
             if (was !== 'swipe' && was !== 'dismiss') return;
