@@ -434,8 +434,8 @@ class ItemModal {
     setupSwipe() {
         const container = this.elements.container;
         const overlay = this.elements.overlay;
-        const DISTANCE = 90;      // px of travel that commits a swipe
-        const FLICK = 0.45;       // px/ms that commits it regardless of travel
+        const DISTANCE = 70;      // px of travel that commits a swipe
+        const FLICK = 0.3;        // px/ms that commits it regardless of travel
         const CLOSE_DISTANCE = 110;
         let startX = 0, startY = 0, startTime = 0, dx = 0, dy = 0, shownX = 0;
         let grabX = 0, grabY = 0;     // where the finger holds the card, from its centre
@@ -505,7 +505,9 @@ class ItemModal {
         }, { passive: true, capture: true });
 
         container.addEventListener('touchstart', (e) => {
-            if (e.touches.length !== 1 || this._navigating || this._closing) {
+            // A card that's still gliding in can be caught straight away.
+            if (e.touches.length === 1 && !this._closing) this.finishNavigation();
+            if (e.touches.length !== 1 || this._closing) {
                 abort();
                 return;
             }
@@ -521,7 +523,7 @@ class ItemModal {
             dx = e.touches[0].clientX - startX;
             dy = e.touches[0].clientY - startY;
             if (mode === null) {
-                if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+                if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
                 if (Math.abs(dx) > Math.abs(dy)) mode = 'swipe';
                 // Pulling down closes, unless that would scroll the back face up.
                 else if (dy > 0 && !scrolledAncestor(e.target)) mode = 'dismiss';
@@ -588,7 +590,7 @@ class ItemModal {
             }
 
             const direction = dx < 0 ? 1 : -1;
-            const committed = !cancelled && (Math.abs(dx) > DISTANCE || (Math.abs(dx) > 30 && Math.abs(dx) / elapsed > FLICK));
+            const committed = !cancelled && (Math.abs(dx) > DISTANCE || (Math.abs(dx) > 18 && Math.abs(dx) / elapsed > FLICK));
             if (committed && this.canNavigate(direction)) {
                 Utils.haptic();
                 this.navigate(direction, shownX, shownTransform);
@@ -1290,7 +1292,11 @@ class ItemModal {
        was pushed to while the next arrives from the opposite screen edge.
        `fromX` is where the finger left the card (0 for buttons and keys). */
     navigate(direction, fromX = 0, fromTransform = '') {
-        if (this._navigating || this._closing || !this.canNavigate(direction)) return;
+        if (this._closing || !this.canNavigate(direction)) return;
+        // Swiping again before the last card has landed is fine: that card
+        // snaps into place and this swipe starts from there. (The one that was
+        // thrown off keeps flying; it cleans itself up.)
+        this.finishNavigation();
 
         const container = this.elements.container;
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1362,12 +1368,17 @@ class ItemModal {
         leaving.style.transform = `translateX(${-direction * spacing * 1.5}px) rotate(${-direction * 18}deg)${leaving.querySelector('.flipped') ? ' rotateY(180deg)' : ''}`;
         this.countUpPrice();
 
+        setTimeout(() => leaving.remove(), 540);
         clearTimeout(this._navTimer);
-        this._navTimer = setTimeout(() => {
-            leaving.remove();
-            container.classList.remove('card-entering');
-            this._navigating = false;
-        }, 540);
+        this._navTimer = setTimeout(() => this.finishNavigation(), 540);
+    }
+
+    /* The arriving card is treated as landed: it can be grabbed or swiped again. */
+    finishNavigation() {
+        if (!this._navigating) return;
+        clearTimeout(this._navTimer);
+        this.elements.container.classList.remove('card-entering');
+        this._navigating = false;
     }
 
 
