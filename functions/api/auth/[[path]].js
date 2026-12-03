@@ -591,6 +591,14 @@ async function handleSavePreferences(request, env) {
     const now = Date.now();
     const userId = session.user_id;
 
+    // Single-item add/remove for the favorites and wishlist lists:
+    //   { toggle: { key: 'favorites' | 'wishlist', item: 'Name', on: true | false } }
+    // The list is read and changed here, so a browser whose copy is empty or
+    // out of date (failed load, another tab) can't overwrite the saved list.
+    if (preferences && typeof preferences.toggle === 'object' && preferences.toggle !== null) {
+        return toggleListPreference(env, userId, preferences.toggle, now);
+    }
+
     // Collect all statements for batch execution
     const batch = [];
 
@@ -644,6 +652,65 @@ async function handleSavePreferences(request, env) {
     return new Response(JSON.stringify({ success: true }), {
         headers: { 'Content-Type': 'application/json' }
     });
+}
+
+const TOGGLE_LIST_TYPES = { favorites: 'favorite', wishlist: 'wishlist' };
+const MAX_LIST_ITEMS = 5000;
+
+async function toggleListPreference(env, userId, toggle, now) {
+    const json = (body, status = 200) => new Response(JSON.stringify(body), {
+        status,
+        headers: { 'Content-Type': 'application/json' }
+    });
+
+    const { key, item, on } = toggle;
+    const prefType = TOGGLE_LIST_TYPES[key];
+    if (!prefType || typeof item !== 'string' || !item.trim() || item.length > 200 || typeof on !== 'boolean') {
+        return json({ error: 'Invalid toggle' }, 400);
+    }
+
+    const row = await env.DBA.prepare(
+        'SELECT preference_value FROM user_preferences WHERE user_id = ? AND preference_key = ?'
+    ).bind(userId, key).first();
+
+    let list = [];
+    if (row?.preference_value) {
+        try {
+            const parsed = JSON.parse(row.preference_value);
+            if (Array.isArray(parsed)) list = parsed.filter((name) => typeof name === 'string');
+        } catch {
+            // A corrupt stored value is treated as an empty list.
+        }
+    }
+
+    const has = list.includes(item);
+    if (on && !has) {
+        if (list.length >= MAX_LIST_ITEMS) return json({ error: 'List is full' }, 400);
+        list.push(item);
+    } else if (!on && has) {
+        list = list.filter((name) => name !== item);
+    }
+
+    await env.DBA.batch([
+        env.DBA.prepare(`
+            INSERT INTO user_preferences (user_id, preference_key, preference_value, updated_at)
+            VALUES (?, ?, ?, ?)
+            ON CONFLICT(user_id, preference_key) DO UPDATE SET
+                preference_value = excluded.preference_value,
+                updated_at = excluded.updated_at
+        `).bind(userId, key, JSON.stringify(list), now),
+        on
+            ? env.DBA.prepare(`
+                INSERT OR IGNORE INTO user_item_preferences (user_id, item_name, preference_type)
+                VALUES (?, ?, ?)
+            `).bind(userId, item, prefType)
+            : env.DBA.prepare(`
+                DELETE FROM user_item_preferences
+                WHERE user_id = ? AND item_name = ? AND preference_type = ?
+            `).bind(userId, item, prefType)
+    ]);
+
+    return json({ success: true, key, value: list });
 }
 
 async function handleLoadPreferences(request, env) {

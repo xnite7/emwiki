@@ -150,6 +150,7 @@ class ItemModal {
                         <div class="modal-description"></div>
                         
                         <div class="modal-details"></div>
+                        <div class="modal-updated" hidden></div>
                         
                         <div class="modal-badges">
                             <span class="badge-premium" style="display:none;">Roblox Plus</span>
@@ -229,6 +230,7 @@ class ItemModal {
             svg: document.querySelector('.modal-svg'),
             description: document.querySelector('.modal-description'),
             details: document.querySelector('.modal-details'),
+            updated: document.querySelector('.modal-updated'),
             flipBtn: document.querySelector('.modal-flip-btn'),
             prevBtn: document.querySelector('.modal-prev'),
             nextBtn: document.querySelector('.modal-next'),
@@ -645,6 +647,9 @@ class ItemModal {
             this.elements.svg.style.display = 'none';
         }
 
+        // When staff last edited this item (value, demand, details).
+        this.renderUpdated(item);
+
         // Additional details
         if (item['price/code/rarity']) {
             const details = item['price/code/rarity'].split('<br>').filter(Boolean);
@@ -804,6 +809,23 @@ class ItemModal {
                 this.elements.container.classList.remove('transitioning');
             }, 150);
         }
+    }
+
+    /* "Updated 12 Jun 2026" under the details. `updated_at` is unix seconds and
+       is set by the server whenever staff save the item. */
+    renderUpdated(item) {
+        const el = this.elements.updated;
+        if (!el) return;
+        const seconds = Number(item.updated_at);
+        if (!Number.isFinite(seconds) || seconds <= 0) {
+            el.hidden = true;
+            el.textContent = '';
+            return;
+        }
+        const date = new Date(seconds * 1000);
+        el.textContent = `Updated ${date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}`;
+        el.title = 'Last time staff updated this item';
+        el.hidden = false;
     }
 
     updateNavButtons() {

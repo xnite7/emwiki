@@ -231,6 +231,19 @@
     border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+/* No rating and no trades yet: one quiet line instead of "★ — / 0 Trades",
+   same height as the stats row so the grid stays even. */
+.user-card-stats--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    color: var(--text-3);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
 .user-card-stat {
     flex: 1;
     display: flex;

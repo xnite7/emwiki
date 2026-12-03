@@ -112,6 +112,11 @@ function initScript() {
     // page scripts call window.Auth.waitForSession()).
     window.Auth = auth;
 
+    // Footer "Admin Portal" link: shown to staff only, once the session is known.
+    Promise.resolve(auth.waitForSession?.())
+        .then(() => Layout.revealStaffLinks(auth.user))
+        .catch(() => {});
+
     // Initialize caches on load
     Utils.initRobloxCache();
     Utils.initBadgeCache();

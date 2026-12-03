@@ -253,32 +253,56 @@ svg:hover #cloud {
 }
 
 /* ── More sheet ── */
+/* A grid of tiles instead of a tall list: five links fit in two short rows. */
 .more-sheet-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
     padding-bottom: var(--space-2);
 }
 
 .more-sheet-link {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-3);
-    border-radius: var(--radius-md);
+    justify-content: center;
+    gap: 8px;
+    min-height: 84px;
+    padding: 12px 6px;
+    border-radius: 16px;
+    border: 1px solid var(--border-1);
+    background: var(--bg-2);
     color: var(--text-1);
     text-decoration: none;
+    text-align: center;
     font-weight: 600;
-    font-size: var(--text-base);
+    font-size: 13px;
+    line-height: 1.2;
     -webkit-tap-highlight-color: transparent;
+    transition: background var(--dur-2) var(--ease-out-quart), transform var(--dur-1) var(--ease-out-quart);
 }
 
 .more-sheet-link:active {
-    background: var(--bg-2);
+    background: var(--bg-3);
+    transform: scale(0.97);
+}
+
+.more-sheet-link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 .more-sheet-link svg {
-    width: 22px;
-    height: 22px;
+    width: 26px;
+    height: 26px;
     color: var(--text-2);
+    fill: none !important;
+}
+
+.more-sheet-link.active {
+    border-color: var(--accent);
+}
+
+.more-sheet-link.active svg {
+    color: var(--accent);
 }

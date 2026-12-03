@@ -1561,7 +1561,7 @@
                 const tagCount = document.getElementById('filter-count');
 
                 if (selectedCount === 0) {
-                    tagLabel.textContent = 'None';
+                    tagLabel.textContent = ''; // empty = hidden (css/menus.css); the button just reads "Filters"
                     tagCount.style.display = 'none';
                 } else {
                     const tagNames = Array.from(this.filters.tags);

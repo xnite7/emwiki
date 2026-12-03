@@ -266,7 +266,10 @@ class BaseApp {
         this.showPrices = Utils.loadFromStorage('showPrices', true);
         this.LoadPrice();
 
-        await this.selectTax(this.taxMode);
+        // Apply the loaded mode without saving it back: if the load above
+        // failed and fell back to the default, saving would overwrite the
+        // user's real choice.
+        await this.selectTax(this.taxMode, { persist: false });
         // Don't await here - let it update async in background
         this.updateStatsIfOpen();
     }
@@ -761,35 +764,46 @@ class BaseApp {
     }
 
     async toggleFavorite(name) {
-        const index = this.favorites.indexOf(name);
-        if (index > -1) {
-            this.favorites.splice(index, 1);
-        } else {
-            this.favorites.push(name);
-        }
-
-        if (this.isLoggedIn) {
-            await Utils.saveToAccount('favorites', this.favorites);
-        } else {
-            Utils.saveToStorage('favorites', this.favorites);
-        }
-
-        this.updateStatsIfOpen();
-        this.updateCatalogItemButtons(name);
+        await this.toggleListItem('favorites', name);
     }
 
     async toggleWishlist(name) {
-        const index = this.wishlist.indexOf(name);
-        if (index > -1) {
-            this.wishlist.splice(index, 1);
-        } else {
-            this.wishlist.push(name);
-        }
+        await this.toggleListItem('wishlist', name);
+    }
+
+    /* Heart (favorites) / star (wishlist) one item.
+       Signed in: the change is sent as "add/remove this one item" and the
+       server's resulting list replaces ours — never the other way round — so a
+       list that failed to load can't overwrite the saved one. If it doesn't
+       save, the button goes back and the user is told. */
+    async toggleListItem(key, name) {
+        const list = this[key];
+        const wasOn = list.includes(name);
+        const setLocal = (on) => {
+            const index = list.indexOf(name);
+            if (on && index === -1) list.push(name);
+            if (!on && index > -1) list.splice(index, 1);
+        };
+
+        // Show the change straight away.
+        setLocal(!wasOn);
+        this.updateCatalogItemButtons(name);
 
         if (this.isLoggedIn) {
-            await Utils.saveToAccount('wishlist', this.wishlist);
+            const saved = await Utils.toggleAccountListItem(key, name, !wasOn);
+            if (saved) {
+                // Same array object: cards and the item window hold a reference.
+                list.splice(0, list.length, ...saved);
+            } else {
+                setLocal(wasOn);
+                Utils.showToast?.(
+                    'Not saved',
+                    `Couldn't update your ${key === 'favorites' ? 'favorites' : 'wishlist'}. Check your connection and try again.`,
+                    'error'
+                );
+            }
         } else {
-            Utils.saveToStorage('wishlist', this.wishlist);
+            Utils.saveToStorage(key, list);
         }
 
         this.updateStatsIfOpen();
@@ -994,13 +1008,15 @@ class BaseApp {
         });
     }
 
-    async selectTax(taxMode) {
+    async selectTax(taxMode, { persist = true } = {}) {
         this.taxMode = taxMode;
 
-        if (this.isLoggedIn) {
-            await Utils.saveToAccount('taxMode', taxMode);
-        } else {
-            Utils.saveToStorage('taxMode', taxMode);
+        if (persist) {
+            if (this.isLoggedIn) {
+                await Utils.saveToAccount('taxMode', taxMode);
+            } else {
+                Utils.saveToStorage('taxMode', taxMode);
+            }
         }
 
         document.querySelectorAll('.tax-mode-btn').forEach(btn => {

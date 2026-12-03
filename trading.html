@@ -25,8 +25,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="stylesheet" href="./css/style.css?v=2.9.7">
-    <link rel="stylesheet" href="./css/trading.css?v=2.9.5">
+    <link rel="stylesheet" href="./css/style.css?v=2.9.8">
+    <link rel="stylesheet" href="./css/trading.css?v=2.9.6">
     <script src="./js/main/masonry.pkgd.min.js"></script>
     <style>
         body {
@@ -46,7 +46,7 @@
                 <p class="hero-subtitle">Find deals, make offers, trade items with the community</p>
                 <div class="hero-stats">
                     <div class="stat-card">
-                        <span class="stat-value" id="statActiveTrades">--</span>
+                        <span class="stat-value" id="statActiveTrades" aria-label="Loading"></span>
                         <span class="stat-label">Active Trades</span>
                     </div>
                 </div>
@@ -497,7 +497,7 @@
     </div>
 
     <script type="module" src="./js/core/bridge.js"></script>
-    <script src="./js/trading.js"></script>
+    <script src="./js/trading.js?v=2"></script>
 </body>
 
 </html>
