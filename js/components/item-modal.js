@@ -428,6 +428,7 @@ class ItemModal {
         let startX = 0, startY = 0, startTime = 0, dx = 0, dy = 0, shownX = 0;
         let metrics = { scale: 1, spacing: 400 };
         let mode = null;          // null (undecided) | 'swipe' | 'dismiss' | 'ignore'
+        let peekSide = 1;         // which edge the neighbour is peeking from (+1 right, -1 left)
 
         const scrolledAncestor = (node) => {
             for (let el = node; el && el !== container; el = el.parentElement) {
@@ -445,7 +446,9 @@ class ItemModal {
             this.elements.glare.style.opacity = Math.min(Math.abs(shownX) / 260, 0.28);
             this.elements.glare.style.setProperty('--gx', `${50 + shownX / 4}%`);
             if (open) {
+                peekSide = direction;
                 this.fillPeek(this.displayed[this.currentIndex + direction]);
+                this.elements.peek.classList.remove('settling');
                 this.elements.peek.classList.add('visible');
                 this.elements.peek.style.transform = `translateX(${shownX + direction * metrics.spacing}px)`;
             } else {
@@ -461,7 +464,16 @@ class ItemModal {
         };
 
         container.addEventListener('touchstart', (e) => {
-            if (e.touches.length !== 1 || this._navigating || this._closing) { mode = 'ignore'; return; }
+            if (e.touches.length !== 1 || this._navigating || this._closing) {
+                // A second finger mid-drag: put the card back rather than leave it hanging.
+                if (mode === 'swipe' || mode === 'dismiss') {
+                    container.classList.remove('dragging');
+                    overlay.classList.remove('dragging');
+                    settle();
+                }
+                mode = 'ignore';
+                return;
+            }
             startX = e.touches[0].clientX;
             startY = e.touches[0].clientY;
             startTime = performance.now();
@@ -481,6 +493,8 @@ class ItemModal {
                 else mode = 'ignore';
                 if (mode === 'ignore') return;
                 metrics = this.cardMetrics();
+                clearTimeout(this._settleTimer);
+                this.elements.peek.classList.remove('settling');
                 container.classList.remove('tilting', 'settling');
                 container.classList.add('dragging');
                 if (mode === 'dismiss') overlay.classList.add('dragging');
@@ -490,15 +504,21 @@ class ItemModal {
         }, { passive: false });
 
         const settle = () => {
+            const peek = this.elements.peek;
             container.classList.add('settling');
             container.style.transform = '';
             this.elements.glare.style.opacity = '';
             overlay.style.opacity = '';
-            this.elements.peek.classList.add('settling');
-            this.hidePeek();
-            setTimeout(() => {
+            // The neighbour slides back out to the edge it was peeking from.
+            if (peek.classList.contains('visible')) {
+                peek.classList.add('settling');
+                peek.style.transform = `translateX(${peekSide * metrics.spacing}px)`;
+            }
+            clearTimeout(this._settleTimer);
+            this._settleTimer = setTimeout(() => {
                 container.classList.remove('settling');
-                this.elements.peek.classList.remove('settling');
+                peek.classList.remove('settling');
+                this.hidePeek();
             }, 320);
         };
 
@@ -581,6 +601,11 @@ class ItemModal {
         const front = this.elements.frontContent;
         const interactive = 'a, button, .modal-price, .modal-tag, .modal-quantity';
         let lastTap = 0, lastX = 0, lastY = 0, lastFired = 0;
+        let downX = 0, downY = 0;
+        front.addEventListener('touchstart', (e) => {
+            downX = e.touches[0].clientX;
+            downY = e.touches[0].clientY;
+        }, { passive: true });
 
         const heart = (x, y) => {
             if (!this.currentItem || performance.now() - lastFired < 500) return;
@@ -598,6 +623,8 @@ class ItemModal {
             if (e.changedTouches.length !== 1 || e.target.closest(interactive)) return;
             if (this.elements.container.classList.contains('settling') || this._navigating) return;
             const t = e.changedTouches[0];
+            // A finger that travelled was a swipe or a pull, not a tap.
+            if (Math.hypot(t.clientX - downX, t.clientY - downY) > 10) { lastTap = 0; return; }
             const now = performance.now();
             const near = Math.hypot(t.clientX - lastX, t.clientY - lastY) < 36;
             if (now - lastTap < 320 && near) {
@@ -921,7 +948,14 @@ class ItemModal {
         }
     }
 
+    /* The face you can't see shouldn't take keyboard focus or be read out. */
+    syncFaces(isFlipped) {
+        this.elements.frontContent.inert = isFlipped;
+        this.elements.backContent.inert = !isFlipped;
+    }
+
     updateFlipButton(isFlipped) {
+        this.syncFaces(isFlipped);
         const flipText = this.elements.flipBtn.querySelector('.flip-text');
         const flipIcon = this.elements.flipBtn.querySelector('.flip-icon');
 
@@ -989,6 +1023,7 @@ class ItemModal {
 
                 // Fetch badge data asynchronously
                 Utils.getBadgeData(quantityValue).then(badgeData => {
+                    if (this.currentItem !== item) return;   // a later card is showing now
                     if (badgeData && badgeData.awardedCount !== undefined) {
                         const count = Utils.formatNumber(badgeData.awardedCount);
                         this.elements.quantity.textContent = 'x' + count;
@@ -999,7 +1034,7 @@ class ItemModal {
                     }
                 }).catch(() => {
                     // On error, hide quantity
-                    this.elements.quantity.style.display = 'none';
+                    if (this.currentItem === item) this.elements.quantity.style.display = 'none';
                 });
             } else if (quantityValue === 'group') {
                 // Show loading state
@@ -1009,6 +1044,7 @@ class ItemModal {
 
                 // Fetch group data asynchronously
                 Utils.getGroupData('2649054').then(groupData => {
+                    if (this.currentItem !== item) return;
                     if (groupData && groupData.memberCount !== undefined) {
                         const count = Utils.formatNumber(groupData.memberCount);
                         this.elements.quantity.textContent = 'x' + count;
@@ -1019,7 +1055,7 @@ class ItemModal {
                     }
                 }).catch(() => {
                     // On error, hide quantity
-                    this.elements.quantity.style.display = 'none';
+                    if (this.currentItem === item) this.elements.quantity.style.display = 'none';
                 });
             } else {
                 // Static quantity - a hand-confirmed total
@@ -1037,12 +1073,17 @@ class ItemModal {
             delete this.elements.quantity.dataset.tooltipSub;
         }
 
-        this.elements.image.classList.remove('is-loaded');
+        this.elements.image.classList.remove('is-loaded', 'is-failed');
 
         // Image/SVG
         if (item.img) {
             const ctx = this.elements.image.getContext('2d');
+            // Wipe the last card's picture so the shimmer shows through until this one lands.
+            ctx.clearRect(0, 0, this.elements.image.width, this.elements.image.height);
             const img = new Image();
+            img.onerror = () => {
+                if (this.currentItem === item) this.elements.image.classList.add('is-failed');
+            };
             img.onload = function () {
                 // A slow picture for a card that's already been swiped past.
                 if (this.currentItem !== item) return;
@@ -1362,6 +1403,8 @@ class ItemModal {
         this.hidePeek();
         this._peekItem = null;
         clearTimeout(this._navTimer);
+        clearTimeout(this._settleTimer);
+        this.elements.peek.classList.remove('settling');
         this._navigating = false;
         this._closing = false;
     }

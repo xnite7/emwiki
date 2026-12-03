@@ -892,7 +892,8 @@
     transition: none;
 }
 
-.toast.flung {
+.toast.flung,
+.toast.dragged:not(.hiding) {
     animation: none;
 }
 

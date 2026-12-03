@@ -757,7 +757,8 @@ const Utils = {
             if (!dragging) {
                 if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
                 dragging = true;
-                toast.classList.add('dragging');
+                // 'dragged' stays on: without it, dropping 'dragging' would replay the entry animation.
+                toast.classList.add('dragging', 'dragged');
             }
             if (e.cancelable) e.preventDefault();
             toast.style.transform = `translateX(${dx}px)`;

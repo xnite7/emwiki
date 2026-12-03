@@ -21,7 +21,7 @@
         const blocked = (target) => {
             if (busy || window.scrollY > 0) return true;
             // Not while something is open on top of the page.
-            if (document.querySelector('dialog[open], .item-modal.active, .modal.active, .modal.show')) return true;
+            if (document.querySelector('dialog[open], .item-modal.active, .modal.active, .modal.show, .modal-overlay.active')) return true;
             if (document.body.style.overflow === 'hidden') return true;
             // Not when the finger is inside something that has its own scroll.
             for (let el = target; el && el !== document.body; el = el.parentElement) {
@@ -44,6 +44,9 @@
         };
 
         document.addEventListener('touchstart', (e) => {
+            // A second finger interrupts a pull: put the indicator away (a refresh
+            // that's already running keeps its spinner).
+            if (pulling && !busy) rest();
             tracking = e.touches.length === 1 && !blocked(e.target);
             pulling = false;
             armed = false;
