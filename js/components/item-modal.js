@@ -523,8 +523,18 @@ class ItemModal {
         };
 
         const release = (e) => {
-            // One of several fingers lifted: stay ignored until they're all up.
-            if (mode === 'ignore' && e.touches.length > 0) return;
+            // Another finger is still down somewhere (it may have landed off the
+            // card, where this listener never saw it start): nothing commits.
+            // Put the card back and stay ignored until every finger is up.
+            if (e.touches.length > 0) {
+                if (mode === 'swipe' || mode === 'dismiss') {
+                    container.classList.remove('dragging');
+                    overlay.classList.remove('dragging');
+                    settle();
+                }
+                mode = 'ignore';
+                return;
+            }
             const was = mode;
             mode = null;
             if (was !== 'swipe' && was !== 'dismiss') return;

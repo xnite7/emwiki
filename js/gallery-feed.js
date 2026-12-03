@@ -19,6 +19,8 @@ class GalleryFeed {
         this.viewed = new Set();
         this.pinnedId = null;          // post opened from a shared link
         this.started = false;
+        this.generation = 0;           // bumped by reset(); answers from an older one are dropped
+        this.suspended = false;        // a sheet is open over the feed
         this.build();
     }
 
@@ -103,14 +105,17 @@ class GalleryFeed {
 
     /* A shared link opens on that post, with the normal feed underneath it. */
     async pin(id) {
+        const generation = this.generation;
         try {
             const response = await fetch(`/api/gallery/${id}`, { headers: this.authHeaders() });
+            if (generation !== this.generation) return;
             if (!response.ok) {
                 if (response.status === 404) this.gallery.showToast('This gallery post was not found or has been removed.', 'error');
                 history.replaceState(null, '', window.location.pathname);
                 return;
             }
             const { item } = await response.json();
+            if (generation !== this.generation) return;
             this.pinnedId = item.id;
             this.viewed.add(item.id);   // that request already counted the view
             this.items.push(item);
@@ -129,7 +134,7 @@ class GalleryFeed {
     async loadMore() {
         if (this.loading || this.done) return;
         this.loading = true;
-        const requestedSort = this.sort;
+        const generation = this.generation;
         if (!this.items.length) this.setStatus('loading');
         try {
             const response = await fetch(
@@ -138,7 +143,7 @@ class GalleryFeed {
             if (!response.ok) throw new Error(`Gallery request failed (${response.status})`);
             const { items = [], total, extras } = await response.json();
             this.gallery.setExtras(extras);
-            if (requestedSort !== this.sort) return;   // the tab changed while this was in flight
+            if (generation !== this.generation) return;   // the feed was reset while this was in flight
             this.offset += items.length;
             this.total = Number.isFinite(total) ? total : this.offset;
             this.setStatus(null);
@@ -153,15 +158,17 @@ class GalleryFeed {
             }
         } catch (error) {
             console.error('Failed to load gallery:', error);
-            if (requestedSort === this.sort) this.setStatus('error');
+            if (generation === this.generation) this.setStatus('error');
         } finally {
-            this.loading = false;
+            // An older request finishing mustn't unlock loading for the current one.
+            if (generation === this.generation) this.loading = false;
         }
     }
 
     /* The last screen of the feed: a spinner, the end, an empty state or a retry. */
     setStatus(kind) {
-        this.scroller.querySelector('.gslide-status')?.remove();
+        const previous = this.scroller.querySelector('.gslide-status');
+        if (previous) { this.observer.unobserve(previous); previous.remove(); }
         if (!kind) return;
         const slide = document.createElement('section');
         slide.className = `gslide gslide-status gslide-status--${kind}`;
@@ -173,6 +180,8 @@ class GalleryFeed {
         }[kind];
         slide.innerHTML = `<div class="gslide-status-box">${copy[0] ? `<h2>${copy[0]}</h2>` : ''}${copy[1]}</div>`;
         this.scroller.appendChild(slide);
+        // Watched like a post, so landing on it stops whatever was playing.
+        this.observer.observe(slide);
     }
 
     changeSort(sort) {
@@ -187,9 +196,11 @@ class GalleryFeed {
     }
 
     reset() {
+        this.generation++;
         this.pauseSlide(this.active);
         this.active = null;
         this.observer.disconnect();
+        this.scroller.querySelectorAll('video').forEach(video => video._hls?.destroy());
         this.scroller.textContent = '';
         this.scroller.scrollTop = 0;
         this.items = [];
@@ -212,7 +223,7 @@ class GalleryFeed {
 
         const isVideo = item.media_type === 'video';
         const poster = isVideo ? (item.thumbnail_url || '') : item.media_url;
-        const effect = !isVideo && item.effect ? ` gfx-${esc(item.effect)}` : '';
+        const effect = !isVideo && /^[a-z]+$/.test(item.effect || '') ? ` gfx-${item.effect}` : '';
         const trackName = item.music ? window.GallerySound?.name(item.music) : null;
         const hasSound = isVideo || !!trackName;
         const avatar = item.avatar_url || '/imgs/placeholder.png';
@@ -221,8 +232,8 @@ class GalleryFeed {
             : `<img src="${esc(item.media_url)}" alt="${esc(item.title)}" decoding="async" draggable="false">`;
 
         slide.innerHTML = `
-            <div class="gslide-backdrop"${poster ? ` style="background-image:url('${esc(poster).replace(/'/g, '%27')}')"` : ''}></div>
-            <div class="gslide-media gfx gfx-paused${effect}"${!isVideo ? ` style="--fx-img:url('${esc(item.media_url).replace(/'/g, '%27')}')"` : ''}>${media}</div>
+            <div class="gslide-backdrop"></div>
+            <div class="gslide-media gfx gfx-paused${effect}">${media}</div>
             <div class="gslide-shade"></div>
             <div class="gslide-paused" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
 
@@ -255,6 +266,11 @@ class GalleryFeed {
                 ${trackName ? `<div class="gslide-track"><span class="gslide-disc" aria-hidden="true"></span><span class="gslide-track-name"><span>♪ ${esc(trackName)} · emwiki sounds</span></span></div>` : ''}
             </div>
             ${isVideo ? '<div class="gslide-progress" aria-hidden="true"><i></i></div>' : ''}`;
+
+        // Set as properties, not markup, so a URL can't break out of the style.
+        const cssUrl = (url) => `url("${String(url).replace(/["\\\n\r]/g, encodeURIComponent)}")`;
+        if (poster) slide.querySelector('.gslide-backdrop').style.backgroundImage = cssUrl(poster);
+        if (!isVideo) slide.querySelector('.gslide-media').style.setProperty('--fx-img', cssUrl(item.media_url));
 
         const status = this.scroller.querySelector('.gslide-status');
         this.scroller.insertBefore(slide, status);
@@ -307,8 +323,19 @@ class GalleryFeed {
         if (index >= this.items.length - 3) this.loadMore();
     }
 
+    suspend() {
+        this.suspended = true;
+        this.pauseSlide(this.active);
+    }
+
+    resume() {
+        if (!this.suspended) return;
+        this.suspended = false;
+        this.playSlide(this.active);
+    }
+
     playSlide(slide) {
-        if (!slide || !this.shown || document.hidden) return;
+        if (!slide || !this.shown || this.suspended || document.hidden) return;
         const item = slide._item;
         slide.classList.remove('is-paused');
         slide.querySelector('.gslide-media').classList.remove('gfx-paused');
@@ -324,8 +351,9 @@ class GalleryFeed {
             });
         }
         const hasSound = !!video || !!(item.music && window.GallerySound?.name(item.music));
-        if (item.music && this.soundOn) {
-            if (!window.GallerySound?.play(item.music)) this.soundOn = false;
+        if (item.music && this.soundOn && hasSound) {
+            // Audio is unlocked by the tap that turned sound on (setSound).
+            if (!window.GallerySound.play(item.music)) window.GallerySound.request(item.music);
         } else {
             window.GallerySound?.stop();
         }
@@ -363,8 +391,11 @@ class GalleryFeed {
     setSound(on) {
         this.soundOn = on;
         if (on) {
-            // Still inside the tap that asked for it, so the browser allows audio.
-            window.GallerySound?.unlock().then(() => this.playSlide(this.active));
+            // Both of these have to happen inside the tap itself: browsers only
+            // unlock audio, or let a playing video be unmuted, from a gesture.
+            const video = this.active?.querySelector('video');
+            if (video && !this.active._item.music) video.muted = false;
+            window.GallerySound?.unlock();
         }
         this.playSlide(this.active);
     }
@@ -426,7 +457,10 @@ class GalleryFeed {
             }
             last = now; lastX = e.clientX; lastY = e.clientY;
             clearTimeout(single);
-            single = setTimeout(() => this.togglePause(slide), 300);
+            single = setTimeout(() => {
+                // Swiped on to another post in the meantime: leave that one alone.
+                if (slide === this.active && this.shown) this.togglePause(slide);
+            }, 300);
         });
     }
 

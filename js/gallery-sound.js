@@ -60,6 +60,10 @@
     const hz = (midi) => 440 * Math.pow(2, (midi - 69) / 12);
 
     let ctx = null, master = null, noise = null;
+    // Each play() gets its own bus. Stopping mutes and drops that bus, so notes
+    // already scheduled on it (a held pad, say) can't bleed into the next track.
+    let bus = null;
+    let requests = 0;   // bumped by stop(), so a play that was waiting on unlock() is dropped
     let timer = null, current = null, currentId = null, step = 0, nextTime = 0;
 
     function ensure() {
@@ -68,7 +72,7 @@
         if (!AC) return false;
         ctx = new AC();
         master = ctx.createGain();
-        master.gain.value = 0;
+        master.gain.value = 1;
         // A limiter so stacked voices never clip on phone speakers.
         const limiter = ctx.createDynamicsCompressor();
         limiter.threshold.value = -14;
@@ -97,7 +101,7 @@
             osc.connect(filter);
             out = filter;
         }
-        out.connect(gain).connect(master);
+        out.connect(gain).connect(bus);
         osc.start(time);
         osc.stop(time + length + 0.02);
     }
@@ -111,7 +115,7 @@
         const gain = ctx.createGain();
         gain.gain.setValueAtTime(peak, time);
         gain.gain.exponentialRampToValueAtTime(0.0001, time + length);
-        source.connect(filter).connect(gain).connect(master);
+        source.connect(filter).connect(gain).connect(bus);
         source.start(time);
         source.stop(time + length + 0.02);
     }
@@ -123,7 +127,7 @@
         osc.frequency.exponentialRampToValueAtTime(45, time + 0.12);
         gain.gain.setValueAtTime(peak, time);
         gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.2);
-        osc.connect(gain).connect(master);
+        osc.connect(gain).connect(bus);
         osc.start(time);
         osc.stop(time + 0.22);
     }
@@ -164,7 +168,7 @@
     }
 
     function schedule() {
-        if (!current) return;
+        if (!current || !bus) return;
         const sixteenth = 60 / current.bpm / 4;
         // If the tab was in the background the clock has run ahead: catch up
         // instead of firing a burst of late notes.
@@ -187,36 +191,47 @@
             return ctx.resume().then(() => ctx.state === 'running').catch(() => false);
         },
 
+        /* Unlock, then play — unless something stopped playback in the meantime
+           (the sheet closed, sound was switched off, another track was asked for). */
+        request(id) {
+            api.stop();
+            const mine = ++requests;
+            return api.unlock().then((ok) => (ok && mine === requests ? api.play(id) : false));
+        },
+
+        /* Starts the track if audio is already unlocked; returns false if not. */
         play(id) {
             const track = TRACKS[id];
             if (!track || !ensure()) return false;
             if (currentId === id && timer) return true;
-            api.stop(true);
-            if (ctx.state !== 'running') {
-                ctx.resume().catch(() => {});
-                if (ctx.state !== 'running') return false;
-            }
+            if (ctx.state !== 'running') return false;
+            api.stop();
             current = track;
             currentId = id;
             step = 0;
             nextTime = ctx.currentTime + 0.06;
-            master.gain.cancelScheduledValues(ctx.currentTime);
-            master.gain.setValueAtTime(0.0001, ctx.currentTime);
-            master.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 0.15);
+            bus = ctx.createGain();
+            bus.gain.setValueAtTime(0.0001, ctx.currentTime);
+            bus.gain.exponentialRampToValueAtTime(0.5, ctx.currentTime + 0.15);
+            bus.connect(master);
             schedule();
             timer = setInterval(schedule, 40);
             return true;
         },
 
-        stop(immediately = false) {
+        stop() {
+            requests++;
+            api._resume = null;
             clearInterval(timer);
             timer = null;
             current = null;
             currentId = null;
-            if (!ctx || !master) return;
-            master.gain.cancelScheduledValues(ctx.currentTime);
-            if (immediately) master.gain.setValueAtTime(0.0001, ctx.currentTime);
-            else master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.05);
+            if (!bus) return;
+            const old = bus;
+            bus = null;
+            old.gain.cancelScheduledValues(ctx.currentTime);
+            old.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.03);
+            setTimeout(() => old.disconnect(), 400);
         }
     };
 

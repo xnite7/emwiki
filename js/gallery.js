@@ -46,8 +46,12 @@ class Gallery {
             return;
         }
         this.feed?.hide();
-        if (this.gridStarted) return;
+        if (this.gridStarted) {
+            if (this.gridStale) { this.gridStale = false; await this.loadGallery(); }
+            return;
+        }
         this.gridStarted = true;
+        this.gridStale = false;
         await this.loadGallery();
         // Check for direct post link
         const hash = window.location.hash;
@@ -290,9 +294,7 @@ class Gallery {
         this.markPicked('music-picker', id);
         if (!preview || !window.GallerySound) return;
         if (!id) { window.GallerySound.stop(); return; }
-        window.GallerySound.unlock().then(() => {
-            if (this.pickedMusic === id) window.GallerySound.play(id);
-        });
+        window.GallerySound.request(id);
     }
 
     resetUploadForm() {
@@ -662,7 +664,7 @@ class Gallery {
         } else {
             const known = Gallery.EFFECTS.some(([id]) => id === item.effect);
             mediaContainer.innerHTML = `<div class="gfx${known ? ` gfx-${item.effect}` : ''}"><img src="${this.escapeHtml(item.media_url)}" alt="${this.escapeHtml(item.title)}" oncontextmenu="return false;"></div>`;
-            mediaContainer.firstElementChild.style.setProperty('--fx-img', `url("${String(item.media_url).replace(/"/g, '%22')}")`);
+            mediaContainer.firstElementChild.style.setProperty('--fx-img', `url("${String(item.media_url).replace(/["\\\n\r]/g, encodeURIComponent)}")`);
         }
         this.stopViewerSound();
         // Set info
@@ -715,7 +717,7 @@ class Gallery {
                         soundBtn.setAttribute('aria-pressed', String(on));
                         const video = mediaContainer.querySelector('video');
                         if (video) video.muted = on;
-                        if (on) window.GallerySound.unlock().then(() => window.GallerySound.play(item.music));
+                        if (on) window.GallerySound.request(item.music);
                         else window.GallerySound.stop();
                     });
                     actionsContainer.appendChild(soundBtn);
@@ -761,6 +763,7 @@ class Gallery {
         const container = document.getElementById('my-submissions-list');
 
         container.innerHTML = '<p class="loading">Loading...</p>';
+        this.feed?.suspend();
         modal.classList.add('active');
 
         try {
@@ -863,7 +866,7 @@ class Gallery {
         }
 
         // The feed goes quiet while the post sheet is up, so previews are audible.
-        if (this.feedMode) this.feed?.pauseSlide(this.feed.active);
+        this.feed?.suspend();
         const modal = document.getElementById('upload-modal');
         modal.classList.add('active');
     }
@@ -875,10 +878,10 @@ class Gallery {
     closeModal(modal) {
         modal.classList.remove('active');
         // Whatever was playing (a post's sound, or a preview in the post sheet) stops with it.
-        if (modal.id === 'viewer-modal' || modal.id === 'upload-modal') {
+        if (modal.id === 'viewer-modal' || modal.id === 'upload-modal' || modal.id === 'submissions-modal') {
             this.stopViewerSound();
-            // The feed's own sound comes back when the sheet over it closes.
-            if (this.feedMode) this.feed?.playSlide(this.feed.active);
+            // The feed's own playback comes back when the sheet over it closes.
+            this.feed?.resume();
         }
 
         // Clear URL hash when closing viewer
@@ -903,10 +906,15 @@ class Gallery {
         this.loadGallery();
     }
 
+    /* Safe for both element text and quoted attributes: titles, names and
+       captions are written by anyone, and they're placed in alt="…" too. */
     escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        return String(text ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     formatDate(timestamp) {
@@ -1095,6 +1103,8 @@ class Gallery {
 
             this.showToast('Item deleted successfully', 'success');
 
+            // Whichever layout isn't showing still has the post: refresh it next time.
+            this.gridStale = true;
             if (this.feedMode) {
                 this.feed?.remove(Number(itemId));
                 return;
