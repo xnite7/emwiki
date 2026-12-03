@@ -56,3 +56,9 @@ https://emwikirr.pages.dev/*
 # Web preview of the phone app (built from mobile/). Not meant for search results.
 /app-preview/*
   X-Robots-Tag: noindex
+
+# Scripts import each other by plain path (no ?v=), so a 4-hour browser cache
+# left phones running old code against new styles after a deploy. Always
+# check with the server instead; unchanged files still answer 304.
+/js/*
+  Cache-Control: no-cache

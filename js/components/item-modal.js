@@ -362,8 +362,11 @@ class ItemModal {
     /* Local-pixel numbers for moving the card. The card is zoomed on phones, so
        a translate of 1px isn't 1px on screen; `scale` converts between them. */
     cardMetrics() {
+        // Measuring forces layout three times, so it's done once per screen
+        // size rather than at the start of every swipe (that was a hitch).
+        const key = `${window.innerWidth}x${window.innerHeight}`;
+        if (this._metrics && this._metrics.key === key) return this._metrics;
         const container = this.elements.container;
-        const rect = container.getBoundingClientRect();
         // Measured, not computed: browsers disagree on whether a zoomed
         // element reports its width before or after the zoom (on Safari the
         // computed figure made the card trail behind the finger). Nudge the
@@ -371,18 +374,23 @@ class ItemModal {
         const before = { transform: container.style.transform, transition: container.style.transition };
         container.style.transition = 'none';
         container.style.transform = 'translateX(0px)';
-        const zero = container.getBoundingClientRect().left;
+        const rect = container.getBoundingClientRect();
+        const zero = rect.left;
         container.style.transform = 'translateX(100px)';
         const moved = container.getBoundingClientRect().left - zero;
         container.style.transform = before.transform;
         void container.offsetWidth;
         container.style.transition = before.transition;
         const scale = moved > 1 ? moved / 100 : 1;
-        return {
+        const metrics = {
+            key,
             scale,
             // Far enough that a resting neighbour sits just past the screen edge.
             spacing: (window.innerWidth / 2 + rect.width / 2 + 14) / scale
         };
+        // A card that isn't laid out yet measures as nothing: don't keep that.
+        if (rect.width > 0 && moved > 1) this._metrics = metrics;
+        return metrics;
     }
 
     flipPart() {
@@ -440,6 +448,10 @@ class ItemModal {
         let startX = 0, startY = 0, startTime = 0, dx = 0, dy = 0, shownX = 0;
         let grabX = 0, grabY = 0;     // where the finger holds the card, from its centre
         let shownTransform = '';      // the card's transform as last drawn
+        // The card hangs from the finger: its angle is a damped spring chasing
+        // a target set by how far and how fast the finger is moving, so it
+        // swings behind a quick drag and rocks to rest when the finger stops.
+        let angle = 0, spin = 0, vx = 0, lastMoveX = 0, lastMoveT = 0, lastTick = 0, raf = 0, open = true;
         let metrics = { scale: 1, spacing: 400 };
         let mode = null;          // null (undecided) | 'swipe' | 'dismiss' | 'ignore'
         let peekSide = 1;         // which edge the neighbour is peeking from (+1 right, -1 left)
@@ -451,24 +463,44 @@ class ItemModal {
             return null;
         };
 
-        const place = (x) => {
-            const direction = x < 0 ? 1 : -1;
-            // Dragging toward a side with no card behind it resists.
-            const open = this.canNavigate(direction);
-            shownX = (open ? x : x * 0.25) / metrics.scale;
+        const draw = () => {
             const shownY = (open ? dy : dy * 0.25) / metrics.scale;
-            // The card pivots around the finger, like a real card pinched at
-            // that spot: held near the top it swings one way, near the bottom
-            // the other. Turning about a point p is turning about the centre
-            // plus a shift of p − R(θ)p, which keeps that point under the finger.
-            const lean = grabY > 0 ? -1 : 1;
-            const degrees = Math.max(-16, Math.min(16, shownX / 18)) * lean;
-            const theta = degrees * Math.PI / 180;
+            // Turning about a point p is turning about the centre plus a shift
+            // of p − R(θ)p, which keeps that point of the card under the finger.
+            const theta = angle * Math.PI / 180;
             const cos = Math.cos(theta), sin = Math.sin(theta);
             const tx = shownX + grabX - (grabX * cos - grabY * sin);
             const ty = shownY + grabY - (grabX * sin + grabY * cos);
-            shownTransform = `translate(${tx}px, ${ty}px) rotate(${degrees}deg)`;
+            shownTransform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${angle.toFixed(2)}deg)`;
             container.style.transform = shownTransform + this.flipPart();
+        };
+
+        const tick = (now) => {
+            raf = 0;
+            if (mode !== 'swipe') return;
+            const dt = Math.min(0.034, Math.max(0.004, (now - lastTick) / 1000));
+            lastTick = now;
+            // Held near the top it swings one way, near the bottom the other.
+            const lean = grabY > 0 ? -1 : 1;
+            const target = Math.max(-24, Math.min(24, (shownX / 20 + vx * 16) * lean));
+            spin += ((target - angle) * 210 - spin * 17) * dt;
+            angle += spin * dt;
+            // A finger that has stopped moving has no speed left to lean into.
+            if (now - lastMoveT > 40) vx *= 0.8;
+            draw();
+            raf = requestAnimationFrame(tick);
+        };
+
+        const place = (x) => {
+            const direction = x < 0 ? 1 : -1;
+            // Dragging toward a side with no card behind it resists.
+            open = this.canNavigate(direction);
+            shownX = (open ? x : x * 0.25) / metrics.scale;
+            draw();
+            if (!raf) {
+                lastTick = performance.now();
+                raf = requestAnimationFrame(tick);
+            }
             this.elements.glare.style.opacity = Math.min(Math.abs(shownX) / 260, 0.28);
             this.elements.glare.style.setProperty('--gx', `${50 + shownX / 4}%`);
             if (open) {
@@ -515,6 +547,9 @@ class ItemModal {
             startY = e.touches[0].clientY;
             startTime = performance.now();
             dx = dy = shownX = 0;
+            angle = spin = vx = 0;
+            lastMoveX = startX;
+            lastMoveT = startTime;
             mode = null;
         }, { passive: true });
 
@@ -522,8 +557,15 @@ class ItemModal {
             if (mode === 'ignore' || e.touches.length !== 1) return;
             dx = e.touches[0].clientX - startX;
             dy = e.touches[0].clientY - startY;
+            const moveT = performance.now();
+            if (moveT > lastMoveT) {
+                const speed = (e.touches[0].clientX - lastMoveX) / (moveT - lastMoveT);   // px/ms
+                vx = vx * 0.55 + Math.max(-3, Math.min(3, speed)) * 0.45;
+                lastMoveX = e.touches[0].clientX;
+                lastMoveT = moveT;
+            }
             if (mode === null) {
-                if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
+                if (Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
                 if (Math.abs(dx) > Math.abs(dy)) mode = 'swipe';
                 // Pulling down closes, unless that would scroll the back face up.
                 else if (dy > 0 && !scrolledAncestor(e.target)) mode = 'dismiss';
@@ -590,7 +632,11 @@ class ItemModal {
             }
 
             const direction = dx < 0 ? 1 : -1;
-            const committed = !cancelled && (Math.abs(dx) > DISTANCE || (Math.abs(dx) > 18 && Math.abs(dx) / elapsed > FLICK));
+            // Far enough, quick enough overall, or still moving fast that way
+            // when the finger lifted (a flick at the end of a slow drag).
+            const flung = Math.abs(vx) > FLICK && Math.sign(vx) === Math.sign(dx) && performance.now() - lastMoveT < 80;
+            const committed = !cancelled && (Math.abs(dx) > DISTANCE
+                || (Math.abs(dx) > 14 && (Math.abs(dx) / elapsed > FLICK || flung)));
             if (committed && this.canNavigate(direction)) {
                 Utils.haptic();
                 this.navigate(direction, shownX, shownTransform);
@@ -1336,7 +1382,14 @@ class ItemModal {
         const hasLore = this.currentItem.lore && this.currentItem.lore.trim() !== '';
         const hasBackContent = hasHistory || hasMetadata || hasLore;
         this.elements.flipBtn.classList.toggle('hidden', !hasBackContent);
-        if (hasBackContent) this.updateBackContent(this.currentItem);
+        // The back face (it draws the price graph) isn't visible yet: build it
+        // once the card is already moving, so the throw starts without a hitch.
+        clearTimeout(this._backTimer);
+        if (hasBackContent) {
+            const item = this.currentItem;
+            const build = () => { if (this.currentItem === item) this.updateBackContent(item); };
+            if (reduced) build(); else this._backTimer = setTimeout(build, 60);
+        }
 
         // Reset to front side
         this.elements.contentWrapper.classList.remove('flipped');
@@ -1366,12 +1419,12 @@ class ItemModal {
         container.style.transform = '';
         // Thrown well clear of the screen (its corners swing out as it turns,
         // and the heart buttons hang below it), not just to the edge.
-        leaving.style.transform = `translateX(${-direction * spacing * 1.5}px) rotate(${-direction * 18}deg)${leaving.querySelector('.flipped') ? ' rotateY(180deg)' : ''}`;
+        leaving.style.transform = `translateX(${-direction * spacing * 1.9}px) rotate(${-direction * 20}deg)${leaving.querySelector('.flipped') ? ' rotateY(180deg)' : ''}`;
         this.countUpPrice();
 
-        setTimeout(() => leaving.remove(), 540);
+        setTimeout(() => leaving.remove(), 460);
         clearTimeout(this._navTimer);
-        this._navTimer = setTimeout(() => this.finishNavigation(), 540);
+        this._navTimer = setTimeout(() => this.finishNavigation(), 440);
     }
 
     /* The arriving card is treated as landed: it can be grabbed or swiped again. */
