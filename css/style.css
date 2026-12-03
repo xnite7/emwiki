@@ -943,7 +943,6 @@ main {
 
 .star-price {
     z-index: 2;
-    outline: 1px solid #00000091;
     border: 0px;
     display: flex;
     border-radius: 50px;
@@ -951,9 +950,9 @@ main {
     gap: 2px;
     font: 1000 12px var(--font-body);
     color: #ffffff;
-    background: linear-gradient(to top, #000000, #00000040);
+    /* Same plain tint as the Robux pill: no outline, gradient or blur. */
+    background: rgb(0 0 0 / .46);
     padding: 3px 7px;
-    backdrop-filter: blur(6px);
     transition: filter 0.1s ease-out;
     filter: drop-shadow(0px 0px 0px #00000000);
 }
@@ -974,6 +973,19 @@ main {
     height: 15px;
     background-size: contain;
     line-height: 1;
+}
+
+@media (max-width: 768px) {
+    .star-price {
+        font-size: 11px;
+        padding: 2px 6px;
+    }
+
+    .star-price::before,
+    .coin-price::before {
+        width: 13px;
+        height: 13px;
+    }
 }
 
 div#random-items-grid {
@@ -1858,23 +1870,12 @@ position: absolute;
 
 }
 
-.badge.new {
-    width: 50%;
-    border-radius: 0;
-    height: auto;
-    position: absolute;
-    padding: 0;
-    top: 0;
-    z-index: 4;
-    left: 0;
-    pointer-events: none;
-}
-
-/* Retired: the same rubber stamp the open card uses, tile-sized. */
+.badge.new,
 .badge.retired {
     position: absolute;
     top: 29px;
     left: 2px;
+    z-index: 4;
     width: auto;
     height: auto;
     padding: 3px 5px 0;
@@ -1892,6 +1893,28 @@ position: absolute;
     mix-blend-mode: multiply;
     opacity: .92;
     rotate: -11deg;
+    pointer-events: none;
+}
+
+.badge.new {
+    color: #14309c;
+}
+
+/* Both at once: Retired drops below New. */
+.badge.new~.badge.retired {
+    top: 52px;
+}
+
+/* Star-shop tiles have no fill of their own (the dark page shows through), and
+   ink multiplied onto near-black disappears: use lighter ink, unblended. */
+.item[style*="unset"] .badge.new,
+.item[style*="unset"] .badge.retired {
+    mix-blend-mode: normal;
+    color: #ff5a5f;
+}
+
+.item[style*="unset"] .badge.new {
+    color: #7fa2ff;
 }
 
 svg~.badge.retired {
