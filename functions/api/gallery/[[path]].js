@@ -98,6 +98,105 @@ function shouldAutoApprove(user) {
   }
 }
 
+/* Gallery videos live in the R2 bucket (binding MY_BUCKET) under
+   gallery/videos/, as the file the member uploaded. They used to go to
+   Cloudflare Stream, which is a paid add-on that is no longer enabled; posts
+   already on Stream keep their Stream links. */
+const VIDEO_PREFIX = 'gallery/videos/';
+const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+const VIDEO_NAME = /^gallery-[A-Za-z0-9_-]+\.(mp4|webm|mov)$/;
+const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+const STORED_VIDEO_URL = /^\/api\/gallery\/video\/([^/?#]+)$/;
+const OWN_HOSTS = new Set(['emwiki.net', 'www.emwiki.net', 'emwikirr.pages.dev']);
+
+/* A post's media link comes from the browser. If it points at this site's
+   video route in any spelling (absolute, with a query string, ...), this
+   returns the one canonical form, `/api/gallery/video/<file>`; a link under
+   that route that isn't a valid file gives ''. Anything else (Cloudflare
+   Images, old Stream links) comes back untouched. */
+function canonicalMediaUrl(mediaUrl) {
+  if (typeof mediaUrl !== 'string') return mediaUrl;
+  let parsed;
+  try {
+    parsed = new URL(mediaUrl.trim(), 'https://emwiki.net');
+  } catch {
+    return mediaUrl;
+  }
+  const ours = OWN_HOSTS.has(parsed.hostname) || parsed.hostname.endsWith('.emwikirr.pages.dev');
+  if (!ours || !parsed.pathname.toLowerCase().startsWith('/api/gallery/video')) return mediaUrl;
+  return STORED_VIDEO_URL.test(parsed.pathname) && VIDEO_NAME.test(parsed.pathname.split('/').pop())
+    ? parsed.pathname
+    : '';
+}
+
+/* The file name of a stored video if `mediaUrl` (canonical form) is one that
+   `userId` uploaded, else null. The uploader is read from the object's own
+   metadata, written at upload time, so the link's spelling can't claim
+   somebody else's file. */
+async function ownStoredVideo(env, mediaUrl, userId) {
+  const match = STORED_VIDEO_URL.exec(mediaUrl || '');
+  if (!match || !VIDEO_NAME.test(match[1]) || !env.MY_BUCKET) return null;
+  const head = await env.MY_BUCKET.head(VIDEO_PREFIX + match[1]);
+  if (!head || head.customMetadata?.user_id !== String(userId)) return null;
+  return match[1];
+}
+
+/* R2 hands back no body when any condition in the request did not hold. HTTP
+   checks If-Match, then If-Unmodified-Since, before the cache validators, and
+   a failure of either of those is 412 whatever else was sent. */
+function preconditionFailed(headers, object) {
+  const ifMatch = headers.get('if-match');
+  if (ifMatch !== null) {
+    const tags = ifMatch.split(',').map(t => t.trim());
+    return !(tags.includes('*') || tags.includes(object.httpEtag));
+  }
+  const since = headers.get('if-unmodified-since');
+  if (since !== null) {
+    const limit = Date.parse(since);
+    return Number.isFinite(limit) && object.uploaded instanceof Date && object.uploaded.getTime() > limit + 999;
+  }
+  return false;
+}
+
+/* Streams a stored video. Phones (Safari above all) will only play a video
+   that answers byte-range requests, so those are passed through to R2. */
+async function serveVideo(request, env, name) {
+  if (!VIDEO_NAME.test(name)) return new Response('Not found', { status: 404 });
+  if (!env.MY_BUCKET) return new Response('Video storage is not set up', { status: 503 });
+
+  let object;
+  try {
+    object = await env.MY_BUCKET.get(VIDEO_PREFIX + name, { range: request.headers, onlyIf: request.headers });
+  } catch {
+    // An unsatisfiable Range header.
+    return new Response('Range not satisfiable', { status: 416 });
+  }
+  if (!object) return new Response('Not found', { status: 404 });
+
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set('etag', object.httpEtag);
+  headers.set('Accept-Ranges', 'bytes');
+  headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  // No body means a condition in the request did not hold. For a cache check
+  // (If-None-Match / If-Modified-Since) that is "your copy is still good";
+  // for If-Match / If-Unmodified-Since it is a failed precondition.
+  if (!object.body) {
+    return new Response(null, { status: preconditionFailed(request.headers, object) ? 412 : 304, headers });
+  }
+
+  if (object.range) {
+    const start = object.range.offset ?? Math.max(0, object.size - (object.range.suffix ?? 0));
+    const length = object.range.length ?? (object.size - start);
+    headers.set('Content-Range', `bytes ${start}-${start + length - 1}/${object.size}`);
+    headers.set('Content-Length', String(length));
+    return new Response(object.body, { status: 206, headers });
+  }
+  headers.set('Content-Length', String(object.size));
+  return new Response(object.body, { status: 200, headers });
+}
+
 // GET /api/gallery - List gallery items
 async function handleGet({ request, env, params }) {
   const url = new URL(request.url);
@@ -115,6 +214,11 @@ async function handleGet({ request, env, params }) {
     }
     return userCache.user;
   };
+
+  // GET /api/gallery/video/<file> - a gallery video kept in R2
+  if (path.startsWith('video/')) {
+    return serveVideo(request, env, path.slice('video/'.length));
+  }
 
   const extraCols = (await hasGalleryExtras(env)) ? ', g.effect, g.music' : '';
 
@@ -349,7 +453,7 @@ async function handleGet({ request, env, params }) {
 
   // `extras` tells the page whether filters and sounds can be saved yet, so it
   // doesn't offer pickers whose choice would be dropped.
-  return new Response(JSON.stringify({ items: processedItems, total, extras: !!extraCols }), {
+  return new Response(JSON.stringify({ items: processedItems, total, extras: !!extraCols, video_uploads: !!env.MY_BUCKET }), {
     headers: {
       'Content-Type': 'application/json',
       ...CORS_HEADERS
@@ -404,11 +508,11 @@ async function handlePost({ request, env, params }) {
         });
       }
 
-      // Validate file size (max 100MB for videos, 10MB for images)
-      const maxSize = isVideo ? 100 * 1024 * 1024 : 10 * 1024 * 1024;
+      // Validate file size (max 50MB for videos, 10MB for images)
+      const maxSize = isVideo ? VIDEO_MAX_BYTES : 10 * 1024 * 1024;
       if (file.size > maxSize) {
         return new Response(JSON.stringify({
-          error: `File too large. Maximum size is ${isVideo ? '100MB' : '10MB'}.`
+          error: `File too large. Maximum size is ${isVideo ? '50MB' : '10MB'}.`
         }), {
           status: 400,
           headers: { 'Content-Type': 'application/json', ...CORS_HEADERS }
@@ -418,7 +522,8 @@ async function handlePost({ request, env, params }) {
       const accountId = env.CLOUDFLARE_ACCOUNT_ID;
       const apiToken = env.CLOUDFLARE_STREAM_TOKEN;
 
-      if (!accountId || !apiToken) {
+      // Pictures go to Cloudflare Images (needs the API token); videos go to R2.
+      if (isImage && (!accountId || !apiToken)) {
         return new Response(JSON.stringify({
           error: 'Cloudflare credentials not configured'
         }), {
@@ -428,7 +533,7 @@ async function handlePost({ request, env, params }) {
       }
 
       // Generate unique ID for the upload
-      const customId = `gallery-${user.user_id}-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      const customId = `gallery-${user.user_id}-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
 
       if (isImage) {
         // Upload to Cloudflare Images
@@ -472,53 +577,20 @@ async function handlePost({ request, env, params }) {
         });
 
       } else {
-        // Upload to Cloudflare Stream
-        const streamToken = env.CLOUDFLARE_STREAM_TOKEN || apiToken;
-        
-        // Use TUS upload for larger files, direct upload for smaller
-        const uploadForm = new FormData();
-        uploadForm.append('file', file, file.name);
-        uploadForm.append('meta', JSON.stringify({
-          name: customId,
-          user_id: user.user_id,
-          username: user.username
-        }));
-
-        const uploadRes = await fetch(
-          `https://api.cloudflare.com/client/v4/accounts/${accountId}/stream`,
-          {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${streamToken}` },
-            body: uploadForm
-          }
-        );
-
-        if (!uploadRes.ok) {
-          const error = await uploadRes.text();
-          // Keep Cloudflare's raw answer in the logs, not in the visitor's face.
-          console.error('Stream upload failed:', uploadRes.status, error);
-          if (/not enabled|Authorization Failure|10002/i.test(error)) {
-            throw new Error('Video uploads are switched off right now. Pictures still work. (Staff: Cloudflare Stream is not enabled on the account.)');
-          }
-          throw new Error('The video could not be uploaded. Try again in a bit.');
+        // Keep the video in R2 and hand back a link this site serves itself.
+        if (!env.MY_BUCKET) {
+          throw new Error('Video uploads are switched off right now. Pictures still work. (Staff: the R2 bucket binding MY_BUCKET is missing.)');
         }
+        const name = `${customId}.${VIDEO_TYPES[file.type]}`;
+        await env.MY_BUCKET.put(VIDEO_PREFIX + name, file.stream(), {
+          httpMetadata: { contentType: file.type },
+          customMetadata: { user_id: String(user.user_id), username: String(user.username || '') }
+        });
 
-        const result = await uploadRes.json();
-        if (!result.success) {
-          throw new Error(result.errors?.[0]?.message || 'Upload failed');
-        }
-
-        const streamUid = result.result.uid;
-        // Return the HLS manifest URL for direct video playback
-        // Also store stream_uid for iframe embedding if needed
-        const url = result.result.playback?.hls || `https://customer-${accountId}.cloudflarestream.com/${streamUid}/manifest/video.m3u8`;
-        
-        return new Response(JSON.stringify({ 
-          url,  // HLS manifest for video players
+        return new Response(JSON.stringify({
+          url: `/api/gallery/video/${name}`,
           type: file.type,
-          stream_uid: streamUid,
-          iframe_url: `https://iframe.videodelivery.net/${streamUid}`,
-          provider: 'cloudflare-stream'
+          provider: 'r2'
         }), {
           headers: { 'Content-Type': 'application/json', ...CORS_HEADERS }
         });
@@ -536,11 +608,20 @@ async function handlePost({ request, env, params }) {
   if (path === 'submit') {
     try {
       const data = await request.json();
-      const { title, description, media_url, thumbnail_url } = data;
+      const { title, description, thumbnail_url } = data;
+      const media_url = canonicalMediaUrl(data.media_url);
       // Unknown ids are dropped rather than rejected: an old page or a typo
       // shouldn't cost someone their upload.
       const effect = GALLERY_EFFECTS.includes(data.effect) ? data.effect : null;
       const music = GALLERY_TRACKS.includes(data.music) ? data.music : null;
+
+      // A link to a stored video must be to one this member uploaded.
+      if (STORED_VIDEO_URL.test(media_url || '') && !(await ownStoredVideo(env, media_url, user.user_id))) {
+        return new Response(JSON.stringify({ error: 'That video was not uploaded from your account.' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json', ...CORS_HEADERS }
+        });
+      }
 
       if (!title || !media_url) {
         return new Response(JSON.stringify({
@@ -797,6 +878,20 @@ async function handleDelete({ request, env, params }) {
   await env.DBA.prepare('DELETE FROM gallery_items WHERE id = ?').bind(itemId).run();
 
   // Delete from Cloudflare Images or Stream
+  // A video kept in R2: remove the file too, but only one the post's owner
+  // uploaded, and only when no other post still shows it.
+  try {
+    const storedName = await ownStoredVideo(env, item.media_url, item.user_id);
+    if (storedName) {
+      const others = await env.DBA.prepare(
+        'SELECT COUNT(*) AS n FROM gallery_items WHERE media_url = ?'
+      ).bind(item.media_url).first();
+      if (!others?.n) await env.MY_BUCKET.delete(VIDEO_PREFIX + storedName);
+    }
+  } catch (err) {
+    console.error('Failed to delete video from R2:', err);
+  }
+
   const accountId = env.CLOUDFLARE_ACCOUNT_ID;
   const apiToken = env.CLOUDFLARE_STREAM_TOKEN;
   
