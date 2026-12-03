@@ -34,7 +34,7 @@ const Layout = {
 
   moreItems: [
     { href: '/gallery', label: 'Gallery', icon: 'gallery' },
-    //{ href: '/gamenights', label: 'Game Nights', icon: 'calendar' },
+    { href: '/gamenights', label: 'Gamenight Prizes', icon: 'calendar' },
     { href: '/scammers', label: 'Scammers List', icon: 'shield' },
   ],
 
@@ -123,6 +123,7 @@ const Layout = {
 			<div class="footer-section">
 				<h4>Browse</h4>
 				<a href="/catalog">Catalog</a>
+				<a href="/gamenights">Gamenight Prizes</a>
 				<a href="/value-tiers">Value Symbols (+, O/C, !)</a>
 				<a href="/scammers">Scammers List</a>
 				<a href="/admin">Admin Portal</a>

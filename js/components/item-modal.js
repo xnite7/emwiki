@@ -391,8 +391,12 @@ class ItemModal {
         // Show/hide flip button
         this.elements.flipBtn.classList.toggle('hidden', !hasBackContent);
 
-        if (this.displayed.length > 100) {
-            this.displayed = this.displayed.slice(-100);
+        // Pages that re-render rows keep appending to `displayed`; cap it.
+        // A page that shows a fixed list longer than this sets maxDisplayed
+        // (Gamenights), otherwise Prev/Next would skip the trimmed cards.
+        const cap = this.maxDisplayed ?? 100;
+        if (this.displayed.length > cap) {
+            this.displayed = this.displayed.slice(-cap);
         }
 
         // Update back content if exists

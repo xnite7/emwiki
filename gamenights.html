@@ -8,102 +8,53 @@
 		window.dataLayer = window.dataLayer || [];
 		function gtag() { dataLayer.push(arguments); }
 		gtag('js', new Date());
-
 		gtag('config', 'G-LJ02XLZ4KJ');
 	</script>
-	<link rel="prefetch" href="https://i.imgur.com/SK5csOS.png" />
 	<meta charset="UTF-8">
-	<title>Gamenights - Epic Catalogue</title>
-	<meta name="description"
-		content="by @xnite! .˚○ • ° Discover all the exclusive Gamenight prizes from Epic Minigames." />
-	<meta content="by @xnite! .˚○ • ° Discover all the exclusive Gamenight prizes from Epic Minigames."
-		property="og:description">
-	<meta name="author" content="@xnite">
-
-	<!-- image -->
-	<meta content="Gamenights Prizes - The Complete EM Catalogue" property="og:title">
-	<meta property="og:image" content="https://emwiki.net/imgs/QgWIUWf.png" />
-	<meta content="Epic Catalogue" property="og:site_name">
-	<meta property="twitter:image" content="https://emwiki.net/imgs/QgWIUWf.png" />
-
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-	<meta name="theme-color" content="#000000">
-	<link rel="icon" href="./imgs/favicon.png" type="image/png">
-	<link rel="apple-touch-icon" href="./imgs/app.png">
+	<title>Gamenight Prizes - EM Wiki</title>
+	<meta name="description"
+		content="Every Gamenight prize in Epic Minigames, month by month — see what was given out and when it came back." />
+	<meta property="og:title" content="Gamenight Prizes - EM Wiki">
+	<meta property="og:image" content="https://emwiki.net/imgs/QgWIUWf.png">
+	<meta property="og:description"
+		content="Every Gamenight prize in Epic Minigames, month by month — see what was given out and when it came back.">
+	<meta property="og:site_name" content="EM Wiki">
+	<meta name="author" content="@xnite">
+	<link rel="icon" href="/imgs/favicon.png" type="image/png">
+	<link rel="apple-touch-icon" href="/imgs/app.png">
 	<link rel="manifest" href="/site.webmanifest">
+	<meta name="theme-color" content="#000000">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-	<link rel="stylesheet" href="/css/style.css">
-	<link rel="stylesheet" href="./css/gamenights.css" />
-
-	<!-- Popover compatibility for older browsers -->
-
-	<script type="text/javascript" src="./js/sparkles.js"></script>
+	<link rel="stylesheet" href="/css/style.css?v=2.9.6">
+	<link rel="stylesheet" href="/css/modal.css?v=2.9.5">
+	<link rel="stylesheet" href="/css/gamenights.css?v=2">
 </head>
-<style>
-	header {
-		background: linear-gradient(0deg, rgba(57, 150, 196, 0) 7%, rgba(25, 16, 102, 0.77) 55%, rgba(0, 0, 0, 1) 100%);
-	}
 
-	body {
-		background-image: url(./imgs/gamenightbg.png);
-		background-repeat: repeat;
-		background-size: 200px;
-		background-attachment: fixed;
-		animation: diagonalScroll 50s linear infinite;
-		background-color: rgb(42, 10, 80);
-	}
-
-	@keyframes diagonalScroll {
-		0% {
-			background-position: 0px 0px;
-		}
-
-		100% {
-			background-position: 900px 900px;
-		}
-	}
-</style>
-
-<body>
+<body data-active-nav="gamenights">
 	<div id="site-header"></div>
-	<a class="top-link hide" href="" id="js-top" draggable="false" onmousedown="return false">
-		<img src="/imgs/uparrow.png" class="arrow" draggable="false" display="none"
-			onmousedown="return false">
-	</a>
-	<main>
-		<nav>
 
-		</nav>
-		<section style="
-	padding-bottom: 11px;
-	width: auto;
-    margin-bottom: 24px;
-	margin: 0 5vw 38px 5vw;">
-			<h1>🌙 Gamenight prizes</h1>
-			<p></p>
-		</section>
-		<div class="papi" style="display: flex;
-			flex-direction: row;
-			width: -webkit-fill-available;
-			justify-items: center;
-			flex-wrap: wrap;
-			align-items: stretch;
-			align-content: flex-start;
-			justify-content: space-evenly;">
-
-
-
-
-
+	<section class="hero-section gn-hero">
+		<div class="hero-content">
+			<div class="hero-title">
+				<h1 class="hero-epic">Gamenight Prizes</h1>
+			</div>
+			<p class="hero-subtitle">Every prize handed out at a Gamenight, newest first.</p>
 		</div>
+	</section>
+
+	<main class="gn-wrap">
+		<p class="gn-summary" id="gn-summary" aria-live="polite">Loading Gamenights…</p>
+		<nav class="gn-years" id="gn-years" aria-label="Jump to a year"></nav>
+		<div id="gn-list"></div>
 	</main>
-	<footer>
-		<p>💬 Found a bug or have a suggestion?<br>Reach out to <b>@xnite</b> on Discord!<br><br></p>
-	</footer>
-	<span id="tooltip" popover></span>
-	<script type="module" src="./js/core/bridge.js"></script>
-	<script src="./js/nightly.js"></script>
+
+	<div id="site-footer"></div>
+
+	<script type="module" src="/js/core/bridge.js"></script>
+	<script type="module" src="/js/pages/gamenights.js?v=3"></script>
 </body>
+
 </html>
