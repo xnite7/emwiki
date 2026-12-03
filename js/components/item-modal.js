@@ -189,7 +189,7 @@ class ItemModal {
 
                 <!-- Flip Button (only shown when back content exists) -->
                 <button class="modal-flip-btn hidden">
-                    <span class="flip-icon">↩</span>
+                    <svg class="flip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
                     <span class="flip-text">More Info</span>
                 </button>
                 <div class="modal-actions">
@@ -364,8 +364,20 @@ class ItemModal {
     cardMetrics() {
         const container = this.elements.container;
         const rect = container.getBoundingClientRect();
-        const localWidth = parseFloat(getComputedStyle(container).width) || rect.width || 1;
-        const scale = (rect.width / localWidth) || 1;
+        // Measured, not computed: browsers disagree on whether a zoomed
+        // element reports its width before or after the zoom (on Safari the
+        // computed figure made the card trail behind the finger). Nudge the
+        // card 100px with no animation and see how far it really moved.
+        const before = { transform: container.style.transform, transition: container.style.transition };
+        container.style.transition = 'none';
+        container.style.transform = 'translateX(0px)';
+        const zero = container.getBoundingClientRect().left;
+        container.style.transform = 'translateX(100px)';
+        const moved = container.getBoundingClientRect().left - zero;
+        container.style.transform = before.transform;
+        void container.offsetWidth;
+        container.style.transition = before.transition;
+        const scale = moved > 1 ? moved / 100 : 1;
         return {
             scale,
             // Far enough that a resting neighbour sits just past the screen edge.
@@ -422,10 +434,12 @@ class ItemModal {
     setupSwipe() {
         const container = this.elements.container;
         const overlay = this.elements.overlay;
-        const DISTANCE = 90;      // px of travel that commits a swipe
-        const FLICK = 0.45;       // px/ms that commits it regardless of travel
+        const DISTANCE = 70;      // px of travel that commits a swipe
+        const FLICK = 0.3;        // px/ms that commits it regardless of travel
         const CLOSE_DISTANCE = 110;
         let startX = 0, startY = 0, startTime = 0, dx = 0, dy = 0, shownX = 0;
+        let grabX = 0, grabY = 0;     // where the finger holds the card, from its centre
+        let shownTransform = '';      // the card's transform as last drawn
         let metrics = { scale: 1, spacing: 400 };
         let mode = null;          // null (undecided) | 'swipe' | 'dismiss' | 'ignore'
         let peekSide = 1;         // which edge the neighbour is peeking from (+1 right, -1 left)
@@ -442,7 +456,19 @@ class ItemModal {
             // Dragging toward a side with no card behind it resists.
             const open = this.canNavigate(direction);
             shownX = (open ? x : x * 0.25) / metrics.scale;
-            container.style.transform = `translateX(${shownX}px) rotate(${shownX / 26}deg)${this.flipPart()}`;
+            const shownY = (open ? dy : dy * 0.25) / metrics.scale;
+            // The card pivots around the finger, like a real card pinched at
+            // that spot: held near the top it swings one way, near the bottom
+            // the other. Turning about a point p is turning about the centre
+            // plus a shift of p − R(θ)p, which keeps that point under the finger.
+            const lean = grabY > 0 ? -1 : 1;
+            const degrees = Math.max(-16, Math.min(16, shownX / 18)) * lean;
+            const theta = degrees * Math.PI / 180;
+            const cos = Math.cos(theta), sin = Math.sin(theta);
+            const tx = shownX + grabX - (grabX * cos - grabY * sin);
+            const ty = shownY + grabY - (grabX * sin + grabY * cos);
+            shownTransform = `translate(${tx}px, ${ty}px) rotate(${degrees}deg)`;
+            container.style.transform = shownTransform + this.flipPart();
             this.elements.glare.style.opacity = Math.min(Math.abs(shownX) / 260, 0.28);
             this.elements.glare.style.setProperty('--gx', `${50 + shownX / 4}%`);
             if (open) {
@@ -479,7 +505,9 @@ class ItemModal {
         }, { passive: true, capture: true });
 
         container.addEventListener('touchstart', (e) => {
-            if (e.touches.length !== 1 || this._navigating || this._closing) {
+            // A card that's still gliding in can be caught straight away.
+            if (e.touches.length === 1 && !this._closing) this.finishNavigation();
+            if (e.touches.length !== 1 || this._closing) {
                 abort();
                 return;
             }
@@ -495,13 +523,16 @@ class ItemModal {
             dx = e.touches[0].clientX - startX;
             dy = e.touches[0].clientY - startY;
             if (mode === null) {
-                if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+                if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return;
                 if (Math.abs(dx) > Math.abs(dy)) mode = 'swipe';
                 // Pulling down closes, unless that would scroll the back face up.
                 else if (dy > 0 && !scrolledAncestor(e.target)) mode = 'dismiss';
                 else mode = 'ignore';
                 if (mode === 'ignore') return;
                 metrics = this.cardMetrics();
+                const box = container.getBoundingClientRect();
+                grabX = (startX - (box.left + box.width / 2)) / metrics.scale;
+                grabY = (startY - (box.top + box.height / 2)) / metrics.scale;
                 clearTimeout(this._settleTimer);
                 this.elements.peek.classList.remove('settling');
                 container.classList.remove('tilting', 'settling');
@@ -559,10 +590,10 @@ class ItemModal {
             }
 
             const direction = dx < 0 ? 1 : -1;
-            const committed = !cancelled && (Math.abs(dx) > DISTANCE || (Math.abs(dx) > 30 && Math.abs(dx) / elapsed > FLICK));
+            const committed = !cancelled && (Math.abs(dx) > DISTANCE || (Math.abs(dx) > 18 && Math.abs(dx) / elapsed > FLICK));
             if (committed && this.canNavigate(direction)) {
                 Utils.haptic();
-                this.navigate(direction, shownX);
+                this.navigate(direction, shownX, shownTransform);
             } else {
                 settle();
             }
@@ -1176,6 +1207,7 @@ class ItemModal {
 
 
             Utils.getRobloxUsername(item.credits).then(username => {
+                if (this.currentItem !== item) return;   // swiped on before this arrived
                 creditsEl.textContent = username;
                 // Calculate font size based on text length (between 15px and 20px)
                 // Longer text = smaller font, shorter text = larger font
@@ -1260,8 +1292,12 @@ class ItemModal {
        a deck laid side by side: the current one slides off toward the side it
        was pushed to while the next arrives from the opposite screen edge.
        `fromX` is where the finger left the card (0 for buttons and keys). */
-    navigate(direction, fromX = 0) {
-        if (this._navigating || this._closing || !this.canNavigate(direction)) return;
+    navigate(direction, fromX = 0, fromTransform = '') {
+        if (this._closing || !this.canNavigate(direction)) return;
+        // Swiping again before the last card has landed is fine: that card
+        // snaps into place and this swipe starts from there. (The one that was
+        // thrown off keeps flying; it cleans itself up.)
+        this.finishNavigation();
 
         const container = this.elements.container;
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1287,7 +1323,7 @@ class ItemModal {
             leaving.inert = true;
             leaving.style.width = style.width;
             leaving.style.height = style.height;
-            leaving.style.transform = `translateX(${fromX}px) rotate(${fromX / 26}deg)${this.flipPart()}`;
+            leaving.style.transform = (fromTransform || `translateX(${fromX}px)`) + this.flipPart();
             container.after(leaving);
         }
 
@@ -1328,15 +1364,22 @@ class ItemModal {
         container.classList.remove('card-parked');
         container.classList.add('card-entering');
         container.style.transform = '';
-        leaving.style.transform = `translateX(${-direction * spacing}px) rotate(${-direction * 8}deg)${leaving.querySelector('.flipped') ? ' rotateY(180deg)' : ''}`;
+        // Thrown well clear of the screen (its corners swing out as it turns,
+        // and the heart buttons hang below it), not just to the edge.
+        leaving.style.transform = `translateX(${-direction * spacing * 1.5}px) rotate(${-direction * 18}deg)${leaving.querySelector('.flipped') ? ' rotateY(180deg)' : ''}`;
         this.countUpPrice();
 
+        setTimeout(() => leaving.remove(), 540);
         clearTimeout(this._navTimer);
-        this._navTimer = setTimeout(() => {
-            leaving.remove();
-            container.classList.remove('card-entering');
-            this._navigating = false;
-        }, 400);
+        this._navTimer = setTimeout(() => this.finishNavigation(), 540);
+    }
+
+    /* The arriving card is treated as landed: it can be grabbed or swiped again. */
+    finishNavigation() {
+        if (!this._navigating) return;
+        clearTimeout(this._navTimer);
+        this.elements.container.classList.remove('card-entering');
+        this._navigating = false;
     }
 
 
@@ -1364,6 +1407,7 @@ class ItemModal {
 
     async updateActionButtons() {
         if (!this.currentItem) return;
+        const item = this.currentItem;
 
         const isFavorite = this.catalog.favorites.includes(this.currentItem.name);
         const isWishlisted = this.catalog.wishlist.includes(this.currentItem.name);
@@ -1377,6 +1421,8 @@ class ItemModal {
     
         // Fetch and update favorite count
         await this.updateFavoriteCount();
+        // Swiped on to another card while waiting: its count is not ours to bump.
+        if (this.currentItem !== item) return;
 
         this.elements.favoriteCount.textContent = isFavorite ? parseInt(this.elements.favoriteCount.textContent) + 1 : this.elements.favoriteCount.textContent;
 
@@ -1385,18 +1431,23 @@ class ItemModal {
 
     async updateFavoriteCount(zeed = true) {
         if (!this.currentItem || !this.elements.favoriteCount) return;
+        // Cards can be swiped faster than this answers: only the card that is
+        // still showing gets to write its count.
+        const item = this.currentItem;
+        const write = (text) => {
+            if (this.currentItem === item) this.elements.favoriteCount.textContent = text;
+        };
         try {
-            const response = await fetch(`/api/auth/user/preferences/stats?item=${encodeURIComponent(this.currentItem.name)}`);
+            const response = await fetch(`/api/auth/user/preferences/stats?item=${encodeURIComponent(item.name)}`);
             if (response.ok) {
                 const data = await response.json();
-                const totalCount = (data.favorites_count || 0) + (data.wishlist_count || 0);
-                this.elements.favoriteCount.textContent = totalCount.toLocaleString();
+                write(((data.favorites_count || 0) + (data.wishlist_count || 0)).toLocaleString());
             } else {
-                this.elements.favoriteCount.textContent = '0';
+                write('0');
             }
         } catch (e) {
             console.error('Error fetching favorite count:', e);
-            this.elements.favoriteCount.textContent = '0';
+            write('0');
         }
     }
 
