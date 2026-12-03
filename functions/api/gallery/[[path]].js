@@ -26,6 +26,27 @@ function getMediaType(url) {
   return videoExts.includes(ext) ? 'video' : 'image';
 }
 
+// Animated filters and built-in soundtracks a post can carry. Ids only: the
+// effects are CSS (css/gallery-fx.css) and the tracks are generated in the
+// browser (js/gallery-sound.js), so nothing here is a file or a URL.
+const GALLERY_EFFECTS = ['zoom', 'pulse', 'glitch', 'vhs', 'rainbow', 'sparkle', 'snow', 'float'];
+const GALLERY_TRACKS = ['lobby', 'chill', 'boss', 'victory', 'spooky', 'arcade'];
+
+// The effect/music columns arrive with migrations/022_gallery_effect_music.sql.
+// Until that has been run the API keeps working without them: posts simply
+// don't carry a filter or a soundtrack. Checked once per isolate.
+let extrasReady = null;
+async function hasGalleryExtras(env) {
+  if (extrasReady === true) return true;
+  try {
+    await env.DBA.prepare('SELECT effect, music FROM gallery_items LIMIT 1').first();
+    extrasReady = true;
+  } catch {
+    extrasReady = false;
+  }
+  return extrasReady;
+}
+
 // Helper to safely parse likes JSON with fallback to empty array
 function parseLikes(likesStr) {
   if (!likesStr) return [];
@@ -95,6 +116,8 @@ async function handleGet({ request, env, params }) {
     return userCache.user;
   };
 
+  const extraCols = (await hasGalleryExtras(env)) ? ', g.effect, g.music' : '';
+
   // GET /api/gallery/pending - Get pending items (admin only)
   if (path === 'pending') {
     const user = await getUser();
@@ -110,7 +133,7 @@ async function handleGet({ request, env, params }) {
 
     const items = await env.DBA.prepare(
       `SELECT g.id, g.user_id, u.username, g.title, g.description, g.media_url, g.thumbnail_url,
-              g.status, g.created_at, g.views, g.likes, u.avatar_url, u.role
+              g.status, g.created_at, g.views, g.likes, u.avatar_url, u.role${extraCols}
        FROM gallery_items g
        LEFT JOIN users u ON g.user_id = u.user_id
        WHERE g.status = 2
@@ -154,7 +177,7 @@ async function handleGet({ request, env, params }) {
 
     const items = await env.DBA.prepare(
       `SELECT g.id, g.title, g.description, g.media_url, g.thumbnail_url, g.status,
-              g.created_at, g.views, g.likes, g.rejection_reason, u.avatar_url, u.role
+              g.created_at, g.views, g.likes, g.rejection_reason, u.avatar_url, u.role${extraCols}
        FROM gallery_items g
        LEFT JOIN users u ON g.user_id = u.user_id
        WHERE g.user_id = ?
@@ -191,7 +214,7 @@ async function handleGet({ request, env, params }) {
       // Get item first
       const item = await env.DBA.prepare(
         `SELECT g.id, g.user_id, u.username, g.title, g.description, g.media_url, g.thumbnail_url,
-                g.created_at, g.views, g.likes, u.avatar_url, u.role
+                g.created_at, g.views, g.likes, u.avatar_url, u.role${extraCols}
          FROM gallery_items g
          LEFT JOIN users u ON g.user_id = u.user_id
          WHERE g.id = ? AND g.status = 1`
@@ -272,7 +295,7 @@ async function handleGet({ request, env, params }) {
     // Use likes_count column for efficient SQL-based sorting and pagination
     const items = await env.DBA.prepare(
       `SELECT g.id, g.user_id, u.username, g.title, g.description, g.media_url, g.thumbnail_url,
-              g.created_at, g.views, g.likes, g.likes_count, u.avatar_url, u.role
+              g.created_at, g.views, g.likes, g.likes_count, u.avatar_url, u.role${extraCols}
        FROM gallery_items g
        LEFT JOIN users u ON g.user_id = u.user_id
        WHERE g.status = 1
@@ -299,7 +322,7 @@ async function handleGet({ request, env, params }) {
     // For newest, we can paginate in SQL efficiently
     const items = await env.DBA.prepare(
       `SELECT g.id, g.user_id, u.username, g.title, g.description, g.media_url, g.thumbnail_url,
-              g.created_at, g.views, g.likes, u.avatar_url, u.role
+              g.created_at, g.views, g.likes, u.avatar_url, u.role${extraCols}
        FROM gallery_items g
        LEFT JOIN users u ON g.user_id = u.user_id
        WHERE g.status = 1
@@ -324,7 +347,9 @@ async function handleGet({ request, env, params }) {
     });
   }
 
-  return new Response(JSON.stringify({ items: processedItems, total }), {
+  // `extras` tells the page whether filters and sounds can be saved yet, so it
+  // doesn't offer pickers whose choice would be dropped.
+  return new Response(JSON.stringify({ items: processedItems, total, extras: !!extraCols }), {
     headers: {
       'Content-Type': 'application/json',
       ...CORS_HEADERS
@@ -507,6 +532,10 @@ async function handlePost({ request, env, params }) {
     try {
       const data = await request.json();
       const { title, description, media_url, thumbnail_url } = data;
+      // Unknown ids are dropped rather than rejected: an old page or a typo
+      // shouldn't cost someone their upload.
+      const effect = GALLERY_EFFECTS.includes(data.effect) ? data.effect : null;
+      const music = GALLERY_TRACKS.includes(data.music) ? data.music : null;
 
       if (!title || !media_url) {
         return new Response(JSON.stringify({
@@ -525,10 +554,12 @@ async function handlePost({ request, env, params }) {
       const status = shouldAutoApprove(user) ? 1 : 2;
       const autoApproved = status === 1;
 
-      // Insert into database with thumbnail_url
+      // Insert into database with thumbnail_url (and the filter / soundtrack
+      // when the columns exist; see hasGalleryExtras)
+      const withExtras = await hasGalleryExtras(env);
       const result = await env.DBA.prepare(
-        `INSERT INTO gallery_items (user_id, title, description, media_url, thumbnail_url, status, created_at, views, likes)
-         VALUES (?, ?, ?, ?, ?, ?, ?, '[]', '[]')`
+        `INSERT INTO gallery_items (user_id, title, description, media_url, thumbnail_url, status, created_at, views, likes${withExtras ? ', effect, music' : ''})
+         VALUES (?, ?, ?, ?, ?, ?, ?, 0, '[]'${withExtras ? ', ?, ?' : ''})`
       ).bind(
         user.user_id,
         title,
@@ -536,7 +567,8 @@ async function handlePost({ request, env, params }) {
         media_url,
         thumbnail_url || null,
         status,
-        Date.now()
+        Date.now(),
+        ...(withExtras ? [effect, music] : [])
       ).run();
 
       return new Response(JSON.stringify({
