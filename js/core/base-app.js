@@ -134,11 +134,11 @@ class BaseApp {
                     <div class="stats-header">
                         <h1>My Lists</h1>
                         <div class="stats-header-actions">
-                        <button type="button" class="close-btn list-share-btn" onclick="catalog.shareMyList()" aria-label="Share wishlist" title="Share wishlist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+                        <button type="button" class="close-btn list-share-btn" onclick="catalog.shareMyList()" aria-label="Share wishlist" title="Share wishlist"><svg class="list-share-icon" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button>
                         <btn class="close-btn" onclick="catalog.closeStats()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></btn>
                         </div>
                     </div>
-                        <div class="list-tabs">
+                        <div class="list-tabs" data-mode="wishlist">
                             <h3
                                 id="wishlist-tab" class="active" onclick="catalog.switchListMode('wishlist')">
                                 <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
@@ -163,19 +163,16 @@ class BaseApp {
                         <div id="wishlist-items" class="catalog-grid"></div>
 
                         <div class="wishlist-total">
-                            <span id="list-mode-label">Wishlist</span> Total Value:
-                            <svg style="margin-right: 3px;margin-left: 3px;width: 18px;transform: translateY(4px);"
-                                xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.6 18">
+                            <span class="list-total-label"><span id="list-mode-label">Wishlist</span> total</span>
+                            <svg class="list-total-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.6 18" aria-hidden="true">
                                 <path
                                     d="M6.251 6.993v3.999h4.025V6.99Zm-.156-4.689c1.917-1.213 2.507-1.154 4.484.034l3.37 2.027c.648.43 1.255.949 1.157 2.077v4.444c.009 1.578-.127 2.032-1.065 2.656l-3.492 2.052c-2.118 1.195-2.219 1.353-4.55.001l-3.28-1.913c-.886-.562-1.373-1.115-1.315-2.45V6.733c-.025-1.63.458-1.874 1.242-2.405Zm.395 1.298c1.287-.804 1.855-1.088 3.612.034l2.777 1.641c.568.423.954.838.96 1.652v3.952c-.007.705-.271 1.405-.9 1.77l-2.813 1.684c-1.786.942-1.799 1.004-3.127.287l-3.22-1.835c-.658-.474-1.038-.651-1.006-2.009V7.131c.005-1.044.193-1.432.991-1.952ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z"
                                     fill-rule="evenodd"></path>
                             </svg><span id="wishlist-value"> 0</span>
+                            <button id="view-all-btn" class="view-all-button" onclick="catalog.viewAllInCatalog()">View All <svg fill="currentColor" width="14" height="14" viewBox="0 0 15 15" aria-hidden="true"><path d="M8.293 2.293a1 1 0 0 1 1.414 0l4.5 4.5a1 1 0 0 1 0 1.414l-4.5 4.5a1 1 0 0 1-1.414-1.414L11 8.5H1.5a1 1 0 0 1 0-2H11L8.293 3.707a1 1 0 0 1 0-1.414"/></svg></button>
                         </div>
 
                     </div>
-                        <button id="view-all-btn" class="view-all-button" onclick="catalog.viewAllInCatalog()">
-                            <svg fill="currentColor" width="17px" height="17px"  viewBox="0 0 15 15" xmlns="http://www.w3.org/2000/svg"><path d="M8.293 2.293a1 1 0 0 1 1.414 0l4.5 4.5a1 1 0 0 1 0 1.414l-4.5 4.5a1 1 0 0 1-1.414-1.414L11 8.5H1.5a1 1 0 0 1 0-2H11L8.293 3.707a1 1 0 0 1 0-1.414"/></svg> View All</button>
-
                     <div class="recent-section">
                         <h3><svg stroke="#fff"
                                 viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="width:23px;margin-bottom:-6px;">
@@ -965,7 +962,19 @@ class BaseApp {
             listLabel.textContent = 'Favorites';
         }
 
+        // The pill slides across to the chosen tab (CSS reads data-mode), and the
+        // new list comes in from that side.
+        const tabs = document.querySelector('.list-tabs');
+        if (tabs) tabs.dataset.mode = mode;
+
         await this.updateStatsIfOpen();
+
+        const list = document.getElementById('wishlist-items');
+        if (list) {
+            list.classList.remove('list-in-left', 'list-in-right');
+            void list.offsetWidth;
+            list.classList.add(mode === 'wishlist' ? 'list-in-left' : 'list-in-right');
+        }
     }
 
     viewAllInCatalog() {
