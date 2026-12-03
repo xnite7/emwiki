@@ -620,7 +620,9 @@ class BaseApp {
         document.body.appendChild(backdrop);
 
         // Open toward whichever side has room, and grow out of the pressed spot.
-        const rect = menu.getBoundingClientRect();
+        // offsetWidth/Height, not getBoundingClientRect: the menu is mid
+        // scale-in animation here, which would report it ~60% of its real size.
+        const rect = { width: menu.offsetWidth, height: menu.offsetHeight };
         const margin = 10;
         const openLeft = x + rect.width + margin > window.innerWidth;
         const openUp = y + rect.height + margin > window.innerHeight;
@@ -631,7 +633,10 @@ class BaseApp {
         menu.style.transformOrigin = `${openLeft ? 'right' : 'left'} ${openUp ? 'bottom' : 'top'}`;
         Utils.haptic();
 
+        let closing = false;
         const close = () => {
+            if (closing) return;
+            closing = true;
             document.removeEventListener('keydown', onKey);
             backdrop.classList.add('closing');
             setTimeout(() => backdrop.remove(), 160);
@@ -641,7 +646,8 @@ class BaseApp {
 
         menu.addEventListener('click', (e) => {
             const button = e.target.closest('.context-menu-item');
-            if (!button) return;
+            // One choice per menu: a second tap during the fade-out would undo the first.
+            if (!button || closing) return;
             if (button.dataset.action === 'favorite') this.toggleFavorite(item.name);
             else this.toggleWishlist(item.name);
             Utils.haptic();
