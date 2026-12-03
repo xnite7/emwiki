@@ -1407,6 +1407,7 @@ class ItemModal {
 
     async updateActionButtons() {
         if (!this.currentItem) return;
+        const item = this.currentItem;
 
         const isFavorite = this.catalog.favorites.includes(this.currentItem.name);
         const isWishlisted = this.catalog.wishlist.includes(this.currentItem.name);
@@ -1420,6 +1421,8 @@ class ItemModal {
     
         // Fetch and update favorite count
         await this.updateFavoriteCount();
+        // Swiped on to another card while waiting: its count is not ours to bump.
+        if (this.currentItem !== item) return;
 
         this.elements.favoriteCount.textContent = isFavorite ? parseInt(this.elements.favoriteCount.textContent) + 1 : this.elements.favoriteCount.textContent;
 
