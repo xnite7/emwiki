@@ -196,7 +196,7 @@
         request(id) {
             api.stop();
             const mine = ++requests;
-            return api.unlock().then((ok) => (ok && mine === requests ? api.play(id) : false));
+            return api.unlock().then((ok) => (ok && mine === requests && !document.hidden ? api.play(id) : false));
         },
 
         /* Starts the track if audio is already unlocked; returns false if not. */

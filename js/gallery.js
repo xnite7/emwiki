@@ -32,6 +32,14 @@ class Gallery {
         await this.applyLayout();
     }
 
+    /* A post was deleted while the grid wasn't showing. If a page is already
+       loading, loadGallery() runs this again when that request finishes. */
+    async refreshStaleGrid() {
+        if (!this.gridStale || this.feedMode || this.isLoading) return;
+        this.gridStale = false;
+        await this.loadGallery();
+    }
+
     get feedMode() {
         return !!this.phoneQuery?.matches && !!window.GalleryFeed;
     }
@@ -47,7 +55,7 @@ class Gallery {
         }
         this.feed?.hide();
         if (this.gridStarted) {
-            if (this.gridStale) { this.gridStale = false; await this.loadGallery(); }
+            await this.refreshStaleGrid();
             return;
         }
         this.gridStarted = true;
@@ -506,6 +514,7 @@ class Gallery {
             this.showToast('Failed to load gallery', 'error');
         } finally {
             this.isLoading = false;
+            this.refreshStaleGrid();
         }
     }
 
@@ -1103,10 +1112,11 @@ class Gallery {
 
             this.showToast('Item deleted successfully', 'success');
 
-            // Whichever layout isn't showing still has the post: refresh it next time.
-            this.gridStale = true;
+            // Both layouts may hold the post: drop it from the feed now, and
+            // refresh the grid (now on desktop, or next time it's shown).
+            this.feed?.remove(Number(itemId));
             if (this.feedMode) {
-                this.feed?.remove(Number(itemId));
+                this.gridStale = true;
                 return;
             }
 

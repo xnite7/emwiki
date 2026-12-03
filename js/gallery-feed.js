@@ -67,7 +67,9 @@ class GalleryFeed {
 
         // Leaving the tab stops playback; coming back resumes the slide on screen.
         document.addEventListener('visibilitychange', () => {
-            if (!this.shown) return;
+            // With a sheet open the feed is already paused, and the sound engine
+            // is busy with that sheet's preview: leave both alone.
+            if (!this.shown || this.suspended) return;
             if (document.hidden) this.pauseSlide(this.active);
             else this.playSlide(this.active);
         });
@@ -142,8 +144,8 @@ class GalleryFeed {
                 { headers: this.authHeaders() });
             if (!response.ok) throw new Error(`Gallery request failed (${response.status})`);
             const { items = [], total, extras } = await response.json();
-            this.gallery.setExtras(extras);
             if (generation !== this.generation) return;   // the feed was reset while this was in flight
+            this.gallery.setExtras(extras);
             this.offset += items.length;
             this.total = Number.isFinite(total) ? total : this.offset;
             this.setStatus(null);
@@ -344,10 +346,16 @@ class GalleryFeed {
             this.attachVideo(video, item);
             // A post with its own soundtrack plays that instead of the clip's audio.
             video.muted = !this.soundOn || !!item.music;
-            video.play().catch(() => {
+            video.play().catch((error) => {
+                // Paused again before it started (swiped away, a sheet opened): not a failure.
+                const stillWanted = slide === this.active && this.shown && !this.suspended
+                    && !document.hidden && !slide.classList.contains('is-paused');
+                if (error?.name === 'AbortError' || !stillWanted) return;
                 // Unmuted autoplay was refused: fall back to silent.
                 video.muted = true;
-                video.play().catch(() => slide.classList.add('is-paused'));
+                video.play().catch(() => {
+                    if (slide === this.active && !this.suspended) slide.classList.add('is-paused');
+                });
             });
         }
         const hasSound = !!video || !!(item.music && window.GallerySound?.name(item.music));

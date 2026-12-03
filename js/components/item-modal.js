@@ -463,15 +463,24 @@ class ItemModal {
             overlay.style.opacity = String(1 - progress * 0.75);
         };
 
+        // A second finger anywhere on the modal (on the card or beside it) calls
+        // the gesture off: the card goes back and nothing commits until every
+        // finger is up and a new touch starts.
+        const abort = () => {
+            if (mode === 'swipe' || mode === 'dismiss') {
+                container.classList.remove('dragging');
+                overlay.classList.remove('dragging');
+                settle();
+            }
+            mode = 'ignore';
+        };
+        this.elements.modal.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 1) abort();
+        }, { passive: true, capture: true });
+
         container.addEventListener('touchstart', (e) => {
             if (e.touches.length !== 1 || this._navigating || this._closing) {
-                // A second finger mid-drag: put the card back rather than leave it hanging.
-                if (mode === 'swipe' || mode === 'dismiss') {
-                    container.classList.remove('dragging');
-                    overlay.classList.remove('dragging');
-                    settle();
-                }
-                mode = 'ignore';
+                abort();
                 return;
             }
             startX = e.touches[0].clientX;
@@ -527,12 +536,7 @@ class ItemModal {
             // card, where this listener never saw it start): nothing commits.
             // Put the card back and stay ignored until every finger is up.
             if (e.touches.length > 0) {
-                if (mode === 'swipe' || mode === 'dismiss') {
-                    container.classList.remove('dragging');
-                    overlay.classList.remove('dragging');
-                    settle();
-                }
-                mode = 'ignore';
+                abort();
                 return;
             }
             const was = mode;

@@ -13,9 +13,9 @@
     -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
-    /* Vertical swipes only: no double-tap zoom (it would swallow double-tap
-       to like, and a tap followed quickly by a swipe). */
-    touch-action: pan-y;
+    /* No double-tap zoom (it would swallow double-tap to like, and a tap
+       followed quickly by a swipe). Pinch zoom still works. */
+    touch-action: manipulation;
 }
 
 .gfeed[hidden] {
