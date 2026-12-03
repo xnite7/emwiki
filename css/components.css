@@ -650,14 +650,18 @@ dialog.surface::backdrop {
     --glass: var(--btn-bg);
     /* Each colour keeps the label colour picked to read on it (--btn-fg). */
     color: var(--btn-fg);
+    /* The body shades down under the gloss, which suits a light label. */
+    --glass-top: color-mix(in srgb, var(--glass) 86%, white);
+    --glass-mid: color-mix(in srgb, var(--glass) 90%, black);
+    --glass-low: color-mix(in srgb, var(--glass) 80%, black);
     border: 1px solid color-mix(in srgb, var(--glass) 55%, white);
     border-radius: var(--radius-pill, 999px);
     background:
         radial-gradient(120% 90% at 50% -30%, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 60%),
         linear-gradient(180deg,
-            color-mix(in srgb, var(--glass) 86%, white) 0%,
-            color-mix(in srgb, var(--glass) 90%, black) 45%,
-            color-mix(in srgb, var(--glass) 80%, black) 100%);
+            var(--glass-top) 0%,
+            var(--glass-mid) 45%,
+            var(--glass-low) 100%);
     box-shadow:
         inset 0 1px 0 rgb(255 255 255 / .55),
         inset 0 -8px 12px -6px rgb(0 0 0 / .28),
@@ -675,10 +679,17 @@ dialog.surface::backdrop {
     background:
         radial-gradient(120% 90% at 50% -30%, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 60%),
         linear-gradient(180deg,
-            color-mix(in srgb, var(--glass) 86%, white) 0%,
-            color-mix(in srgb, var(--glass) 90%, black) 45%,
-            color-mix(in srgb, var(--glass) 80%, black) 100%);
+            var(--glass-top) 0%,
+            var(--glass-mid) 45%,
+            var(--glass-low) 100%);
     filter: brightness(1.03);
+}
+
+/* Gold carries a dark label, so its body goes lighter instead of darker. */
+:is(.donate-btn, .donate-now-btn, .achievement-close-btn, .celebration-close-btn, .btn-gold) {
+    --glass-top: color-mix(in srgb, var(--glass) 70%, white);
+    --glass-mid: color-mix(in srgb, var(--glass) 88%, white);
+    --glass-low: var(--glass);
 }
 
 :is(.donate-btn, .donate-now-btn, .achievement-close-btn, .celebration-close-btn, .btn-gold) svg path {
