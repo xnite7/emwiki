@@ -1,6 +1,6 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=2';
+import { ItemModal } from '../components/item-modal.js?v=3';
 import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=2';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
@@ -133,9 +133,12 @@ class BaseApp {
                 <div class="stats-content">
                     <div class="stats-header">
                         <h1>My Lists</h1>
+                        <div class="stats-header-actions">
+                        <button type="button" class="close-btn list-share-btn" onclick="catalog.shareMyList()" aria-label="Share wishlist" title="Share wishlist"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
                         <btn class="close-btn" onclick="catalog.closeStats()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></btn>
+                        </div>
                     </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0px 10px 7px;">
+                        <div class="list-tabs">
                             <h3
                                 id="wishlist-tab" class="active" onclick="catalog.switchListMode('wishlist')">
                                 <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
@@ -902,6 +905,42 @@ class BaseApp {
 
     closeStats() {
         document.getElementById('stats-dashboard').classList.remove('show');
+    }
+
+    /* Share button in My Lists: the same wishlist card + link the profile page
+       makes. It needs an account, since the link points at your profile. */
+    async shareMyList() {
+        const user = window.Auth?.user;
+        if (!user?.userId) {
+            Utils.showToast('Sign in to share', 'Sign in with Roblox to get a link to your wishlist.', 'info');
+            return;
+        }
+        const btn = document.querySelector('.list-share-btn');
+        if (btn?.disabled) return;
+        if (btn) btn.disabled = true;
+        try {
+            await this.ensureItemsLoaded?.();
+            const items = this.wishlist.map(name => this.allItems.find(i => i.name === name)).filter(Boolean);
+            const { shareWishlist } = await import('/js/components/wishlist-card.js');
+            await shareWishlist({
+                user: {
+                    userId: user.userId,
+                    displayName: user.displayName,
+                    username: user.username,
+                    avatarUrl: user.avatarUrl,
+                },
+                items,
+                totalCount: this.wishlist.length,
+                isOwner: true,
+                formatPrice: (p) => this.convertPrice(p),
+                token: localStorage.getItem('auth_token'),
+            });
+        } catch (e) {
+            console.error('Share wishlist failed:', e);
+            Utils.showToast('Could not share', 'Something went wrong. Try again.', 'error');
+        } finally {
+            if (btn) btn.disabled = false;
+        }
     }
 
     async switchListMode(mode) {

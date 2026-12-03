@@ -12,8 +12,8 @@
 import './vendor.js';
 import { Layout } from './layout.js';
 import { Utils } from './utils.js';
-import { BaseApp } from './base-app.js?v=3';
-import { PriceGraph, ItemModal } from '../components/item-modal.js?v=2';
+import { BaseApp } from './base-app.js?v=4';
+import { PriceGraph, ItemModal } from '../components/item-modal.js?v=3';
 import { Auth } from './auth.js';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';

@@ -15,6 +15,8 @@
  * ============================================================================
  */
 
+const PROFILE_TTL_MS = 24 * 60 * 60 * 1000;
+
 /**
  * Replace aggregated totals for a user (used when recalculating from scratch)
  */
@@ -455,9 +457,26 @@ export async function onRequest(context) {
             const data = JSON.parse(raw);
             const userId = data.userId;
 
-            // Fetch user profile from roblox-proxy
-            const res = await fetch(`https://emwikirr.pages.dev/api/roblox-proxy?userId=${userId}&mode=lite`);
-            const profile = res.ok ? await res.json() : {};
+            // Name and picture, kept for a day. Asking Roblox about every
+            // donator on every page view got some of them rate-limited, and
+            // those came back as "null" with no picture. A failed lookup now
+            // falls back to the last answer we had.
+            const profileKey = `profile:${userId}`;
+            let cached = null;
+            try { cached = JSON.parse(await kv.get(profileKey) || 'null'); } catch { cached = null; }
+            let profile = cached || {};
+            if (!cached || Date.now() - (cached.at || 0) > PROFILE_TTL_MS) {
+              try {
+                const res = await fetch(`https://emwikirr.pages.dev/api/roblox-proxy?userId=${userId}&mode=lite`);
+                const fresh = res.ok ? await res.json() : null;
+                if (fresh?.name) {
+                  profile = { name: fresh.name, displayName: fresh.displayName || fresh.name, avatar: fresh.avatar || cached?.avatar || null, at: Date.now() };
+                  await kv.put(profileKey, JSON.stringify(profile));
+                }
+              } catch (err) {
+                console.error('Donator profile lookup failed:', userId, err);
+              }
+            }
 
             return {
               userId,

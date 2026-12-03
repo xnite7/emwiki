@@ -15,11 +15,11 @@
 @import url("../css/layout.css?v=14") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
-@import url("../css/components.css?v=12");
+@import url("../css/components.css?v=13");
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
 @import url("../css/auth.css?v=12");
-@import url("../css/modal.css?v=15");
+@import url("../css/modal.css?v=16");
 @import url("../css/chests.css?v=10");
 @import url("../css/menus.css?v=10");
 
@@ -1870,17 +1870,29 @@ position: absolute;
 
 }
 
-.badge.new,
+.badge.new {
+    width: 50%;
+    border-radius: 0;
+    height: auto;
+    position: absolute;
+    padding: 0;
+    top: 0;
+    z-index: 4;
+    left: 0;
+    pointer-events: none;
+}
+
+/* Retired: an inked rubber stamp. Typewriter face, a rough double frame, and
+   blended into the tile's colour instead of sitting in a box. */
 .badge.retired {
     position: absolute;
-    top: 29px;
+    /* Across the picture, clear of a two-line name. */
+    top: 47px;
     left: 2px;
     z-index: 4;
     width: auto;
     height: auto;
     padding: 3px 5px 0;
-    /* Inked on like a rubber stamp: typewriter face, a rough double frame,
-       and blended into the tile's colour instead of sitting in a box. */
     border: 1.5px solid currentColor;
     border-radius: 3px;
     outline: 1px solid currentColor;
@@ -1896,30 +1908,22 @@ position: absolute;
     pointer-events: none;
 }
 
-.badge.new {
-    color: #14309c;
-}
-
-/* Both at once: Retired drops below New. */
-.badge.new~.badge.retired {
-    top: 52px;
+/* Under the New ribbon when a tile has both. */
+.badge.new~.badge.retired,
+.item:has(.badge.new) .badge.retired {
+    top: 60px;
 }
 
 /* Star-shop tiles have no fill of their own (the dark page shows through), and
    ink multiplied onto near-black disappears: unblended ink there, lighter in
    the dark theme and the normal dark ink on the light one. */
-.item[style*="unset"] .badge.new,
 .item[style*="unset"] .badge.retired {
     mix-blend-mode: normal;
     color: light-dark(#a30d16, #ff5a5f);
 }
 
-.item[style*="unset"] .badge.new {
-    color: light-dark(#14309c, #7fa2ff);
-}
-
 svg~.badge.retired {
-    top: 18px;
+    top: 40px;
 }
 
 .hide-prices .badge.retired {
@@ -3649,5 +3653,313 @@ header svg * {
         right: auto !important;
         left: 10px !important;
         bottom: calc(var(--dock-height) + 12px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+
+/* ============================================================================
+   Home cards, donations, My Lists and the phone category strip
+   ========================================================================== */
+
+/* ── Home info cards: soft raised panels (the neon bar on top is gone) ── */
+.info-card {
+    background: linear-gradient(180deg, light-dark(#ffffff, rgb(255 255 255 / .055)), light-dark(#f7f8fa, rgb(255 255 255 / .02)));
+    border: 1px solid light-dark(rgb(26 31 38 / .1), rgb(255 255 255 / .09));
+    border-radius: 24px;
+    padding: 22px;
+    box-shadow: inset 0 1px 0 light-dark(#ffffff, rgb(255 255 255 / .07)), 0 14px 30px -18px rgb(0 0 0 / .55);
+}
+
+.info-card:hover {
+    box-shadow: inset 0 1px 0 light-dark(#ffffff, rgb(255 255 255 / .07)), 0 14px 30px -18px rgb(0 0 0 / .55);
+}
+
+.info-card::before {
+    content: none;
+}
+
+/* ── Donations: a row of chips, picture then name over amount ── */
+.donators-list {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 14px 0 16px;
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+.donators-track {
+    gap: 10px;
+    padding: 0 5px;
+}
+
+.donator-item {
+    flex-direction: row;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 14px 6px 6px;
+    border-radius: 999px;
+    background: light-dark(rgb(26 31 38 / .05), rgb(255 255 255 / .06));
+    border: 1px solid light-dark(rgb(26 31 38 / .08), rgb(255 255 255 / .08));
+}
+
+.donator-item:hover {
+    transform: none;
+    background: light-dark(rgb(26 31 38 / .09), rgb(255 255 255 / .1));
+}
+
+.donator-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid light-dark(rgb(26 31 38 / .18), rgb(255 255 255 / .2));
+    box-shadow: none;
+    background: light-dark(#e6e8ec, #23262d);
+    object-fit: cover;
+}
+
+/* Top three wear gold, silver and bronze. */
+.donator-item[data-rank="1"] .donator-avatar { border-color: #f2c94c; }
+.donator-item[data-rank="2"] .donator-avatar { border-color: #c9d1dc; }
+.donator-item[data-rank="3"] .donator-avatar { border-color: #d08a4e; }
+
+.donator-item[data-rank="1"] {
+    background: linear-gradient(90deg, rgb(242 201 76 / .2), rgb(242 201 76 / .05));
+    border-color: rgb(242 201 76 / .4);
+}
+
+.donator-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    text-align: left;
+}
+
+.donator-name {
+    max-width: 96px;
+    font-size: 13px;
+    line-height: 1.2;
+    color: var(--text-1, CanvasText);
+}
+
+.donator-amount {
+    padding: 0;
+    background: none;
+    border-radius: 0;
+    font-size: 12px;
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.donator-amount::before {
+    width: 12px;
+    height: 12px;
+    margin: 0 3px -1px 0;
+}
+
+/* ── My Lists ── */
+.stats-content {
+    padding: 18px 20px 20px;
+    border-radius: 26px;
+    outline: none;
+    border: 1px solid light-dark(rgb(26 31 38 / .1), rgb(255 255 255 / .1));
+    background: light-dark(#ffffff, #14161b);
+    box-shadow: inset 0 1px 0 light-dark(#ffffff, rgb(255 255 255 / .07)), 0 30px 60px -20px rgb(0 0 0 / .7);
+}
+
+.stats-header {
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.stats-header h1 {
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-shadow: none;
+    color: var(--text-1, CanvasText);
+}
+
+.stats-header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.stats-header .close-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.list-share-btn:disabled {
+    opacity: .5;
+}
+
+/* Wishlist / Favorites: one pill with two halves. */
+.list-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 10px;
+    border-radius: 999px;
+    background: light-dark(rgb(26 31 38 / .06), rgb(255 255 255 / .06));
+}
+
+#wishlist-tab,
+#favorites-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 10px;
+    border-radius: 999px;
+    font-size: 15px;
+    letter-spacing: 0;
+    opacity: .65;
+    transition: background-color .2s ease, opacity .2s ease, color .2s ease;
+}
+
+#wishlist-tab svg,
+#favorites-tab svg {
+    width: 19px !important;
+    margin: 0 !important;
+    fill: currentColor;
+}
+
+#wishlist-tab:active,
+#favorites-tab:active,
+#wishlist-tab.active,
+#favorites-tab.active {
+    letter-spacing: 0;
+}
+
+#wishlist-tab.active {
+    background: linear-gradient(180deg, #ffd84d, #f0a92b);
+    color: #2a1c00;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .5), 0 6px 14px -8px #f0a92b;
+}
+
+#favorites-tab.active {
+    background: linear-gradient(180deg, #ff6b7d, #d92545);
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 6px 14px -8px #d92545;
+}
+
+.wishlist-section {
+    margin-top: 0;
+    border: 1px solid light-dark(rgb(26 31 38 / .08), rgb(255 255 255 / .07));
+    border-radius: 18px;
+    background: light-dark(#f4f5f7, rgb(0 0 0 / .35));
+}
+
+/* Nothing saved yet. */
+#wishlist-items:empty::before {
+    content: 'Nothing here yet. Tap the star or heart on any item to save it.';
+    display: block;
+    grid-column: 1 / -1;
+    padding: 34px 20px 10px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* Total: a plain footer bar pinned to the bottom of the list. */
+.wishlist-total {
+    position: sticky;
+    bottom: 0;
+    right: auto;
+    float: none;
+    width: 100%;
+    margin-top: 8px;
+    padding: 10px 14px 11px;
+    border: 0;
+    border-top: 1px solid light-dark(rgb(26 31 38 / .1), rgb(255 255 255 / .09));
+    border-radius: 0 0 17px 17px;
+    background: light-dark(#ffffff, #181a20);
+    box-shadow: none;
+    filter: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    font-size: 15px;
+}
+
+/* ── Category picker on phones: a flat strip you swipe sideways ──
+   (The 3D coverflow stays on desktop; squeezed onto a phone it showed three
+   tilted tiles under two arrow buttons and could not be swiped.) */
+@media (max-width: 767.98px) {
+    .category-carousel-container {
+        transform: none;
+        overflow: visible;
+    }
+
+    .category-carousel {
+        display: flex;
+        justify-content: flex-start;
+        gap: 10px;
+        height: auto;
+        padding: 12px 14px;
+        perspective: none;
+        transform-style: flat;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .category-carousel::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category-item,
+    .category-item[data-pos],
+    .category-item:not([data-pos="-2"]):not([data-pos="-1"]):not([data-pos="0"]):not([data-pos="1"]):not([data-pos="2"]) {
+        position: static;
+        display: flex;
+        flex: 0 0 auto;
+        width: 84px;
+        height: 84px;
+        transform: none;
+        opacity: 1;
+        z-index: auto;
+        pointer-events: auto;
+        border-radius: 22px;
+        backdrop-filter: none;
+        box-shadow: none;
+        scroll-snap-align: center;
+        will-change: auto;
+        animation: none;
+    }
+
+    .category-item img,
+    .category-item[data-pos="0"] img {
+        width: 46px;
+        height: 46px;
+    }
+
+    .category-item small,
+    .category-item[data-pos="0"] small {
+        margin-top: 0;
+        font-size: 13px;
+    }
+
+    .category-item.active img {
+        filter: none;
+    }
+
+    .category-item.active small {
+        color: #fff;
+    }
+
+    .category-item:active {
+        scale: .95;
+    }
+
+    .carousel-nav {
+        display: none;
     }
 }

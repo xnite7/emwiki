@@ -371,6 +371,17 @@
                     }
                 });
 
+                // Phones show the categories as a strip you swipe: keep the
+                // chosen one in view.
+                if (window.matchMedia('(max-width: 767.98px)').matches) {
+                    const active = carousel.querySelector('.category-item.active');
+                    if (active) {
+                        const left = active.offsetLeft - (carousel.clientWidth - active.offsetWidth) / 2;
+                        carousel.scrollTo({ left, behavior: carousel.dataset.scrolled ? 'smooth' : 'auto' });
+                        carousel.dataset.scrolled = 'true';
+                    }
+                }
+
                 return carousel;
             }
 

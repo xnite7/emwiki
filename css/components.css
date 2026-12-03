@@ -636,3 +636,51 @@ dialog.surface::backdrop {
 @keyframes pull-refresh-spin {
     to { transform: rotate(360deg); }
 }
+
+
+/* ============================ GLASS BUTTONS ================================
+   The coloured buttons (primary blue, gold, green) are tinted glass: the
+   colour shows through a glossy top, with a light rim and a soft glow of the
+   same colour underneath. Built from gradients and shadows only (no backdrop
+   blur), so a page full of them stays cheap. Neutral, ghost and tinted
+   danger/warn buttons keep the flat look. */
+:is(.btn-primary, .btn-next, .btn-send-message, .stats-btn, .btn-make-offer, .join-game-btn, .auth-btn, .oauth-btn,
+    .btn-success, .btn-publish,
+    .donate-btn, .donate-now-btn, .achievement-close-btn, .celebration-close-btn, .btn-gold) {
+    --glass: var(--btn-bg);
+    color: #fff;
+    text-shadow: 0 1px 1px rgb(0 0 0 / .35);
+    border: 1px solid color-mix(in srgb, var(--glass) 55%, white);
+    border-radius: var(--radius-pill, 999px);
+    background:
+        radial-gradient(120% 90% at 50% -30%, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 60%),
+        linear-gradient(180deg,
+            color-mix(in srgb, var(--glass) 78%, white) 0%,
+            color-mix(in srgb, var(--glass) 92%, black) 55%,
+            color-mix(in srgb, var(--glass) 74%, black) 100%);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / .55),
+        inset 0 -8px 12px -6px rgb(0 0 0 / .28),
+        0 8px 20px -8px color-mix(in srgb, var(--glass) 75%, transparent);
+    transition:
+        filter var(--dur-2) var(--ease-out-quart),
+        box-shadow var(--dur-2) var(--ease-out-quart),
+        scale var(--dur-1) var(--ease-out-quart);
+}
+
+:is(.btn-primary, .btn-next, .btn-send-message, .stats-btn, .btn-make-offer, .join-game-btn, .auth-btn, .oauth-btn,
+    .btn-success, .btn-publish,
+    .donate-btn, .donate-now-btn, .achievement-close-btn, .celebration-close-btn, .btn-gold):hover {
+    /* Same glass, a little brighter (the chassis would swap in a flat colour). */
+    background:
+        radial-gradient(120% 90% at 50% -30%, rgb(255 255 255 / .55), rgb(255 255 255 / 0) 60%),
+        linear-gradient(180deg,
+            color-mix(in srgb, var(--glass) 78%, white) 0%,
+            color-mix(in srgb, var(--glass) 92%, black) 55%,
+            color-mix(in srgb, var(--glass) 74%, black) 100%);
+    filter: brightness(1.1) saturate(1.1);
+}
+
+:is(.donate-btn, .donate-now-btn, .achievement-close-btn, .celebration-close-btn, .btn-gold) svg path {
+    fill: currentColor;
+}
