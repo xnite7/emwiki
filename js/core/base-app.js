@@ -581,65 +581,79 @@ class BaseApp {
         document.addEventListener('touchcancel', endPress);
     }
 
+    /* Long-press menu for a tile: a small sheet that grows out of the spot that
+       was pressed, over a dimmed page. Tap outside (or press Escape) to close. */
     showContextMenu(x, y, item) {
-        // Remove existing menu if any
-        const existingMenu = document.querySelector('.item-context-menu');
-        if (existingMenu) existingMenu.remove();
-
-        // Create menu
-        const menu = document.createElement('div');
-        menu.className = 'item-context-menu';
-        menu.style.left = `${x}px`;
-        menu.style.top = `${y}px`;
+        document.querySelector('.item-menu-backdrop')?.remove();
 
         const isFavorite = this.favorites.includes(item.name);
         const isWishlisted = this.wishlist.includes(item.name);
+        const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.528a6 6 0 0 0-8.243 8.715l6.829 6.828a2 2 0 0 0 2.828 0l6.829-6.828A6 6 0 0 0 12 4.528"/></svg>';
+        const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.1 3.2a1 1 0 0 1 1.8 0l2.3 4.9 5.3.7a1 1 0 0 1 .6 1.7l-3.9 3.7 1 5.3a1 1 0 0 1-1.5 1.1L12 18l-4.7 2.6a1 1 0 0 1-1.5-1.1l1-5.3-3.9-3.7a1 1 0 0 1 .6-1.7l5.3-.7z"/></svg>';
 
-        menu.innerHTML = `
-            <div class="context-menu-item ${isFavorite ? 'active' : ''}" data-action="favorite">
-                ${isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
-            </div>
-            <div class="context-menu-item ${isWishlisted ? 'active' : ''}" data-action="wishlist">
-                ${isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
-            </div>
-        `;
+        const backdrop = document.createElement('div');
+        backdrop.className = 'item-menu-backdrop';
+        const menu = document.createElement('div');
+        menu.className = 'item-context-menu';
+        menu.setAttribute('role', 'menu');
+        menu.setAttribute('aria-label', item.name);
 
-        document.body.appendChild(menu);
+        const title = document.createElement('div');
+        title.className = 'context-menu-title';
+        title.textContent = item.name;
+        menu.appendChild(title);
 
-        // Adjust position if menu goes off-screen
+        const row = (action, on, icon, label) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `context-menu-item${on ? ' active' : ''}`;
+            button.dataset.action = action;
+            button.setAttribute('role', 'menuitem');
+            button.innerHTML = `<span class="context-menu-icon">${icon}</span><span></span>`;
+            button.lastElementChild.textContent = label;
+            menu.appendChild(button);
+        };
+        row('favorite', isFavorite, heart, isFavorite ? 'Remove from Favorites' : 'Add to Favorites');
+        row('wishlist', isWishlisted, star, isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist');
+
+        backdrop.appendChild(menu);
+        document.body.appendChild(backdrop);
+
+        // Open toward whichever side has room, and grow out of the pressed spot.
         const rect = menu.getBoundingClientRect();
-        if (rect.right > window.innerWidth) {
-            menu.style.left = `${x - rect.width}px`;
-        }
-        if (rect.bottom > window.innerHeight) {
-            menu.style.top = `${y - rect.height}px`;
-        }
+        const margin = 10;
+        const openLeft = x + rect.width + margin > window.innerWidth;
+        const openUp = y + rect.height + margin > window.innerHeight;
+        const left = Math.max(margin, Math.min(openLeft ? x - rect.width : x, window.innerWidth - rect.width - margin));
+        const top = Math.max(margin, Math.min(openUp ? y - rect.height : y, window.innerHeight - rect.height - margin));
+        menu.style.left = `${left}px`;
+        menu.style.top = `${top}px`;
+        menu.style.transformOrigin = `${openLeft ? 'right' : 'left'} ${openUp ? 'bottom' : 'top'}`;
+        Utils.haptic();
 
-        // Add event listeners
-        menu.querySelectorAll('.context-menu-item').forEach(menuItem => {
-            menuItem.addEventListener('click', (e) => {
-                const action = menuItem.dataset.action;
-                if (action === 'favorite') {
-                    this.toggleFavorite(item.name);
-                } else if (action === 'wishlist') {
-                    this.toggleWishlist(item.name);
-                }
-                menu.remove();
-            });
+        const close = () => {
+            document.removeEventListener('keydown', onKey);
+            backdrop.classList.add('closing');
+            setTimeout(() => backdrop.remove(), 160);
+        };
+        const onKey = (e) => { if (e.key === 'Escape') close(); };
+        document.addEventListener('keydown', onKey);
+
+        menu.addEventListener('click', (e) => {
+            const button = e.target.closest('.context-menu-item');
+            if (!button) return;
+            if (button.dataset.action === 'favorite') this.toggleFavorite(item.name);
+            else this.toggleWishlist(item.name);
+            Utils.haptic();
+            close();
         });
 
-        // Close menu on outside click
-        setTimeout(() => {
-            const closeMenu = (e) => {
-                if (!menu.contains(e.target)) {
-                    menu.remove();
-                    document.removeEventListener('click', closeMenu);
-                    document.removeEventListener('touchstart', closeMenu);
-                }
-            };
-            document.addEventListener('click', closeMenu);
-            document.addEventListener('touchstart', closeMenu);
-        }, 100);
+        // The finger that opened the menu is still down. Only a fresh press on
+        // the dimmed page closes it; letting go of the long-press doesn't.
+        backdrop.addEventListener('pointerdown', (e) => {
+            if (e.target === backdrop) close();
+        });
+        backdrop.addEventListener('contextmenu', (e) => e.preventDefault());
     }
 
     addBadges(element, item) {
