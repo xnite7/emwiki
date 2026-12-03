@@ -106,6 +106,17 @@ const VIDEO_PREFIX = 'gallery/videos/';
 const VIDEO_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
 const VIDEO_NAME = /^gallery-[A-Za-z0-9_-]+\.(mp4|webm|mov)$/;
 const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+const STORED_VIDEO_URL = /^\/api\/gallery\/video\/([^/?#]+)$/;
+
+/* The file name of a stored video if `mediaUrl` points at one that `userId`
+   uploaded, else null. Upload names start with gallery-<uploader id>-, and a
+   post's link comes from the browser, so this is what stops a member from
+   attaching (and then deleting) somebody else's video. */
+function ownStoredVideo(mediaUrl, userId) {
+  const match = STORED_VIDEO_URL.exec(mediaUrl || '');
+  if (!match || !VIDEO_NAME.test(match[1])) return null;
+  return match[1].startsWith(`gallery-${userId}-`) ? match[1] : null;
+}
 
 /* Streams a stored video. Phones (Safari above all) will only play a video
    that answers byte-range requests, so those are passed through to R2. */
@@ -128,8 +139,13 @@ async function serveVideo(request, env, name) {
   headers.set('Accept-Ranges', 'bytes');
   headers.set('Cache-Control', 'public, max-age=31536000, immutable');
   headers.set('X-Content-Type-Options', 'nosniff');
-  // No body: the browser's cached copy is still good (If-None-Match matched).
-  if (!object.body) return new Response(null, { status: 304, headers });
+  // No body means a condition in the request did not hold. For a cache check
+  // (If-None-Match / If-Modified-Since) that is "your copy is still good";
+  // for If-Match / If-Unmodified-Since it is a failed precondition.
+  if (!object.body) {
+    const cacheCheck = request.headers.has('if-none-match') || request.headers.has('if-modified-since');
+    return new Response(null, { status: cacheCheck ? 304 : 412, headers });
+  }
 
   if (object.range) {
     const start = object.range.offset ?? Math.max(0, object.size - (object.range.suffix ?? 0));
@@ -559,6 +575,14 @@ async function handlePost({ request, env, params }) {
       const effect = GALLERY_EFFECTS.includes(data.effect) ? data.effect : null;
       const music = GALLERY_TRACKS.includes(data.music) ? data.music : null;
 
+      // A link to a stored video must be to one this member uploaded.
+      if (STORED_VIDEO_URL.test(media_url || '') && !ownStoredVideo(media_url, user.user_id)) {
+        return new Response(JSON.stringify({ error: 'That video was not uploaded from your account.' }), {
+          status: 403,
+          headers: { 'Content-Type': 'application/json', ...CORS_HEADERS }
+        });
+      }
+
       if (!title || !media_url) {
         return new Response(JSON.stringify({
           error: 'Missing required fields: title, media_url'
@@ -814,11 +838,15 @@ async function handleDelete({ request, env, params }) {
   await env.DBA.prepare('DELETE FROM gallery_items WHERE id = ?').bind(itemId).run();
 
   // Delete from Cloudflare Images or Stream
-  // A video kept in R2: remove the file too.
-  const stored = /^\/api\/gallery\/video\/([^/?#]+)$/.exec(item.media_url || '');
-  if (stored && VIDEO_NAME.test(stored[1]) && env.MY_BUCKET) {
+  // A video kept in R2: remove the file too, but only one the post's owner
+  // uploaded, and only when no other post still shows it.
+  const storedName = ownStoredVideo(item.media_url, item.user_id);
+  if (storedName && env.MY_BUCKET) {
     try {
-      await env.MY_BUCKET.delete(VIDEO_PREFIX + stored[1]);
+      const others = await env.DBA.prepare(
+        'SELECT COUNT(*) AS n FROM gallery_items WHERE media_url = ?'
+      ).bind(item.media_url).first();
+      if (!others?.n) await env.MY_BUCKET.delete(VIDEO_PREFIX + storedName);
     } catch (err) {
       console.error('Failed to delete video from R2:', err);
     }
