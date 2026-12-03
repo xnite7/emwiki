@@ -199,22 +199,41 @@
 					const donatorsList = document.getElementById('donators-list');
 					donatorsList.innerHTML = '';
 
-					// Sort by amount and get all donators
-					const allDonators = data.sort((a, b) => b.amount - a.amount);
+					// Biggest first.
+					const allDonators = data.sort((a, b) => (b.totalSpent || 0) - (a.totalSpent || 0));
 
 					// Create the scrolling track
 					const track = document.createElement('div');
 					track.className = 'donators-track';
 
-					// Create donator items
-					const createDonatorItem = (donator) => {
+					// One chip per donator: picture, then name over amount.
+					// Roblox sometimes has no name or picture for an account
+					// (deleted or banned): those still get a chip, with a
+					// stand-in name and the default picture, never "null".
+					const createDonatorItem = (donator, rank) => {
+						const name = donator.displayName || donator.name || 'Roblox User';
 						const div = document.createElement('div');
 						div.className = 'donator-item';
-						div.innerHTML = `
-							<img class="donator-avatar" src="${donator.avatar || '/imgs/plr.jpg'}" alt="${donator.displayName}">
-							<div class="donator-name">${donator.displayName}</div>
-							<div class="donator-amount">${Utils.formatPrice(donator.totalSpent)}</div>
-						`;
+						if (rank < 3) div.dataset.rank = String(rank + 1);
+
+						const img = document.createElement('img');
+						img.className = 'donator-avatar';
+						img.alt = '';
+						img.loading = 'lazy';
+						img.src = donator.avatar || '/imgs/plr.jpg';
+						img.onerror = () => { img.onerror = null; img.src = '/imgs/plr.jpg'; };
+
+						const text = document.createElement('div');
+						text.className = 'donator-text';
+						const nameEl = document.createElement('div');
+						nameEl.className = 'donator-name';
+						nameEl.textContent = name;
+						const amount = document.createElement('div');
+						amount.className = 'donator-amount';
+						amount.textContent = Utils.formatPrice(donator.totalSpent);
+						text.append(nameEl, amount);
+
+						div.append(img, text);
 						div.addEventListener('click', () => {
 							window.open(`https://www.roblox.com/users/${donator.userId}/profile`, '_blank');
 						});
@@ -222,8 +241,8 @@
 					};
 
 					// Add all donators twice for seamless infinite scroll
-					allDonators.forEach(donator => track.appendChild(createDonatorItem(donator)));
-					allDonators.forEach(donator => track.appendChild(createDonatorItem(donator)));
+					allDonators.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i)));
+					allDonators.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i)));
 
 					donatorsList.appendChild(track);
 

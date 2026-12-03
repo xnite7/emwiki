@@ -212,6 +212,7 @@ export function addItemBadges(element, item) {
     if (item.new) {
         const badge = document.createElement('img');
         badge.src = '/imgs/new.png';
+        badge.alt = 'New';
         badge.className = 'badge new';
         element.appendChild(badge);
     }

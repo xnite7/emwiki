@@ -131,6 +131,7 @@ class ItemModal {
 
             <div class="modal-container">
                 <div class="modal-glare" aria-hidden="true"></div>
+                <div class="modal-dim" aria-hidden="true"></div>
                 <!-- Credits displayed vertically on the right -->
                 
                 <div class="modal-content-wrapper">
@@ -155,6 +156,7 @@ class ItemModal {
                         <div class="modal-updated" hidden></div>
                         
                         <div class="modal-stamps" aria-hidden="true"></div>
+                        <div class="modal-ribbon" aria-hidden="true" hidden><span>NEW</span></div>
                         <div class="modal-tags"></div>
                         
                         
@@ -244,6 +246,9 @@ class ItemModal {
             tags: document.querySelector('.modal-tags'),
             peek: document.querySelector('.modal-peek'),
             glare: document.querySelector('.modal-glare'),
+            dim: document.querySelector('.modal-dim'),
+            ribbon: document.querySelector('.modal-ribbon'),
+            actions: document.querySelector('.modal-actions'),
             quantity: document.getElementById('modal-quantity')
         };
     }
@@ -427,6 +432,17 @@ class ItemModal {
             inner.insertAdjacentHTML('beforeend', item.svg);
         }
         peek.appendChild(inner);
+        // Shade over the neighbour: dark at the screen edge, clearing as it
+        // comes toward the middle. (Its own element so only opacity changes.)
+        const dim = document.createElement('div');
+        dim.className = 'modal-peek-dim';
+        peek.appendChild(dim);
+        this._peekDim = dim;
+    }
+
+    /* How shaded a card is when it sits `distance` local px from the middle. */
+    dimAt(distance, spacing) {
+        return Math.max(0, Math.min(1, Math.abs(distance) / spacing)) * 0.62;
     }
 
     hidePeek() {
@@ -501,14 +517,16 @@ class ItemModal {
                 lastTick = performance.now();
                 raf = requestAnimationFrame(tick);
             }
-            this.elements.glare.style.opacity = Math.min(Math.abs(shownX) / 260, 0.28);
-            this.elements.glare.style.setProperty('--gx', `${50 + shownX / 4}%`);
+            // The heart and star fade away as the card is carried off.
+            this.elements.actions.style.opacity = String(Math.max(0, 1 - Math.abs(shownX) / 110));
             if (open) {
                 peekSide = direction;
                 this.fillPeek(this.displayed[this.currentIndex + direction]);
                 this.elements.peek.classList.remove('settling');
                 this.elements.peek.classList.add('visible');
-                this.elements.peek.style.transform = `translateX(${shownX + direction * metrics.spacing}px)`;
+                const peekX = shownX + direction * metrics.spacing;
+                this.elements.peek.style.transform = `translateX(${peekX.toFixed(1)}px)`;
+                if (this._peekDim) this._peekDim.style.opacity = this.dimAt(peekX, metrics.spacing).toFixed(3);
             } else {
                 this.hidePeek();
             }
@@ -590,10 +608,12 @@ class ItemModal {
             container.classList.add('settling');
             container.style.transform = '';
             this.elements.glare.style.opacity = '';
+            this.elements.actions.style.opacity = '';
             overlay.style.opacity = '';
             // The neighbour slides back out to the edge it was peeking from.
             if (peek.classList.contains('visible')) {
                 peek.classList.add('settling');
+                if (this._peekDim) this._peekDim.style.opacity = this.dimAt(1, 1).toFixed(3);
                 peek.style.transform = `translateX(${peekSide * metrics.spacing}px)`;
             }
             clearTimeout(this._settleTimer);
@@ -768,7 +788,7 @@ class ItemModal {
         if (item.retired) stamp('Retired', 'retired');
         if (item.removed) stamp('Removed', 'removed');
         // Screen readers get the words; the stamp itself is decoration.
-        const spoken = [item.retired && 'Retired', item.removed && 'Removed'].filter(Boolean);
+        const spoken = [item.retired && 'Retired', item.removed && 'Removed', item.new && 'New'].filter(Boolean);
 
         const tag = (label, kind, html) => {
             const el = document.createElement('button');
@@ -792,7 +812,10 @@ class ItemModal {
             tag('Staff / Unreleased', 'staff', '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M31.25 7.4a44 44 0 0 1-6.62-2.35 45 45 0 0 1-6.08-3.21L18 1.5l-.54.35a45 45 0 0 1-6.08 3.21A44 44 0 0 1 4.75 7.4L4 7.59v8.34c0 13.39 13.53 18.4 13.66 18.45l.34.12.34-.12c.14 0 13.66-5.05 13.66-18.45V7.59Z"/></svg>');
         }
         if (!item.tradable) tag('Untradable', 'untradable', '<svg viewBox="-1 0 77 77" aria-hidden="true"><path fill="#fff" d="M14 22v11h26v4l27-10-27-9v4zm47 32V43H35v-4L8 49l27 9v-4z"/><path fill="#ff3b3b" d="M37.5 8.5c6.7 0 12.85 2.25 17.85 6L13.6 56.25c-3.75-5-6-11.15-6-17.85C7.6 21.95 21 8.55 37.5 8.5m0 59.75c-6.7 0-12.85-2.25-17.85-6L61.4 20.5c3.75 5 6 11.15 6 17.85C67.4 54.8 54 68.2 37.55 68.2m38.4-29.85c0-21.2-17.2-38.4-38.4-38.4s-38.4 17.2-38.4 38.4 17.2 38.4 38.4 38.4 38.4-17.2 38.4-38.4"/></svg>');
-        if (item.new) tag('New', 'new', '<img src="/imgs/new.png" alt="">');
+        // New gets the tiles' yellow corner ribbon, on the bottom-left corner
+        // here so it doesn't sit on the name.
+        this.elements.ribbon.hidden = !item.new;
+        tags.classList.toggle('beside-ribbon', !!item.new);
 
         if (spoken.length) {
             const sr = document.createElement('span');
@@ -1401,6 +1424,7 @@ class ItemModal {
 
         container.classList.remove('dragging', 'settling', 'tilting', 'card-opening');
         this.elements.glare.style.opacity = '';
+        this.elements.actions.style.opacity = '';
         this.hidePeek();
         this._peekItem = null;
 
@@ -1411,12 +1435,18 @@ class ItemModal {
 
         this._navigating = true;
         // The real card takes the peeking card's place, then both glide over.
+        const dim = this.elements.dim;
         container.classList.add('card-parked');
         container.style.transform = `translateX(${fromX + direction * spacing}px)`;
+        // It arrives as shaded as the peeking card was, and clears on the way in.
+        dim.style.transition = 'none';
+        dim.style.opacity = this.dimAt(fromX + direction * spacing, spacing).toFixed(3);
         void container.offsetWidth;
         container.classList.remove('card-parked');
         container.classList.add('card-entering');
         container.style.transform = '';
+        dim.style.transition = '';
+        dim.style.opacity = '0';
         // Thrown well clear of the screen (its corners swing out as it turns,
         // and the heart buttons hang below it), not just to the edge.
         leaving.style.transform = `translateX(${-direction * spacing * 1.9}px) rotate(${-direction * 20}deg)${leaving.querySelector('.flipped') ? ' rotateY(180deg)' : ''}`;
@@ -1519,6 +1549,8 @@ class ItemModal {
         this.elements.overlay.classList.remove('dragging');
         this.elements.overlay.style.opacity = '';
         this.elements.glare.style.opacity = '';
+        this.elements.actions.style.opacity = '';
+        this.elements.dim.style.opacity = '';
         this.elements.modal.querySelectorAll('.card-ghost').forEach(ghost => ghost.remove());
         this.hidePeek();
         this._peekItem = null;

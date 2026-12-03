@@ -495,7 +495,12 @@ async function handlePost({ request, env, params }) {
 
         if (!uploadRes.ok) {
           const error = await uploadRes.text();
-          throw new Error(`Stream upload failed: ${error}`);
+          // Keep Cloudflare's raw answer in the logs, not in the visitor's face.
+          console.error('Stream upload failed:', uploadRes.status, error);
+          if (/not enabled|Authorization Failure|10002/i.test(error)) {
+            throw new Error('Video uploads are switched off right now. Pictures still work. (Staff: Cloudflare Stream is not enabled on the account.)');
+          }
+          throw new Error('The video could not be uploaded. Try again in a bit.');
         }
 
         const result = await uploadRes.json();
