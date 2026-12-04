@@ -1214,6 +1214,13 @@ class TradingHub {
 
         // Event listeners — Make Offer lives inside the detail view now.
         card.querySelector('.btn-view-trade')?.addEventListener('click', () => this.viewTrade(trade.id));
+        // Tapping anywhere on the card opens its details too (not only the
+        // button), unless the tap was on another control or the trader's name.
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, input, select, .trade-item')) return;
+            this.viewTrade(trade.id);
+        });
+        card.style.cursor = 'pointer';
         card.querySelector('.btn-like')?.addEventListener('click', (e) => this.toggleLike(trade.id, e.currentTarget));
         card.querySelector('.btn-mod-delete')?.addEventListener('click', () => this.modDeleteListing(trade.id));
 
