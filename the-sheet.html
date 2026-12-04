@@ -29,10 +29,15 @@
         p { margin-top: 12px; }
         h2 { margin: 22px 0 0; font-size: 15px; font-weight: 700; color: #9aa1b2; }
         .makers { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
-        .makers li {
+        .makers a {
             display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px;
-            font-weight: 700; background: rgb(255 255 255 / .07);
+            font-weight: 700; color: inherit; text-decoration: none; background: rgb(255 255 255 / .07);
         }
+        .makers a[href] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+        .makers a[href]:hover { background: rgb(255 255 255 / .12); }
+        .makers a[href]:focus-visible { outline: 3px solid #9fc0ff; outline-offset: 3px; }
+        /* No EM Wiki account: dimmed and not clickable. */
+        .makers a.off { opacity: .5; }
         .makers img, .makers .blank {
             width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #262a35;
             display: grid; place-items: center; font-size: 18px;
@@ -60,28 +65,42 @@
 
         <h2>Creator</h2>
         <ul class="makers">
-            <li><img data-roblox="867021758" alt="" width="40" height="40"><span><span class="rainbow">Mason</span><small>@Kypsus</small></span></li>
+            <li><a data-roblox="867021758"><img alt="" width="40" height="40"><span><span class="rainbow">Mason</span><small>@Kypsus</small></span></a></li>
         </ul>
 
         <h2>Co-Creator</h2>
         <ul class="makers">
-            <li><img data-roblox="2257394152" alt="" width="40" height="40"><span>Enzo<small>@Espretion</small></span></li>
+            <li><a data-roblox="2257394152"><img alt="" width="40" height="40"><span>Enzo<small>@Espretion</small></span></a></li>
         </ul>
 
         <h2>Editors</h2>
         <ul class="makers">
-            <li><img data-roblox="792651524" alt="" width="40" height="40"><span>Nooby_Dev<small>@Linkinthegamer</small></span></li>
-            <li><img data-roblox="2505822414" alt="" width="40" height="40"><span>nap<small>@nappux</small></span></li>
-            <li><img data-roblox="850567295" alt="" width="40" height="40"><span>Feranxer<small>@Feranxer</small></span></li>
+            <li><a data-roblox="792651524"><img alt="" width="40" height="40"><span>Nooby_Dev<small>@Linkinthegamer</small></span></a></li>
+            <li><a data-roblox="2505822414"><img alt="" width="40" height="40"><span>nap<small>@nappux</small></span></a></li>
+            <li><a data-roblox="850567295"><img alt="" width="40" height="40"><span>Feranxer<small>@Feranxer</small></span></a></li>
         </ul>
 
         <p>Mason and Nooby_Dev now work on EM Wiki too. Show them some love next time you see them ❤️</p>
     </main>
     <script>
-        // Avatars come from Roblox through the site's own lookup.
-        document.querySelectorAll('img[data-roblox]').forEach(async (img) => {
+        // People with an EM Wiki account get a pill that opens their profile.
+        // Everyone else is dimmed, with their avatar straight from Roblox.
+        document.querySelectorAll('a[data-roblox]').forEach(async (pill) => {
+            const id = pill.dataset.roblox;
+            const img = pill.querySelector('img');
             try {
-                const r = await fetch('/api/roblox-proxy?userId=' + img.dataset.roblox);
+                const r = await fetch('/api/profile/' + id);
+                if (r.ok) {
+                    const d = await r.json();
+                    pill.href = '/profile/' + id;
+                    if (d.user && d.user.avatarUrl) img.src = d.user.avatarUrl;
+                    return;
+                }
+                if (r.status !== 404) return; // lookup failed: leave it neutral
+            } catch { return; }
+            pill.classList.add('off');
+            try {
+                const r = await fetch('/api/roblox-proxy?userId=' + id);
                 const d = r.ok ? await r.json() : null;
                 if (d && d.avatar) img.src = d.avatar;
             } catch { /* leave the grey circle */ }
