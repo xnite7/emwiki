@@ -523,6 +523,11 @@ function savedTheme() {
  * public link, so a favorites card is a picture to save or send: nothing is
  * uploaded and the wishlist's own link preview is left alone.
  */
+// Card uploads go one at a time across every share sheet, so the picture that
+// ends up public is always the last one picked.
+let saving = Promise.resolve();
+let openSheet = 0;
+
 async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, token, list = 'wishlist' }) {
     const hasLink = list === 'wishlist';
     const link = wishlistUrl(user.userId);
@@ -567,7 +572,7 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
     let theme = savedTheme();
     let blob = null;
     let drawing = 0; // newest draw wins when themes are tapped quickly
-    let saving = Promise.resolve(); // uploads go one at a time, in order
+    const sheet = ++openSheet; // a newer share sheet retires this one's uploads
 
     for (const [name, look] of Object.entries(THEMES)) {
         const chip = document.createElement('button');
@@ -593,10 +598,12 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
             const form = new FormData();
             form.append('file', image, 'wishlist.png');
             form.append('count', String(Math.max(totalCount || 0, items.length)));
+            // A stalled upload must not hold up the ones queued behind it.
             const res = await fetch('/api/wishlist/card', {
                 method: 'POST',
                 headers: token ? { Authorization: `Bearer ${token}` } : {},
                 body: form,
+                signal: AbortSignal.timeout(20000),
             });
             if (!res.ok) {
                 const data = await res.json().catch(() => ({}));
@@ -634,7 +641,7 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
             if (hasLink) {
                 // Wait for any earlier upload first, and skip this one if a newer
                 // theme was picked meanwhile, so the last pick is what stays public.
-                saving = saving.then(() => (ticket === drawing ? upload(image, ticket) : null));
+                saving = saving.then(() => (ticket === drawing && sheet === openSheet ? upload(image, ticket) : null));
                 await saving;
                 if (ticket === drawing && copyBtn) copyBtn.disabled = false;
             }
