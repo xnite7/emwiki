@@ -1822,3 +1822,46 @@ font-size: 14px;
         padding-left: 42px;
     }
 }
+
+/* ── Idea 20: forum page buttons you can hit with a thumb ──
+   Round 44px buttons, the current page lit in the site blue, and the post
+   count on its own line. */
+.forum-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 0 8px;
+}
+
+.forum-pagination .pagination-btn {
+    min-width: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 22px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-1, CanvasText);
+    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
+    box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .08));
+}
+
+.forum-pagination .pagination-btn.active {
+    color: #fff;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow: 0 4px 12px rgb(47 111 208 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
+}
+
+.forum-pagination .pagination-btn:disabled {
+    opacity: .35;
+}
+
+.forum-pagination .pagination-info {
+    flex-basis: 100%;
+    margin: 2px 0 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
