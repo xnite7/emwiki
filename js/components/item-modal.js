@@ -445,6 +445,19 @@ class ItemModal {
         return Math.max(0, Math.min(1, Math.abs(distance) / spacing)) * 0.62;
     }
 
+    /* A card sitting `x` local px from the middle: slid there, and turned a
+       little in depth so it faces the middle (flat once it arrives). */
+    sideTransform(x, spacing) {
+        const far = Math.max(-1, Math.min(1, x / spacing));
+        return `perspective(900px) translateX(${x.toFixed(1)}px) rotateY(${(-far * 16).toFixed(2)}deg)`;
+    }
+
+    /* The white ring only fades in over the last third of the way in. */
+    ringAt(x, spacing) {
+        const near = 1 - Math.min(1, Math.abs(x) / (spacing * 0.34));
+        return `rgb(255 255 255 / ${near.toFixed(3)})`;
+    }
+
     hidePeek() {
         this.elements.peek.classList.remove('visible');
         this.elements.peek.style.transform = '';
@@ -528,7 +541,8 @@ class ItemModal {
                 this.elements.peek.classList.remove('settling');
                 this.elements.peek.classList.add('visible');
                 const peekX = shownX + direction * metrics.spacing;
-                this.elements.peek.style.transform = `translateX(${peekX.toFixed(1)}px)`;
+                this.elements.peek.style.transform = this.sideTransform(peekX, metrics.spacing);
+                this.elements.peek.style.outlineColor = this.ringAt(peekX, metrics.spacing);
                 if (this._peekDim) this._peekDim.style.opacity = this.dimAt(peekX, metrics.spacing).toFixed(3);
             } else {
                 this.hidePeek();
@@ -617,7 +631,8 @@ class ItemModal {
             if (peek.classList.contains('visible')) {
                 peek.classList.add('settling');
                 if (this._peekDim) this._peekDim.style.opacity = this.dimAt(1, 1).toFixed(3);
-                peek.style.transform = `translateX(${peekSide * metrics.spacing}px)`;
+                peek.style.transform = this.sideTransform(peekSide * metrics.spacing, metrics.spacing);
+                peek.style.outlineColor = 'rgb(255 255 255 / 0)';
             }
             clearTimeout(this._settleTimer);
             this._settleTimer = setTimeout(() => {
@@ -1432,7 +1447,8 @@ class ItemModal {
         // The real card takes the peeking card's place, then both glide over.
         const dim = this.elements.dim;
         container.classList.add('card-parked');
-        container.style.transform = `translateX(${fromX + direction * spacing}px)`;
+        container.style.transform = this.sideTransform(fromX + direction * spacing, spacing);
+        container.style.outlineColor = this.ringAt(fromX + direction * spacing, spacing);
         // It arrives as shaded as the peeking card was, and clears on the way in.
         dim.style.transition = 'none';
         dim.style.opacity = this.dimAt(fromX + direction * spacing, spacing).toFixed(3);
@@ -1440,6 +1456,7 @@ class ItemModal {
         container.classList.remove('card-parked');
         container.classList.add('card-entering');
         container.style.transform = '';
+        container.style.outlineColor = '';
         dim.style.transition = '';
         dim.style.opacity = '0';
         // Thrown well clear of the screen (its corners swing out as it turns,
