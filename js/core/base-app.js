@@ -654,7 +654,14 @@ class BaseApp {
         // The finger that opened the menu is still down. Only a fresh press on
         // the dimmed page closes it; letting go of the long-press doesn't.
         backdrop.addEventListener('pointerdown', (e) => {
-            if (e.target === backdrop) close();
+            if (e.target !== backdrop) return;
+            // Closing must not also press whatever sits under the finger: the
+            // backdrop is gone by the time the tap's click arrives, so that
+            // one click is swallowed here.
+            const swallow = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+            document.addEventListener('click', swallow, { capture: true, once: true });
+            setTimeout(() => document.removeEventListener('click', swallow, true), 700);
+            close();
         });
         backdrop.addEventListener('contextmenu', (e) => e.preventDefault());
     }

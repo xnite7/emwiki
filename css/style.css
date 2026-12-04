@@ -4771,3 +4771,49 @@ html {
         height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 28px);
     }
 }
+
+/* ── Item tiles, lighter on phones ──
+   Thinner outline on names everywhere, names nudged up a touch, and on
+   phones a smaller price pill, name and untradable icon so the picture has
+   room. */
+.item-name {
+    -webkit-text-stroke-width: 1.9px;
+    margin-top: -2px;
+}
+
+@media (max-width: 768px) {
+    #catalog .item-name,
+    #wishlist-items .item-name,
+    #recent-viewed-items .item-name {
+        font-size: calc(9.8px * (0.52 + 0.48 * var(--name-fit, 1))) !important;
+        -webkit-text-stroke-width: 1.5px;
+    }
+
+    .item-price,
+    #catalog .item-price,
+    #catalog .star-price {
+        font-size: 10px;
+    }
+
+    #catalog .item > .badge.untradable,
+    #catalog .item > .badge.staff,
+    #catalog .item > .badge.plus,
+    #catalog .item > .badge.typicalgroup {
+        width: 19px;
+        height: 19px;
+    }
+
+    /* Home rows: the same quieter tiles as the catalog. */
+    .lists-grid .items-grid .item .item-name {
+        font-size: calc(11px * (0.52 + 0.48 * var(--name-fit, 1))) !important;
+        line-height: 1.12;
+        -webkit-text-stroke-width: 1.6px;
+        padding: 0 3px;
+    }
+
+    .lists-grid .items-grid .item .item-price,
+    .lists-grid .items-grid .item .star-price {
+        font-size: 10.5px;
+        padding: .2em .6em .2em .42em;
+    }
+}

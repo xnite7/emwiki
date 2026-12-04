@@ -117,13 +117,14 @@ class TradingHub {
     // ==================== AUTO-REFRESH ====================
 
     // How often the visible feed re-fetches (browse / my-trades).
-    static FEED_REFRESH_MS = 30000;
+    static FEED_REFRESH_MS = 15000;
     // How often conversations + the open thread poll while the messages modal is open.
     static MESSAGES_POLL_MS = 10000;
 
     startAutoRefresh() {
         if (this.autoRefreshTimer) clearInterval(this.autoRefreshTimer);
         this.autoRefreshTimer = setInterval(() => this.refreshActivePanel(), TradingHub.FEED_REFRESH_MS);
+        this.setLive(false);
 
         window.setupPullToRefresh?.({ onRefresh: () => this.pullRefresh() });
 
@@ -149,15 +150,34 @@ class TradingHub {
         if (this.currentUser) this.refreshBadges();
     }
 
+    /* The small "Live" pill above the feed: it spins while a background
+       check is running, so it is clear new trades arrive on their own. */
+    setLive(fetching) {
+        let pill = document.getElementById('feedLive');
+        if (!pill) {
+            const feed = document.getElementById('tradesFeed');
+            if (!feed) return;
+            pill = document.createElement('div');
+            pill.id = 'feedLive';
+            pill.className = 'feed-live';
+            pill.innerHTML = '<i aria-hidden="true"></i><span>Live</span>';
+            pill.title = 'New trades show up on their own';
+            feed.before(pill);
+        }
+        pill.classList.toggle('is-fetching', fetching);
+        pill.querySelector('span').textContent = fetching ? 'Checking for new trades…' : 'Live · updates on its own';
+    }
+
     refreshActivePanel() {
         if (document.visibilityState !== 'visible') return;
         // Only re-render when the data actually changed, so a background poll
         // never yanks the feed out from under the user mid-scroll/click.
         if (this.activeTab === 'browse') {
             const before = this._browseFingerprint();
+            this.setLive(true);
             this.loadTrades(this.browsePage).then(() => {
                 if (this._browseFingerprint() !== before) this.renderTrades();
-            });
+            }).finally(() => setTimeout(() => this.setLive(false), 600));
         } else if (this.activeTab === 'my-trades' && this.currentUser) {
             const before = this._myTradesFingerprint();
             this.loadMyTrades().then(() => {
@@ -1845,7 +1865,7 @@ class TradingHub {
                     <span>Posted ${timeAgo}</span>
                     ${this.likeButtonHTML(trade)}
                     <button type="button" class="btn-share-trade" title="Copy a link to this trade">
-                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
                         Share
                     </button>
                     <span class="trade-status-badge ${trade.status}">${trade.status}</span>

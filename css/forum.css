@@ -1952,33 +1952,6 @@ font-size: 14px;
     color: var(--text-secondary);
 }
 
-/* ── Idea 31: a colour stripe shows each post's category at a glance ── */
-.forum-posts .post-card {
-    --cat: #8b93a1;
-    position: relative;
-    overflow: hidden;
-}
-
-.forum-posts .post-card:has(.post-category-badge.trading) { --cat: #3b82f6; }
-.forum-posts .post-card:has(.post-category-badge.updates) { --cat: #22c55e; }
-.forum-posts .post-card:has(.post-category-badge.guides) { --cat: #f59e0b; }
-.forum-posts .post-card:has(.post-category-badge.feedback) { --cat: #a855f7; }
-.forum-posts .post-card:has(.post-category-badge.off-topic) { --cat: #ec4899; }
-
-.forum-posts .post-card::before {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 4px;
-    background: var(--cat);
-    pointer-events: none;
-}
-
-.forum-posts .post-card.pinned::before {
-    width: 6px;
-    background: linear-gradient(180deg, #ffd24a, var(--cat));
-}
-
 /* ── Idea 36: on PC the forum lists posts two across ──
    One post per full-width row left most of the screen empty. */
 @media (min-width: 1000px) {
@@ -2040,4 +2013,80 @@ body:has(#thread-view[style*="block"]) .forum-wrap {
         font-size: 16px;
         line-height: 1.5;
     }
+}
+
+/* ── Forum cards: one layer of padding, no side stripe ── */
+@media (max-width: 767.98px) {
+    .forum-wrap .post-card {
+        padding: 12px 14px;
+        gap: 8px;
+    }
+
+    .forum-wrap .post-body {
+        padding: 0;
+    }
+}
+
+/* Pictures in a thread never spill out of the post. */
+.thread-content img,
+.comment-body img {
+    max-width: min(380px, 100%);
+    height: auto;
+}
+
+.thread-content,
+.comment-body {
+    overflow-wrap: anywhere;
+}
+
+/* Items attached to a post look like catalog tiles: a coloured square with
+   the picture in the middle and the name across the top. */
+.attached-items-display {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.attached-item-chip.item-tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 78px;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background: #3a3f4b;
+    box-shadow: 0 3px 8px rgb(0 0 0 / .3), inset -2px -2px 5px rgb(0 0 0 / .18);
+    overflow: hidden;
+}
+
+.attached-item-chip.tile-gear { background: #5bfe6a; }
+.attached-item-chip.tile-death { background: #ff7a5e; }
+.attached-item-chip.tile-effect { background: #ffb135; }
+.attached-item-chip.tile-title { background: #c960fe; }
+.attached-item-chip.tile-pet { background: #377afa; }
+
+.attached-item-chip.item-tile img {
+    width: 62%;
+    height: 62%;
+    margin-top: 12px;
+    border-radius: 0;
+    object-fit: contain;
+}
+
+.attached-item-chip.item-tile span {
+    position: absolute;
+    inset: 4px 3px auto;
+    font-size: 9.5px;
+    font-weight: 800;
+    line-height: 1.1;
+    text-align: center;
+    color: #fff;
+    -webkit-text-stroke: 1.6px #000;
+    paint-order: stroke fill;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
 }

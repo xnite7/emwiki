@@ -1688,3 +1688,14 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
     font-weight: 900;
     color: #ff6b6b;
 }
+
+/* Creator name up the right edge: centred on the card's lower two thirds
+   (clear of the price pill), sized by the card code so it never runs past
+   either end. */
+.modal-credits {
+    top: 56%;
+    right: 14px;
+    line-height: 1;
+    max-height: 70%;
+    overflow: hidden;
+}
