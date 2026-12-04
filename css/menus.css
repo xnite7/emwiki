@@ -437,3 +437,17 @@
         font-size: var(--text-sm);
     }
 }
+
+/* Layer under an open menu: takes the tap that closes it, so that tap does
+   not also press what was behind. */
+.menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    display: none;
+    background: rgb(0 0 0 / .28);
+}
+
+.menu-backdrop.show {
+    display: block;
+}

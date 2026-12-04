@@ -12,14 +12,14 @@
 import './vendor.js';
 import { Layout } from './layout.js';
 import { Utils } from './utils.js';
-import { BaseApp } from './base-app.js?v=5';
+import { BaseApp } from './base-app.js?v=6';
 import { PriceGraph, ItemModal } from '../components/item-modal.js?v=3';
 import { Auth } from './auth.js';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
 import { PopoverManager } from './popover-manager.js';
 import { api, ApiError } from './api.js';
-import { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemName } from '../components/item-card.js?v=2';
+import { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemName } from '../components/item-card.js?v=3';
 import { openSurface } from '../components/surface.js';
 import { Menu } from './menu.js';
 import * as ValueTiers from './valueTiers.js';

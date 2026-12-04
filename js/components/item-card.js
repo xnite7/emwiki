@@ -66,6 +66,8 @@ export function fitItemName(nameEl, name, baseSize = NAME_FIT_BASE_PX) {
     if (len <= NAME_FIT_THRESHOLD) return;
     const size = Math.max(NAME_FIT_MIN_PX, baseSize * NAME_FIT_THRESHOLD / len);
     nameEl.style.fontSize = `${Math.round(size * 10) / 10}px`;
+    // The same shrink as a ratio, for grids whose stylesheet sets the name size.
+    nameEl.style.setProperty('--name-fit', String(Math.round(NAME_FIT_THRESHOLD / len * 1000) / 1000));
 }
 
 /**
