@@ -223,3 +223,52 @@
 			}
 		}
 }
+
+/* ── Idea 17: bigger item rows on the phone home page ──
+   Three and a bit tiles per row instead of four and a bit, snapping as you
+   swipe, with "See all" and the timers as chips. */
+@media (max-width: 767.98px) {
+    .lists-grid .content-section {
+        margin-bottom: 18px;
+    }
+
+    .lists-grid .section-header {
+        margin-bottom: 8px;
+    }
+
+    .lists-grid .items-grid {
+        zoom: 1 !important;
+        gap: 10px;
+        padding: 4px 14px 10px;
+        margin: 0 -14px;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: 14px;
+        scrollbar-width: none;
+    }
+
+    .lists-grid .items-grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .lists-grid .items-grid .item {
+        flex: none;
+        zoom: 1 !important;
+        width: 100px !important;
+        height: 100px !important;
+        min-width: 100px !important;
+        min-height: 100px !important;
+        max-width: 100px !important;
+        max-height: 100px !important;
+        scroll-snap-align: start;
+    }
+
+    .lists-grid .see-all-btn,
+    .lists-grid .countdown {
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .08));
+    }
+}
