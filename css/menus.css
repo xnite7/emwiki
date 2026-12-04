@@ -458,3 +458,34 @@
 .controls-bar:has(.dropdown-content.show) {
     z-index: 200;
 }
+
+/* ── Idea 44: the Sort menu shows which option is on ──
+   The current choice gets a tick and the site blue (Category until you pick
+   another). */
+#sort-menu .dropdown-item {
+    position: relative;
+    padding-right: 38px;
+    border-radius: 10px;
+}
+
+#sort-menu .dropdown-item.active,
+#sort-menu:not(:has(.dropdown-item.active)) .dropdown-item[data-sort="default"] {
+    color: #fff;
+    font-weight: 700;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+}
+
+#sort-menu .dropdown-item.active::after,
+#sort-menu:not(:has(.dropdown-item.active)) .dropdown-item[data-sort="default"]::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 6px;
+    height: 11px;
+    border: solid #fff;
+    border-width: 0 2.5px 2.5px 0;
+    background: none;
+    translate: 0 -65%;
+    rotate: 45deg;
+}
