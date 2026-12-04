@@ -1447,3 +1447,176 @@ main {
         top: 42%;
     }
 }
+
+/* ── Gallery tiles: readable byline ──
+   Names are white (they were link-blue), the role tag is left to the
+   viewer, and name / date / likes each keep their own space. */
+@media (min-width: 768px) {
+    .gallery-grid .gallery-item-author {
+        flex-wrap: nowrap;
+        gap: 8px;
+    }
+
+    .gallery-grid .gallery-item-author .profile-pill {
+        flex: 0 1 auto;
+        min-width: 0;
+        gap: 6px;
+        padding: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        color: #fff;
+    }
+
+    .gallery-grid .gallery-item-author .profile-pill-name {
+        min-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        font-weight: 600;
+        color: #fff;
+    }
+
+    .gallery-grid .gallery-item-author .profile-pill-avatar {
+        flex: none;
+        width: 22px;
+        height: 22px;
+    }
+
+    .gallery-grid .gallery-item-author .profile-pill-role {
+        display: none;
+    }
+
+    .gallery-grid .gallery-item-author > span:first-child {
+        flex: none;
+        margin-right: auto;
+        white-space: nowrap;
+    }
+
+    .gallery-grid .gallery-item-author .likes-display {
+        flex: none;
+        position: static;
+        margin: 0;
+        white-space: nowrap;
+    }
+}
+
+/* ── Post viewer (PC), rebuilt ──
+   The picture or video fills the left on black; a panel on the right holds
+   who posted it, the caption, the numbers and the buttons. */
+@media (min-width: 900px) {
+    .viewer-modal .viewer-content {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 340px;
+        grid-template-rows: minmax(0, 1fr) auto;
+        width: min(1180px, 94vw);
+        height: min(760px, 88vh);
+        max-width: none;
+        max-height: none;
+        border: 0;
+        border-radius: 20px;
+        background: light-dark(#ffffff, #16181d);
+        box-shadow: 0 30px 80px rgb(0 0 0 / .6);
+    }
+
+    .viewer-modal .viewer-media {
+        grid-row: 1 / -1;
+        min-height: 0;
+        height: 100%;
+        background: #000;
+    }
+
+    .viewer-modal .viewer-media > *,
+    .viewer-modal .viewer-media img,
+    .viewer-modal .viewer-media video {
+        max-width: 100%;
+        max-height: 100%;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .viewer-modal .viewer-info {
+        display: flex;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 12px;
+        min-height: 0;
+        padding: 22px 20px 12px;
+        border: 0;
+        overflow-y: auto;
+    }
+
+    .viewer-modal .viewer-author {
+        order: 1;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin: 0;
+        padding: 0 44px 14px 0;
+        border-bottom: 1px solid light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .08));
+    }
+
+    .viewer-modal .viewer-title {
+        order: 2;
+        margin: 0;
+        font: 500 15.5px/1.45 var(--font-body);
+        text-align: left;
+        color: var(--text-1, #e9ebf0);
+    }
+
+    .viewer-modal .viewer-views {
+        order: 3;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin: 0;
+        font-size: 13px;
+        color: var(--text-secondary, #9aa1b2);
+    }
+
+    .viewer-modal .viewer-views::after {
+        content: 'views';
+    }
+
+    .viewer-modal .viewer-actions {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 20px 18px;
+        border-top: 1px solid light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .08));
+    }
+
+    .viewer-modal .viewer-actions > * {
+        flex: 1 1 auto;
+        justify-content: center;
+        border-radius: 999px;
+        corner-bottom-right-shape: round;
+    }
+
+    .viewer-modal .viewer-close {
+        top: 14px;
+        right: 14px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        color: var(--text-1, #e9ebf0);
+        background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .09));
+    }
+}
+
+@media (min-width: 900px) {
+    .viewer-modal .viewer-views {
+        direction: ltr;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+    }
+
+    .viewer-modal .viewer-author .profile-pill-name {
+        color: var(--text-1, #e9ebf0);
+        font-weight: 600;
+    }
+}
