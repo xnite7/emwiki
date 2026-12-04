@@ -266,14 +266,12 @@
 
             // Joined date
             const joinedDate = new Date(user.createdAt);
-            document.getElementById('profile-joined').innerHTML = `
-            <strong>Joined:</strong> ${this.formatDate(joinedDate)}
-        `;
+            document.getElementById('profile-joined').textContent = `Joined ${this.formatDate(joinedDate)}`;
 
             // Last online
             const lastOnline = new Date(user.lastOnline);
             const isOnline = Date.now() - user.lastOnline < 5 * 60 * 1000; // 5 minutes
-            const onlineStatus = isOnline ? `<strong class="online-status">Online</strong>` : `<strong class="offline-status">Last seen: ${this.formatRelativeTime(lastOnline)}</strong>`;
+            const onlineStatus = isOnline ? `<strong class="online-status">Online</strong>` : `<span class="offline-status">Seen ${this.formatRelativeTime(lastOnline)}</span>`;
             const profilepicborder = isOnline ? `4px solid #35df3c` : ``;
 
             document.getElementById('profile-last-online').innerHTML = onlineStatus;
@@ -285,6 +283,22 @@
                 robloxLink.href = `https://www.roblox.com/users/${user.userId}/profile`;
             }
 
+            // Banner: the player's Roblox profile background when they have one,
+            // otherwise a colour wash picked from their top role.
+            const banner = document.getElementById('profile-banner');
+            if (banner) {
+                const top = ['admin', 'moderator', 'vip', 'donator'].find(r => user.roles?.includes(r));
+                banner.dataset.tone = top || 'player';
+                if (user.bannerUrl) {
+                    const img = new Image();
+                    img.onload = () => {
+                        banner.style.backgroundImage = `url("${img.src}")`;
+                        banner.classList.add('has-image');
+                    };
+                    img.src = user.bannerUrl;
+                }
+            }
+
             // 3D player model
             const modelContainer = document.getElementById('profile-3d-model');
             if (modelContainer && user.userId && window.Auth) {
@@ -293,6 +307,25 @@
         }
 
         renderStats(stats) {
+            // The quick facts row under the name.
+            const facts = document.getElementById('profile-facts');
+            if (facts) {
+                const rated = (stats.total_reviews || 0) > 0;
+                const rows = [
+                    [String(stats.total_trades || 0), 'Trades'],
+                    [rated ? `★ ${(stats.average_rating || 0).toFixed(1)}` : '–', 'Rating'],
+                    [String(stats.total_reviews || 0), 'Reviews'],
+                ];
+                facts.replaceChildren(...rows.map(([value, label]) => {
+                    const cell = document.createElement('div');
+                    const dt = document.createElement('dt');
+                    const dd = document.createElement('dd');
+                    dt.textContent = label;
+                    dd.textContent = value;
+                    cell.append(dd, dt);
+                    return cell;
+                }));
+            }
             document.getElementById('stat-total-trades').textContent = stats.total_trades || 0;
             document.getElementById('stat-successful-trades').textContent = stats.successful_trades || 0;
 

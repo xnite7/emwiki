@@ -2,6 +2,39 @@
 import { sendPush } from '../_utils/push.js';
 import { normalizeUserId, userIdForms, isSameUser, updateUserStats } from '../trades/_utils/helpers.js';
 
+// The image a player has set behind their avatar on their Roblox profile
+// (Roblox Plus "avatar backgrounds"). Best effort: any failure, or no background
+// equipped, is just null and the page falls back to a colour wash.
+async function robloxProfileBackground(userId) {
+    try {
+        const res = await fetch('https://apis.roblox.com/profile-platform-api/v1/profiles/get', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                profileType: 'User',
+                profileId: String(userId),
+                components: [{ component: 'ProfileBackground' }],
+                includeCredentials: false
+            }),
+            signal: AbortSignal.timeout(2500)
+        });
+        if (!res.ok) return null;
+        const assetId = Number((await res.json())?.components?.ProfileBackground?.assetId);
+        if (!Number.isSafeInteger(assetId) || assetId <= 0) return null;
+
+        const thumb = await fetch(
+            `https://thumbnails.roblox.com/v1/assets?assetIds=${assetId}&size=768x432&format=Png&isCircular=false`,
+            { signal: AbortSignal.timeout(2500) }
+        );
+        if (!thumb.ok) return null;
+        const entry = (await thumb.json())?.data?.[0];
+        const url = entry?.state === 'Completed' ? entry.imageUrl : null;
+        return typeof url === 'string' && /^https:\/\/[a-z0-9.-]+\.rbxcdn\.com\//i.test(url) ? url : null;
+    } catch {
+        return null;
+    }
+}
+
 async function handleGetProfile(request, env) {
     const url = new URL(request.url);
     const pathParts = url.pathname.split('/api/profile/').filter(Boolean);
@@ -219,6 +252,8 @@ async function handleGetProfile(request, env) {
         wishlist = [];
     }
 
+    const bannerUrl = await robloxProfileBackground(user.user_id);
+
     return new Response(JSON.stringify({
         user: {
             userId: user.user_id,
@@ -227,7 +262,8 @@ async function handleGetProfile(request, env) {
             avatarUrl: user.avatar_url,
             roles: roles,
             createdAt: user.created_at,
-            lastOnline: user.last_online
+            lastOnline: user.last_online,
+            bannerUrl
         },
         stats: stats || {
             total_trades: 0,
