@@ -4795,12 +4795,16 @@ html {
         font-size: 10px;
     }
 
-    #catalog .item > .badge.untradable,
+    #catalog .item > .badge.untradable {
+        scale: .74;
+        transform-origin: bottom right;
+    }
+
     #catalog .item > .badge.staff,
     #catalog .item > .badge.plus,
     #catalog .item > .badge.typicalgroup {
-        width: 19px;
-        height: 19px;
+        scale: .74;
+        transform-origin: bottom left;
     }
 
     /* Home rows: the same quieter tiles as the catalog. */
