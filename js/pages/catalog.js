@@ -1410,8 +1410,8 @@
                     item.classList.toggle('active', item.dataset.sort === sortType);
                 });
 
-                document.getElementById('sort-menu').classList.remove('show');
-                this.syncMenuButtons();
+                // Closes the panel and takes the tap-catching backdrop with it.
+                this.closeMenus();
 
                 // The color sort needs each item's dominant color. Extract on demand the first time
                 // it's selected (guarded so it runs at most once) instead of decoding every image on

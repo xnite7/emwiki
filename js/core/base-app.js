@@ -1028,7 +1028,7 @@ class BaseApp {
                 div.className = 'item';
                 div.innerHTML = `
                     <small class="item-name">${item.name}</small>
-                    <button type="button" class="remove-wishlist" aria-label="Remove ${Utils.escapeHtml ? Utils.escapeHtml(item.name) : ''}">×</button>
+                    <button type="button" class="remove-wishlist">×</button>
                 `;
                 fitItemName(div.querySelector('.item-name'), item.name);
 
@@ -1049,6 +1049,7 @@ class BaseApp {
 
                 div.insertAdjacentHTML('beforeend', this.itemPriceHTML(item));
 
+                div.querySelector('.remove-wishlist').setAttribute('aria-label', `Remove ${item.name}`);
                 div.querySelector('.remove-wishlist').onclick = (e) => {
                     e.stopPropagation();
                     if (this.currentListMode === 'wishlist') {

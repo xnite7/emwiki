@@ -4234,13 +4234,16 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
     font-family: inherit;
     cursor: pointer;
     opacity: 0;
+    /* hidden, not just see-through, so Tab can't land on a cross you can't see */
+    visibility: hidden;
     pointer-events: none;
     scale: .6;
-    transition: opacity .16s ease, scale .2s cubic-bezier(.3, 1.4, .5, 1);
+    transition: opacity .16s ease, scale .2s cubic-bezier(.3, 1.4, .5, 1), visibility .16s;
 }
 
 .stats-content.editing .remove-wishlist {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
     scale: 1;
 }
@@ -4249,6 +4252,7 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
 @media (hover: hover) {
     .stats-content .item:hover .remove-wishlist {
         opacity: 1;
+        visibility: visible;
         pointer-events: auto;
         scale: 1;
     }

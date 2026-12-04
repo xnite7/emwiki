@@ -68,9 +68,18 @@ function fontFaceRules(family) {
 }
 
 async function toDataUrl(url) {
-    const res = await fetch(url, { mode: 'cors' });
-    if (!res.ok) throw new Error(`font ${res.status}`);
-    const blob = await res.blob();
+    // A stalled font must not hold the whole card up: give up after a few
+    // seconds and let that text fall back to a system font.
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 6000);
+    let blob;
+    try {
+        const res = await fetch(url, { mode: 'cors', signal: stop.signal });
+        if (!res.ok) throw new Error(`font ${res.status}`);
+        blob = await res.blob();
+    } finally {
+        clearTimeout(timer);
+    }
     return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
@@ -558,6 +567,7 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
     let theme = savedTheme();
     let blob = null;
     let drawing = 0; // newest draw wins when themes are tapped quickly
+    let saving = Promise.resolve(); // uploads go one at a time, in order
 
     for (const [name, look] of Object.entries(THEMES)) {
         const chip = document.createElement('button');
@@ -622,7 +632,10 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
                 sendBtn.disabled = false;
             }
             if (hasLink) {
-                await upload(image, ticket);
+                // Wait for any earlier upload first, and skip this one if a newer
+                // theme was picked meanwhile, so the last pick is what stays public.
+                saving = saving.then(() => (ticket === drawing ? upload(image, ticket) : null));
+                await saving;
                 if (ticket === drawing && copyBtn) copyBtn.disabled = false;
             }
         } catch (e) {
