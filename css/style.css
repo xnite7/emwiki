@@ -5189,3 +5189,132 @@ body {
     padding-left: 9px;
     padding-right: 13px;
 }
+
+/* ── Scrollbars with some character (mouse devices) ──
+   Every scrollbar is a floating pill instead of the browser's grey slab,
+   coloured for where it lives:
+     · the page itself      → the logo's red
+     · rows and grids of items → the game's green-to-yellow
+     · My Lists             → wishlist-star gold
+     · menus, popups, the rest → the site's blue
+   Browsers that only support plain colours (Firefox) get a slim tinted bar. */
+@media (hover: hover) and (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+        html,
+        .dropdown-content,
+        .viewer-description {
+            scrollbar-width: auto;
+            scrollbar-color: auto;
+        }
+
+        ::-webkit-scrollbar {
+            width: 14px;
+            height: 14px;
+        }
+
+        ::-webkit-scrollbar-track,
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            min-width: 40px;
+            min-height: 40px;
+            border: 4px solid transparent;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #6aa9f5, #2f6fd0) padding-box;
+            box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -1px 0 rgb(0 0 0 / .25);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            border-width: 3px;
+            background: linear-gradient(180deg, #8bbdfa, #3f82e6) padding-box;
+        }
+
+        ::-webkit-scrollbar-thumb:active {
+            border-width: 3px;
+            background: linear-gradient(180deg, #4d8fe6, #2459b3) padding-box;
+        }
+
+        /* The page */
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            width: 15px;
+        }
+
+        html::-webkit-scrollbar-track,
+        body::-webkit-scrollbar-track {
+            background: light-dark(rgb(0 0 0 / .04), rgb(255 255 255 / .03));
+        }
+
+        html::-webkit-scrollbar-thumb,
+        body::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff6a5c, #e02a1f 60%, #ffd9d4) padding-box;
+        }
+
+        html::-webkit-scrollbar-thumb:hover,
+        body::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ff8679, #f03b30 60%, #ffe9e6) padding-box;
+        }
+
+        /* Rows and grids of items */
+        .items-grid::-webkit-scrollbar {
+            height: 16px;
+        }
+
+        .items-grid::-webkit-scrollbar-track {
+            margin: 0 6px;
+            border: 5px solid transparent;
+            border-radius: 999px;
+            background: light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .07)) padding-box;
+        }
+
+        .items-grid::-webkit-scrollbar-thumb {
+            border-width: 4px;
+            background: linear-gradient(90deg, #8fd67f, #d9d06a) padding-box;
+            box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(0 0 0 / .2);
+        }
+
+        .items-grid::-webkit-scrollbar-thumb:hover {
+            border-width: 3px;
+            background: linear-gradient(90deg, #a6e697, #ebe27e) padding-box;
+        }
+
+        /* My Lists */
+        .stats-content::-webkit-scrollbar-thumb,
+        #wishlist-items::-webkit-scrollbar-thumb,
+        .wishlist-section::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ffe17a, #e0a81f) padding-box;
+        }
+
+        .stats-content::-webkit-scrollbar-thumb:hover,
+        #wishlist-items::-webkit-scrollbar-thumb:hover,
+        .wishlist-section::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ffec9f, #f0bb35) padding-box;
+        }
+
+        .wishlist-section::-webkit-scrollbar {
+            width: 14px;
+        }
+
+        .wishlist-section::-webkit-scrollbar-track {
+            background: transparent;
+        }
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: #e02a1f transparent;
+        }
+
+        .items-grid {
+            scrollbar-color: #b4d374 transparent;
+        }
+
+        .stats-content,
+        #wishlist-items {
+            scrollbar-color: #e0a81f transparent;
+        }
+    }
+}
