@@ -502,5 +502,5 @@ svg:hover #cloud {
 /* The bar sits right on top of the iPhone browser bar (it floated about
    20px above it). */
 .dock {
-    bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 10px));
+    bottom: max(4px, calc(env(safe-area-inset-bottom, 0px) - 22px));
 }
