@@ -98,3 +98,36 @@ a, [role="button"], label {
 html {
     scrollbar-color: var(--border-2) transparent;
 }
+
+/* ── Idea 39: things press in when you tap them ──
+   Item tiles, cards and buttons shrink a touch while held, so a tap feels
+   like it landed before the page reacts. */
+@media (hover: none) {
+    .item:active,
+    .trade-card:active,
+    .user-card:active,
+    .post-card:active,
+    .quick-link:active,
+    .category-item:active {
+        scale: .97;
+        transition: scale .08s ease-out;
+    }
+
+    .btn:active,
+    .stats-btn:active,
+    .donate-btn:active,
+    .dropdown-btn:active,
+    .tab-btn:active,
+    .category-btn:active {
+        scale: .96;
+        transition: scale .08s ease-out;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .item:active, .trade-card:active, .user-card:active, .post-card:active,
+    .quick-link:active, .category-item:active, .btn:active, .stats-btn:active,
+    .donate-btn:active, .dropdown-btn:active, .tab-btn:active, .category-btn:active {
+        scale: 1;
+    }
+}
