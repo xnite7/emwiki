@@ -4621,3 +4621,31 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
     position: relative;
     z-index: 3;
 }
+
+/* ── Idea 62: Robux prices sized and spaced like Roblox ──
+   Roblox sets the icon about as tall as the digits' line, a quarter-letter
+   gap, and semi-bold digits with no extra spacing. Sizes are in em so every
+   pill (catalog, home rows, gamenights, trades) keeps the same proportions. */
+.item-price,
+#catalog .item-price {
+    gap: .2em;
+    padding: .2em .6em .2em .42em;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.2;
+    font-variant-numeric: normal;
+}
+
+.item-price::before {
+    flex: none;
+    width: 1.24em;
+    height: 1.24em;
+    translate: 0 -.045em;
+}
+
+@media (max-width: 768px) {
+    .item-price,
+    #catalog .item-price {
+        font-size: 11.5px;
+    }
+}
