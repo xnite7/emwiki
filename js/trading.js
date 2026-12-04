@@ -1247,7 +1247,13 @@ class TradingHub {
     // Toggle the signed-in user's like on a listing and update the button in place.
     async toggleLike(listingId, btnEl) {
         if (!this.currentUser) {
-            this.showToast('Please sign in to like trades', 'warning');
+            // Open the sign-in popup instead of only saying so.
+            const signIn = document.getElementById('auth-modal');
+            if (signIn?.showPopover) {
+                try { signIn.showPopover(); } catch { /* already open */ }
+            } else {
+                this.showToast('Please sign in to like trades', 'warning');
+            }
             return;
         }
         try {
