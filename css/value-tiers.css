@@ -160,3 +160,78 @@
         padding-right: var(--space-2);
     }
 }
+
+/* ── Idea 18: the value symbols page reads as a quick guide ──
+   Game-font title, a left-aligned intro, the reference as a stack of rows
+   with the sample chip big on the left, and tighter cards. */
+.tiers-page h1 {
+    font-family: var(--font-hero);
+    font-weight: 400;
+    font-size: clamp(30px, 8.5vw, 44px);
+    line-height: 1.05;
+    letter-spacing: .01em;
+    background: linear-gradient(0deg, #24ff5a, #ffff00);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 2px #000;
+    paint-order: stroke;
+}
+
+.tiers-page .tiers-intro {
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.tiers-card {
+    padding: 14px 16px;
+    border-radius: 18px;
+}
+
+.tiers-card h2 {
+    font-size: 18px;
+}
+
+.tiers-card p {
+    font-size: 14.5px;
+    line-height: 1.5;
+}
+
+.tier-legend-table thead {
+    display: none;
+}
+
+.tier-legend-table,
+.tier-legend-table tbody {
+    display: block;
+}
+
+.tier-legend-table tbody tr {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-top: 1px solid light-dark(rgb(0 0 0 / .07), rgb(255 255 255 / .08));
+}
+
+.tier-legend-table tbody tr:first-child {
+    border-top: 0;
+}
+
+.tier-legend-table td {
+    padding: 0;
+    border: 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+.tier-legend-table td:first-child {
+    display: flex;
+    justify-content: center;
+}
+
+.tier-legend-table td:first-child .tier-chip {
+    scale: 1.15;
+}
