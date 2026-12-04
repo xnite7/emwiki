@@ -680,3 +680,70 @@ object-fit: cover;
         padding: 15px;
     }
 }
+
+/* ── Idea 02: compact scammer cards on phones ──
+   Avatar on the left, details beside it, left-aligned, so about three cards
+   fit a screen instead of one and a half. */
+@media (max-width: 767.98px) {
+    #scammers-container .scammer-block,
+    #scammers-container .scammer-skeleton {
+        width: auto;
+        margin: 0 0 10px;
+        padding: 12px;
+        border-radius: 16px;
+    }
+
+    #scammers-container .scammer-content {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 0;
+        text-align: left;
+    }
+
+    #scammers-container .scammer-img {
+        flex: none;
+        width: 56px;
+        height: 56px;
+        margin: 0;
+    }
+
+    #scammers-container .scammer-info {
+        flex: 1;
+        width: auto;
+        text-align: left;
+    }
+
+    #scammers-container .scammer-info h2 {
+        margin: 0 0 2px;
+        font-size: 17px;
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    #scammers-container .scammer-info .scammer-username {
+        margin: 0 0 6px;
+        font-size: 12.5px;
+    }
+
+    #scammers-container .scammer-info p {
+        margin: 3px 0;
+        font-size: 13px;
+        line-height: 1.35;
+        text-align: left;
+    }
+
+    #scammers-container .thread-evidence-btn {
+        width: auto;
+        margin: 8px 0 0;
+        padding: 6px 14px;
+        font-size: 14px;
+    }
+
+    #scammers-container .scammer-info > a,
+    #scammers-container .scammer-info > div,
+    #scammers-container .scammer-info > span {
+        justify-content: flex-start;
+        margin-left: 0;
+    }
+}
