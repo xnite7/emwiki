@@ -473,3 +473,28 @@ svg:hover #cloud {
         border-bottom: 0;
     }
 }
+
+/* ── Phone logo: centred, fixed size, no clouds ──
+   The drawing is 100 x 39 units and gets exactly that shape on screen (it
+   used to be stretched to 62px tall, which was the odd gap above it). The
+   words and the face are a little larger now that the clouds are gone, and
+   sit in the middle of the header. */
+@media (max-width: 767.98px) {
+    header {
+        justify-content: center;
+        padding-top: calc(2px + env(safe-area-inset-top, 0px));
+        padding-bottom: 2px;
+    }
+
+    header a svg {
+        min-width: 0;
+        width: 132px;
+        height: 51.5px;
+        margin: 8px 0 11px;
+        overflow: visible;
+    }
+
+    header a svg image#cloud {
+        display: none;
+    }
+}

@@ -487,7 +487,10 @@ class ItemModal {
             const cos = Math.cos(theta), sin = Math.sin(theta);
             const tx = shownX + grabX - (grabX * cos - grabY * sin);
             const ty = shownY + grabY - (grabX * sin + grabY * cos);
-            shownTransform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${angle.toFixed(2)}deg)`;
+            // A slight lean in depth toward where the card is being carried.
+            const leanY = Math.max(-9, Math.min(9, shownX / 16));
+            const leanX = Math.max(-6, Math.min(6, -shownY / 26));
+            shownTransform = `perspective(900px) translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${angle.toFixed(2)}deg) rotateY(${leanY.toFixed(2)}deg) rotateX(${leanX.toFixed(2)}deg)`;
             container.style.transform = shownTransform + this.flipPart();
         };
 
@@ -1278,20 +1281,12 @@ class ItemModal {
             Utils.getRobloxUsername(item.credits).then(username => {
                 if (this.currentItem !== item) return;   // swiped on before this arrived
                 creditsEl.textContent = username;
-                // Calculate font size based on text length (between 15px and 20px)
-                // Longer text = smaller font, shorter text = larger font
-                const textLength = username.length;
-                const minFontSize = 32;
-                const maxFontSize = 60;
-                const maxLength = 13; // Assume 30 chars is the threshold for minimum font size
-
-                let fontSize;
-                if (textLength >= maxLength) {
-                    fontSize = minFontSize;
-                } else {
-                    // Linear interpolation: fontSize decreases as length increases
-                    fontSize = maxFontSize - ((textLength / maxLength) * (maxFontSize - minFontSize));
-                }
+                // Size the name to fit the card: it runs up the right edge, so its
+                // length must stay inside about two thirds of the card's height,
+                // below the price pill. Long names shrink, short ones stay big.
+                const cardHeight = creditsEl.offsetParent?.clientHeight || 420;
+                const room = cardHeight * 0.66;
+                const fontSize = Math.max(18, Math.min(56, room / (Math.max(username.length, 1) * 0.6)));
 
             creditsEl.style.fontSize = `${fontSize}px`;
 

@@ -277,7 +277,15 @@
 					rest.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i + 3)));
 					rest.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i + 3)));
 
-					if (rest.length) donatorsList.appendChild(track);
+					// The fade at both ends sits on a fixed frame around the track.
+					// (It used to be on the moving track itself, so the visible
+					// window slid off to one side.)
+					if (rest.length) {
+						const frame = document.createElement('div');
+						frame.className = 'donators-marquee';
+						frame.appendChild(track);
+						donatorsList.appendChild(frame);
+					}
 
 					// Adjust animation speed based on number of donators
 					const itemCount = allDonators.length;
@@ -288,6 +296,37 @@
 				}
 			}
 		}
+
+		/* Donate: pick an amount, then Roblox opens (the app, when it is
+		   installed) straight in the EM Wiki game. The chosen amount rides
+		   along as launch data for the game to offer that donation. */
+		const DONATE_PLACE = '122649225404413';
+		const DONATE_AMOUNTS = [
+			[50, 68227468], [100, 68227472], [200, 68227483], [500, 68227551],
+			[2500, 68227552], [10000, 68227568], [25000, 71211759], [50000, 71211799]
+		];
+		window.openDonate = () => {
+			let box = document.getElementById('donate-dialog');
+			if (!box) {
+				box = document.createElement('dialog');
+				box.id = 'donate-dialog';
+				box.className = 'donate-dialog';
+				const link = (extra) => `https://www.roblox.com/games/start?placeId=${DONATE_PLACE}${extra}`;
+				box.innerHTML = `
+					<form method="dialog"><button class="donate-close" aria-label="Close">✕</button></form>
+					<h3>Support EM Wiki 💛</h3>
+					<p>Pick an amount. Roblox opens in the EM Wiki game, where the donation is made.</p>
+					<div class="donate-amounts">
+						${DONATE_AMOUNTS.map(([robux, id]) =>
+							`<a class="donate-amount" target="_blank" rel="noopener" href="${link('&launchData=donate-' + id)}"><i aria-hidden="true"></i>${robux.toLocaleString()}</a>`
+						).join('')}
+					</div>
+					<a class="donate-other" target="_blank" rel="noopener" href="${link('')}">Just open the game</a>`;
+				box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+				document.body.appendChild(box);
+			}
+			box.showModal();
+		};
 
 		document.addEventListener('DOMContentLoaded', () => {
 			window.catalog = new Catalog();

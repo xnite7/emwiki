@@ -618,3 +618,107 @@
         margin-bottom: 8px;
     }
 }
+
+/* ── Donator row: fixed frame, moving track ── */
+.donators-card .donators-track {
+    -webkit-mask-image: none;
+    mask-image: none;
+    width: max-content;
+}
+
+.donators-marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+/* A finger resting on the row no longer freezes it for good. */
+@media (hover: none) {
+    .donators-list:hover .donators-track {
+        animation-play-state: running;
+    }
+}
+
+/* ── Donate: pick an amount ── */
+.donate-dialog {
+    width: min(360px, calc(100vw - 32px));
+    margin: auto;
+    padding: 20px 18px 18px;
+    border: 0;
+    border-radius: 22px;
+    color: var(--text-1, #e9ebf0);
+    background: light-dark(#ffffff, #1a1d24);
+    box-shadow: 0 24px 60px rgb(0 0 0 / .5);
+}
+
+.donate-dialog::backdrop {
+    background: rgb(0 0 0 / .6);
+}
+
+.donate-dialog h3 {
+    margin: 0 0 6px;
+    font-size: 19px;
+}
+
+.donate-dialog p {
+    margin: 0 0 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text-secondary, #9aa1b2);
+}
+
+.donate-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    font-size: 14px;
+    color: inherit;
+    background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .08));
+    cursor: pointer;
+}
+
+.donate-amounts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.donate-amount {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 8px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 16px;
+    color: #2a2105;
+    text-decoration: none;
+    background: linear-gradient(180deg, #f2d77a, #d9b24a);
+    box-shadow: 0 3px 0 #9c7c26;
+}
+
+.donate-amount:active {
+    translate: 0 2px;
+    box-shadow: 0 1px 0 #9c7c26;
+}
+
+.donate-amount i {
+    width: 1.1em;
+    height: 1.1em;
+    background: currentColor;
+    -webkit-mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.6 18"%3E%3Cpath d="M6.251 6.993v3.999h4.025V6.99ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z" fill-rule="evenodd"/%3E%3C/svg%3E') center / contain no-repeat;
+    mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.6 18"%3E%3Cpath d="M6.251 6.993v3.999h4.025V6.99ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z" fill-rule="evenodd"/%3E%3C/svg%3E') center / contain no-repeat;
+}
+
+.donate-other {
+    display: block;
+    margin-top: 12px;
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--text-secondary, #9aa1b2);
+}

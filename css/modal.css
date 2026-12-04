@@ -1664,3 +1664,38 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
     flex-wrap: wrap;
     gap: 6px;
 }
+
+/* Removed on the item card: a straight, solid black tag with a cross, next to
+   Retired's tilted red outline stamp. */
+.modal-stamp--removed {
+    padding: 8px 13px 7px;
+    border: 0;
+    outline: 0;
+    border-radius: 7px;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    color: #fff;
+    background: rgb(12 12 15 / .9);
+    box-shadow: 0 4px 14px rgb(0 0 0 / .35);
+    rotate: 0deg;
+}
+
+.modal-stamp--removed::before {
+    content: '✕';
+    margin-right: .45em;
+    font-weight: 900;
+    color: #ff6b6b;
+}
+
+/* Creator name up the right edge: centred on the card's lower two thirds
+   (clear of the price pill), sized by the card code so it never runs past
+   either end. */
+.modal-credits {
+    top: 56%;
+    right: 14px;
+    line-height: 1;
+    max-height: 70%;
+    overflow: hidden;
+}

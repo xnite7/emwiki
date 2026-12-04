@@ -1,6 +1,6 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=3';
+import { ItemModal } from '../components/item-modal.js?v=4';
 import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=3';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
@@ -654,7 +654,14 @@ class BaseApp {
         // The finger that opened the menu is still down. Only a fresh press on
         // the dimmed page closes it; letting go of the long-press doesn't.
         backdrop.addEventListener('pointerdown', (e) => {
-            if (e.target === backdrop) close();
+            if (e.target !== backdrop) return;
+            // Closing must not also press whatever sits under the finger: the
+            // backdrop is gone by the time the tap's click arrives, so that
+            // one click is swallowed here.
+            const swallow = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+            document.addEventListener('click', swallow, { capture: true, once: true });
+            setTimeout(() => document.removeEventListener('click', swallow, true), 700);
+            close();
         });
         backdrop.addEventListener('contextmenu', (e) => e.preventDefault());
     }
@@ -841,7 +848,19 @@ class BaseApp {
         this.updateCatalogItemButtons(name);
 
         if (this.isLoggedIn) {
-            const saved = await Utils.toggleAccountListItem(key, name, !wasOn);
+            // Fast taps: saves go out one after another, and only the answer to
+            // the newest tap is applied. (Answers used to land out of order and
+            // an older one would switch the heart or star back on.)
+            this._listSeq ??= { favorites: 0, wishlist: 0 };
+            this._listQueue ??= { favorites: Promise.resolve(), wishlist: Promise.resolve() };
+            const seq = ++this._listSeq[key];
+            const send = this._listQueue[key].then(() => Utils.toggleAccountListItem(key, name, !wasOn));
+            this._listQueue[key] = send.catch(() => null);
+            const saved = await send.catch(() => null);
+            if (seq !== this._listSeq[key]) {
+                // A newer tap is still on its way; its answer decides.
+                return;
+            }
             if (saved) {
                 // The server's list can differ from ours by more than this one
                 // item (ours may have failed to load, or be stale). Redraw the
@@ -1025,6 +1044,10 @@ class BaseApp {
         if (!document.getElementById('stats-dashboard').classList.contains('show')) return;
 
         const wishlistDiv = document.getElementById('wishlist-items');
+        // Switching tabs while a list is still loading starts a second run of
+        // this function. Only the newest run may draw, or the first one would
+        // finish later and put the wrong list under the tab.
+        const run = this._statsRun = (this._statsRun || 0) + 1;
         const itemsToShow = this.currentListMode === 'wishlist' ? this.wishlist : this.favorites;
         
         // Check if we need to load items
@@ -1035,6 +1058,7 @@ class BaseApp {
             // Show loading state while fetching items
             wishlistDiv.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-secondary);">Loading items...</div>';
             await this.ensureItemsLoaded();
+            if (run !== this._statsRun) return;
         }
 
         // Update wishlist or favorites based on mode
@@ -1080,6 +1104,12 @@ class BaseApp {
                     }
                 };
                 div.onclick = () => {
+                    // While the bin is on, a tap anywhere on the item removes it.
+                    if (div.closest('.stats-content.editing')) {
+                        if (this.currentListMode === 'wishlist') this.toggleWishlist(item.name);
+                        else this.toggleFavorite(item.name);
+                        return;
+                    }
                     this.modal.open(item);
                 };
                 wishlistDiv.appendChild(div);

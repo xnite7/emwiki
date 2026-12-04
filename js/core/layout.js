@@ -189,6 +189,28 @@ const Layout = {
       this.setupDockChip();
     }
     this.setupSearchClear();
+    this.matchBrowserBars();
+  },
+
+  /* Phone browsers tint the strip behind the notch/island with the page's
+     theme colour. Keep it equal to the header's colour in both themes. */
+  matchBrowserBars() {
+    const header = document.querySelector('header');
+    if (!header) return;
+    const apply = () => {
+      const colour = getComputedStyle(header).backgroundColor;
+      if (!colour || colour === 'rgba(0, 0, 0, 0)') return;
+      let meta = document.querySelector('meta[name="theme-color"]');
+      if (!meta) {
+        meta = document.createElement('meta');
+        meta.name = 'theme-color';
+        document.head.appendChild(meta);
+      }
+      meta.content = colour;
+      document.documentElement.style.backgroundColor = colour;
+    };
+    apply();
+    new MutationObserver(apply).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   },
 
   /* A small "clear" (×) button inside every search box, shown while it has

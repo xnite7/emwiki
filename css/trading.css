@@ -3444,3 +3444,135 @@ content: '';
     color: light-dark(#7a5a06, #fde68a);
     background: color-mix(in srgb, var(--want, #fbbf24) 18%, transparent);
 }
+
+/* ── Trade cards: compact, side by side ──
+   Offering and Looking For sit next to each other with the swap badge
+   between them, so a card is about half as tall. The card itself loses its
+   outline (everything inside already has one). */
+.trade-card {
+    border: 0;
+    box-shadow: 0 4px 14px rgb(0 0 0 / .22);
+}
+
+.trade-card .trade-exchange {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: stretch;
+    gap: 0;
+    padding: 10px 12px 8px;
+}
+
+.trade-card .trade-side {
+    width: auto;
+    min-width: 0;
+    padding: 7px 8px 8px;
+}
+
+.trade-card .trade-swap-divider {
+    width: 8px;
+    height: auto;
+    align-items: center;
+}
+
+.trade-card .trade-swap-divider svg {
+    rotate: 90deg;
+    width: 11px;
+    height: 11px;
+    padding: 5px;
+}
+
+.trade-card .trade-items-list {
+    gap: 4px;
+}
+
+.trade-card .trade-item {
+    padding: 0;
+}
+
+/* Every thumbnail is a square, titles included (their artwork used to
+   stretch the tile sideways). */
+.trade-card .trade-item-img,
+.trade-card .trade-item-more {
+    width: 36px;
+    height: 36px;
+}
+
+.trade-item .item-svg-thumb {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    aspect-ratio: 1;
+    overflow: hidden;
+}
+
+.trade-card .trade-item .item-svg-thumb {
+    width: 36px;
+    height: 36px;
+}
+
+.trade-item .item-svg-thumb svg {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
+}
+
+/* "Open to offers" fills its half instead of being a slim line. */
+.trade-card .trade-side.seeking:has(.trade-open-offers) {
+    display: block;
+    padding: 7px 8px 8px;
+}
+
+.trade-card .trade-side.seeking:has(.trade-open-offers) .trade-side-label {
+    margin-bottom: 6px;
+}
+
+.trade-card .trade-side.seeking:has(.trade-open-offers) .trade-open-offers {
+    display: inline-block;
+}
+
+.btn-share-trade svg {
+    fill: none;
+    stroke: currentColor;
+}
+
+/* ── Live pill above the feed ── */
+.feed-live {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    margin: 0 auto 10px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary, #9aa1b2);
+    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .06));
+}
+
+.feed-live i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 0 3px rgb(52 211 153 / .2);
+}
+
+.feed-live.is-fetching i {
+    width: 10px;
+    height: 10px;
+    background: none;
+    border: 2px solid #34d399;
+    border-right-color: transparent;
+    box-shadow: none;
+    animation: feed-live-spin .7s linear infinite;
+}
+
+@keyframes feed-live-spin {
+    to { rotate: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feed-live.is-fetching i { animation: none; }
+}

@@ -1409,7 +1409,10 @@ class ForumV2 {
             const item = this.findItemByName(name);
             const img = item ? this.getItemImgSrc(item) : '';
             const imgTag = img ? `<img src="${this.escapeHtml(img)}" alt="" loading="lazy">` : '';
-            return `<button class="attached-item-chip" data-item-name="${this.escapeHtml(name)}">${imgTag}<span>${this.escapeHtml(name)}</span></button>`;
+            // Drawn as a small catalog tile: category colour, name on top.
+            const cat = String(item?.category || '').toLowerCase().replace(/s$/, '');
+            const catClass = ['gear', 'death', 'pet', 'effect', 'title'].includes(cat) ? ` tile-${cat}` : '';
+            return `<button class="attached-item-chip item-tile${catClass}" data-item-name="${this.escapeHtml(name)}">${imgTag}<span>${this.escapeHtml(name)}</span></button>`;
         }).join('');
 
         return `<div class="attached-items-display">${chips}</div>`;
