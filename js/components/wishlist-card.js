@@ -572,7 +572,9 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
     let theme = savedTheme();
     let blob = null;
     let drawing = 0; // newest draw wins when themes are tapped quickly
-    const sheet = ++openSheet; // a newer share sheet retires this one's uploads
+    // A newer wishlist sheet retires this one's uploads. Favorites never
+    // uploads, so opening it must not cancel a wishlist save still queued.
+    const sheet = hasLink ? ++openSheet : openSheet;
 
     for (const [name, look] of Object.entries(THEMES)) {
         const chip = document.createElement('button');
