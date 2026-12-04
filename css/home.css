@@ -594,3 +594,27 @@
 .random-roll:active {
     scale: .96;
 }
+
+/* ── Idea 49: calmer section titles on the phone home page ──
+   "New Items", "Weekly Shop" and the rest drop from poster size to a normal
+   heading, with their icons scaled to match. */
+@media (max-width: 767.98px) {
+    main .section-title,
+    main .card-title {
+        font-size: 19px;
+        line-height: 1.2;
+        gap: 8px;
+    }
+
+    main .section-title::before,
+    main .card-title::before {
+        scale: .8;
+        transform-origin: left center;
+        margin-right: -4px;
+    }
+
+    main .section-header {
+        align-items: center;
+        margin-bottom: 8px;
+    }
+}
