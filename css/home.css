@@ -856,3 +856,90 @@
     .activity-dot { animation: none; }
     .activity-line { transition: none; }
 }
+
+/* ── Donator row: moved by script (eases, follows the mouse) ── */
+.donators-card .donators-track.is-driven,
+.donators-list:hover .donators-track.is-driven {
+    animation: none;
+    will-change: transform;
+}
+
+/* ── Donate button: bigger words, warmer colour ──
+   Same size button; the label grows inside it. */
+.donators-card .donate-btn {
+    padding-block: 0;
+    min-height: 44px;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: .01em;
+    color: #fff;
+    border: 0;
+    background: linear-gradient(135deg, #ff4f8b, #ff7a3d 55%, #ffb02e);
+    box-shadow: 0 4px 0 #c2410c, 0 10px 22px rgb(255 100 80 / .35), inset 0 1px 0 rgb(255 255 255 / .45);
+    text-shadow: 0 1px 2px rgb(120 30 0 / .45);
+}
+
+.donators-card .donate-btn svg {
+    width: 19px;
+    height: 19px;
+}
+
+.donators-card .donate-btn svg path {
+    fill: #fff;
+}
+
+.donators-card .donate-btn:active {
+    translate: 0 3px;
+    box-shadow: 0 1px 0 #c2410c, 0 4px 10px rgb(255 100 80 / .3), inset 0 1px 0 rgb(255 255 255 / .45);
+}
+
+/* ── Donate popup: a cat peeks over the top, and each amount has its own
+      colour, warming up as the amount grows ── */
+.donate-dialog {
+    overflow: visible;
+    margin-top: max(120px, 22vh);
+}
+
+.donate-cat {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 38px);
+    width: 250px;
+    translate: -50% 0;
+    /* The picture's own white ledge is cut away; the popup's edge is the ledge. */
+    clip-path: inset(0 0 27% 0);
+    pointer-events: none;
+    user-select: none;
+    animation: donate-cat-peek .55s cubic-bezier(.2, 1.3, .4, 1) both .12s;
+}
+
+@keyframes donate-cat-peek {
+    from { translate: -50% 46%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .donate-cat { animation: none; }
+}
+
+.donate-amount {
+    --c1: #f2d77a;
+    --c2: #d9b24a;
+    --edge: #9c7c26;
+    --ink: #2a2105;
+    color: var(--ink);
+    background: linear-gradient(180deg, var(--c1), var(--c2));
+    box-shadow: 0 3px 0 var(--edge), inset 0 1px 0 rgb(255 255 255 / .4);
+}
+
+.donate-amount:active {
+    box-shadow: 0 1px 0 var(--edge);
+}
+
+.donate-amount:nth-child(1) { --c1: #8ee6a5; --c2: #45c26f; --edge: #1f7a3f; --ink: #06301a; }
+.donate-amount:nth-child(2) { --c1: #7fe0e6; --c2: #2fb4c4; --edge: #16717d; --ink: #05292e; }
+.donate-amount:nth-child(3) { --c1: #8fc0ff; --c2: #4a8df0; --edge: #2356a8; --ink: #06204a; }
+.donate-amount:nth-child(4) { --c1: #c3a6ff; --c2: #8b63ee; --edge: #5332a8; --ink: #1d0c4a; }
+.donate-amount:nth-child(5) { --c1: #ff9fd0; --c2: #f0559f; --edge: #a82468; --ink: #4a0626; }
+.donate-amount:nth-child(6) { --c1: #ff9a8a; --c2: #f0503d; --edge: #a8261a; --ink: #4a0a05; }
+.donate-amount:nth-child(7) { --c1: #ffc078; --c2: #f58a1f; --edge: #a8540a; --ink: #3d1d02; }
+.donate-amount:nth-child(8) { --c1: #ffe98a; --c2: #f5c211; --edge: #a37e00; --ink: #3a2c00; }

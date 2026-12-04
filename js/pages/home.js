@@ -356,10 +356,42 @@
 						donatorsList.appendChild(frame);
 					}
 
-					// Adjust animation speed based on number of donators
+					// The row drifts on its own. With the mouse over it, it glides to
+					// a stop in the middle, and runs toward whichever side the mouse
+					// is near, faster the closer it gets to that edge. Speed always
+					// eases, it never snaps.
 					const itemCount = allDonators.length;
-					const duration = Math.max(15, itemCount * 2.5); // Min 15s, scales with count
-					track.style.animationDuration = `${duration}s`;
+					const duration = Math.max(15, itemCount * 2.5); // seconds per loop
+					const frame = track.parentElement;
+					if (frame && frame.classList.contains('donators-marquee')) {
+						track.classList.add('is-driven');
+						let pos = 0, speed = 0, aim = null, last = performance.now();
+						const loop = () => track.scrollWidth / 2;       // the chips are listed twice
+						const drift = () => -loop() / duration;         // px per second, leftward
+						frame.addEventListener('pointermove', (e) => {
+							if (e.pointerType !== 'mouse') return;
+							const box = frame.getBoundingClientRect();
+							const side = ((e.clientX - box.left) / box.width) * 2 - 1;   // -1 left … 1 right
+							const pull = Math.max(0, Math.abs(side) - 0.2) / 0.8;       // calm zone in the middle
+							aim = -Math.sign(side) * pull * pull * Math.abs(drift()) * 7;
+						});
+						frame.addEventListener('pointerleave', () => { aim = null; });
+						const step = (now) => {
+							const dt = Math.min(0.05, (now - last) / 1000);
+							last = now;
+							const half = loop();
+							if (half > 0 && !document.hidden) {
+								const target = aim === null ? drift() : aim;
+								speed += (target - speed) * (1 - Math.exp(-dt * 4));
+								pos += speed * dt;
+								if (pos <= -half) pos += half;
+								if (pos > 0) pos -= half;
+								track.style.transform = `translate3d(${pos.toFixed(2)}px, 0, 0)`;
+							}
+							requestAnimationFrame(step);
+						};
+						requestAnimationFrame(step);
+					}
 				} catch (error) {
 					console.error('Failed to load donators:', error);
 				}
@@ -391,6 +423,7 @@
 					: `https://www.roblox.com/games/start?placeId=${DONATE_PLACE}`;
 				box.innerHTML = `
 					<form method="dialog"><button class="donate-close" aria-label="Close">✕</button></form>
+					<img class="donate-cat" src="/imgs/cats/peak.png" alt="" draggable="false">
 					<h3>Support EM Wiki 💛</h3>
 					<p>Pick an amount. It opens that donation on Roblox.</p>
 					<div class="donate-amounts">
