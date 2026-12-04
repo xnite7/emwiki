@@ -3166,6 +3166,7 @@ content: '';
 
 .btn-share-trade:hover {
     background: light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .15));
+}
 
 /* Phones: every trade card fills the column (short ones used to shrink and
    sit centred). */
