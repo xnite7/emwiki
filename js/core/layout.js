@@ -83,7 +83,7 @@ const Layout = {
     ).join('\n\t\t\t');
 
     return `<header>
-		<div id="christmaslights" style="display:none;position: absolute;left: 0;top: -45px;background: url(/imgs/titles/7a889a5ce371c6aa3a59862815826ee7.png);background-position: center;width: 100%;height: 40%;z-index: -1;"></div>
+		<div id="christmaslights" style="display:none"></div>
 		<a class="site-logo" href="/" aria-label="EM Wiki home">
 			<svg width="500" height="300" viewBox="451 471 100 39" xmlns="http://www.w3.org/2000/svg">
 				<defs>
