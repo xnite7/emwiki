@@ -1,3 +1,4 @@
+import { getBoost } from '../api/_utils/boost.js';
 // Gallery Post Embed - Server-side rendered page for Discord/social media embeds
 export async function onRequest(context) {
   const { params, request, env } = context;
@@ -50,13 +51,14 @@ export async function onRequest(context) {
     // Parse JSON fields
     const likes = JSON.parse(galleryItem.likes || '[]');
     const mediaType = getMediaType(galleryItem.media_url);
-    let viewsCount = galleryItem.views || 0;
+    const boost = getBoost('gallery', galleryItem.id, galleryItem.created_at);
+    let viewsCount = (galleryItem.views || 0) + boost.views;
 
     // Sanitize data for HTML
     const title = escapeHtml(galleryItem.title || 'Gallery Post');
     const description = escapeHtml(galleryItem.description || '');
     const author = escapeHtml(galleryItem.display_name || galleryItem.username || 'Unknown');
-    const likesCount = likes.length;
+    const likesCount = likes.length + boost.likes;
 
     // Use thumbnail for videos, direct URL for images
     // (Videos kept in R2 have a site-relative link: previews need the full one.)

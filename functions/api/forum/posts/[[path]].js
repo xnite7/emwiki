@@ -1,5 +1,6 @@
 // Forum Posts API - Handles forum post CRUD operations
 import { verifySession } from '../../_utils/auth.js';
+import { boostForum, getBoost } from '../../_utils/boost.js';
 
 // Helper to get user from session token
 async function getUserFromToken(token, env) {
@@ -45,6 +46,12 @@ async function getLikeCount(postId, env) {
   ).bind(postId).first();
 
   return result?.count || 0;
+}
+
+// Display boost for a post's likes (see _utils/boost.js)
+async function forumLikeBoost(postId, env) {
+  const row = await env.DBA.prepare('SELECT created_at FROM forum_posts WHERE id = ?').bind(postId).first();
+  return row ? getBoost('forum', postId, row.created_at).likes : 0;
 }
 
 // Helper to check if user liked a post
@@ -103,6 +110,7 @@ async function handleGet({ request, env, params }) {
     // Add like counts and user liked status
     post.like_count = await getLikeCount(postId, env);
     post.user_has_liked = await hasUserLiked(postId, user?.user_id, env);
+    boostForum(post);
 
     // Add like counts to comments
     for (const comment of comments.results || []) {
@@ -186,7 +194,7 @@ async function handleGet({ request, env, params }) {
   }
 
   return new Response(JSON.stringify({
-    posts: posts.results || [],
+    posts: (posts.results || []).map(boostForum),
     total,
     limit,
     offset,
@@ -239,7 +247,7 @@ async function handlePost({ request, env, params }) {
         'DELETE FROM forum_likes WHERE post_id = ? AND user_id = ?'
       ).bind(postId, user.user_id).run();
 
-      const likeCount = await getLikeCount(postId, env);
+      const likeCount = await getLikeCount(postId, env) + await forumLikeBoost(postId, env);
 
       return new Response(JSON.stringify({
         liked: false,
@@ -253,7 +261,7 @@ async function handlePost({ request, env, params }) {
         'INSERT INTO forum_likes (user_id, post_id, created_at) VALUES (?, ?, ?)'
       ).bind(user.user_id, postId, Math.floor(Date.now() / 1000)).run();
 
-      const likeCount = await getLikeCount(postId, env);
+      const likeCount = await getLikeCount(postId, env) + await forumLikeBoost(postId, env);
 
       return new Response(JSON.stringify({
         liked: true,

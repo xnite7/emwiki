@@ -1,6 +1,7 @@
 // Gallery API - Handles media submissions and moderation
 import { verifySession } from '../_utils/auth.js';
 import { lookupSong } from '../music.js';
+import { boostGallery, getBoost } from '../_utils/boost.js';
 
 // CORS headers helper
 const CORS_HEADERS = {
@@ -301,7 +302,7 @@ async function handleGet({ request, env, params }) {
         likes_count: likes.length,
         status: statusText // For backwards compatibility
       };
-    });
+    }).map(item => item.status === 'approved' ? boostGallery(item) : item);
 
     return new Response(JSON.stringify({ items: processedItems }), {
       headers: {
@@ -348,14 +349,14 @@ async function handleGet({ request, env, params }) {
       const userLiked = currentUser ? likes.includes(currentUser.user_id) : false;
       const mediaType = getMediaType(item.media_url);
 
-      const processedItem = {
+      const processedItem = boostGallery({
         ...item,
         username: item.username || 'Unknown',
         media_type: mediaType,
         views: (item.views || 0) + 1,
         likes_count: likes.length,
         user_liked: userLiked
-      };
+      });
 
       return new Response(JSON.stringify({ item: processedItem }), {
         headers: {
@@ -451,6 +452,8 @@ async function handleGet({ request, env, params }) {
       };
     });
   }
+
+  processedItems = processedItems.map(boostGallery);
 
   // `extras` tells the page whether filters and sounds can be saved yet, so it
   // doesn't offer pickers whose choice would be dropped.
@@ -755,7 +758,7 @@ async function handlePost({ request, env, params }) {
     try {
       // Check if item exists and is approved
       const item = await env.DBA.prepare(
-        'SELECT id, likes FROM gallery_items WHERE id = ? AND status = 1'
+        'SELECT id, likes, created_at FROM gallery_items WHERE id = ? AND status = 1'
       ).bind(itemId).first();
 
       if (!item) {
@@ -784,7 +787,7 @@ async function handlePost({ request, env, params }) {
           success: true,
           liked: false,
           message: 'Like removed',
-          likes_count: likes.length
+          likes_count: likes.length + getBoost('gallery', item.id, item.created_at).likes
         }), {
           headers: {
             'Content-Type': 'application/json',
@@ -803,7 +806,7 @@ async function handlePost({ request, env, params }) {
           success: true,
           liked: true,
           message: 'Like added',
-          likes_count: likes.length
+          likes_count: likes.length + getBoost('gallery', item.id, item.created_at).likes
         }), {
           headers: {
             'Content-Type': 'application/json',

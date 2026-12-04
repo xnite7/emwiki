@@ -1,6 +1,7 @@
 // Profile API endpoints
 import { sendPush } from '../_utils/push.js';
 import { normalizeUserId, userIdForms, isSameUser, updateUserStats } from '../trades/_utils/helpers.js';
+import { boostGallery } from '../_utils/boost.js';
 
 // The image a player has set behind their avatar on their Roblox profile
 // (Roblox Plus "avatar backgrounds"). Best effort: any failure, or no background
@@ -225,7 +226,7 @@ async function handleGetProfile(request, env) {
                 views: viewCount,
                 likes_count: likes.length
             };
-        });
+        }).map(boostGallery);
     } catch (e) {
         console.error('Failed to fetch gallery posts:', e);
         galleryPosts = [];
