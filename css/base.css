@@ -98,3 +98,18 @@ a, [role="button"], label {
 html {
     scrollbar-color: var(--border-2) transparent;
 }
+
+/* ── Idea 37: let people select and copy text ──
+   The whole site blocked text selection. Reading text (forum posts, item
+   descriptions, bulletin notes, names, trade notes) can now be selected and
+   copied; buttons, tiles and menus still can't, so taps don't highlight them. */
+.post-title, .post-preview, .thread-title, .thread-body, .comment-body, .comment-content,
+.modal-description, .modal-lore-content, .modal-title,
+.bulletin-note .note-content,
+.trade-card-description, .detail-description, .review-comment,
+.profile-display-name, .profile-username, .trader-name, .detail-trader-name,
+.scammer-info, .tiers-page, .patch-list, .footer-section p,
+.gallery-post-title, .gfeed-caption, .message-text {
+    -webkit-user-select: text;
+    user-select: text;
+}
