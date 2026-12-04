@@ -34,7 +34,7 @@
         async showDirectoryView() {
             document.getElementById('loading-state').style.display = 'none';
             document.getElementById('directory-view').style.display = 'block';
-            document.title = 'Player Directory - EMwiki';
+            document.title = 'Player Directory - EM Wiki';
 
             // Setup search
             this.setupUserSearch();
@@ -246,7 +246,7 @@
             const { user, stats, reviews, recentTrades, donationData, galleryPosts, wishlist } = this.profileData;
 
             // Update page title
-            document.title = `${user.displayName} - EMwiki`;
+            document.title = `${user.displayName} - EM Wiki`;
 
             // Render profile header
             this.renderProfileHeader(user, donationData);

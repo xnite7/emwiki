@@ -114,7 +114,7 @@ class Auth extends EventTarget {
                     <div id="auth-step-3" style="display: none;">
                         <div id="player-model-container"></div>
                         <div class="celebration-title">Account Linked!</div>
-                        <p>Welcome to Epic Catalogue! Your Roblox account has been successfully linked.
+                        <p>Welcome to EM Wiki! Your Roblox account has been successfully linked.
                         </p>
                         <p class="loading">Hold on, Setting Stuff Up!</p>
                         <button style="display:none" class="celebration-close-btn">Epic!</button>
