@@ -1424,3 +1424,372 @@
 .wishlist-share > [data-act="download"] {
     justify-self: start;
 }
+
+/* ══ Player page rework ═══════════════════════════════════════════════════
+   A banner (the player's Roblox profile background when they have one, else
+   a colour wash from their top role), the avatar sitting on its edge, a row
+   of quick facts, and tighter sections underneath. The 3D avatar stands in
+   the banner. It is styled by id: the renderer replaces the element's class. */
+#profile-content.profile-container {
+    max-width: 780px;
+    padding: 6px 16px 24px;
+}
+
+#profile-content .back-to-directory {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 10px;
+    padding: 6px 12px 6px 9px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#profile-content .profile-header {
+    padding: 0 0 14px;
+    margin-bottom: 18px;
+    border-radius: 20px;
+    overflow: hidden;
+    backdrop-filter: none;
+    background: light-dark(#ffffff, #171a21);
+    border: 1px solid light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .09));
+    box-shadow: 0 10px 28px rgb(0 0 0 / .22);
+}
+
+.profile-banner {
+    --tone-a: #2f6fd0;
+    --tone-b: #7b4be0;
+    position: relative;
+    height: 150px;
+    overflow: hidden;
+    background:
+        radial-gradient(120% 140% at 0% 0%, rgb(255 255 255 / .22), transparent 55%),
+        repeating-linear-gradient(135deg, rgb(255 255 255 / .07) 0 14px, transparent 14px 28px),
+        linear-gradient(120deg, var(--tone-a), var(--tone-b));
+    background-size: cover;
+    background-position: center;
+}
+
+.profile-banner[data-tone="admin"] { --tone-a: #e0503a; --tone-b: #f0a43a; }
+.profile-banner[data-tone="moderator"] { --tone-a: #b44be0; --tone-b: #5b6cf0; }
+.profile-banner[data-tone="vip"] { --tone-a: #d9a521; --tone-b: #f06a3a; }
+.profile-banner[data-tone="donator"] { --tone-a: #19b6c9; --tone-b: #2f6fd0; }
+
+/* Darken the lower edge so the avatar ring and name stay readable on any image. */
+.profile-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 45%, rgb(0 0 0 / .38));
+    pointer-events: none;
+}
+
+#profile-3d-model {
+    position: absolute;
+    right: 6px;
+    bottom: -8px;
+    top: auto;
+    transform: none;
+    width: 150px;
+    height: 170px;
+    opacity: 1;
+    z-index: 1;
+    pointer-events: none;
+    filter: drop-shadow(0 8px 10px rgb(0 0 0 / .35));
+}
+
+#profile-3d-model canvas,
+#profile-3d-model img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain;
+}
+
+#profile-content .profile-header-content {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    position: static;
+    align-items: flex-start;
+    gap: 14px;
+    margin-top: 0;
+    padding: 10px 18px 0;
+    text-align: left;
+}
+
+#profile-content .profile-avatar-container {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    margin-top: -48px;
+}
+
+#profile-content .profile-avatar {
+    display: block;
+    width: 84px;
+    height: 84px;
+    border: 4px solid light-dark(#ffffff, #171a21);
+    box-shadow: 0 6px 16px rgb(0 0 0 / .35);
+}
+
+#profile-content .profile-info {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 2px;
+}
+
+#profile-content .profile-display-name {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.1;
+    color: var(--text-1, #fff);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#profile-content .profile-username {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--text-2, rgb(255 255 255 / .6));
+}
+
+#profile-content .profile-roles {
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 8px 0 0;
+}
+
+#profile-content .profile-roles:empty {
+    display: none;
+}
+
+/* The Roblox link sits on the banner's top-left corner as a small glass pill. */
+#profile-content .profile-roblox-link {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    gap: 6px;
+    margin: 0;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 0;
+    font-size: 12.5px;
+    color: #fff;
+    background: rgb(0 0 0 / .42);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .22);
+}
+
+#profile-content .profile-roblox-link:hover {
+    background: rgb(0 0 0 / .6);
+}
+
+#profile-content .recent-trades-container .no-data-message,
+#profile-content .reviews-container .no-data-message {
+    grid-column: 1 / -1;
+}
+
+#profile-content .profile-meta {
+    gap: 6px 16px;
+    margin: 12px 18px 0;
+    font-size: 13px;
+    color: var(--text-2, rgb(255 255 255 / .65));
+}
+
+#profile-content .profile-meta .online-status {
+    color: #35df3c;
+}
+
+.profile-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 18px 0;
+}
+
+.profile-facts > div {
+    padding: 10px 6px 9px;
+    border-radius: 14px;
+    text-align: center;
+    background: light-dark(rgb(0 0 0 / .04), rgb(255 255 255 / .05));
+    box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .06));
+}
+
+.profile-facts dd {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text-1, #fff);
+    font-variant-numeric: tabular-nums;
+}
+
+.profile-facts dt {
+    margin-top: 3px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-2, rgb(255 255 255 / .6));
+}
+
+/* Sections: smaller titles, less air, compact empty states. */
+#profile-content .profile-section {
+    margin-bottom: 18px;
+}
+
+#profile-content .section-title {
+    margin: 0 0 8px;
+    font-size: 17px;
+}
+
+#profile-content .no-data-message {
+    padding: 14px;
+    font-size: 14px;
+}
+
+#profile-content .gallery-section-header,
+#profile-content .reviews-section-header,
+#profile-content .section-head {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+#profile-content .gallery-section-header .section-title,
+#profile-content .reviews-section-header .section-title,
+#profile-content .section-head .section-title {
+    margin: 0;
+}
+
+#profile-content .gallery-arrow {
+    width: 30px;
+    height: 30px;
+}
+
+#profile-content .gallery-post-card {
+    min-width: 150px;
+    max-width: 150px;
+}
+
+#profile-content .wishlist-section {
+    max-height: none;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+}
+
+#profile-content .wishlist-grid {
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+    gap: 8px;
+    padding: 0;
+}
+
+#profile-content .wishlist-grid .item {
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: 1;
+}
+
+@media (max-width: 768px) {
+    #profile-content.profile-container {
+        padding: 4px 12px 20px;
+    }
+
+    .profile-banner {
+        height: 124px;
+    }
+
+    #profile-3d-model {
+        width: 124px;
+        height: 142px;
+    }
+
+    #profile-content .profile-header-content {
+        gap: 12px;
+        padding: 8px 14px 0;
+    }
+
+    #profile-content .profile-avatar-container {
+        margin-top: -44px;
+    }
+
+    #profile-content .profile-avatar {
+        width: 76px;
+        height: 76px;
+    }
+
+    #profile-content .profile-display-name {
+        font-size: 21px;
+    }
+
+    #profile-content .profile-meta,
+    .profile-facts {
+        margin-left: 14px;
+        margin-right: 14px;
+    }
+
+    #profile-content .wishlist-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+/* ── Directory: denser on phones ── */
+@media (max-width: 768px) {
+    .directory-container .directory-header {
+        margin-bottom: 14px;
+    }
+
+    .directory-container .hero-subtitle {
+        font-size: 14px;
+        margin-top: 4px;
+    }
+
+    .directory-container .user-search-input {
+        padding-top: 11px;
+        padding-bottom: 11px;
+        font-size: 15px;
+    }
+
+    .directory-container .users-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .directory-container .user-card {
+        padding: 12px 6px 8px;
+        gap: 6px;
+        border-radius: 16px;
+    }
+
+    .directory-container .user-card-avatar {
+        width: 56px;
+        height: 56px;
+    }
+
+    .directory-container .user-card-name {
+        font-size: 13px;
+    }
+
+    .directory-container .user-card-username {
+        font-size: 11px;
+    }
+
+    .directory-container .user-card-stats {
+        padding-top: 6px;
+        gap: 6px;
+    }
+
+    .directory-container .user-card-stat-value {
+        font-size: 13px;
+    }
+
+    .directory-container .user-card-stat-label,
+    .directory-container .user-card-stats--empty {
+        font-size: 10.5px;
+    }
+}
