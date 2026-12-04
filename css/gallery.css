@@ -90,52 +90,93 @@ small {
     }
 }
 
+/* ── Empty gallery: a gilt frame hanging from a nail ──
+   Centred on the wall. It drops onto its wire, swings a few times and comes
+   to rest slightly crooked, with a handwritten note where the art was. */
 .gallery-grid:empty {
-    display: inline-flex;
-    height: 150px;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    place-items: start center;
+    min-height: 330px;
+    padding-top: 76px;
+    transform: none;
+    transition: none;
 }
 
+/* The picture wire and the nail it hangs on (the nail is the top corner). */
+.gallery-grid:empty::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    width: 74px;
+    height: 74px;
+    border-top: 2px solid #a9a39a;
+    border-left: 2px solid #8d877e;
+    background:
+        radial-gradient(circle at 0 0, #f1efe9 0 3px, #8f8a80 3.5px 6px, #3a3731 6.5px 7.5px, transparent 8px);
+    transform-origin: 0 0;
+    rotate: 48deg;
+    animation: frame-wire-swing 2.8s cubic-bezier(.36, .02, .3, 1) both;
+    pointer-events: none;
+}
+
+/* The frame: gilded moulding, dark inner lip, linen canvas. */
 .gallery-grid:empty::after {
     content: "Gallery has been robbed :(";
-    background: linear-gradient(#a79277 18%, #52412a 90%);
-    width: 180px;
-    top: 13px;
-    position: relative;
-    border: 3px inset #7d542c;
-    outline: 6px double #5d4012;
-    box-shadow: 0 0 0px 9px #412914, inset -1px 0px 0px 3px #2514067a, 2px 5px 20px 9px #000000b8;
-    height: fit-content;
-    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: min(280px, 74vw);
+    aspect-ratio: 4 / 3;
+    padding: 18px 22px;
+    border: 15px solid;
+    border-image: linear-gradient(135deg, #7c5a20, #f0d992 18%, #a37a2c 38%, #e6c874 58%, #6a4a18 78%, #d4b360) 1;
+    font: italic 600 26px/1.15 'Caveat', cursive;
     text-align: center;
-    rotate: 8deg;
-    color: #000000a1;
-    font-style: italic;
-    font-family: Caveat;
-    font-size: var(--text-2xl);
-    padding: 18px 0px;
-
-    @supports (corner-shape: scoop) {
-        corner-shape: scoop;
-    }
+    color: #3b2f20;
+    background:
+        radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(60 42 18 / .35)),
+        repeating-linear-gradient(0deg, rgb(0 0 0 / .035) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgb(0 0 0 / .03) 0 1px, transparent 1px 3px),
+        linear-gradient(#e2d6bd, #cdbf9f);
+    box-shadow:
+        inset 0 0 0 3px #3a2a10,
+        inset 0 0 0 4px rgb(255 240 190 / .35),
+        inset 0 8px 18px rgb(0 0 0 / .4),
+        0 0 0 1px #3a2a10,
+        0 22px 34px rgb(0 0 0 / .6),
+        0 4px 6px rgb(0 0 0 / .5);
+    transform-origin: 50% -52px;
+    rotate: 3deg;
+    animation: frame-swing 2.8s cubic-bezier(.36, .02, .3, 1) both;
 }
 
-.gallery-grid:empty::before {
-    content: "V";
-    position: absolute;
-    rotate: 178deg;
-    left: 12px;
-    top: -34px;
-    color: #b7b5b2;
-    justify-self: anchor-center;
-    font-size: 53px;
-    font-family: 'Caveat';
-    transition: all 1s 0.2s cubic-bezier(.77, 1.12, .57, 1.25) allow-discrete;
-    transform: rotate(-14deg);
+@keyframes frame-swing {
+    0% { rotate: 17deg; translate: 0 -26px; opacity: 0; }
+    10% { translate: 0 0; opacity: 1; }
+    26% { rotate: -11deg; }
+    44% { rotate: 8deg; }
+    62% { rotate: -4deg; }
+    80% { rotate: 4.5deg; }
+    100% { rotate: 3deg; }
+}
 
-    @starting-style {
-        top: -30px;
-        left: 32px;
-        transform: rotate(0deg);
+@keyframes frame-wire-swing {
+    0% { rotate: 62deg; opacity: 0; }
+    10% { opacity: 1; }
+    26% { rotate: 34deg; }
+    44% { rotate: 53deg; }
+    62% { rotate: 41deg; }
+    80% { rotate: 49.5deg; }
+    100% { rotate: 48deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gallery-grid:empty::before,
+    .gallery-grid:empty::after {
+        animation: none;
     }
 }
 
@@ -1152,4 +1193,91 @@ main {
         background: linear-gradient(180deg, #5b9df0, #2f6fd0);
         box-shadow: 0 4px 12px rgb(47 111 208 / .35), inset 0 1px 0 rgb(255 255 255 / .35);
     }
+}
+
+/* ── Song search in the post sheet ── */
+.song-search {
+    margin-top: 10px;
+}
+
+.song-search input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-color, rgb(255 255 255 / .12));
+    font: inherit;
+    font-size: 15px;
+    color: inherit;
+    background: light-dark(rgb(0 0 0 / .04), rgb(255 255 255 / .06));
+}
+
+.song-results {
+    display: grid;
+    gap: 2px;
+    max-height: 250px;
+    margin-top: 8px;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 14px;
+    background: light-dark(rgb(0 0 0 / .04), rgb(255 255 255 / .05));
+}
+
+.song-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 10px;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+}
+
+.song-row img {
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: rgb(255 255 255 / .08);
+}
+
+.song-row span {
+    display: grid;
+    min-width: 0;
+}
+
+.song-row strong,
+.song-row small {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.song-row strong {
+    font-size: 14.5px;
+}
+
+.song-row small {
+    font-size: 12.5px;
+    color: var(--text-secondary, #9aa1b2);
+}
+
+.song-row.on {
+    background: color-mix(in srgb, var(--accent, #3b82f6) 22%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent, #3b82f6) 55%, transparent);
+}
+
+.song-note {
+    margin: 0;
+    padding: 12px;
+    font-size: 13.5px;
+    text-align: center;
+    color: var(--text-secondary, #9aa1b2);
 }
