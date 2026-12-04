@@ -1978,3 +1978,24 @@ font-size: 14px;
     width: 6px;
     background: linear-gradient(180deg, #ffd24a, var(--cat));
 }
+
+/* ── Idea 36: on PC the forum lists posts two across ──
+   One post per full-width row left most of the screen empty. */
+@media (min-width: 1000px) {
+    .forum-wrap .forum-posts:not([style*="none"]) {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .forum-wrap .forum-posts .post-card {
+        margin: 0;
+        height: 100%;
+    }
+
+    .forum-wrap .forum-posts .post-preview {
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+}
