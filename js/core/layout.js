@@ -173,6 +173,35 @@ const Layout = {
       document.body.insertAdjacentHTML('beforeend', this.renderDock());
       this.setupDockChip();
     }
+    this.setupSearchClear();
+  },
+
+  /* A small "clear" (×) button inside every search box, shown while it has
+     text. Clearing goes through the box's own input event, so each page's
+     search reacts exactly as if the text had been deleted by hand. */
+  setupSearchClear() {
+    document.querySelectorAll('#search-bar, #forum-search, #searchInput, #user-search-input').forEach((input) => {
+      const box = input.parentElement;
+      if (!box || box.querySelector('.search-clear')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-clear';
+      btn.hidden = true;
+      btn.setAttribute('aria-label', 'Clear search');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+      box.classList.add('has-search-clear');
+      input.after(btn);
+      const sync = () => { btn.hidden = !input.value; };
+      input.addEventListener('input', sync);
+      btn.addEventListener('click', () => {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+        sync();
+      });
+      sync();
+    });
   },
 
   /* The lit pill behind the current tab is one element that slides to the tab
