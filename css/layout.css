@@ -111,10 +111,8 @@ svg:hover #cloud {
 /* Account button positioning lives in css/auth.css (#auth-button, #user-profile-btn). */
 
 /* ── Mobile dock (tab bar) ──
-   A floating bar that reads as one solid object: near-opaque so page content
-   doesn't smear through it, and the current tab is a lit chip rather than
-   just a recoloured icon. The chip is the svg itself (padding + background),
-   so the markup stays `<svg/><span>label</span>`. */
+   One floating row of pill tabs that you swipe sideways. The current tab is a
+   lit pill; tabs you haven't opened yet carry a small dot. */
 .dock {
     position: fixed;
     left: 10px;
@@ -122,10 +120,23 @@ svg:hover #cloud {
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     z-index: var(--z-dock);
     display: none;
-    gap: 2px;
-    padding: 6px;
-    border-radius: 24px;
-    background: light-dark(rgb(255 255 255 / .95), rgb(18 21 28 / .95));
+    height: 56px;
+    border-radius: 28px;
+    isolation: isolate;
+    /* The fill sits on ::before, not on the bar itself: Safari on iOS paints
+       the strip under its own toolbar in the colour of a fixed element that
+       hugs the bottom edge, which turned that strip solid black. */
+    background: none;
+    --dock-fill: light-dark(rgb(255 255 255 / .95), rgb(18 21 28 / .95));
+}
+
+.dock::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--dock-fill);
     -webkit-backdrop-filter: blur(20px) saturate(1.5);
     backdrop-filter: blur(20px) saturate(1.5);
     border: 1px solid light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .10));
@@ -133,66 +144,84 @@ svg:hover #cloud {
         0 12px 32px light-dark(rgb(0 0 0 / .18), rgb(0 0 0 / .55)),
         0 2px 6px light-dark(rgb(0 0 0 / .08), rgb(0 0 0 / .35)),
         inset 0 1px 0 light-dark(rgb(255 255 255 / .9), rgb(255 255 255 / .07));
+    pointer-events: none;
+}
+
+.dock-scroll {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    height: 100%;
+    padding: 0 7px;
+    box-sizing: border-box;
+    border-radius: inherit;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    /* Tabs fade out at an edge only while there is more to swipe to there. */
+    --fade-l: 0px;
+    --fade-r: 0px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+}
+
+.dock-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.dock.more-left .dock-scroll {
+    --fade-l: 34px;
+}
+
+.dock.more-right .dock-scroll {
+    --fade-r: 34px;
 }
 
 .dock-item {
-    flex: 1;
-    min-width: 0;
+    position: relative;
+    flex: none;
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-height: 54px;
-    padding: 4px 0 3px;
+    gap: 6px;
+    height: 42px;
+    padding: 0 13px 0 11px;
     border: none;
     background: none;
-    border-radius: 18px;
-    color: light-dark(#6b7280, #8b93a1);
+    border-radius: 21px;
+    color: light-dark(#5b6472, #a3acba);
     text-decoration: none;
     font-family: inherit;
-    font-size: 11px;
-    line-height: 1.1;
+    font-size: 13px;
+    line-height: 1;
     font-weight: 600;
-    letter-spacing: 0.01em;
+    letter-spacing: 0.005em;
+    white-space: nowrap;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: color var(--dur-2) var(--ease-out-quart);
 }
 
-.dock-item span {
-    max-width: 100%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
 .dock-item svg {
-    box-sizing: border-box;
-    width: 100%;
-    max-width: 52px;
-    height: 30px;
-    padding: 4px 0;
-    border-radius: 15px;
+    flex: none;
+    width: 18px;
+    height: 18px;
     /* !important: style.css has an unlayered `svg { fill: CanvasText }`, which
        outranks anything in this layer. Outline when idle, solid when current. */
     fill: none !important;
     pointer-events: none;
-    transition:
-        background-color var(--dur-2) var(--ease-out-quart),
-        color var(--dur-2) var(--ease-out-quart),
-        transform var(--dur-1) var(--ease-out-quart),
-        box-shadow var(--dur-2) var(--ease-out-quart);
+    transition: transform var(--dur-1) var(--ease-out-quart);
 }
 
-/* The More dots are drawn filled, not stroked; the current tab's icon fills in. */
-.dock-item.dock-more svg,
 .dock-item.active svg {
     fill: currentColor !important;
 }
 
 .dock-item:active svg {
-    transform: scale(0.9);
+    transform: scale(0.88);
 }
 
 .dock-item:focus-visible {
@@ -201,33 +230,55 @@ svg:hover #cloud {
 }
 
 .dock-item.active {
-    color: light-dark(#111827, #ffffff);
-    font-weight: 700;
-}
-
-.dock-item.active svg {
     color: #ffffff;
+    font-weight: 700;
     background: linear-gradient(180deg, #5b9df0, #2f6fd0);
     box-shadow:
         0 4px 12px rgb(47 111 208 / .45),
         inset 0 1px 0 rgb(255 255 255 / .35);
 }
 
-/* One chip that slides between tabs (Layout.setupDockChip). Until the script
-   has placed it, the current tab's own icon carries the chip look above. */
+/* The "you haven't opened this yet" dot, tucked on the icon's corner. */
+.dock-dot {
+    position: absolute;
+    top: 9px;
+    left: 23px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff4d6d;
+    box-shadow: 0 0 0 2px var(--dock-fill);
+    animation: dock-dot-pop .5s cubic-bezier(.3, 1.5, .5, 1) .25s backwards;
+}
+
+@keyframes dock-dot-pop {
+    from { scale: 0; }
+}
+
+.dock-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* One pill that slides between tabs (Layout.setupDockChip). Until the script
+   has placed it, the current tab carries the pill look itself. */
 .dock-chip {
     position: absolute;
     top: 0;
     left: 0;
     z-index: 0;
     display: none;
-    border-radius: 15px;
+    border-radius: 21px;
     background: linear-gradient(180deg, #5b9df0, #2f6fd0);
     box-shadow:
         0 4px 12px rgb(47 111 208 / .45),
         inset 0 1px 0 rgb(255 255 255 / .35);
     pointer-events: none;
-    transition: transform 0.34s cubic-bezier(0.3, 1.25, 0.45, 1), width 0.2s ease;
+    transition: transform 0.34s cubic-bezier(0.3, 1.25, 0.45, 1), width 0.24s ease;
 }
 
 .dock.has-chip .dock-chip {
@@ -235,11 +286,10 @@ svg:hover #cloud {
 }
 
 .dock.has-chip .dock-item {
-    position: relative;
     z-index: 1;
 }
 
-.dock.has-chip .dock-item.active svg {
+.dock.has-chip .dock-item.active {
     background: none;
     box-shadow: none;
 }
@@ -249,6 +299,10 @@ svg:hover #cloud {
     .dock-item svg,
     .dock-chip {
         transition: none;
+    }
+
+    .dock-dot {
+        animation: none;
     }
 }
 
@@ -282,59 +336,4 @@ svg:hover #cloud {
         /* the logo's clouds render above its viewBox — give them headroom */
         margin-top: 14px;
     }
-}
-
-/* ── More sheet ── */
-/* A grid of tiles instead of a tall list: five links fit in two short rows. */
-.more-sheet-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    padding-bottom: var(--space-2);
-}
-
-.more-sheet-link {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    min-height: 84px;
-    padding: 12px 6px;
-    border-radius: 16px;
-    border: 1px solid var(--border-1);
-    background: var(--bg-2);
-    color: var(--text-1);
-    text-decoration: none;
-    text-align: center;
-    font-weight: 600;
-    font-size: 13px;
-    line-height: 1.2;
-    -webkit-tap-highlight-color: transparent;
-    transition: background var(--dur-2) var(--ease-out-quart), transform var(--dur-1) var(--ease-out-quart);
-}
-
-.more-sheet-link:active {
-    background: var(--bg-3);
-    transform: scale(0.97);
-}
-
-.more-sheet-link:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-}
-
-.more-sheet-link svg {
-    width: 26px;
-    height: 26px;
-    color: var(--text-2);
-    fill: none !important;
-}
-
-.more-sheet-link.active {
-    border-color: var(--accent);
-}
-
-.more-sheet-link.active svg {
-    color: var(--accent);
 }

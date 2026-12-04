@@ -1317,13 +1317,37 @@
                 const trigger = document.querySelector(
                     isSort ? '.sort-dropdown .dropdown-btn' : '.filters-dropdown .dropdown-btn'
                 );
-                window.Menu?.track(menu, trigger, { align: isSort ? 'start' : 'end' });
+                // Hang the panel off its button on phones too (it used to become
+                // a full-width sheet across the bottom of the screen).
+                window.Menu?.track(menu, trigger, { align: isSort ? 'start' : 'end', sheet: false });
+                this.showMenuBackdrop(true);
                 this.syncMenuButtons();
             }
 
             closeMenus() {
                 document.querySelectorAll('.dropdown-content.show').forEach(d => d.classList.remove('show'));
+                this.showMenuBackdrop(false);
                 this.syncMenuButtons();
+            }
+
+            // A see-through layer under the open menu. A tap outside the menu
+            // lands on it and only closes the menu, instead of also pressing
+            // whatever tile or button was underneath.
+            showMenuBackdrop(on) {
+                let layer = document.getElementById('menu-backdrop');
+                if (!layer) {
+                    if (!on) return;
+                    layer = document.createElement('div');
+                    layer.id = 'menu-backdrop';
+                    layer.className = 'menu-backdrop';
+                    layer.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this.closeMenus();
+                    });
+                    document.body.appendChild(layer);
+                }
+                layer.classList.toggle('show', on && !!document.querySelector('.dropdown-content.show'));
             }
 
             // Drill-down panels get a sticky "‹ Title" row that returns to Filters.
@@ -1386,8 +1410,8 @@
                     item.classList.toggle('active', item.dataset.sort === sortType);
                 });
 
-                document.getElementById('sort-menu').classList.remove('show');
-                this.syncMenuButtons();
+                // Closes the panel and takes the tap-catching backdrop with it.
+                this.closeMenus();
 
                 // The color sort needs each item's dominant color. Extract on demand the first time
                 // it's selected (guarded so it runs at most once) instead of decoding every image on
@@ -1503,27 +1527,11 @@
                 this.initItemSize();
             }
 
-            // Item size slider: scales catalog cards via the --item-size CSS
-            // variable on the grid, and remembers the choice across visits.
+            // Tile size is fixed by the stylesheet now (the size slider is
+            // gone): drop whatever size an earlier visit saved.
             initItemSize() {
-                const slider = document.getElementById('item-size-slider');
-                if (!slider) return;
-
-                const saved = parseInt(Utils.loadFromStorage('catalogItemSize', slider.value), 10);
-                const size = Number.isFinite(saved) ? saved : parseInt(slider.value, 10);
-                slider.value = size;
-                this.applyItemSize(size);
-
-                slider.addEventListener('input', (e) => {
-                    const value = parseInt(e.target.value, 10);
-                    this.applyItemSize(value);
-                    Utils.saveToStorage('catalogItemSize', value);
-                });
-            }
-
-            applyItemSize(px) {
-                const grid = document.getElementById('catalog');
-                if (grid) grid.style.setProperty('--item-size', `${px}px`);
+                try { localStorage.removeItem('catalogItemSize'); } catch { /* private mode */ }
+                document.getElementById('catalog')?.style.removeProperty('--item-size');
             }
 
             updateTagCounts() {

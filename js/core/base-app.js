@@ -1,7 +1,7 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
 import { ItemModal } from '../components/item-modal.js?v=3';
-import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=2';
+import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=3';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
 // ==================== BASE APP CLASS ====================
@@ -134,7 +134,8 @@ class BaseApp {
                     <div class="stats-header">
                         <h1>My Lists</h1>
                         <div class="stats-header-actions">
-                        <button type="button" class="close-btn list-share-btn" onclick="catalog.shareMyList()" aria-label="Share wishlist" title="Share wishlist"><svg class="list-share-icon" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button>
+                        <button type="button" class="close-btn list-edit-btn" onclick="catalog.toggleListEdit()" aria-pressed="false" aria-label="Remove items" title="Remove items"><svg class="list-share-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg><span class="list-edit-done">Done</span></button>
+                        <button type="button" class="close-btn list-share-btn" onclick="catalog.shareMyList()" aria-label="Share this list" title="Share this list"><svg class="list-share-icon" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button>
                         <btn class="close-btn" onclick="catalog.closeStats()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></btn>
                         </div>
                     </div>
@@ -902,6 +903,21 @@ class BaseApp {
 
     closeStats() {
         document.getElementById('stats-dashboard').classList.remove('show');
+        this.toggleListEdit(false);
+    }
+
+    /* The bin button in My Lists: remove buttons on the tiles only show while
+       it is on, so the lists aren't covered in red crosses the rest of the time. */
+    toggleListEdit(on) {
+        const panel = document.querySelector('.stats-content');
+        const btn = document.querySelector('.list-edit-btn');
+        if (!panel) return;
+        const editing = typeof on === 'boolean' ? on : !panel.classList.contains('editing');
+        panel.classList.toggle('editing', editing);
+        if (btn) {
+            btn.setAttribute('aria-pressed', String(editing));
+            btn.setAttribute('aria-label', editing ? 'Done removing' : 'Remove items');
+        }
     }
 
     /* Share button in My Lists: the same wishlist card + link the profile page
@@ -909,7 +925,7 @@ class BaseApp {
     async shareMyList() {
         const user = window.Auth?.user;
         if (!user?.userId) {
-            Utils.showToast('Sign in to share', 'Sign in with Roblox to get a link to your wishlist.', 'info');
+            Utils.showToast('Sign in to share', 'Sign in with Roblox to share your lists.', 'info');
             return;
         }
         const btn = document.querySelector('.list-share-btn');
@@ -918,11 +934,12 @@ class BaseApp {
         try {
             // The loader follows whichever tab is showing: point it at the
             // wishlist, since that is what gets shared.
-            const mode = this.currentListMode;
-            this.currentListMode = 'wishlist';
-            try { await this.ensureItemsLoaded(); } finally { this.currentListMode = mode; }
-            const items = this.wishlist.map(name => this.allItems.find(i => i.name === name)).filter(Boolean);
-            const { shareWishlist } = await import('/js/components/wishlist-card.js');
+            // Shares whichever list is showing.
+            const list = this.currentListMode === 'favorites' ? 'favorites' : 'wishlist';
+            const names = list === 'favorites' ? this.favorites : this.wishlist;
+            await this.ensureItemsLoaded();
+            const items = names.map(name => this.allItems.find(i => i.name === name)).filter(Boolean);
+            const { shareWishlist } = await import('/js/components/wishlist-card.js?v=2');
             await shareWishlist({
                 user: {
                     userId: user.userId,
@@ -931,7 +948,8 @@ class BaseApp {
                     avatarUrl: user.avatarUrl,
                 },
                 items,
-                totalCount: this.wishlist.length,
+                totalCount: names.length,
+                list,
                 isOwner: true,
                 formatPrice: (p) => this.convertPrice(p),
                 token: localStorage.getItem('auth_token'),
@@ -1010,7 +1028,7 @@ class BaseApp {
                 div.className = 'item';
                 div.innerHTML = `
                     <small class="item-name">${item.name}</small>
-                    <div class="remove-wishlist">×</div>
+                    <button type="button" class="remove-wishlist">×</button>
                 `;
                 fitItemName(div.querySelector('.item-name'), item.name);
 
@@ -1031,6 +1049,7 @@ class BaseApp {
 
                 div.insertAdjacentHTML('beforeend', this.itemPriceHTML(item));
 
+                div.querySelector('.remove-wishlist').setAttribute('aria-label', `Remove ${item.name}`);
                 div.querySelector('.remove-wishlist').onclick = (e) => {
                     e.stopPropagation();
                     if (this.currentListMode === 'wishlist') {

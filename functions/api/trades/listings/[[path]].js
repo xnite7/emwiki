@@ -285,7 +285,7 @@ async function handlePost(request, env, path, user) {
         } = data;
 
         // Only allow known themes; anything else falls back to 'default'.
-        const allowedThemes = ['default', 'ocean', 'sunset', 'forest', 'foody'];
+        const allowedThemes = ['default', 'ocean', 'sunset', 'forest', 'foody', 'galaxy', 'candy', 'arcade', 'frost'];
         let theme = data.theme;
         // Non-default themes are a donator perk — enforce server-side so the
         // client-side lock can't just be bypassed.

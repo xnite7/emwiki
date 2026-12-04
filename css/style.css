@@ -10,18 +10,18 @@
 @layer reset, tokens, base, layout, components, pages, utilities;
 
 @import url("../css/fonts.css?v=5");
-@import url("../css/tokens.css?v=11") layer(tokens);
+@import url("../css/tokens.css?v=12") layer(tokens);
 @import url("../css/base.css?v=9") layer(base);
-@import url("../css/layout.css?v=14") layer(layout);
+@import url("../css/layout.css?v=16") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
-@import url("../css/components.css?v=14");
+@import url("../css/components.css?v=15");
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
 @import url("../css/auth.css?v=12");
-@import url("../css/modal.css?v=16");
+@import url("../css/modal.css?v=17");
 @import url("../css/chests.css?v=10");
-@import url("../css/menus.css?v=10");
+@import url("../css/menus.css?v=11");
 
 
 /* Smooth scroll behavior */
@@ -4162,6 +4162,143 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
 
     #wishlist-items.list-in-left,
     #wishlist-items.list-in-right {
+        animation: none;
+    }
+}
+
+
+/* ============================================================================
+   Catalog tiles on phones (fixed four across), list edit mode
+   ========================================================================== */
+
+/* Four tiles across at one fixed size. The size slider is gone, so the tile
+   size comes from the screen width alone, and the name, picture and price
+   are sized for it here instead of inheriting desktop values. */
+@media (max-width: 767.98px) {
+    .catalog-container {
+        padding: 12px;
+    }
+
+    #catalog.catalog-grid {
+        --item-size: calc((100vw - 24px - 24px) / 4);
+        zoom: 1;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px 8px;
+        justify-items: stretch;
+    }
+
+    #catalog .item {
+        width: 100%;
+        height: auto;
+        min-width: 0;
+        min-height: 0;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: 1;
+        margin: 0;
+        border-radius: 16px;
+    }
+
+    #catalog .item-name,
+    #wishlist-items .item-name,
+    #recent-viewed-items .item-name {
+        /* One base size; long names shrink by the ratio the card builder sets. */
+        font-size: calc(12.5px * (0.42 + 0.58 * var(--name-fit, 1))) !important;
+        line-height: 1.12;
+        -webkit-text-stroke-width: 2.2px;
+        padding: 0 3px;
+    }
+
+    #catalog .item .itemimg,
+    #catalog .item > svg {
+        width: 66%;
+        height: 66%;
+    }
+
+    #catalog .item-price,
+    #catalog .star-price {
+        font-size: 10.5px;
+        padding: 1px 6px;
+        gap: 2px;
+    }
+
+    #catalog .badge.retired {
+        font-size: 8px;
+        top: 40px;
+    }
+}
+
+/* ── My Lists: remove buttons only while the bin is on ── */
+.remove-wishlist {
+    padding: 0;
+    font-family: inherit;
+    cursor: pointer;
+    opacity: 0;
+    /* hidden, not just see-through, so Tab can't land on a cross you can't see */
+    visibility: hidden;
+    pointer-events: none;
+    scale: .6;
+    transition: opacity .16s ease, scale .2s cubic-bezier(.3, 1.4, .5, 1), visibility .16s;
+}
+
+.stats-content.editing .remove-wishlist {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    scale: 1;
+}
+
+/* With a mouse the cross still shows on the tile you point at. */
+@media (hover: hover) {
+    .stats-content .item:hover .remove-wishlist {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        scale: 1;
+    }
+}
+
+.stats-content.editing #wishlist-items .item {
+    animation: list-jiggle .32s ease-in-out infinite alternate;
+}
+
+.stats-content.editing #wishlist-items .item:nth-child(even) {
+    animation-direction: alternate-reverse;
+}
+
+@keyframes list-jiggle {
+    from { rotate: -1.2deg; }
+    to { rotate: 1.2deg; }
+}
+
+.list-edit-btn {
+    gap: 6px;
+}
+
+.list-edit-done {
+    display: none;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.list-edit-btn[aria-pressed="true"] {
+    width: auto;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--danger);
+    color: #fff;
+}
+
+.list-edit-btn[aria-pressed="true"] svg {
+    display: none;
+}
+
+.list-edit-btn[aria-pressed="true"] .list-edit-done {
+    display: inline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stats-content.editing #wishlist-items .item {
         animation: none;
     }
 }
