@@ -4302,3 +4302,34 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
         animation: none;
     }
 }
+
+/* ── Idea 22: a back-to-top button you can actually see and hit ──
+   The small bare arrow becomes a round 44px button above the phone bar. */
+.back-to-top {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow: 0 6px 16px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
+}
+
+.back-to-top img {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) invert(1);
+}
+
+.back-to-top:hover {
+    filter: brightness(1.1);
+}
+
+@media (max-width: 767.98px) {
+    .back-to-top {
+        right: 14px;
+        bottom: calc(var(--dock-height) + 6px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
