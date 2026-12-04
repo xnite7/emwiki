@@ -1862,3 +1862,31 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+/* ── Idea 45: player pages use two columns on PC ──
+   The header spans the top; trades and reviews sit on the left, gallery and
+   wishlist on the right, so the page is half as long. */
+@media (min-width: 1000px) {
+    #profile-content.profile-container:not([style*="none"]) {
+        max-width: 1120px;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 22px;
+        align-items: start;
+    }
+
+    #profile-content > .back-to-directory,
+    #profile-content > .profile-header,
+    #profile-content > .profile-stats {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    #profile-content > .profile-header {
+        justify-self: stretch;
+    }
+
+    #profile-content > .profile-section {
+        min-width: 0;
+    }
+}
