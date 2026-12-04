@@ -4302,3 +4302,72 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
         animation: none;
     }
 }
+
+/* ── Idea 09: slimmer catalog top on phones ──
+   Category tiles become one row of chips (icon beside the name) and the
+   search box and buttons lose some height, so about one more row of items
+   shows before you scroll. */
+@media (max-width: 767.98px) {
+    .category-carousel-container {
+        height: auto;
+    }
+
+    .category-carousel-container .category-carousel {
+        height: auto;
+        gap: 6px;
+        padding: 8px 10px;
+        align-items: center;
+    }
+
+    .category-carousel-container .category-item {
+        flex: none;
+        flex-direction: row;
+        gap: 6px;
+        width: auto !important;
+        height: 40px !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        padding: 0 13px 0 9px !important;
+        border-radius: 20px;
+        scale: 1 !important;
+        transform: none !important;
+    }
+
+    .category-carousel-container .category-item img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .category-carousel-container .category-item small {
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+    }
+
+    .controls-bar {
+        padding: 8px 12px 10px;
+    }
+
+    .controls-bar .search-container {
+        height: 46px;
+        margin-bottom: 8px;
+    }
+
+    .controls-bar #search-bar {
+        height: 46px;
+        font-size: 15px;
+    }
+
+    .controls-bar .stats-btn {
+        height: 36px;
+        padding: 0 14px;
+    }
+
+    .controls-bar .filters .dropdown-btn {
+        min-height: 36px;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+}
