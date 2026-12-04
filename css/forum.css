@@ -1822,3 +1822,30 @@ font-size: 14px;
         padding-left: 42px;
     }
 }
+
+/* ── Idea 31: a colour stripe shows each post's category at a glance ── */
+.forum-posts .post-card {
+    --cat: #8b93a1;
+    position: relative;
+    overflow: hidden;
+}
+
+.forum-posts .post-card:has(.post-category-badge.trading) { --cat: #3b82f6; }
+.forum-posts .post-card:has(.post-category-badge.updates) { --cat: #22c55e; }
+.forum-posts .post-card:has(.post-category-badge.guides) { --cat: #f59e0b; }
+.forum-posts .post-card:has(.post-category-badge.feedback) { --cat: #a855f7; }
+.forum-posts .post-card:has(.post-category-badge.off-topic) { --cat: #ec4899; }
+
+.forum-posts .post-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 4px;
+    background: var(--cat);
+    pointer-events: none;
+}
+
+.forum-posts .post-card.pinned::before {
+    width: 6px;
+    background: linear-gradient(180deg, #ffd24a, var(--cat));
+}
