@@ -12,7 +12,7 @@
 @import url("../css/fonts.css?v=5");
 @import url("../css/tokens.css?v=12") layer(tokens);
 @import url("../css/base.css?v=11") layer(base);
-@import url("../css/layout.css?v=22") layer(layout);
+@import url("../css/layout.css?v=23") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
 @import url("../css/components.css?v=16");
@@ -5076,4 +5076,97 @@ body {
 /* Item names: outline only, no drop shadow behind the letters. */
 .item-name {
     text-shadow: none;
+}
+
+/* ── PC catalog: category bar rebuilt ──
+   The tilting 3D carousel with arrows is replaced by one centred row that
+   shows every category at once. The chosen one lights up in its colour. */
+@media (min-width: 768px) {
+    .category-carousel-container {
+        overflow: visible;
+        padding: 14px 16px 12px;
+    }
+
+    .category-carousel-container .carousel-nav {
+        display: none;
+    }
+
+    .category-carousel {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        height: auto;
+        padding: 0;
+        perspective: none;
+        transform-style: flat;
+    }
+
+    .category-item,
+    .category-item[data-pos],
+    .category-item:not([data-pos="-2"]):not([data-pos="-1"]):not([data-pos="0"]):not([data-pos="1"]):not([data-pos="2"]) {
+        position: static;
+        display: flex;
+        flex-direction: row;
+        gap: 9px;
+        width: auto;
+        height: 48px;
+        padding: 0 18px 0 12px;
+        border: 1px solid light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .1));
+        border-radius: 999px;
+        background: light-dark(rgb(0 0 0 / .03), rgb(255 255 255 / .05));
+        box-shadow: none;
+        backdrop-filter: none;
+        transform: none;
+        opacity: 1;
+        z-index: auto;
+        pointer-events: auto;
+        animation: none;
+        will-change: auto;
+        transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+
+    .category-item img,
+    .category-item[data-pos="0"] img {
+        width: 28px;
+        height: 28px;
+        filter: grayscale(.4) opacity(.8);
+    }
+
+    .category-item small,
+    .category-item[data-pos="0"] small {
+        margin: 0;
+        font-size: 15px;
+        font-variant: normal;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-transform: capitalize;
+        color: var(--text-secondary);
+    }
+
+    .category-item:hover {
+        background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .09));
+    }
+
+    .category-item:hover img {
+        filter: none;
+        transform: none;
+    }
+
+    .category-item.active {
+        border-width: 2px;
+        padding: 0 17px 0 11px;
+    }
+
+    .category-item.active img {
+        filter: none;
+    }
+
+    .category-item.active small {
+        color: var(--text-1, #fff);
+    }
+
+    .category-item::after {
+        content: none;
+    }
 }

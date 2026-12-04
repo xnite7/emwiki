@@ -1150,9 +1150,10 @@ class TradingHub {
         if (!document.querySelector(selector)) return;
 
         this._masonry[selector] = new Masonry(selector, {
-            columnWidth: 280,
+            columnWidth: 330,
             itemSelector: '.trade-card',
-            gutter: 10
+            gutter: 14,
+            fitWidth: true
         });
     }
 

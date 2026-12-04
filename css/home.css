@@ -722,3 +722,41 @@
     font-size: 13.5px;
     color: var(--text-secondary, #9aa1b2);
 }
+
+/* ── Random Item box (PC): fills its card instead of floating in it ──
+   The tile sits big in the middle with its name and the roll button under
+   it, whatever width the card ends up. */
+@media (min-width: 768px) {
+    .refresh-card {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .refresh-card .random-row {
+        flex: 1;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+        padding: 6px 0 4px;
+    }
+
+    .refresh-card .random-row .items-grid .item {
+        width: 150px !important;
+        height: 150px !important;
+        max-width: none !important;
+        max-height: none !important;
+    }
+
+    .refresh-card .random-info {
+        flex: none;
+        align-items: center;
+        text-align: center;
+    }
+}
+
+@media (min-width: 768px) {
+    .refresh-card .random-row .items-grid {
+        height: auto;
+        min-height: 0;
+    }
+}

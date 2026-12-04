@@ -2090,3 +2090,9 @@ body:has(#thread-view[style*="block"]) .forum-wrap {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
+
+/* No coloured strip sliding in on the left of a post card. */
+.post-card::after,
+.post-card:hover::after {
+    content: none;
+}

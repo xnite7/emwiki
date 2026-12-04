@@ -1343,3 +1343,107 @@ main {
     white-space: normal;
     overflow-wrap: anywhere;
 }
+
+/* ── PC gallery rebuilt: a wall of posts ──
+   Posts are tall picture tiles in a tight grid. The caption, who posted it
+   and the likes sit on the picture over a soft shade, instead of in a grey
+   box under it. */
+@media (min-width: 768px) {
+    .gallery-container {
+        max-width: 1280px;
+    }
+
+    .gallery-grid:not(:empty) {
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 14px;
+    }
+
+    .gallery-grid .gallery-item {
+        position: relative;
+        aspect-ratio: 4 / 5;
+        border: 0;
+        border-radius: 18px;
+        background: #0c0d11;
+        box-shadow: 0 6px 18px rgb(0 0 0 / .35);
+        overflow: hidden;
+    }
+
+    .gallery-grid .gallery-item .gallery-item-media-wrapper,
+    .gallery-grid .gallery-item > .gallery-item-media {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .gallery-grid .gallery-item .gallery-item-media {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        aspect-ratio: auto;
+        object-fit: cover;
+        transition: scale .35s ease;
+    }
+
+    .gallery-grid .gallery-item:hover .gallery-item-media {
+        scale: 1.04;
+    }
+
+    .gallery-grid .gallery-item:hover {
+        transform: none;
+        box-shadow: 0 10px 26px rgb(0 0 0 / .5);
+    }
+
+    .gallery-grid .gallery-item-info {
+        position: absolute;
+        inset: auto 0 0;
+        padding: 46px 12px 11px;
+        background: linear-gradient(to top, rgb(0 0 0 / .88), rgb(0 0 0 / .55) 55%, transparent);
+        pointer-events: none;
+    }
+
+    .gallery-grid .gallery-item-title {
+        margin: 0 0 7px;
+        font-size: 14.5px;
+        font-weight: 600;
+        line-height: 1.3;
+        text-align: left;
+        color: #fff;
+    }
+
+    .gallery-grid .gallery-item-author {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-size: 12.5px;
+        color: rgb(255 255 255 / .75);
+    }
+
+    .gallery-grid .gallery-item-author > span:first-child {
+        order: 2;
+        margin-right: auto;
+    }
+
+    .gallery-grid .gallery-item-author .likes-display {
+        order: 3;
+        color: #fff;
+    }
+
+    .gallery-grid .gallery-item-author > :not(span) {
+        order: 1;
+        min-width: 0;
+        pointer-events: auto;
+    }
+
+    .gallery-grid .gallery-item-tags {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        z-index: 2;
+    }
+
+    .gallery-grid .gallery-item-play-icon {
+        top: 42%;
+    }
+}
