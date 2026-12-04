@@ -52,7 +52,6 @@
 					// Also populate allItems for search functionality (combined from all categories)
 					this.allItems = [...this.newItems, ...this.weeklyItems, ...this.weeklystarItems];
 					
-					console.log(`Loaded homepage items: ${this.newItems.length} new, ${this.weeklyItems.length} weekly, ${this.weeklystarItems.length} weeklystar`);
 				} catch (error) {
 					console.error('Failed to load homepage data:', error);
 					Utils.showToast('Error', 'Failed to load items', 'error');

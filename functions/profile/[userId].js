@@ -77,7 +77,7 @@ export async function onRequest(context) {
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${displayName} - EMwiki</title>
+<title>${displayName} - EM Wiki</title>
 
 <!-- OpenGraph tags for Discord/Facebook -->
 <meta property="og:type" content="profile" />
@@ -85,7 +85,7 @@ export async function onRequest(context) {
 <meta property="og:description" content="${metaDescription}" />
 <meta property="og:image" content="${avatarUrl}" />
 <meta property="og:url" content="${base}/profile/${userId}" />
-<meta property="og:site_name" content="EMwiki" />
+<meta property="og:site_name" content="EM Wiki" />
 
 <!-- Twitter Card tags -->
 <meta name="twitter:card" content="summary" />
@@ -120,7 +120,7 @@ export async function onRequest(context) {
       // Replace meta tags with dynamic ones for better SEO and sharing
       html = html.replace(
         /<title>.*?<\/title>/,
-        `<title>${displayName} - EMwiki</title>`
+        `<title>${displayName} - EM Wiki</title>`
       );
 
       html = html.replace(

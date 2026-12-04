@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Kypsus's Google Sheet - EM Wiki</title>
+    <meta name="description" content="The Google Sheet that EM Wiki started from, made by Mason, Enzo, Nooby_Dev, nap and Feranxer.">
+    <meta property="og:title" content="Kypsus's Google Sheet - EM Wiki">
+    <meta property="og:description" content="The first Epic Minigames item list, and where EM Wiki started.">
+    <meta property="og:image" content="https://emwiki.net/imgs/QgWIUWf.png">
+    <link rel="icon" href="/imgs/favicon.png" type="image/png">
+    <meta name="theme-color" content="#000000">
+    <link rel="stylesheet" href="/css/fonts.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; }
+        body {
+            padding: 16px 18px calc(40px + env(safe-area-inset-bottom, 0px));
+            color: #d5d8e0; background: #0d0e12;
+            font: 16px/1.6 -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+        main { max-width: 560px; margin: 0 auto; }
+        .back {
+            display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px 8px 10px;
+            border-radius: 999px; font-weight: 700; font-size: 14px; color: inherit; text-decoration: none;
+            background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14);
+        }
+        .back:focus-visible { outline: 3px solid #9fc0ff; outline-offset: 3px; }
+        h1 { margin: 26px 0 14px; font: 400 clamp(32px, 9vw, 44px)/1.05 'Slapstick', system-ui, sans-serif; color: #fff; }
+        p { margin-top: 12px; }
+        h2 { margin: 22px 0 0; font-size: 15px; font-weight: 700; color: #9aa1b2; }
+        .makers { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+        .makers a {
+            display: flex; align-items: center; gap: 10px; padding: 8px 16px 8px 8px; border-radius: 999px;
+            font-weight: 700; color: inherit; text-decoration: none; background: rgb(255 255 255 / .07);
+        }
+        .makers a[href] { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+        .makers a[href]:hover { background: rgb(255 255 255 / .12); }
+        .makers a[href]:focus-visible { outline: 3px solid #9fc0ff; outline-offset: 3px; }
+        /* No EM Wiki account: dimmed and not clickable. */
+        .makers a.off { opacity: .5; }
+        .makers img, .makers .blank {
+            width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #262a35;
+            display: grid; place-items: center; font-size: 18px;
+        }
+        .makers small { display: block; font-weight: 500; font-size: 12.5px; line-height: 1.2; color: #9aa1b2; }
+        .rainbow {
+            background: linear-gradient(90deg, #ff5a5a, #ffb14a, #ffe95a, #5af08a, #5ab8ff, #b47aff, #ff5a5a) 0 0 / 200% 100%;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            animation: rainbow 4s linear infinite;
+        }
+        @keyframes rainbow { to { background-position: -200% 0; } }
+        @media (prefers-reduced-motion: reduce) { .rainbow { animation: none; } }
+    </style>
+</head>
+<body>
+    <main>
+        <a class="back" href="/">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            EM Wiki
+        </a>
+        <h1><span class="rainbow">Kypsus</span>'s Google Sheet</h1>
+        <p>Before EM Wiki there was a Google Sheet. It was the first Epic Minigames item list, and the community kept it up to date.</p>
+        <p>This website started from that sheet. The item list and the values you see here grew out of it.</p>
+        <p>The sheet isn't used anymore, so this page is here to say thanks.</p>
+
+        <h2>Creator</h2>
+        <ul class="makers">
+            <li><a data-roblox="867021758"><img alt="" width="40" height="40"><span><span class="rainbow">Mason</span><small>@Kypsus</small></span></a></li>
+        </ul>
+
+        <h2>Co-Creator</h2>
+        <ul class="makers">
+            <li><a data-roblox="2257394152"><img alt="" width="40" height="40"><span>Enzo<small>@Espretion</small></span></a></li>
+        </ul>
+
+        <h2>Editors</h2>
+        <ul class="makers">
+            <li><a data-roblox="792651524"><img alt="" width="40" height="40"><span>Nooby_Dev<small>@Linkinthegamer</small></span></a></li>
+            <li><a data-roblox="2505822414"><img alt="" width="40" height="40"><span>nap<small>@nappux</small></span></a></li>
+            <li><a data-roblox="850567295"><img alt="" width="40" height="40"><span>Feranxer<small>@Feranxer</small></span></a></li>
+        </ul>
+
+        <p>Mason and Nooby_Dev now work on EM Wiki too. Show them some love next time you see them ❤️</p>
+    </main>
+    <script>
+        // People with an EM Wiki account get a pill that opens their profile.
+        // Everyone else is dimmed, with their avatar straight from Roblox.
+        document.querySelectorAll('a[data-roblox]').forEach(async (pill) => {
+            const id = pill.dataset.roblox;
+            const img = pill.querySelector('img');
+            try {
+                const r = await fetch('/api/profile/' + id);
+                if (r.ok) {
+                    const d = await r.json();
+                    pill.href = '/profile/' + id;
+                    if (d.user && d.user.avatarUrl) img.src = d.user.avatarUrl;
+                    return;
+                }
+                if (r.status !== 404) return; // lookup failed: leave it neutral
+            } catch { return; }
+            pill.classList.add('off');
+            try {
+                const r = await fetch('/api/roblox-proxy?userId=' + id);
+                const d = r.ok ? await r.json() : null;
+                if (d && d.avatar) img.src = d.avatar;
+            } catch { /* leave the grey circle */ }
+        });
+    </script>
+</body>
+</html>
