@@ -153,3 +153,18 @@ html {
         scale: 1;
     }
 }
+
+/* ── Idea 56: themed scrollbar and text highlight ──
+   The PC scrollbar was the browser's default grey slab; it is now a slim
+   bar in the site's colours. Selected text uses the accent colour. */
+@media (hover: hover) and (pointer: fine) {
+    html {
+        scrollbar-width: thin;
+        scrollbar-color: color-mix(in srgb, var(--accent, #3b82f6) 55%, transparent) transparent;
+    }
+}
+
+::selection {
+    background: color-mix(in srgb, var(--accent, #3b82f6) 45%, transparent);
+    color: inherit;
+}
