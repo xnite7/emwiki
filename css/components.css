@@ -824,3 +824,40 @@ dialog.surface::backdrop {
     border-color: var(--accent);
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent);
 }
+
+/* ── Idea 40: a clear button in every search box ── */
+.search-clear {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    translate: 0 -50%;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--text-1, CanvasText);
+    background: light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .16));
+    cursor: pointer;
+}
+
+.search-clear[hidden] {
+    display: none;
+}
+
+.search-clear svg {
+    fill: none !important;
+}
+
+/* The catalog's box has the My Lists button on its right: sit left of it. */
+.controls-bar .search-container .search-clear {
+    right: auto;
+    left: calc(100% - 140px);
+}
+
+.has-search-clear > input {
+    padding-right: 44px;
+}
