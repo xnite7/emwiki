@@ -240,11 +240,29 @@
 						return div;
 					};
 
-					// Add all donators twice for seamless infinite scroll
-					allDonators.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i)));
-					allDonators.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i)));
+					// The top three stand on a podium (2nd, 1st, 3rd); everyone else
+					// scrolls past underneath.
+					const podium = document.createElement('div');
+					podium.className = 'donators-podium';
+					[1, 0, 2].forEach((i) => {
+						if (!allDonators[i]) return;
+						const step = createDonatorItem(allDonators[i], i);
+						step.classList.add('podium-step');
+						const medal = document.createElement('span');
+						medal.className = 'podium-medal';
+						medal.setAttribute('aria-hidden', 'true');
+						medal.textContent = ['🥇', '🥈', '🥉'][i];
+						step.prepend(medal);
+						podium.appendChild(step);
+					});
+					if (podium.children.length) donatorsList.appendChild(podium);
 
-					donatorsList.appendChild(track);
+					const rest = allDonators.slice(3);
+					// Add the rest twice for seamless infinite scroll
+					rest.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i + 3)));
+					rest.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i + 3)));
+
+					if (rest.length) donatorsList.appendChild(track);
 
 					// Adjust animation speed based on number of donators
 					const itemCount = allDonators.length;
