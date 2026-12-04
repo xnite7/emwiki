@@ -25,8 +25,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        <link rel="stylesheet" href="/css/style.css?v=3.0.6">
-    <link rel="stylesheet" href="/css/profile.css?v=2.9.6">
+        <link rel="stylesheet" href="/css/style.css?v=3.0.8">
+    <link rel="stylesheet" href="/css/profile.css?v=2.9.7">
     <style>
 		body {
 			min-height: 100vh;
@@ -85,13 +85,16 @@
         <div id="profile-content" class="profile-container" style="display: none;">
             <!-- Back to Directory Button -->
             <a href="/profile" class="back-to-directory">
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 12H5M12 19l-7-7 7-7"/>
                 </svg>
-                Back to All Users
+                All Players
             </a>
             <!-- Profile Header -->
             <section class="profile-header">
+                <div class="profile-banner" id="profile-banner">
+                    <div id="profile-3d-model" class="profile-3d-model"></div>
+                </div>
                 <div class="profile-header-content">
                     <div class="profile-avatar-container">
                         <img id="profile-avatar" class="profile-avatar" src="" alt="User Avatar">
@@ -100,17 +103,17 @@
                         <h1 id="profile-display-name" class="profile-display-name"></h1>
                         <p id="profile-username" class="profile-username"></p>
                         <div id="profile-roles" class="profile-roles"></div>
-                        <div class="profile-meta">
-                            <span id="profile-joined" class="profile-meta-item"></span>
-                            <span id="profile-last-online" class="profile-meta-item"></span>
-                        </div>
-                        <a id="profile-roblox-link" class="profile-roblox-link" href="#" target="_blank" rel="noopener noreferrer">
-                            <svg viewBox="0 0 134 134" width="16" height="16"><path fill="currentColor" stroke-linejoin="round" stroke-width="12" d="m 134 106 l -103.9 27.8 l -27.9 -104 l 104 -27.9 z m -50 -30 l -25.1 6.7 l -6.7 -25.1 l 25.1 -6.7 z" fill-rule="evenodd"></path></svg>
-                            View on Roblox
-                        </a>
                     </div>
-                    <div id="profile-3d-model" class="profile-3d-model"></div>
+                    <a id="profile-roblox-link" class="profile-roblox-link" href="#" target="_blank" rel="noopener noreferrer">
+                        <svg viewBox="0 0 134 134" width="14" height="14"><path fill="currentColor" stroke-linejoin="round" stroke-width="12" d="m 134 106 l -103.9 27.8 l -27.9 -104 l 104 -27.9 z m -50 -30 l -25.1 6.7 l -6.7 -25.1 l 25.1 -6.7 z" fill-rule="evenodd"></path></svg>
+                        Roblox
+                    </a>
                 </div>
+                <div class="profile-meta">
+                    <span id="profile-last-online" class="profile-meta-item"></span>
+                    <span id="profile-joined" class="profile-meta-item"></span>
+                </div>
+                <dl class="profile-facts" id="profile-facts"></dl>
             </section>
 
             <!-- Trading Stats -->
@@ -248,7 +251,7 @@
 
 <div id="site-footer"></div>
 
-    <script type="module" src="/js/core/bridge.js?v=6"></script>
+    <script type="module" src="/js/core/bridge.js?v=7"></script>
     <script type="module" src="/js/pages/profile.js?v=2"></script>
 </body>
 

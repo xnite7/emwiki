@@ -1,5 +1,4 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
-import { openSurface } from '../components/surface.js';
 
 // Stroke icons for the mobile dock (24px grid, currentColor).
 const DOCK_ICONS = {
@@ -26,21 +25,17 @@ const Layout = {
     { href: '/scammers', label: 'Scammers', key: 'scammers' }
   ],
 
+  // The phone bar is one row of pill tabs you swipe sideways. Profile lives on
+  // the account button and Discord in the footer, so neither is here.
   dockItems: [
     { href: '/', label: 'Home', key: 'home', icon: 'home' },
     { href: '/catalog', label: 'Catalog', key: 'catalog', icon: 'catalog' },
     { href: '/trading', label: 'Trade', key: 'trading', icon: 'trading' },
+    { href: '/gallery', label: 'Gallery', key: 'gallery', icon: 'gallery' },
     { href: '/forum', label: 'Forum', key: 'forum', icon: 'forum' },
-    { href: '/profile', label: 'Profile', key: 'profile', icon: 'profile' },
-  ],
-
-  // Everything the five dock tabs don't cover. `external` opens a new tab.
-  moreItems: [
-    { href: '/gallery', label: 'Gallery', icon: 'gallery' },
-    { href: '/gamenights', label: 'Gamenights', icon: 'calendar' },
-    { href: '/scammers', label: 'Scammers', icon: 'shield' },
-    { href: '/value-tiers', label: 'Value Symbols', icon: 'tag' },
-    { href: 'https://discord.gg/WZwRgZuEyQ', label: 'Discord', icon: 'chat', external: true },
+    { href: '/gamenights', label: 'Gamenights', key: 'gamenights', icon: 'calendar' },
+    { href: '/value-tiers', label: 'Values', key: 'value-tiers', icon: 'tag' },
+    { href: '/scammers', label: 'Scammers', key: 'scammers', icon: 'shield' },
   ],
 
   getActiveNav() {
@@ -48,46 +43,35 @@ const Layout = {
     if (data) return data;
     const path = (window.location.pathname || '').replace(/\/$/, '') || '/';
     if (path === '/' || path === '/index' || path === '/index.html') return null;
-    const match = path.match(/^\/(catalog|trading|forum|gallery|scammers|profile|gamenights)/);
+    const match = path.match(/^\/(catalog|trading|forum|gallery|scammers|profile|gamenights|value-tiers)/);
     return match ? match[1] : null;
+  },
+
+  // Pages this browser has opened. Tabs for the rest get a small dot.
+  seenPages() {
+    try { return new Set(JSON.parse(localStorage.getItem('emwiki.seenPages') || '[]')); }
+    catch { return new Set(); }
+  },
+
+  markPageSeen(key) {
+    const seen = this.seenPages();
+    if (seen.has(key)) return;
+    seen.add(key);
+    try { localStorage.setItem('emwiki.seenPages', JSON.stringify([...seen])); } catch { /* private mode */ }
   },
 
   renderDock() {
     const active = this.getActiveNav() || 'home';
-    const inMore = this.moreItems.some(({ href }) => href === '/' + active);
-    const tabs = this.dockItems.map(({ href, label, key, icon }) =>
-      `<a href="${href}" class="dock-item${active === key ? ' active' : ''}" aria-label="${label}"${active === key ? ' aria-current="page"' : ''}>
-        ${DOCK_ICONS[icon]}<span>${label}</span>
-      </a>`
-    ).join('');
+    this.markPageSeen(active);
+    const seen = this.seenPages();
+    const tabs = this.dockItems.map(({ href, label, key, icon }) => {
+      const fresh = key !== 'home' && !seen.has(key);
+      return `<a href="${href}" class="dock-item${active === key ? ' active' : ''}" data-key="${key}"${active === key ? ' aria-current="page"' : ''}>
+        ${DOCK_ICONS[icon]}<span>${label}</span>${fresh ? '<i class="dock-dot" aria-hidden="true"></i><span class="dock-sr"> (not opened yet)</span>' : ''}
+      </a>`;
+    }).join('');
 
-    return `<nav class="dock" aria-label="Primary">
-      ${tabs}
-      <button type="button" class="dock-item dock-more${inMore ? ' active' : ''}" aria-label="More">
-        ${DOCK_ICONS.more}<span>More</span>
-      </button>
-    </nav>`;
-  },
-
-  openMoreSheet() {
-    const list = document.createElement('div');
-    list.className = 'more-sheet-list';
-    const here = (window.location.pathname || '').replace(/\/$/, '');
-    for (const { href, label, icon, external } of this.moreItems) {
-      const a = document.createElement('a');
-      a.className = 'more-sheet-link';
-      a.href = href;
-      if (external) {
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-      } else if (here === href || here.startsWith(href + '/')) {
-        a.classList.add('active');
-        a.setAttribute('aria-current', 'page');
-      }
-      a.innerHTML = `${DOCK_ICONS[icon]}<span>${label}</span>`;
-      list.appendChild(a);
-    }
-    openSurface({ title: 'More', content: list, variant: 'sheet', size: 'sm' });
+    return `<nav class="dock" aria-label="Primary"><div class="dock-scroll">${tabs}</div></nav>`;
   },
 
   renderHeader() {
@@ -184,57 +168,95 @@ const Layout = {
     // Mobile dock on every page that has the shared header (CSS hides it ≥768px)
     if (headerEl && !document.querySelector('.dock')) {
       document.body.insertAdjacentHTML('beforeend', this.renderDock());
-      document.querySelector('.dock-more')?.addEventListener('click', () => this.openMoreSheet());
       this.setupDockChip();
     }
   },
 
-  /* The lit chip behind the current tab is one element that slides to the tab
-     you tap, instead of each tab lighting up on its own. The tapped tab is
-     marked current straight away; the page it leads to draws the chip in the
-     same place, so it reads as one continuous move across the navigation. */
+  /* The lit pill behind the current tab is one element that slides to the tab
+     you tap. The tapped tab is marked current straight away and the next page
+     draws the pill in the same place, so it reads as one move. The row also
+     remembers how far it was swiped, so it doesn't jump between pages. */
   setupDockChip() {
     const dock = document.querySelector('.dock');
-    if (!dock) return;
+    const row = dock?.querySelector('.dock-scroll');
+    if (!row) return;
     const chip = document.createElement('span');
     chip.className = 'dock-chip';
     chip.setAttribute('aria-hidden', 'true');
-    dock.prepend(chip);
-    const home = dock.querySelector('.dock-item.active');
+    row.prepend(chip);
+    const home = row.querySelector('.dock-item.active');
+    const SCROLL_KEY = 'emwiki.dockScroll';
 
     const place = (animate) => {
-      const icon = dock.querySelector('.dock-item.active svg');
-      if (!icon || !dock.offsetWidth) { dock.classList.remove('has-chip'); return; }
-      const box = dock.getBoundingClientRect();
-      const rect = icon.getBoundingClientRect();
+      const tab = row.querySelector('.dock-item.active');
+      if (!tab || !row.offsetWidth) { dock.classList.remove('has-chip'); return; }
       if (!animate) chip.style.transition = 'none';
-      chip.style.width = `${rect.width}px`;
-      chip.style.height = `${rect.height}px`;
-      chip.style.transform = `translate(${rect.left - box.left - dock.clientLeft}px, ${rect.top - box.top - dock.clientTop}px)`;
+      chip.style.width = `${tab.offsetWidth}px`;
+      chip.style.height = `${tab.offsetHeight}px`;
+      chip.style.transform = `translate(${tab.offsetLeft}px, ${tab.offsetTop}px)`;
       if (!animate) { void chip.offsetWidth; chip.style.transition = ''; }
       dock.classList.add('has-chip');
     };
     const setActive = (item) => {
-      dock.querySelectorAll('.dock-item.active').forEach(el => el.classList.remove('active'));
+      row.querySelectorAll('.dock-item.active').forEach(el => el.classList.remove('active'));
       item?.classList.add('active');
     };
+    // Soft fades on whichever side still has tabs to swipe to.
+    const edges = () => {
+      const max = row.scrollWidth - row.clientWidth;
+      dock.classList.toggle('more-left', row.scrollLeft > 4);
+      dock.classList.toggle('more-right', row.scrollLeft < max - 4);
+    };
+    // Bring a tab fully into view, with a peek of its neighbours.
+    const reveal = (tab, smooth) => {
+      if (!tab) return;
+      const peek = 44;
+      const left = tab.offsetLeft - peek;
+      const right = tab.offsetLeft + tab.offsetWidth + peek - row.clientWidth;
+      let to = row.scrollLeft;
+      if (to > left) to = left;
+      else if (to < right) to = right;
+      row.scrollTo({ left: Math.max(0, to), behavior: smooth ? 'smooth' : 'auto' });
+    };
+    const settle = () => {
+      try {
+        const saved = Number(sessionStorage.getItem(SCROLL_KEY));
+        if (saved > 0) row.scrollLeft = saved;
+      } catch { /* private mode */ }
+      reveal(row.querySelector('.dock-item.active'), false);
+      place(false);
+      edges();
+    };
 
-    place(false);
-    window.addEventListener('resize', () => place(false));
-    document.fonts?.ready.then(() => place(false));
+    settle();
+    window.addEventListener('resize', settle);
+    document.fonts?.ready.then(settle);
 
-    dock.addEventListener('click', (e) => {
+    let saveTimer = 0;
+    row.addEventListener('scroll', () => {
+      edges();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        try { sessionStorage.setItem(SCROLL_KEY, String(Math.round(row.scrollLeft))); } catch { /* private mode */ }
+      }, 120);
+    }, { passive: true });
+
+    row.addEventListener('click', (e) => {
       const tab = e.target.closest('a.dock-item');
       if (!tab || tab.classList.contains('active')) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // opening elsewhere
+      tab.querySelector('.dock-dot')?.remove();
+      tab.querySelector('.dock-sr')?.remove();
       setActive(tab);
       place(true);
+      reveal(tab, true);
+      try { sessionStorage.setItem(SCROLL_KEY, String(Math.round(row.scrollLeft))); } catch { /* private mode */ }
     });
     // Back from the page cache: this page's own tab is the current one again.
     window.addEventListener('pageshow', (e) => {
       if (!e.persisted) return;
       setActive(home);
-      place(false);
+      settle();
     });
   }
 };
