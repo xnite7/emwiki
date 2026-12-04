@@ -2012,3 +2012,32 @@ body:has(#thread-view.active) .forum-wrap,
 body:has(#thread-view[style*="block"]) .forum-wrap {
     padding-top: 12px;
 }
+
+/* ── Idea 42: a calmer reading view for forum posts on phones ──
+   Smaller title, squarer and tighter post and comment cards, bigger body
+   text. */
+@media (max-width: 767.98px) {
+    #thread-view .thread-title {
+        font-size: 23px;
+        line-height: 1.2;
+    }
+
+    #thread-view .thread-back {
+        padding: 7px 12px 7px 9px;
+        border-radius: 999px;
+        font-size: 13.5px;
+    }
+
+    #thread-view .thread-post,
+    #thread-view .thread-main,
+    #thread-view .comment,
+    #thread-view .comments-section {
+        border-radius: 18px;
+    }
+
+    #thread-view .thread-body,
+    #thread-view .comment-body {
+        font-size: 16px;
+        line-height: 1.5;
+    }
+}
