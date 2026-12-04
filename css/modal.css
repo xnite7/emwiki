@@ -1709,3 +1709,17 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 .modal-peek.settling {
     transition: transform 0.32s cubic-bezier(0.2, 1.3, 0.4, 1), outline-color 0.2s ease;
 }
+
+/* The white ring arrives early in the slide. */
+.modal-container.card-entering {
+    transition: transform 0.4s cubic-bezier(0.2, 1.12, 0.32, 1), outline-color 0.16s ease-out;
+}
+
+/* A card with a creator name keeps a clear lane for it down the right edge:
+   the description and the boxes under it stop short of that lane, so the
+   name never runs over their text. */
+.modal-content:has(.modal-credits[style*="block"]) .modal-description,
+.modal-content:has(.modal-credits[style*="block"]) .modal-prices,
+.modal-content:has(.modal-credits[style*="block"]) .modal-updated {
+    margin-right: 44px;
+}

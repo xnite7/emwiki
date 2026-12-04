@@ -504,3 +504,23 @@ svg:hover #cloud {
 .dock {
     bottom: max(4px, calc(env(safe-area-inset-bottom, 0px) - 22px));
 }
+
+/* ── Bottom bar extras ──
+   A soft blur that fades in behind the bar toward the bottom edge (like the
+   one the phone draws at the top), and a slightly higher seat when the
+   browser's own bar is out of the way so it clears the home indicator. */
+.dock::after {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    inset: -34px -10px -60px;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 55%);
+    mask-image: linear-gradient(to bottom, transparent, #000 55%);
+    pointer-events: none;
+}
+
+.browser-bar-hidden .dock {
+    bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 10px));
+}

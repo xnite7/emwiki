@@ -190,6 +190,56 @@ const Layout = {
     }
     this.setupSearchClear();
     this.matchBrowserBars();
+    this.dropHoverOnTouch();
+    this.watchBrowserBar();
+  },
+
+  /* Touch screens have no hover, but phones still apply :hover styles to
+     whatever the finger lands on while scrolling. On those devices every
+     :hover rule is taken out of the loaded stylesheets, so nothing lifts,
+     glows or recolours under a scrolling finger. */
+  dropHoverOnTouch() {
+    if (!matchMedia('(hover: none)').matches) return;
+    const clean = (rules) => {
+      for (let i = rules.length - 1; i >= 0; i--) {
+        const rule = rules[i];
+        try {
+          if (rule.styleSheet) clean(rule.styleSheet.cssRules);        // @import
+          if (rule.selectorText && rule.selectorText.includes(':hover')) {
+            const kept = rule.selectorText.split(/,(?![^()]*\))/).filter(part => !part.includes(':hover'));
+            if (kept.length) rule.selectorText = kept.join(',');
+            else { rule.parentRule ? rule.parentRule.deleteRule(i) : rule.parentStyleSheet.deleteRule(i); continue; }
+          }
+          if (rule.cssRules && rule.cssRules.length) clean(rule.cssRules); // @media, @layer, nesting
+        } catch { /* a rule the browser won't let us touch */ }
+      }
+    };
+    const run = () => {
+      for (const sheet of document.styleSheets) {
+        try { clean(sheet.cssRules); } catch { /* cross-origin sheet */ }
+      }
+    };
+    run();
+    window.addEventListener('load', run, { once: true });
+  },
+
+  /* iPhone Safari: when its bottom bar shrinks away on scroll (or the site
+     runs from the home screen), the page reaches the screen's bottom edge.
+     Mark that state so the bar can sit a little higher, clear of the home
+     indicator. */
+  watchBrowserBar() {
+    const root = document.documentElement;
+    const standalone = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+    let low = window.innerHeight, high = window.innerHeight;
+    const check = () => {
+      const h = window.innerHeight;
+      low = Math.min(low, h); high = Math.max(high, h);
+      const barHidden = standalone || (high - low > 30 && h > (low + high) / 2);
+      root.classList.toggle('browser-bar-hidden', barHidden);
+    };
+    check();
+    window.addEventListener('resize', check, { passive: true });
+    window.visualViewport?.addEventListener('resize', check, { passive: true });
   },
 
   /* Phone browsers tint the strip behind the notch/island with the page's

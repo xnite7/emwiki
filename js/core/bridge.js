@@ -10,11 +10,11 @@
    ========================================================================== */
 
 import './vendor.js';
-import { Layout } from './layout.js?v=5';
+import { Layout } from './layout.js?v=6';
 import { Utils } from './utils.js';
-import { BaseApp } from './base-app.js?v=10';
-import { PriceGraph, ItemModal } from '../components/item-modal.js?v=5';
-import { Auth } from './auth.js';
+import { BaseApp } from './base-app.js?v=11';
+import { PriceGraph, ItemModal } from '../components/item-modal.js?v=6';
+import { Auth } from './auth.js?v=2';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
 import { PopoverManager } from './popover-manager.js';

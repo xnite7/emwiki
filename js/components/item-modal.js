@@ -452,9 +452,9 @@ class ItemModal {
         return `perspective(900px) translateX(${x.toFixed(1)}px) rotateY(${(-far * 16).toFixed(2)}deg)`;
     }
 
-    /* The white ring only fades in over the last third of the way in. */
+    /* The white ring fades in over most of the way in. */
     ringAt(x, spacing) {
-        const near = 1 - Math.min(1, Math.abs(x) / (spacing * 0.34));
+        const near = 1 - Math.min(1, Math.abs(x) / (spacing * 0.7));
         return `rgb(255 255 255 / ${near.toFixed(3)})`;
     }
 
@@ -960,7 +960,16 @@ class ItemModal {
 
     /* `origin` is the tile that was tapped, when there is one: the card grows
        out of it instead of just appearing. */
-    open(item, origin = null) {
+    /* `list` (optional): the items to swipe through for this opening, e.g. the
+       wishlist in My Lists. Without it the page's own cards are used. */
+    open(item, origin = null, list = null) {
+        if (list && list.length) {
+            this._pageDisplayed ??= this.displayed;
+            this.displayed = list;
+        } else if (this._pageDisplayed) {
+            this.displayed = this._pageDisplayed;
+            this._pageDisplayed = null;
+        }
         this.currentItem = item;
         this.currentIndex = this.displayed.findIndex(i => i.name === item.name);
 
