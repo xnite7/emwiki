@@ -22,6 +22,8 @@ const Layout = {
     { href: '/trading', label: 'Trade', key: 'trading', new: true},
     { href: '/forum', label: 'Forum', key: 'forum' },
     { href: '/gallery', label: 'Gallery', key: 'gallery' },
+    { href: '/gamenights', label: 'Gamenights', key: 'gamenights' },
+    { href: '/value-tiers', label: 'Values', key: 'value-tiers' },
     { href: '/scammers', label: 'Scammers', key: 'scammers' }
   ],
 
