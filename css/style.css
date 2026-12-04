@@ -4302,3 +4302,73 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
         animation: none;
     }
 }
+
+/* ── Idea 14: search results show the item, not just its name ── */
+.search-results {
+    padding: 6px;
+    border-width: 1px;
+    border-radius: 18px;
+}
+
+.search-results .search-result-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px 7px 7px;
+    border: 0;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.search-result-thumb {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .08));
+    overflow: hidden;
+}
+
+.search-result-thumb img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.search-result-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.search-result-text strong {
+    font-size: 14.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.search-result-text small {
+    font-size: 12px;
+    text-transform: capitalize;
+    color: var(--text-secondary);
+}
+
+.search-result-price {
+    flex: none;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .09));
+}
+
+/* The open results list sits above the bulletin notes under the hero. */
+.hero-section:has(#search-results) {
+    position: relative;
+    z-index: 30;
+}
