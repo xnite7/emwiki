@@ -1524,3 +1524,129 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
     margin: 6px 4px 0;
     width: auto;
 }
+
+/* ── Card tune-up ──────────────────────────────────────────────────────────
+   Bigger card and art on phones, the game font on the name, tidier text
+   boxes, and the heart / star as small glass chips instead of bare outlines. */
+.modal-title {
+    font-family: var(--font-hero);
+    font-weight: 400;
+    font-size: 29px;
+    letter-spacing: 0.015em;
+    line-height: 1.05;
+    text-shadow: 0 2px 0 rgb(0 0 0 / .35), 0 4px 10px rgb(0 0 0 / .25);
+    text-wrap: balance;
+}
+
+.modal-header {
+    gap: 10px;
+}
+
+.modal-image {
+    width: 176px;
+    height: 176px;
+}
+
+/* A soft light behind the art so it lifts off the card. */
+.modal-image.is-loaded {
+    background: radial-gradient(closest-side, rgb(255 255 255 / .2), rgb(255 255 255 / 0) 100%);
+}
+
+.modal-description {
+    margin: 10px 0;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: rgb(0 0 0 / .26);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
+    line-height: 1.3;
+    text-wrap: balance;
+}
+
+.modal-action-wrapper {
+    justify-content: center;
+    gap: 4px;
+    width: 58px;
+    min-height: 58px;
+    padding: 9px 0 7px;
+    box-sizing: border-box;
+    border-radius: 22px;
+    background: rgb(20 24 32 / .62);
+    box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / .14),
+        inset 0 1px 0 rgb(255 255 255 / .16),
+        0 8px 20px rgb(0 0 0 / .35);
+}
+
+.modal-action-btn {
+    width: 32px;
+    height: 32px;
+    background: #fff;
+    filter: none;
+}
+
+.modal-action-btn:hover {
+    background: rgb(255 255 255 / .8);
+}
+
+.modal-action-count {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    color: rgb(255 255 255 / .85);
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 768px) {
+    .modal-container {
+        width: 82%;
+        max-width: 400px;
+    }
+
+    .modal-content {
+        min-height: 540px;
+        padding: 28px 26px 30px;
+    }
+
+    .modal-image {
+        width: 204px;
+        height: 204px;
+    }
+
+    .modal-actions {
+        bottom: -18px;
+        gap: 12px;
+    }
+
+    .modal-action-wrapper {
+        flex-direction: row;
+        gap: 8px;
+        width: auto;
+        min-width: 60px;
+        min-height: 54px;
+        padding: 0 18px;
+        border-radius: 27px;
+    }
+
+    .modal-action-btn {
+        width: 30px;
+        height: 30px;
+    }
+
+    .modal-action-btn:hover,
+    .modal-action-btn:active,
+    .modal-action-btn.active {
+        background: #fff;
+    }
+
+    .modal-action-btn.modal-favorite-btn.active {
+        background: linear-gradient(#ff5a6e, #d81b3c);
+    }
+
+    .modal-action-btn.modal-wishlist-btn.active {
+        background: linear-gradient(#ffe45c, #ffb020);
+    }
+
+    .modal-action-count {
+        font-size: 17px;
+    }
+}

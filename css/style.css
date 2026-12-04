@@ -19,7 +19,7 @@
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
 @import url("../css/auth.css?v=12");
-@import url("../css/modal.css?v=16");
+@import url("../css/modal.css?v=17");
 @import url("../css/chests.css?v=10");
 @import url("../css/menus.css?v=11");
 
