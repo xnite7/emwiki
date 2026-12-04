@@ -724,3 +724,9 @@ object-fit: cover;
     font-weight: 700;
     corner-shape: round;
 }
+
+#scammers-container .thread-evidence-btn {
+    min-width: 120px;
+    border-radius: 18px !important;
+    corner-shape: round;
+}
