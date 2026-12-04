@@ -177,6 +177,13 @@ const Layout = {
      draws the pill in the same place, so it reads as one move. The row also
      remembers how far it was swiped, so it doesn't jump between pages. */
   setupDockChip() {
+    // Tapping the tab you are already on scrolls back to the top, like an app.
+    document.querySelector('.dock .dock-item.active')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    });
+
     const dock = document.querySelector('.dock');
     const row = dock?.querySelector('.dock-scroll');
     if (!row) return;
