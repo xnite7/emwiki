@@ -98,3 +98,25 @@ a, [role="button"], label {
 html {
     scrollbar-color: var(--border-2) transparent;
 }
+
+/* ── Idea 38: pages cross-fade instead of flashing ──
+   Browsers that support it (Chrome, Safari 18+) fade from one page to the
+   next in a fifth of a second; the phone bar stays put while they do. */
+@view-transition {
+    navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: .18s;
+}
+
+.dock {
+    view-transition-name: dock;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+}
