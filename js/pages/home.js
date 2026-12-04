@@ -746,7 +746,7 @@
 					</svg>`;
 				card.appendChild(mug);
 
-				// Click the mug to take a sip. Plays /imgs/drink.mp3 when that file
+				// Click the mug to take a sip. Plays /imgs/roblox-drink.mp3 when that file
 				// exists (drop the real sound there); until then a slurp is made
 				// on the spot from filtered noise.
 				mug.setAttribute('role', 'button');
@@ -791,7 +791,7 @@
 					void mug.offsetWidth;                 // restart the tilt
 					mug.classList.add('sipping');
 					if (clipMissing) return madeSlurp();
-					clip ??= Object.assign(new Audio('/imgs/drink.mp3'), { preload: 'auto' });
+					clip ??= Object.assign(new Audio('/imgs/roblox-drink.mp3'), { preload: 'auto' });
 					clip.currentTime = 0;
 					clip.play().catch(() => { clipMissing = true; madeSlurp(); });
 				};
