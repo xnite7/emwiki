@@ -4302,3 +4302,29 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
         animation: none;
     }
 }
+
+/* ── Idea 37: on PC the catalog's search, My Lists, sort and filters share
+   one row, instead of two stacked rows in the middle of the screen. ── */
+@media (min-width: 900px) {
+    .controls-bar {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 12px 24px;
+    }
+
+    .controls-bar .controls-row {
+        flex: 0 1 520px;
+        margin: 0;
+    }
+
+    .controls-bar .search-container {
+        margin: 0;
+    }
+
+    .controls-bar .filters {
+        flex: none;
+        margin: 0;
+    }
+}
