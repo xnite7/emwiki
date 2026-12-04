@@ -160,3 +160,32 @@
         padding-right: var(--space-2);
     }
 }
+
+/* ── Idea 28: on PC, the value guide uses the width ──
+   The reference card sits beside the explanations instead of one long
+   narrow column. */
+@media (min-width: 900px) {
+    .tiers-page {
+        max-width: 1040px;
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        column-gap: 20px;
+        align-items: start;
+    }
+
+    .tiers-page > h1,
+    .tiers-page > .tiers-intro {
+        grid-column: 1 / -1;
+    }
+
+    .tiers-page > .tiers-card:first-of-type {
+        grid-row: span 3;
+        position: sticky;
+        top: 16px;
+    }
+
+    .tiers-page > .tiers-card {
+        margin-top: 0;
+        margin-bottom: 16px;
+    }
+}
