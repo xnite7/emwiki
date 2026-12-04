@@ -1072,9 +1072,12 @@ class BaseApp {
         // Show empty state if no items
         if (itemsToShow.length === 0) {
             const listType = this.currentListMode === 'wishlist' ? 'wishlist' : 'favorites';
-            wishlistDiv.innerHTML = `<div class="empty" style="text-align: center; padding: 20px; color: var(--text-secondary);">
-                Your ${listType} is empty.<br>
-                <small>Add items from the <a href="/catalog" style="color: var(--text-primary);">catalog</a>!</small>
+            const isWish = listType === 'wishlist';
+            wishlistDiv.innerHTML = `<div class="empty list-empty">
+                <div class="list-empty-icon" aria-hidden="true">${isWish ? '⭐' : '❤️'}</div>
+                <strong>Your ${listType} is empty</strong>
+                <span>${isWish ? 'Tap the star on any item to save what you want.' : 'Tap the heart on any item to keep your favorites here.'}</span>
+                <a class="list-empty-cta" href="/catalog">Browse the Catalog</a>
             </div>`;
             document.getElementById('wishlist-value').style.gridTemplateColumns = 'unset';
 
