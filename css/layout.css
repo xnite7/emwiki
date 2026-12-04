@@ -524,3 +524,47 @@ svg:hover #cloud {
 .browser-bar-hidden .dock {
     bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 10px));
 }
+
+/* ── PC header: logo in the middle, page links under it ──
+   No clouds, a fixed logo size, and nothing for the links to slide under
+   at narrow window widths. */
+@media (min-width: 768px) {
+    header {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 0;
+        padding: 8px 24px 8px;
+    }
+
+    header a.site-logo {
+        position: static;
+        translate: none;
+        line-height: 0;
+    }
+
+    header a svg {
+        min-width: 0;
+        width: 150px;
+        height: 58.5px;
+        margin: 6px 0 12px;
+        overflow: visible;
+    }
+
+    header a svg image#cloud {
+        display: none;
+    }
+
+    header .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    #auth-button,
+    #user-profile-btn {
+        top: 14px;
+        bottom: auto;
+        margin-block: 0;
+    }
+}

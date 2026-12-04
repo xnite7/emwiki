@@ -106,6 +106,32 @@ if (typeof document !== 'undefined') {
             }
         }
 
+        /* On PC the month cards are stacked the way trade cards are: each one
+           drops into the shortest column, so a short month never leaves a hole
+           beside a long one. Year headings span the full width. */
+        stackMonths(list) {
+            const wide = window.matchMedia('(min-width: 900px)');
+            const apply = () => {
+                this._stack?.destroy();
+                this._stack = null;
+                list.classList.toggle('is-stacked', wide.matches && !!window.Masonry);
+                if (!wide.matches || !window.Masonry || !list.querySelector('.gn-night')) return;
+                this._stack = new window.Masonry(list, {
+                    itemSelector: '.gn-year, .gn-night',
+                    columnWidth: '.gn-night',
+                    gutter: 18,
+                    percentPosition: true,
+                    transitionDuration: 0
+                });
+            };
+            apply();
+            if (!this._stackWatch) {
+                this._stackWatch = true;
+                wide.addEventListener('change', apply);
+                window.addEventListener('load', () => this._stack?.layout(), { once: true });
+            }
+        }
+
         render(nights, summary, list) {
             const dated = nights.filter((n) => n.year !== null);
             const prizes = new Set(nights.flatMap((n) => n.items.map((i) => i.name)));
@@ -155,6 +181,7 @@ if (typeof document !== 'undefined') {
                 frag.appendChild(section);
             }
             list.replaceChildren(frag);
+            this.stackMonths(list);
         }
     }
 

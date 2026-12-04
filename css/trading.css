@@ -3591,3 +3591,28 @@ content: '';
     box-shadow: none;
     color: var(--text-secondary, #8f96a6);
 }
+
+/* ── PC: bigger trade cards, feed centred ── */
+@media (min-width: 768px) {
+    .trades-feed .trade-card,
+    .my-trades-feed .trade-card {
+        width: 330px;
+        margin-bottom: 14px;
+    }
+
+    .trades-feed,
+    .my-trades-feed {
+        margin-inline: auto;
+    }
+
+    .trade-card .trade-item-img,
+    .trade-card .trade-item-more,
+    .trade-card .trade-item .item-svg-thumb {
+        width: 42px;
+        height: 42px;
+    }
+
+    .trade-card .trader-name {
+        font-size: 15px;
+    }
+}

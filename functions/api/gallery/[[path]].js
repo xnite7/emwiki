@@ -618,7 +618,7 @@ async function handlePost({ request, env, params }) {
       // search ("song|<id>|..."). A song is looked up again here and its
       // label rebuilt from the catalogue, so the page can't save made-up text.
       let music = GALLERY_TRACKS.includes(data.music) ? data.music : null;
-      const songId = /^song\|(\d{1,12})(\||$)/.exec(String(data.music || ''))?.[1];
+      const songId = /^song\|(d?\d{1,14})(\||$)/.exec(String(data.music || ''))?.[1];
       if (songId) {
         const song = await lookupSong(songId).catch(() => undefined);
         if (song && !song.explicit) {

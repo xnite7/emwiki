@@ -47,7 +47,7 @@ class Auth extends EventTarget {
                     <path
                         d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
                 </svg>
-                <span>Link Account</span>
+                <span>Sign in</span>
             </button>
 
             <button class="btn" id="user-profile-btn" style="display: none;" popovertarget="profile-dropdown" popovertargetaction="toggle" aria-haspopup="menu" aria-expanded="false" aria-label="Account menu"></button>
@@ -63,7 +63,7 @@ class Auth extends EventTarget {
             if (document.getElementById('auth-modal')) return; // already injected by BaseApp
             document.body.insertAdjacentHTML('beforeend', `
                 <div id="auth-modal" popover>
-                    <h2>Link Your <strong>Roblox Account</strong></h2>
+                    <h2>Sign in with <strong>Roblox</strong></h2>
                     <div id="auth-step-1">
                         <p style="margin-bottom: 20px;">Sign in with your Roblox account to save lists and trade.</p>
 

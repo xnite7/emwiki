@@ -182,7 +182,7 @@
 
     /* Real songs. A post stores "song|<catalogue id>|<Name · Artist>"; the
        30-second preview clip is fetched when it is first played and loops. */
-    const SONG = /^song\|(\d{1,12})\|?(.*)$/;
+    const SONG = /^song\|(d?\d{1,14})\|?(.*)$/;
     const songClips = new Map();          // catalogue id → preview clip address
     let songEl = null;                    // one <audio> for whichever song is on
     let songUnlocked = false;
@@ -195,20 +195,35 @@
         }
         return songEl;
     };
+    /* Deezer answers browsers through a script tag (JSONP) rather than fetch. */
+    const deezerJsonp = (path) => new Promise((resolve, reject) => {
+        const name = '__dz' + Math.random().toString(36).slice(2);
+        const tag = document.createElement('script');
+        const done = (fn, value) => { delete window[name]; tag.remove(); clearTimeout(timer); fn(value); };
+        const timer = setTimeout(() => done(reject, new Error('timeout')), 7000);
+        window[name] = (data) => done(resolve, data);
+        tag.onerror = () => done(reject, new Error('blocked'));
+        tag.src = `https://api.deezer.com/${path}${path.includes('?') ? '&' : '?'}output=jsonp&callback=${name}`;
+        document.head.appendChild(tag);
+    });
+
     const songClip = async (songId) => {
         if (songClips.has(songId)) return songClips.get(songId);
-        // Straight from the catalogue first (it answers browsers directly),
-        // the site's own endpoint as a second try.
+        // The site's own endpoint first; the catalogue itself as a second try.
         let clip = null;
         try {
-            const res = await fetch(`https://itunes.apple.com/lookup?id=${songId}&entity=song`);
-            const hit = res.ok ? ((await res.json()).results || []).find(r => r.previewUrl) : null;
-            clip = hit ? hit.previewUrl : null;
+            const res = await fetch('/api/music?id=' + songId);
+            clip = res.ok ? (await res.json()).song?.preview || null : null;
         } catch { /* fall through */ }
-        if (!clip) {
+        if (!clip && songId[0] === 'd') {
+            const t = await deezerJsonp('track/' + songId.slice(1)).catch(() => null);
+            clip = t && t.preview ? t.preview : null;
+        }
+        if (!clip && songId[0] !== 'd') {
             try {
-                const res = await fetch('/api/music?id=' + songId);
-                clip = res.ok ? (await res.json()).song?.preview || null : null;
+                const res = await fetch(`https://itunes.apple.com/lookup?id=${songId}&entity=song`);
+                const hit = res.ok ? ((await res.json()).results || []).find(r => r.previewUrl) : null;
+                clip = hit ? hit.previewUrl : null;
             } catch { /* no clip */ }
         }
         if (clip) songClips.set(songId, clip);
@@ -223,6 +238,7 @@
             return TRACKS[id]?.name || null;
         },
         isSong(id) { return SONG.test(id || ''); },
+        deezerJsonp,
         /* Lets the song picker hand over a clip it already has. */
         rememberClip(songId, clip) { if (clip) songClips.set(String(songId), clip); },
         get playing() { return currentId; },

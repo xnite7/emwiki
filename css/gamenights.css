@@ -250,3 +250,21 @@ body {
         margin: 0;
     }
 }
+
+/* ── PC: months stacked like trade cards (shortest column first) ── */
+@media (min-width: 900px) {
+    .gn-wrap #gn-list.is-stacked {
+        display: block;
+    }
+
+    .gn-wrap #gn-list.is-stacked > .gn-night {
+        width: calc(50% - 9px);
+        margin: 0 0 18px;
+        box-sizing: border-box;
+    }
+
+    .gn-wrap #gn-list.is-stacked > .gn-year {
+        width: 100%;
+        margin: 6px 0 14px;
+    }
+}

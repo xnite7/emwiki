@@ -263,8 +263,7 @@ class GalleryFeed {
             <div class="gslide-info">
                 <a class="gslide-user" href="/profile/${encodeURIComponent(item.user_id)}">@${esc(item.username)}</a>
                 <span class="gslide-when">${esc(this.gallery.formatDate(item.created_at))}</span>
-                <h2 class="gslide-title">${esc(item.title)}</h2>
-                ${item.description ? `<p class="gslide-desc">${esc(item.description)}</p>` : ''}
+                <p class="gslide-desc gslide-caption">${esc(window.Gallery?.caption ? window.Gallery.caption(item) : (item.title || ''))}</p>
                 ${trackName ? `<div class="gslide-track"><span class="gslide-disc" aria-hidden="true"></span><span class="gslide-track-name"><span>♪ ${esc(trackName)}${window.GallerySound?.isSong(item.music) ? '' : ' · emwiki sounds'}</span></span></div>` : ''}
             </div>
             ${isVideo ? '<div class="gslide-progress" aria-hidden="true"><i></i></div>' : ''}`;
