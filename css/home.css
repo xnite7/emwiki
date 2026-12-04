@@ -223,3 +223,29 @@
 			}
 		}
 }
+
+/* ── Idea 15: patch notes show the newest few, the rest on tap ── */
+.patch-notes-card:not(.expanded) .patch-list li:nth-child(n + 7) {
+    display: none;
+}
+
+.patch-notes-card .patch-more {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-1, CanvasText);
+    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
+    cursor: pointer;
+}
+
+.patch-notes-card .patch-more:hover {
+    background: light-dark(rgb(0 0 0 / .09), rgb(255 255 255 / .12));
+}

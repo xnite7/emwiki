@@ -202,7 +202,8 @@
 					<li>Check out the new Gamenight Prizes Page! 🌙</li>
 					<li>and everything Loads Faster and works better on Phones!</li>
 				</ul>
-				<div class="patch-link">View full changelog</div>
+				<button type="button" class="patch-link patch-more" aria-expanded="false"
+					onclick="const c=this.closest('.patch-notes-card');const on=c.classList.toggle('expanded');this.setAttribute('aria-expanded',on);this.textContent=on?'Show less':'Show all updates'">Show all updates</button>
 			</div>
 			<!-- Random Items Section -->
 			<div class="info-card refresh-card">
