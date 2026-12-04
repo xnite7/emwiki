@@ -27,6 +27,7 @@
 
 				this.loadDonators();
 				this.loadBulletin();
+				this.loadActivity();
 				this.populateGrids();
 				this.initializeSearch();
 				await this.modal.handleURLParams();
@@ -74,6 +75,74 @@
 					// Board stays empty and the section hides itself via CSS
 					console.error('Failed to load bulletin:', error);
 				}
+			}
+
+			// Homepage activity strip: one line that rotates through the latest
+			// real events from /api/activity. Stays hidden when there are none.
+			async loadActivity() {
+				const strip = document.getElementById('activity-strip');
+				const line = document.getElementById('activity-line');
+				if (!strip || !line) return;
+				let events = [];
+				try {
+					const res = await fetch('/api/activity');
+					if (!res.ok) throw new Error('Failed to fetch activity');
+					events = (await res.json()).events || [];
+				} catch (error) {
+					console.error('Failed to load activity:', error);
+				}
+				if (!events.length) return;
+
+				const ago = (at) => {
+					const m = Math.max(0, Math.floor((Date.now() - at) / 60000));
+					if (m < 1) return 'just now';
+					if (m < 60) return `${m}m ago`;
+					if (m < 1440) return `${Math.floor(m / 60)}h ago`;
+					return `${Math.floor(m / 1440)}d ago`;
+				};
+				const esc = Utils.escapeHtml;
+				const render = (e) => {
+					const avatar = e.avatar
+						? `<img class="activity-avatar" src="${esc(e.avatar)}" alt="" loading="lazy">`
+						: '';
+					const who = e.user ? `<b>${esc(e.user)}</b> ` : '';
+					const subject = e.subject ? ` <b>${esc(e.subject)}</b>` : '';
+					return `${avatar}<span class="activity-text">${who}${esc(e.action)}${subject}</span>` +
+						`<span class="activity-time">${ago(e.at)}</span>`;
+				};
+
+				let index = 0;
+				const show = () => {
+					const e = events[index];
+					strip.href = e.url;
+					line.innerHTML = render(e);
+					line.querySelector('.activity-avatar')?.addEventListener('error', (ev) => ev.target.remove());
+				};
+				show();
+				strip.hidden = false;
+				if (events.length < 2) return;
+
+				const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				let paused = false;
+				strip.addEventListener('pointerenter', () => { paused = true; });
+				strip.addEventListener('pointerleave', () => { paused = false; });
+				strip.addEventListener('focus', () => { paused = true; });
+				strip.addEventListener('blur', () => { paused = false; });
+
+				setInterval(() => {
+					if (paused || document.hidden) return;
+					index = (index + 1) % events.length;
+					if (reduced) return show();
+					line.classList.add('is-leaving');
+					setTimeout(() => {
+						show();
+						line.classList.remove('is-leaving');
+						line.classList.add('is-entering');
+						// Force a frame so the enter transition runs
+						void line.offsetWidth;
+						line.classList.remove('is-entering');
+					}, 220);
+				}, 4500);
 			}
 
 			// Escape, then allow **bold** and [text](url) markdown only

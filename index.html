@@ -45,7 +45,7 @@
 	<!-- Preload critical CSS to prevent FOUC -->
 	<link rel="stylesheet" href="./css/style.css?v=3.1.7">
 
-	<link rel="stylesheet" href="/css/home.css?v=2.9.9">
+	<link rel="stylesheet" href="/css/home.css?v=3.0.0">
 
 </head>
 
@@ -130,6 +130,12 @@
 			<div class="bulletin-board" id="bulletin-board"></div>
 		</section>
 
+		<!-- Activity strip: one rotating line of real, recent wiki events (/api/activity) -->
+		<a class="activity-strip" id="activity-strip" href="#" hidden aria-live="off">
+			<span class="activity-dot" aria-hidden="true"></span>
+			<span class="activity-line" id="activity-line"></span>
+		</a>
+
 		<div class="lists-grid">
 			<!-- Newest Items Section -->
 			<section class="content-section">
@@ -186,6 +192,7 @@
 				<div class="patch-date">Last updated: Dec 4, 2026</div>
 				<ul class="patch-list">
 					<li class="patch-new">December Update</li>
+					<li>See what's Happening on the Wiki, Live on the Home Page! 📡</li>
 					<li>Swipe through the Gallery on your Phone! 📱</li>
 					<li>Add Real Songs, Sounds and Animated Filters to your Gallery Posts! 🎵</li>
 					<li>Swipe Item Cards like a Deck and Double-Tap to Heart! ❤️</li>
@@ -262,7 +269,7 @@
 
 
 	<script type="module" src="./js/core/bridge.js?v=14"></script>
-	<script type="module" src="/js/pages/home.js?v=7"></script>
+	<script type="module" src="/js/pages/home.js?v=8"></script>
 
 </body>
 
