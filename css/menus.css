@@ -489,3 +489,13 @@
     translate: 0 -65%;
     rotate: 45deg;
 }
+
+/* Phones: the Filters panel and its drill-down pages hang off the Filters
+   button at a comfortable width instead of spanning the whole screen. */
+@media (max-width: 560px) {
+    #filters-menu,
+    .dropdown-content.submenu,
+    #chest-menu {
+        width: min(292px, calc(100vw - 24px));
+    }
+}

@@ -1275,8 +1275,9 @@
                     this.selectSort('default');
                 }
 
-                // Close the dropdown
-                document.getElementById('filters-menu').classList.remove('show');
+                // Close the panel together with its backdrop (the backdrop used
+                // to stay behind and needed an extra tap).
+                this.closeMenus();
 
                 // Clear URL filter params
                 const url = new URL(window.location);
@@ -1410,8 +1411,10 @@
                     item.classList.toggle('active', item.dataset.sort === sortType);
                 });
 
-                // Closes the panel and takes the tap-catching backdrop with it.
-                this.closeMenus();
+                // Picking from the Sort panel closes it (and its tap-catching
+                // backdrop). When a filter changes the sort behind the scenes
+                // (Gamenight, Code, Epic Party), the Filters panel stays open.
+                if (document.getElementById('sort-menu')?.classList.contains('show')) this.closeMenus();
 
                 // The color sort needs each item's dominant color. Extract on demand the first time
                 // it's selected (guarded so it runs at most once) instead of decoding every image on
