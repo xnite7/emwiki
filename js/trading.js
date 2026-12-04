@@ -96,6 +96,14 @@ class TradingHub {
         this.renderTrades();
         this.updateStats();
 
+        // A shared link (/trade/<id>) lands here as ?trade=<id>: open that trade.
+        const sharedId = new URLSearchParams(location.search).get('trade');
+        if (sharedId && /^\d{1,12}$/.test(sharedId)) {
+            const shared = this.trades.find(t => String(t.id) === sharedId) || await this.fetchTrade(sharedId);
+            if (shared) this.viewTrade(shared.id, shared);
+            else this.showToast('That trade is no longer available.', 'warning');
+        }
+
         // Authenticated-only background data
         if (this.currentUser) {
             this.refreshBadges();
@@ -1739,8 +1747,42 @@ class TradingHub {
 
     // ==================== TRADE DETAIL MODAL ====================
 
-    async viewTrade(id) {
-        const trade = this.trades.find(t => t.id === id) || this.myTrades.find(t => t.id === id);
+    // Fetch one listing by id (used for shared /trade/<id> links, which may
+    // point at a trade that isn't on the page of results currently loaded).
+    async fetchTrade(id) {
+        try {
+            const response = await fetch(`${this.apiBase}/listings/${encodeURIComponent(id)}`, { headers: this.authHeaders() });
+            if (!response.ok) return null;
+            const trade = await response.json();
+            return trade && trade.id ? trade : null;
+        } catch {
+            return null;
+        }
+    }
+
+    // Copy a trade's share link. When it's your own trade, also draw and save
+    // the picture Discord shows for that link.
+    async shareTrade(trade) {
+        const link = `${location.origin}/trade/${encodeURIComponent(trade.id)}`;
+        let copied = false;
+        try {
+            await navigator.clipboard.writeText(link);
+            copied = true;
+        } catch { /* clipboard blocked: the link is shown in the toast instead */ }
+        this.showToast(copied ? 'Trade link copied! Paste it in Discord.' : `Trade link: ${link}`, copied ? 'success' : 'info');
+
+        const mine = this.currentUser && String(trade.user_id) === String(this.currentUser.userId);
+        if (!mine) return;
+        try {
+            const { saveTradeCard } = await import('./components/trade-card.js?v=1');
+            await saveTradeCard(trade, localStorage.getItem('auth_token'));
+        } catch (e) {
+            console.warn('Trade picture not saved:', e);
+        }
+    }
+
+    async viewTrade(id, loaded = null) {
+        const trade = loaded || this.trades.find(t => t.id === id) || this.myTrades.find(t => t.id === id);
         if (!trade) return;
 
         const modal = document.getElementById('tradeDetailModal');
@@ -1783,6 +1825,10 @@ class TradingHub {
                 <div class="detail-meta">
                     <span>Posted ${timeAgo}</span>
                     ${this.likeButtonHTML(trade)}
+                    <button type="button" class="btn-share-trade" title="Copy a link to this trade">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
+                        Share
+                    </button>
                     <span class="trade-status-badge ${trade.status}">${trade.status}</span>
                 </div>
                 <div class="detail-reviews" id="detailReviews"></div>
@@ -1808,6 +1854,7 @@ class TradingHub {
             this.openThreadWith(trade.user_id, trade.user?.username || 'Trader', trade.id, null);
         });
         body.querySelector('.btn-like')?.addEventListener('click', (e) => this.toggleLike(trade.id, e.currentTarget));
+        body.querySelector('.btn-share-trade')?.addEventListener('click', () => this.shareTrade(trade));
         body.querySelector('.btn-block-trader')?.addEventListener('click', () => {
             this.blockUser(trade.user_id, trade.user?.username);
         });
@@ -2272,6 +2319,7 @@ class TradingHub {
                 throw new Error(error.error || 'Failed to create listing');
             }
 
+            const created = await response.json().catch(() => null);
             this.showToast('Trade published successfully!', 'success');
 
             // Clear the board (skip the reset confirm) and refresh the feed.
@@ -2286,6 +2334,16 @@ class TradingHub {
             this.switchTab('browse');
             await this.loadTrades();
             this.renderTrades();
+
+            // Save the picture Discord shows for this trade's link, in the
+            // background, so the link already has it when it gets shared.
+            const newId = created?.id ?? created?.listing?.id;
+            const fresh = newId != null ? this.trades.find(t => String(t.id) === String(newId)) : null;
+            if (fresh) {
+                import('./components/trade-card.js?v=1')
+                    .then(({ saveTradeCard }) => saveTradeCard(fresh, token))
+                    .catch(e => console.warn('Trade picture not saved:', e));
+            }
         } catch (error) {
             console.error('Error creating listing:', error);
             this.showToast(error.message || 'Failed to create trade', 'error');
