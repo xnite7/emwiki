@@ -44,7 +44,7 @@ class BaseApp {
                     <div popover id="donation-progress-card">
 
                         <div class="donation-progress-header">
-                            <h3>Support Epic Catalogue</h3>
+                            <h3>Support EM Wiki</h3>
                             <p class="donation-progress-subtitle">Become a Donator and unlock exclusive perks!</p>
                             </div>
                         <div class="donation-stat">
@@ -99,7 +99,7 @@ class BaseApp {
                     </div>
 
                     <h2 class="achievement-title">DONATOR UNLOCKED!</h2>
-                    <p class="achievement-message">Thank you for supporting Epic Catalogue! You've unlocked exclusive features.
+                    <p class="achievement-message">Thank you for supporting EM Wiki! You've unlocked exclusive features.
                     </p>
 
                     <div class="unlocked-features">
