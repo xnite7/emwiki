@@ -666,3 +666,16 @@ html.gallery-feed-mode #site-footer {
     color: #fff;
     font: 600 12px/1 var(--font-body);
 }
+
+/* One caption per post (title and description are shown as one text). */
+.gslide-caption {
+    margin-top: 6px;
+    font-size: 15px;
+    white-space: pre-line;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+}
+
+.gslide-caption.open {
+    white-space: pre-line;
+}

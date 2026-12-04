@@ -194,6 +194,7 @@ class Gallery {
         cancelBtn.addEventListener('click', () => this.closeModal(modal));
 
         this.setupPickers();
+        this.setupUploadSteps();
 
         // File preview
         fileInput.addEventListener('change', (e) => {
@@ -202,6 +203,7 @@ class Gallery {
             const isImage = !!file && file.type.startsWith('image/');
             document.getElementById('fx-group').hidden = !isImage;
             if (!isImage) this.pickEffect(null);
+            this.syncUploadStep();
             if (file) {
                 this.previewFile(file, previewContainer);
             } else {
@@ -282,6 +284,23 @@ class Gallery {
        the browser, with the site's own endpoint as a second try. Returns a
        list, or null when neither could be reached. */
     async findSongs(q) {
+        // 1. The site's own endpoint.
+        try {
+            const res = await fetch('/api/music?q=' + encodeURIComponent(q));
+            const data = await res.json();
+            if (res.ok && !data.busy) return data.songs;
+        } catch { /* next */ }
+        // 2. Deezer straight from the browser.
+        try {
+            const data = await window.GallerySound.deezerJsonp('search?limit=25&q=' + encodeURIComponent(q));
+            if (data && Array.isArray(data.data)) {
+                return data.data
+                    .filter(t => t.preview && !t.explicit_lyrics)
+                    .slice(0, 20)
+                    .map(t => ({ id: 'd' + t.id, name: t.title, artist: t.artist?.name || '', art: t.album?.cover_medium || null, preview: t.preview }));
+            }
+        } catch { /* next */ }
+        // 3. Apple's catalogue straight from the browser.
         try {
             const res = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=25&term=' + encodeURIComponent(q));
             if (res.ok) {
@@ -289,16 +308,10 @@ class Gallery {
                 return (data.results || [])
                     .filter(r => r.kind === 'song' && r.previewUrl && r.trackExplicitness !== 'explicit')
                     .slice(0, 20)
-                    .map(r => ({ id: r.trackId, name: r.trackName, artist: r.artistName, art: r.artworkUrl100 || null, preview: r.previewUrl }));
+                    .map(r => ({ id: String(r.trackId), name: r.trackName, artist: r.artistName, art: r.artworkUrl100 || null, preview: r.previewUrl }));
             }
-        } catch { /* try the site's endpoint */ }
-        try {
-            const res = await fetch('/api/music?q=' + encodeURIComponent(q));
-            const data = await res.json();
-            return res.ok && !data.busy ? data.songs : null;
-        } catch {
-            return null;
-        }
+        } catch { /* none left */ }
+        return null;
     }
 
     /* Search real songs by name or artist. Tapping a result plays its clip
@@ -413,6 +426,7 @@ class Gallery {
         document.getElementById('fx-group').hidden = true;
         this.pickEffect(null);
         this.pickMusic(null);
+        this.showUploadStep(1);
         document.querySelector('#music-picker .pick-chip.is-song')?.remove();
         const songs = document.getElementById('song-results');
         if (songs) { songs.hidden = true; songs.replaceChildren(); }
@@ -446,18 +460,28 @@ class Gallery {
 
     async handleUpload() {
         const fileInput = document.getElementById('media-file');
-        const titleInput = document.getElementById('media-title');
-        const descriptionInput = document.getElementById('media-description');
+        const captionInput = document.getElementById('media-caption');
         const progressContainer = document.querySelector('.upload-progress');
         const progressFill = document.querySelector('.progress-fill');
         const progressText = document.querySelector('.progress-text');
 
         const file = fileInput.files[0];
-        const title = titleInput.value.trim();
-        const description = descriptionInput.value.trim();
+        // One caption. A post is still stored as a short title plus a longer
+        // text: a caption that fits is the title, a longer one is kept whole
+        // in the text with its opening as the title (see Gallery.caption).
+        const caption = captionInput.value.trim();
+        const title = caption.length <= 100 ? caption : caption.slice(0, 97).trimEnd() + '…';
+        const description = caption.length <= 100 ? '' : caption;
 
-        if (!file || !title) {
-            this.showToast('Please fill in all required fields', 'error');
+        if (!file) {
+            this.showToast('Pick a picture or video first', 'error');
+            this.showUploadStep(1);
+            return;
+        }
+        if (!caption) {
+            this.showToast('Write a caption for your post', 'error');
+            this.showUploadStep(3);
+            captionInput.focus();
             return;
         }
 
@@ -689,7 +713,7 @@ class Gallery {
             ${tags}
             ${mediaElement}
             <div class="gallery-item-info">
-                <h3 class="gallery-item-title">${this.escapeHtml(item.title)}</h3>
+                <h3 class="gallery-item-title">${this.escapeHtml(Gallery.caption(item))}</h3>
                 <p class="gallery-item-author">
                     <span>${this.formatDate(item.created_at)}</span>
                     ${profilePill}
@@ -786,10 +810,11 @@ class Gallery {
         }
         this.stopViewerSound();
         // Set info
-        title.textContent = item.title;
+        title.textContent = Gallery.caption(item);
         const profilePill = this.createProfilePill(item.username, item.avatar_url, item.role, item.user_id);
         author.innerHTML = `${profilePill} <span style="color: var(--text-secondary); margin-left: 8px;"> ${this.formatDate(item.created_at)}</span>`;
-        description.textContent = item.description || '';
+        description.textContent = '';
+        description.hidden = true;
 
         views.innerHTML = `${item.views || 0} <svg viewBox="0 -3 42 42" style="width: 19px; height: 19px; fill: currentColor;"><path d="M15.3 20.1c0 3.1 2.6 5.7 5.7 5.7s5.7-2.6 5.7-5.7-2.6-5.7-5.7-5.7-5.7 2.6-5.7 5.7m8.1 12.3C30.1 30.9 40.5 22 40.5 22s-7.7-12-18-13.3c-.6-.1-2.6-.1-3-.1-10 1-18 13.7-18 13.7s8.7 8.6 17 9.9c.9.4 3.9.4 4.9.2M11.1 20.7c0-5.2 4.4-9.4 9.9-9.4s9.9 4.2 9.9 9.4S26.5 30 21 30s-9.9-4.2-9.9-9.3"></path></svg>`;
 
@@ -987,6 +1012,59 @@ class Gallery {
         this.feed?.suspend();
         const modal = document.getElementById('upload-modal');
         modal.classList.add('active');
+        this.showUploadStep(1);
+    }
+
+    /* The post sheet is three short steps: pick the media, add a look and a
+       sound, write the caption. */
+    showUploadStep(step) {
+        const form = document.getElementById('upload-form');
+        if (!form) return;
+        this.uploadStep = Math.max(1, Math.min(3, step));
+        form.dataset.step = String(this.uploadStep);
+        form.querySelectorAll('.upload-step').forEach(el => { el.hidden = Number(el.dataset.step) !== this.uploadStep; });
+        const names = ['Pick a picture or video', 'Add a look and a sound', 'Write a caption'];
+        const head = document.getElementById('upload-step-name');
+        if (head) head.textContent = `Step ${this.uploadStep} of 3 · ${names[this.uploadStep - 1]}`;
+        document.querySelectorAll('#upload-step-dots i').forEach((dot, i) => dot.classList.toggle('on', i < this.uploadStep));
+        // Leaving the sound step stops whatever was previewing.
+        if (this.uploadStep !== 2) window.GallerySound?.stop();
+        this.syncUploadStep();
+        form.closest('.modal-body')?.scrollTo?.(0, 0);
+    }
+
+    syncUploadStep() {
+        const step = this.uploadStep || 1;
+        const hasFile = !!document.getElementById('media-file')?.files?.length;
+        const back = document.getElementById('upload-back');
+        const next = document.getElementById('upload-next');
+        const post = document.getElementById('upload-post');
+        const cancel = document.querySelector('#upload-form .modal-cancel');
+        if (!back || !next || !post) return;
+        back.hidden = step === 1;
+        if (cancel) cancel.hidden = step !== 1;
+        next.hidden = step === 3;
+        post.hidden = step !== 3;
+        next.disabled = step === 1 && !hasFile;
+    }
+
+    setupUploadSteps() {
+        document.getElementById('upload-back')?.addEventListener('click', () => this.showUploadStep(this.uploadStep - 1));
+        document.getElementById('upload-next')?.addEventListener('click', () => this.showUploadStep(this.uploadStep + 1));
+        this.showUploadStep(1);
+    }
+
+    /* A post's caption. Older posts have a separate title and description:
+       those are joined. Newer posts keep a long caption whole in the text,
+       with its opening repeated as the title, so only the text is shown. */
+    static caption(item) {
+        const title = String(item.title || '').trim();
+        const text = String(item.description || '').trim();
+        if (!text) return title;
+        if (!title) return text;
+        const opening = title.endsWith('…') ? title.slice(0, -1).trimEnd() : title;
+        if (text.startsWith(opening)) return text;
+        return `${title}\n${text}`;
     }
 
     stopViewerSound() {
@@ -1429,3 +1507,6 @@ if (document.readyState === 'loading') {
     window.gallery = new Gallery();
 }
 
+
+// The feed script reads the caption helper from here.
+window.Gallery = Gallery;

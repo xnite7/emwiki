@@ -28,9 +28,9 @@
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<link rel="stylesheet" href="./css/style.css?v=3.1.5">
-	<link rel="stylesheet" href="./css/gallery.css?v=2.9.8">
+	<link rel="stylesheet" href="./css/gallery.css?v=2.9.9">
 	<link rel="stylesheet" href="./css/gallery-fx.css?v=1">
-	<link rel="stylesheet" href="./css/gallery-feed.css?v=2">
+	<link rel="stylesheet" href="./css/gallery-feed.css?v=3">
 	<style>
 		body {
 			min-height: 100vh;
@@ -74,56 +74,62 @@
 	<div id="upload-modal" class="modal">
 		<div class="modal-content">
 			<div class="modal-header">
-				<h2>Upload Media</h2>
+				<h2>New Post</h2>
 				<button class="modal-close">&times;</button>
 			</div>
 			<div class="modal-body">
-				<form id="upload-form" data-extras="off">
-					<div class="form-group">
-						<label for="media-file">Select Image or Video</label>
-						<input type="file" id="media-file" accept="image/*,video/*" required>
-						<small>Max size: 50MB for videos, 10MB for pictures. Supported formats: JPEG, PNG, GIF, WebP, MP4, WebM, MOV</small>
+				<form id="upload-form" data-extras="off" data-step="1">
+					<div class="upload-steps-head">
+						<span id="upload-step-name">Step 1 of 3 · Pick a picture or video</span>
+						<span id="upload-step-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></span>
 					</div>
 
-					<div id="preview-container" class="preview-container"></div>
-
-					<div class="form-group" id="fx-group" hidden>
-						<label id="fx-label">Animated filter</label>
-						<div class="chip-row" id="fx-picker" role="group" aria-labelledby="fx-label"></div>
-					</div>
-
-					<div class="form-group" id="music-group">
-						<label id="music-label">Sound</label>
-						<div class="chip-row" id="music-picker" role="group" aria-labelledby="music-label"></div>
-						<div class="song-search">
-							<input type="search" id="song-search" placeholder="Search a real song or artist…" autocomplete="off" enterkeyhint="search" aria-label="Search songs">
-							<div class="song-results" id="song-results" role="listbox" aria-label="Songs" hidden></div>
+					<div class="upload-step" data-step="1">
+						<div class="form-group">
+							<label for="media-file">Picture or video</label>
+							<input type="file" id="media-file" accept="image/*,video/*" required>
+							<small>Pictures up to 10MB, videos up to 50MB. JPEG, PNG, GIF, WebP, MP4, WebM or MOV.</small>
 						</div>
-						<small class="picker-note">Tap a sound to hear it. On a video it plays instead of the clip's own audio. Songs play a 30-second clip.</small>
+
+						<div id="preview-container" class="preview-container"></div>
 					</div>
 
-					<div class="form-group">
-						<label for="media-title">Title *</label>
-						<input type="text" id="media-title" maxlength="100" placeholder="Give your submission a title"
-							required>
-					</div>
-
-					<div class="form-group">
-						<label for="media-description">Description (optional)</label>
-						<textarea id="media-description" maxlength="500" rows="3"
-							placeholder="Tell us about this moment..."></textarea>
-					</div>
-
-					<div class="upload-progress" style="display: none;">
-						<div class="progress-bar">
-							<div class="progress-fill"></div>
+					<div class="upload-step" data-step="2" hidden>
+						<div class="form-group" id="fx-group" hidden>
+							<label id="fx-label">Animated filter</label>
+							<div class="chip-row" id="fx-picker" role="group" aria-labelledby="fx-label"></div>
 						</div>
-						<p class="progress-text">Uploading...</p>
+
+						<div class="form-group" id="music-group">
+							<label id="music-label">Sound</label>
+							<div class="chip-row" id="music-picker" role="group" aria-labelledby="music-label"></div>
+							<div class="song-search">
+								<input type="search" id="song-search" placeholder="Search for a song or artist…" autocomplete="off" enterkeyhint="search" aria-label="Search songs">
+								<div class="song-results" id="song-results" role="listbox" aria-label="Songs" hidden></div>
+							</div>
+							<small class="picker-note">Tap a sound to hear it. On a video it plays instead of the clip's own audio. Songs play a 30-second clip.</small>
+						</div>
+					</div>
+
+					<div class="upload-step" data-step="3" hidden>
+						<div class="form-group">
+							<label for="media-caption">Caption</label>
+							<textarea id="media-caption" maxlength="600" rows="4" placeholder="Write a caption…"></textarea>
+						</div>
+
+						<div class="upload-progress" style="display: none;">
+							<div class="progress-bar">
+								<div class="progress-fill"></div>
+							</div>
+							<p class="progress-text">Uploading...</p>
+						</div>
 					</div>
 
 					<div class="modal-actions">
 						<button type="button" class="btn btn-secondary modal-cancel">Cancel</button>
-						<button type="submit" class="btn btn-primary">Submit for Review</button>
+						<button type="button" class="btn btn-secondary" id="upload-back" hidden>Back</button>
+						<button type="button" class="btn btn-primary" id="upload-next" disabled>Next</button>
+						<button type="submit" class="btn btn-primary" id="upload-post" hidden>Post for Review</button>
 					</div>
 				</form>
 			</div>
@@ -182,9 +188,9 @@
 		});
 	</script>
 	<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
-	<script src="./js/gallery-sound.js?v=5"></script>
-	<script src="./js/gallery-feed.js?v=2"></script>
-	<script src="./js/gallery.js?v=5"></script>
+	<script src="./js/gallery-sound.js?v=6"></script>
+	<script src="./js/gallery-feed.js?v=3"></script>
+	<script src="./js/gallery.js?v=6"></script>
 </body>
 
 </html>
