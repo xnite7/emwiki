@@ -1999,3 +1999,16 @@ font-size: 14px;
         line-clamp: 2;
     }
 }
+
+/* ── Idea 41: reading a post hides the big forum title block ──
+   The post itself starts right under the header instead of half a screen
+   down. */
+body:has(#thread-view.active) .hero-section,
+body:has(#thread-view[style*="block"]) .hero-section {
+    display: none;
+}
+
+body:has(#thread-view.active) .forum-wrap,
+body:has(#thread-view[style*="block"]) .forum-wrap {
+    padding-top: 12px;
+}
