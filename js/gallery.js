@@ -275,6 +275,83 @@ class Gallery {
             const button = e.target.closest('.pick-chip');
             if (button) this.pickMusic(button.dataset.id || null, true);
         });
+        this.setupSongSearch(chip);
+    }
+
+    /* Search real songs by name or artist. Tapping a result plays its clip
+       and picks it; the pick shows up as a chip next to the built-in sounds. */
+    setupSongSearch(chip) {
+        const box = document.getElementById('song-search');
+        const list = document.getElementById('song-results');
+        const music = document.getElementById('music-picker');
+        if (!box || !list) return;
+        let timer = 0, asked = 0;
+
+        const show = (songs, note) => {
+            list.replaceChildren();
+            list.hidden = false;
+            if (note) {
+                const p = document.createElement('p');
+                p.className = 'song-note';
+                p.textContent = note;
+                list.appendChild(p);
+                return;
+            }
+            for (const song of songs) {
+                const row = document.createElement('button');
+                row.type = 'button';
+                row.className = 'song-row';
+                row.setAttribute('role', 'option');
+                const art = document.createElement('img');
+                art.alt = '';
+                art.loading = 'lazy';
+                art.src = song.art || '/imgs/placeholder.png';
+                const text = document.createElement('span');
+                const name = document.createElement('strong');
+                name.textContent = song.name;
+                const artist = document.createElement('small');
+                artist.textContent = song.artist;
+                text.append(name, artist);
+                row.append(art, text);
+                row.addEventListener('click', () => {
+                    const label = `${song.name} · ${song.artist}`.replace(/\|/g, '/').slice(0, 110);
+                    const id = `song|${song.id}|${label}`;
+                    window.GallerySound?.rememberClip(song.id, song.preview);
+                    // One song chip at a time: replace the previous pick.
+                    music.querySelector('.pick-chip.is-song')?.remove();
+                    const picked = chip(id, `♪ ${song.name} · ${song.artist}`);
+                    picked.classList.add('is-song');
+                    music.appendChild(picked);
+                    picked.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+                    list.querySelectorAll('.song-row.on').forEach(r => r.classList.remove('on'));
+                    row.classList.add('on');
+                    this.pickMusic(id, true);
+                });
+                list.appendChild(row);
+            }
+        };
+
+        box.addEventListener('input', () => {
+            clearTimeout(timer);
+            const q = box.value.trim();
+            if (q.length < 2) { list.hidden = true; list.replaceChildren(); return; }
+            timer = setTimeout(async () => {
+                const mine = ++asked;
+                show([], 'Searching…');
+                try {
+                    const res = await fetch('/api/music?q=' + encodeURIComponent(q));
+                    const data = await res.json();
+                    if (mine !== asked) return;
+                    if (!res.ok) show([], data.error || 'Song search is busy. Try again in a moment.');
+                    else if (!data.songs.length) show([], 'No songs found. Try another name.');
+                    else show(data.songs);
+                } catch {
+                    if (mine === asked) show([], 'Song search is busy. Try again in a moment.');
+                }
+            }, 350);
+        });
+        // Enter in the search box must not submit the post.
+        box.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
     }
 
     /* Whether the server can store a post's filter and sound yet (it reports
@@ -314,6 +391,9 @@ class Gallery {
         document.getElementById('fx-group').hidden = true;
         this.pickEffect(null);
         this.pickMusic(null);
+        document.querySelector('#music-picker .pick-chip.is-song')?.remove();
+        const songs = document.getElementById('song-results');
+        if (songs) { songs.hidden = true; songs.replaceChildren(); }
     }
 
     previewFile(file, container) {

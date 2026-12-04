@@ -28,7 +28,7 @@
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<link rel="stylesheet" href="./css/style.css?v=3.1.4">
-	<link rel="stylesheet" href="./css/gallery.css?v=2.9.7">
+	<link rel="stylesheet" href="./css/gallery.css?v=2.9.8">
 	<link rel="stylesheet" href="./css/gallery-fx.css?v=1">
 	<link rel="stylesheet" href="./css/gallery-feed.css?v=2">
 	<style>
@@ -95,7 +95,11 @@
 					<div class="form-group" id="music-group">
 						<label id="music-label">Sound</label>
 						<div class="chip-row" id="music-picker" role="group" aria-labelledby="music-label"></div>
-						<small class="picker-note">Tap a sound to hear it. On a video it plays instead of the clip's own audio.</small>
+						<div class="song-search">
+							<input type="search" id="song-search" placeholder="Search a real song or artist…" autocomplete="off" enterkeyhint="search" aria-label="Search songs">
+							<div class="song-results" id="song-results" role="listbox" aria-label="Songs" hidden></div>
+						</div>
+						<small class="picker-note">Tap a sound to hear it. On a video it plays instead of the clip's own audio. Songs play a 30-second clip.</small>
 					</div>
 
 					<div class="form-group">
@@ -178,9 +182,9 @@
 		});
 	</script>
 	<script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
-	<script src="./js/gallery-sound.js?v=3"></script>
-	<script src="./js/gallery-feed.js?v=1"></script>
-	<script src="./js/gallery.js?v=3"></script>
+	<script src="./js/gallery-sound.js?v=4"></script>
+	<script src="./js/gallery-feed.js?v=2"></script>
+	<script src="./js/gallery.js?v=4"></script>
 </body>
 
 </html>

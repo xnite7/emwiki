@@ -1,5 +1,6 @@
 // Gallery API - Handles media submissions and moderation
 import { verifySession } from '../_utils/auth.js';
+import { lookupSong } from '../music.js';
 
 // CORS headers helper
 const CORS_HEADERS = {
@@ -613,7 +614,18 @@ async function handlePost({ request, env, params }) {
       // Unknown ids are dropped rather than rejected: an old page or a typo
       // shouldn't cost someone their upload.
       const effect = GALLERY_EFFECTS.includes(data.effect) ? data.effect : null;
-      const music = GALLERY_TRACKS.includes(data.music) ? data.music : null;
+      // A sound is either a built-in track id, or a real song picked from
+      // search ("song|<id>|..."). A song is looked up again here and its
+      // label rebuilt from the catalogue, so the page can't save made-up text.
+      let music = GALLERY_TRACKS.includes(data.music) ? data.music : null;
+      const songId = /^song\|(\d{1,12})(\||$)/.exec(String(data.music || ''))?.[1];
+      if (songId) {
+        const song = await lookupSong(songId).catch(() => null);
+        if (song && !song.explicit) {
+          const label = `${song.name} · ${song.artist}`.replace(/\|/g, '/').slice(0, 110);
+          music = `song|${song.id}|${label}`;
+        }
+      }
 
       // A link to a stored video must be to one this member uploaded.
       if (STORED_VIDEO_URL.test(media_url || '') && !(await ownStoredVideo(env, media_url, user.user_id))) {

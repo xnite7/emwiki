@@ -180,14 +180,53 @@
         }
     }
 
+    /* Real songs. A post stores "song|<catalogue id>|<Name · Artist>"; the
+       30-second preview clip is fetched when it is first played and loops. */
+    const SONG = /^song\|(\d{1,12})\|?(.*)$/;
+    const songClips = new Map();          // catalogue id → preview clip address
+    let songEl = null;                    // one <audio> for whichever song is on
+    let songUnlocked = false;
+    const songAudio = () => {
+        if (!songEl) {
+            songEl = new Audio();
+            songEl.loop = true;
+            songEl.preload = 'none';
+            songEl.volume = 0.8;
+        }
+        return songEl;
+    };
+    const songClip = async (songId) => {
+        if (songClips.has(songId)) return songClips.get(songId);
+        const res = await fetch('/api/music?id=' + songId);
+        const clip = res.ok ? (await res.json()).song?.preview : null;
+        if (clip) songClips.set(songId, clip);
+        return clip || null;
+    };
+
     const api = {
         tracks: Object.entries(TRACKS).map(([id, track]) => ({ id, name: track.name })),
-        name(id) { return TRACKS[id]?.name || null; },
+        name(id) {
+            const song = SONG.exec(id || '');
+            if (song) return song[2] || 'Song';
+            return TRACKS[id]?.name || null;
+        },
+        isSong(id) { return SONG.test(id || ''); },
+        /* Lets the song picker hand over a clip it already has. */
+        rememberClip(songId, clip) { if (clip) songClips.set(String(songId), clip); },
         get playing() { return currentId; },
 
         /* Call from a tap handler: browsers keep audio suspended until one. */
         unlock() {
-            if (!ensure()) return Promise.resolve(false);
+            // The <audio> used for songs needs its own first play() inside a tap.
+            if (!songUnlocked) {
+                const el = songAudio();
+                if (!el.src) {
+                    el.muted = true;
+                    el.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+                    el.play().then(() => { el.pause(); el.muted = false; songUnlocked = true; }).catch(() => { el.muted = false; });
+                }
+            }
+            if (!ensure()) return Promise.resolve(songUnlocked);
             return ctx.resume().then(() => ctx.state === 'running').catch(() => false);
         },
 
@@ -201,6 +240,22 @@
 
         /* Starts the track if audio is already unlocked; returns false if not. */
         play(id) {
+            const song = SONG.exec(id || '');
+            if (song) {
+                if (currentId === id) return true;
+                api.stop();
+                currentId = id;
+                const mine = requests;
+                songClip(song[1]).then((clip) => {
+                    if (!clip || mine !== requests || currentId !== id) return;
+                    const el = songAudio();
+                    el.muted = false;
+                    el.src = clip;
+                    el.currentTime = 0;
+                    el.play().catch(() => { if (currentId === id) currentId = null; });
+                }).catch(() => { if (currentId === id) currentId = null; });
+                return true;
+            }
             const track = TRACKS[id];
             if (!track || !ensure()) return false;
             if (currentId === id && timer) return true;
@@ -222,6 +277,7 @@
         stop() {
             requests++;
             api._resume = null;
+            if (songEl && !songEl.paused) songEl.pause();
             clearInterval(timer);
             timer = null;
             current = null;
@@ -237,7 +293,7 @@
 
     // Don't keep playing in a hidden tab.
     document.addEventListener('visibilitychange', () => {
-        if (document.hidden && timer) {
+        if (document.hidden && (timer || (songEl && !songEl.paused))) {
             const id = currentId;
             api.stop();
             api._resume = id;
