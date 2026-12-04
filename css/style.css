@@ -4371,3 +4371,48 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
         padding-bottom: 0;
     }
 }
+
+/* ── Idea 13: friendlier empty My Lists ── */
+.list-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 18px 14px 20px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.list-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    font-size: 26px;
+    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
+}
+
+.list-empty strong {
+    font-size: 15.5px;
+    color: var(--text-1, CanvasText);
+}
+
+.list-empty span {
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.list-empty-cta {
+    margin-top: 10px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow: 0 4px 12px rgb(47 111 208 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
+}
