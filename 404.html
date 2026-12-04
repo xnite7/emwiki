@@ -17,138 +17,134 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="stylesheet" href="/css/fonts.css">
-    <script src="/js/CCapture.all.min.js"></script>
 </head>
 
 <body>
     <style>
+        :root { color-scheme: dark; }
 
-        body, html {
+        html, body {
             margin: 0;
-            padding: 0;
-            overflow: hidden;
-            height: 100%;
+            min-height: 100%;
         }
 
-            canvas {
-            display: block;
-            touch-action: none; /* Prevent default gestures */
+        body {
+            display: grid;
+            place-items: center;
+            min-height: 100dvh;
+            padding: 24px 18px;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, system-ui, sans-serif;
+            color: #fff;
+            background:
+                radial-gradient(90% 60% at 50% 0%, rgb(36 255 90 / .16), transparent 70%),
+                radial-gradient(70% 50% at 100% 100%, rgb(47 111 208 / .22), transparent 70%),
+                #0d0f14;
         }
 
-        body{
-            background: black;
-            overflow: hidden;
-
+        .lost {
+            width: min(420px, 100%);
+            text-align: center;
         }
 
-        h1 {
+        /* The mascot bobs over the number, like the faces in the site logo. */
+        .lost-art {
+            position: relative;
+            height: 150px;
+        }
+
+        .lost-code {
             margin: 0;
+            font: 400 128px/1 Slapstick, system-ui, sans-serif;
+            letter-spacing: .02em;
+            background: linear-gradient(0deg, #24ff5a, #ffff00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-stroke: 3px #000;
+            paint-order: stroke;
+            filter: drop-shadow(0 6px 0 rgb(0 0 0 / .45));
+        }
+
+        .lost-face {
             position: absolute;
-            top: 78px;
-            left: 0;
-            right: 0;
-            text-align: center;
-            font-size: 11vw;
-            pointer-events: none;
-            user-select: none;
-            font-family: "Courier Prime", "Courier New", monospace;
-
-            filter: url(#f1);
-            color: rgba(255, 255, 255, 0.8);
+            top: -18px;
+            right: 16%;
+            width: 74px;
+            height: 74px;
+            rotate: 18deg;
+            animation: lost-bob 3.2s ease-in-out infinite alternate;
         }
 
-            .text {
-                background: -webkit-linear-gradient(top, #55557f, #b7b7b7, #000000) text;
-                background-clip: text;
-                font-family: "Builder Sans";
-                position: fixed;
-                bottom: 0;
-                font-size: 52px;
-                -webkit-text-fill-color: transparent;
-            }
+        @keyframes lost-bob {
+            to { translate: 0 -10px; rotate: 10deg; }
+        }
 
+        .lost h1 {
+            margin: 4px 0 6px;
+            font-size: 22px;
+        }
 
-        /* A way back: the page used to be a dead end. */
+        .lost p {
+            margin: 0 0 18px;
+            font-size: 15px;
+            line-height: 1.45;
+            color: rgb(255 255 255 / .7);
+        }
+
         .lost-nav {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 90px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             gap: 10px;
-            padding: 0 16px;
-            font-family: "Builder Sans", system-ui, sans-serif;
-        }
-
-        .lost-nav p {
-            flex-basis: 100%;
-            margin: 0 0 6px;
-            text-align: center;
-            color: rgba(255, 255, 255, 0.75);
-            font-size: 17px;
         }
 
         .lost-nav a {
+            padding: 13px 10px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 700;
             color: #fff;
             text-decoration: none;
-            font-size: 17px;
-            font-weight: 700;
-            padding: 11px 22px;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            background: rgba(255, 255, 255, 0.08);
-            transition: background 0.15s, border-color 0.15s;
+            background: rgb(255 255 255 / .07);
+            box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+            transition: background-color .15s;
         }
 
-        .lost-nav a:hover,
-        .lost-nav a:focus-visible {
-            background: rgba(255, 255, 255, 0.18);
-            border-color: rgba(255, 255, 255, 0.6);
+        .lost-nav a:hover {
+            background: rgb(255 255 255 / .14);
         }
 
-        .lost-nav a.lost-home {
-            background: #fff;
-            color: #000;
-            border-color: #fff;
-        }
-
-        /* The white button can't show focus by turning white, so it gets a ring. */
         .lost-nav a:focus-visible {
             outline: 2px solid #7bd9de;
             outline-offset: 3px;
         }
+
+        .lost-nav a.lost-home {
+            grid-column: 1 / -1;
+            background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+            box-shadow: 0 6px 16px rgb(47 111 208 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .lost-face { animation: none; }
+        }
     </style>
-<h1>Error 404</h1>
 
-<nav class="lost-nav" aria-label="Get back to the site">
-    <p>This page doesn't exist.</p>
-    <a class="lost-home" href="/">Back Home</a>
-    <a href="/catalog">Catalog</a>
-    <a href="/trading">Trading</a>
-    <a href="/scammers">Scammers</a>
-</nav>
-
-<div class="text" contenteditable="false">@xnite</div>
-			<svg id="svg" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
-				<defs>
-					<filter id="f1" x="0" y="0">
-						<feturbulence id="turbulence" type="turbulence" basefrequency="0.5"
-							numoctaves="1" result="turbulence" seed="0" />
-						<fedisplacementmap id="displacement" in2="turbulence" in="SourceGraphic"
-							scale="30" xchannelselector="R" ychannelselector="G" />
-						<fedropshadow dx="2" dy="2" stddeviation="1" flood-color="#799df1"
-							flood-opacity="0.7" />
-						<fedropshadow dx="-2" dy="-2" stddeviation="1" flood-color="#60c1ec"
-							flood-opacity="0.7" />
-						<fedropshadow dx="2" dy="-2" stddeviation="1" flood-color="#7bd9de"
-							flood-opacity="0.7" />
-						<fedropshadow dx="-2" dy="2" stddeviation="1" flood-color="#83f52c"
-							flood-opacity="0.7" />
-					</filter>
-				</defs>
-			</svg>
-<script src="/js/ccp.js"></script>
+    <main class="lost">
+        <div class="lost-art" aria-hidden="true">
+            <div class="lost-code">404</div>
+            <img class="lost-face" src="/imgs/epicfaces/kitta.png" alt="">
+        </div>
+        <h1>This page got eliminated</h1>
+        <p>The link is broken or the page was moved. Pick somewhere to respawn.</p>
+        <nav class="lost-nav" aria-label="Get back to the site">
+            <a class="lost-home" href="/">Back Home</a>
+            <a href="/catalog">Catalog</a>
+            <a href="/trading">Trading</a>
+            <a href="/gallery">Gallery</a>
+            <a href="/forum">Forum</a>
+        </nav>
+    </main>
 </body>
+
 </html>
