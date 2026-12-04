@@ -3259,3 +3259,75 @@ content: '';
 #tradeDetailBody .detail-meta > span:first-child {
     margin-right: auto;
 }
+
+/* ── Idea 21: tighter Trading Hub top on phones ──
+   The subtitle and count share one compact block, search and both filters
+   fit one row, and trade cards use the full width. */
+@media (max-width: 767.98px) {
+    .trading-hero-section {
+        padding-top: 10px;
+        padding-bottom: 6px;
+    }
+
+    .trading-hero-section .hero-subtitle {
+        margin: 2px 0 6px;
+        font-size: 14px;
+    }
+
+    .trading-hero-section .hero-stats {
+        margin: 0;
+        justify-content: center;
+    }
+
+    .trading-hero-section .hero-stats .stat-card {
+        padding: 5px 12px;
+        border-radius: 999px;
+        background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
+    }
+
+    .trading-hero-section .hero-stats .stat-value {
+        font-size: 15px;
+    }
+
+    .trading-hero-section .hero-stats .stat-label {
+        font-size: 12.5px;
+    }
+
+    #panelBrowse .search-filter-bar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    #panelBrowse .search-wrapper {
+        flex: 1 1 100%;
+    }
+
+    #panelBrowse .search-input {
+        height: 42px;
+        border-radius: 14px;
+    }
+
+    #panelBrowse .filter-controls {
+        flex: 1 1 100%;
+        gap: 8px;
+    }
+
+    #panelBrowse .filter-select,
+    #panelBrowse .sort-dropdown,
+    #panelBrowse .sort-dropdown > button {
+        height: 38px;
+        min-height: 38px;
+        border-radius: 12px;
+    }
+
+    #tradesFeed.trades-feed {
+        display: block;
+    }
+
+    #tradesFeed .trade-card {
+        width: 100% !important;
+        box-sizing: border-box;
+    }
+}
