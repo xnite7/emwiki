@@ -4203,14 +4203,16 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
     #wishlist-items .item-name,
     #recent-viewed-items .item-name {
         /* One base size; long names shrink by the ratio the card builder sets. */
-        font-size: calc(12.5px * (0.42 + 0.58 * var(--name-fit, 1))) !important;
+        font-size: calc(10.5px * (0.5 + 0.5 * var(--name-fit, 1))) !important;
         line-height: 1.12;
-        -webkit-text-stroke-width: 2.2px;
+        -webkit-text-stroke-width: 2px;
         padding: 0 3px;
     }
 
+    /* Item art only: the wishlist star and the heart are svgs too, and this
+       rule used to blow them up to two thirds of the tile. */
     #catalog .item .itemimg,
-    #catalog .item > svg {
+    #catalog .item > svg:not(.wishlist-button):not(.heart-button) {
         width: 66%;
         height: 66%;
     }
@@ -4620,4 +4622,29 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
 .item:has(.badge.new) .item-name {
     position: relative;
     z-index: 3;
+}
+
+/* ── Idea 64: wishlist star and heart sized for small phone tiles ──
+   On the 4-across phone grid the star was as big as the item. It is now a
+   small badge on the tile's corner that stays out of the next tile. */
+@media (max-width: 768px) {
+    #catalog .item > .wishlist-button,
+    #catalog .item > .heart-button {
+        width: 19px;
+        height: 19px;
+        right: -5px;
+    }
+
+    #catalog .item > .heart-button {
+        top: -6px;
+    }
+
+    #catalog .item > .wishlist-button {
+        top: -6px;
+    }
+
+    #catalog .item > .heart-button.red ~ .wishlist-button,
+    #catalog .item:has(> .heart-button.red) > .wishlist-button {
+        top: 14px;
+    }
 }
