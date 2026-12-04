@@ -12,7 +12,7 @@
 @import url("../css/fonts.css?v=5");
 @import url("../css/tokens.css?v=12") layer(tokens);
 @import url("../css/base.css?v=11") layer(base);
-@import url("../css/layout.css?v=19") layer(layout);
+@import url("../css/layout.css?v=20") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
 @import url("../css/components.css?v=16");
@@ -5015,4 +5015,33 @@ html {
    hidden-prices state still collapses it. */
 body:not(.hide-prices) .profile-tax-mode {
     max-height: 100px;
+}
+
+/* ── Patch notes: the dot sits on the first line of its text ── */
+.patch-list li {
+    padding: 4px 0 4px 18px;
+}
+
+.patch-list li::before {
+    top: 4px;
+    line-height: 1.5;
+}
+
+/* ── iPhone strips, part two ──
+   Safari colours the strip behind the island from the page's background
+   COLOUR. That colour is now the header's; the page itself is still painted
+   in its usual near-black by a flat image on top of it, so nothing looks
+   different. The home page's snow layer also stops short of the screen
+   edges, like the sparkle layer (that is what kept the bottom strip black
+   on Home only). */
+body {
+    background-color: var(--bg-1, #121316);
+    background-image: linear-gradient(var(--bg-0, #000), var(--bg-0, #000));
+}
+
+@media (hover: none) {
+    #snow-canvas {
+        top: calc(env(safe-area-inset-top, 0px) + 14px) !important;
+        height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 28px) !important;
+    }
 }
