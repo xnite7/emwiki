@@ -684,19 +684,65 @@
 				mug.className = 'hot-choc';
 				mug.setAttribute('aria-hidden', 'true');
 				mug.innerHTML = `
-					<svg viewBox="0 0 96 110" width="72" height="82">
-						<path class="steam s1" d="M34 30c-6-7 6-11 0-19" />
-						<path class="steam s2" d="M48 28c-6-8 6-12 0-21" />
-						<path class="steam s3" d="M62 30c-6-7 6-11 0-19" />
-						<path d="M72 56h8a12 12 0 0 1 0 24h-9" fill="none" stroke="#b3202f" stroke-width="8" stroke-linecap="round"/>
-						<path d="M18 44h58v38a18 18 0 0 1-18 18H36a18 18 0 0 1-18-18z" fill="#d7263d"/>
-						<path d="M18 62h58v10H18z" fill="#fff"/>
-						<path d="M18 62h58v3H18z" fill="#f1d9dc"/>
-						<ellipse cx="47" cy="44" rx="29" ry="8" fill="#b3202f"/>
-						<ellipse cx="47" cy="44" rx="25" ry="5.6" fill="#5a3320"/>
-						<rect x="33" y="38" width="11" height="8" rx="3" fill="#fff"/>
-						<rect x="46" y="40" width="11" height="8" rx="3" fill="#fff8f0"/>
-						<rect x="41" y="34" width="10" height="7" rx="3" fill="#fff" transform="rotate(-14 46 37)"/>
+					<svg viewBox="0 0 120 140" width="84" height="98">
+						<defs>
+							<linearGradient id="hcBody" x1="0" x2="1">
+								<stop offset="0" stop-color="#7d0f1c"/><stop offset=".12" stop-color="#c41e30"/>
+								<stop offset=".3" stop-color="#ef4a55"/><stop offset=".42" stop-color="#d92a3a"/>
+								<stop offset=".8" stop-color="#b01a2a"/><stop offset="1" stop-color="#6d0c18"/>
+							</linearGradient>
+							<linearGradient id="hcBand" x1="0" x2="1">
+								<stop offset="0" stop-color="#b9b3b0"/><stop offset=".14" stop-color="#f1eeea"/>
+								<stop offset=".32" stop-color="#ffffff"/><stop offset=".8" stop-color="#e3deda"/><stop offset="1" stop-color="#a7a09c"/>
+							</linearGradient>
+							<linearGradient id="hcRim" x1="0" x2="1">
+								<stop offset="0" stop-color="#8f1322"/><stop offset=".3" stop-color="#ff7d86"/>
+								<stop offset=".6" stop-color="#e03544"/><stop offset="1" stop-color="#7d0f1c"/>
+							</linearGradient>
+							<radialGradient id="hcCocoa" cx=".4" cy=".35" r=".8">
+								<stop offset="0" stop-color="#8a5a3c"/><stop offset=".55" stop-color="#5b3420"/><stop offset="1" stop-color="#2e170c"/>
+							</radialGradient>
+							<linearGradient id="hcHandle" x1="0" x2="1">
+								<stop offset="0" stop-color="#b01a2a"/><stop offset=".45" stop-color="#f05560"/><stop offset="1" stop-color="#7d0f1c"/>
+							</linearGradient>
+							<radialGradient id="hcMallow" cx=".35" cy=".3" r=".9">
+								<stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3ece4"/><stop offset="1" stop-color="#cfc3b6"/>
+							</radialGradient>
+							<filter id="hcSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>
+							<filter id="hcShadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter>
+						</defs>
+						<ellipse cx="58" cy="128" rx="40" ry="7" fill="#000" opacity=".45" filter="url(#hcShadow)"/>
+						<g filter="url(#hcSoft)">
+							<path class="steam s1" d="M42 40c-8-9 8-14 0-25"/>
+							<path class="steam s2" d="M58 38c-8-10 8-15 0-27"/>
+							<path class="steam s3" d="M74 40c-8-9 8-14 0-25"/>
+						</g>
+						<path d="M90 70h9a15 15 0 0 1 0 30h-11" fill="none" stroke="#6d0c18" stroke-width="12" stroke-linecap="round"/>
+						<path d="M90 70h9a15 15 0 0 1 0 30h-11" fill="none" stroke="url(#hcHandle)" stroke-width="9" stroke-linecap="round"/>
+						<path d="M93 68.5h6a13 13 0 0 1 9 5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+						<path d="M22 56c0 6 0 46 0 50a20 20 0 0 0 20 20h32a20 20 0 0 0 20-20c0-4 0-44 0-50z" fill="url(#hcBody)"/>
+						<path d="M22 78h72v15H22z" fill="url(#hcBand)"/>
+						<path d="M22 78h72v2.5H22z" fill="#000" opacity=".12"/>
+						<path d="M22 90.5h72V93H22z" fill="#000" opacity=".1"/>
+						<path d="M30 82l5 3.5-5 3.5M40 82l5 3.5-5 3.5M50 82l5 3.5-5 3.5M60 82l5 3.5-5 3.5M70 82l5 3.5-5 3.5M80 82l5 3.5-5 3.5" fill="none" stroke="#d7263d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>
+						<path d="M33 62c-1 14-1 40 2 52" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" filter="url(#hcSoft)"/>
+						<path d="M31.5 64c-.6 9-.6 20 .4 30" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" stroke-linecap="round"/>
+						<path d="M22 106a20 20 0 0 0 20 20h32a20 20 0 0 0 20-20" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="5" filter="url(#hcSoft)"/>
+						<ellipse cx="58" cy="56" rx="36" ry="10.5" fill="url(#hcRim)"/>
+						<ellipse cx="58" cy="56.6" rx="31.5" ry="7.6" fill="#4a0a12"/>
+						<ellipse cx="58" cy="57.6" rx="30.5" ry="6.6" fill="url(#hcCocoa)"/>
+						<path d="M34 57c8-4 20-5 30-3" fill="none" stroke="#c99a78" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>
+						<g>
+							<ellipse cx="47" cy="58.5" rx="8.5" ry="2.6" fill="#000" opacity=".3"/>
+							<rect x="39" y="48" width="15" height="10.5" rx="4" fill="url(#hcMallow)"/>
+							<ellipse cx="46.5" cy="49.6" rx="6" ry="1.8" fill="#fff"/>
+							<ellipse cx="67" cy="60" rx="8" ry="2.4" fill="#000" opacity=".3"/>
+							<rect x="59" y="50.5" width="14" height="10" rx="4" fill="url(#hcMallow)" transform="rotate(8 66 55)"/>
+							<ellipse cx="66.5" cy="52" rx="5.5" ry="1.6" fill="#fff" transform="rotate(8 66 55)"/>
+							<rect x="50" y="42.5" width="13" height="9.5" rx="3.8" fill="url(#hcMallow)" transform="rotate(-16 56 47)"/>
+							<ellipse cx="56.5" cy="44" rx="5" ry="1.5" fill="#fff" transform="rotate(-16 56 47)"/>
+						</g>
+						<path d="M26 53.5a36 10.5 0 0 1 30-8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/>
 					</svg>`;
 				card.appendChild(mug);
 			}
