@@ -3148,6 +3148,26 @@ content: '';
     margin-top: 2px;
 }
 
+/* Share link button in a trade's details */
+.btn-share-trade {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-1, CanvasText);
+    background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .09));
+    cursor: pointer;
+}
+
+.btn-share-trade:hover {
+    background: light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .15));
+}
+
 /* Phones: every trade card fills the column (short ones used to shrink and
    sit centred). */
 @media (max-width: 767.98px) {
