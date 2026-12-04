@@ -4621,3 +4621,20 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
     position: relative;
     z-index: 3;
 }
+
+/* ── Idea 63: rainbow on the Kypsus credit in the footer ── */
+footer .footer-section #kypsus strong {
+    background: linear-gradient(90deg, #ff5a5a, #ffb14a, #ffe95a, #5af08a, #5ab8ff, #b47aff, #ff5a5a) 0 0 / 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent !important;
+    animation: kypsus-rainbow 4s linear infinite;
+}
+
+@keyframes kypsus-rainbow {
+    to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    footer .footer-section #kypsus strong { animation: none; }
+}

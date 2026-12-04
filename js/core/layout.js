@@ -113,8 +113,8 @@ const Layout = {
   renderFooter(opts = {}) {
     const { showPet = false, showReportScammer = false } = opts;
     const isHome = !document.body?.dataset?.activeNav && (window.location.pathname || '/').replace(/\/$/, '').match(/^(\/|\/index\.html?)$/);
-    // The old Google Sheet is retired: credit it, and link to its memorial page.
-    const contactExtra = '<a id="kypsus" href="/the-sheet">Built on the first EM items list by <strong>Mason Cat</strong> &amp; <strong>Nooby_Dev</strong> 🕯️</a>';
+    // The old Google Sheet is retired: the link now opens its memorial page.
+    const contactExtra = '<a id="kypsus" href="/the-sheet"><strong>@Kypsus</strong>\'s Google Sheet</a>';
     const footerBottom = '<p>© ' + new Date().getFullYear() + ' emwiki.net • made with ❤ by <span id="xnite-link" style="cursor: pointer; text-decoration: underline;">xnite</span></p>';
     const petHtml = showPet ? '\n\t\t<!-- Pet -->\n\t\t<div id="petContainer"><div id="pet"></div></div>' : '';
 
