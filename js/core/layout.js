@@ -158,6 +158,20 @@ const Layout = {
   },
 
   init() {
+    // Keyboard: "/" jumps to the page's search box, Esc leaves it.
+    document.addEventListener('keydown', (e) => {
+      const box = document.querySelector('#search-bar, #searchInput');
+      if (!box) return;
+      const typing = e.target.closest?.('input, textarea, select, [contenteditable]');
+      if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        box.focus();
+        box.select?.();
+      } else if (e.key === 'Escape' && e.target === box) {
+        box.blur();
+      }
+    });
+
     const headerEl = document.getElementById('site-header');
     const footerEl = document.getElementById('site-footer');
     const opts = {
