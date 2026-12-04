@@ -620,10 +620,16 @@ async function handlePost({ request, env, params }) {
       let music = GALLERY_TRACKS.includes(data.music) ? data.music : null;
       const songId = /^song\|(\d{1,12})(\||$)/.exec(String(data.music || ''))?.[1];
       if (songId) {
-        const song = await lookupSong(songId).catch(() => null);
+        const song = await lookupSong(songId).catch(() => undefined);
         if (song && !song.explicit) {
           const label = `${song.name} · ${song.artist}`.replace(/\|/g, '/').slice(0, 110);
           music = `song|${song.id}|${label}`;
+        } else if (song === undefined) {
+          // The catalogue couldn't be reached from here. Keep the pick with
+          // the page's own label, cleaned up (it is escaped wherever shown).
+          const given = String(data.music).split('|').slice(2).join('/');
+          const label = given.replace(/[\u0000-\u001f<>|]/g, ' ').trim().slice(0, 110) || 'Song';
+          music = `song|${songId}|${label}`;
         }
       }
 
