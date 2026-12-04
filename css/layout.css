@@ -568,3 +568,29 @@ svg:hover #cloud {
         margin-block: 0;
     }
 }
+
+/* ── Christmas lights along the top of the header ──
+   One strip made of the string and its mirror image, so the wire meets
+   itself at every join (unflipped, flipped, unflipped, flipped…). It hangs
+   from the very top edge at a fixed height on every screen. */
+#christmaslights {
+    position: absolute;
+    inset: 0 0 auto 0;
+    top: calc(env(safe-area-inset-top, 0px) - 6px);
+    height: 46px;
+    z-index: -1;
+    background: url(/imgs/christmas-lights.png) center top / auto 100% repeat-x;
+    pointer-events: none;
+}
+
+/* Keeps the lights above the header's background but under its contents. */
+header {
+    isolation: isolate;
+}
+
+@media (max-width: 767.98px) {
+    #christmaslights {
+        height: 34px;
+        top: calc(env(safe-area-inset-top, 0px) - 4px);
+    }
+}

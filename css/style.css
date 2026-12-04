@@ -12,7 +12,7 @@
 @import url("../css/fonts.css?v=5");
 @import url("../css/tokens.css?v=12") layer(tokens);
 @import url("../css/base.css?v=11") layer(base);
-@import url("../css/layout.css?v=23") layer(layout);
+@import url("../css/layout.css?v=24") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
 @import url("../css/components.css?v=16");
@@ -5188,4 +5188,156 @@ body {
 .scammer-block a[href*="discord"]:has(svg) {
     padding-left: 9px;
     padding-right: 13px;
+}
+
+/* ── Scrollbars with some character (mouse devices) ──
+   Every scrollbar is a floating pill instead of the browser's grey slab,
+   coloured for where it lives:
+     · the page itself      → the logo's red
+     · in December the page and the item rows → candy-cane stripes
+     · My Lists             → wishlist-star gold
+     · menus, popups, the rest → the site's blue
+   Browsers that only support plain colours (Firefox) get a slim tinted bar. */
+@media (hover: hover) and (pointer: fine) {
+    @supports selector(::-webkit-scrollbar) {
+        html,
+        .dropdown-content,
+        .viewer-description {
+            scrollbar-width: auto;
+            scrollbar-color: auto;
+        }
+
+        ::-webkit-scrollbar {
+            width: 14px;
+            height: 14px;
+        }
+
+        ::-webkit-scrollbar-track,
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            min-width: 40px;
+            min-height: 40px;
+            border: 4px solid transparent;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #6aa9f5, #2f6fd0) padding-box;
+            box-shadow: inset 0 1px 0 rgb(255 255 255 / .45), inset 0 -1px 0 rgb(0 0 0 / .25);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            border-width: 3px;
+            background: linear-gradient(180deg, #8bbdfa, #3f82e6) padding-box;
+        }
+
+        ::-webkit-scrollbar-thumb:active {
+            border-width: 3px;
+            background: linear-gradient(180deg, #4d8fe6, #2459b3) padding-box;
+        }
+
+        /* The page */
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            width: 15px;
+        }
+
+        html::-webkit-scrollbar-track,
+        body::-webkit-scrollbar-track {
+            background: light-dark(rgb(0 0 0 / .04), rgb(255 255 255 / .03));
+        }
+
+        html::-webkit-scrollbar-thumb,
+        body::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff6a5c, #e02a1f 60%, #ffd9d4) padding-box;
+        }
+
+        html::-webkit-scrollbar-thumb:hover,
+        body::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ff8679, #f03b30 60%, #ffe9e6) padding-box;
+        }
+
+        /* Rows and grids of items: blue like the rest, on a thin groove */
+        .items-grid::-webkit-scrollbar {
+            height: 16px;
+        }
+
+        .items-grid::-webkit-scrollbar-track {
+            margin: 0 6px;
+            border: 5px solid transparent;
+            border-radius: 999px;
+            background: light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .07)) padding-box;
+        }
+
+        /* December: the page bar and the item rows turn into candy canes. */
+        html.is-december::-webkit-scrollbar-thumb,
+        html.is-december body::-webkit-scrollbar-thumb,
+        html.is-december .items-grid::-webkit-scrollbar-thumb {
+            background: repeating-linear-gradient(-45deg, #e3202f 0 7px, #ffffff 7px 14px) padding-box;
+            box-shadow: inset 0 0 0 1px rgb(120 0 10 / .35);
+        }
+
+        html.is-december::-webkit-scrollbar-thumb:hover,
+        html.is-december body::-webkit-scrollbar-thumb:hover,
+        html.is-december .items-grid::-webkit-scrollbar-thumb:hover {
+            background: repeating-linear-gradient(-45deg, #ff3b4a 0 7px, #ffffff 7px 14px) padding-box;
+        }
+
+        /* My Lists */
+        .stats-content::-webkit-scrollbar-thumb,
+        #wishlist-items::-webkit-scrollbar-thumb,
+        .wishlist-section::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ffe17a, #e0a81f) padding-box;
+        }
+
+        .stats-content::-webkit-scrollbar-thumb:hover,
+        #wishlist-items::-webkit-scrollbar-thumb:hover,
+        .wishlist-section::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #ffec9f, #f0bb35) padding-box;
+        }
+
+        .wishlist-section::-webkit-scrollbar {
+            width: 14px;
+        }
+
+        .wishlist-section::-webkit-scrollbar-track {
+            background: transparent;
+        }
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: #e02a1f transparent;
+        }
+
+        .stats-content,
+        #wishlist-items {
+            scrollbar-color: #e0a81f transparent;
+        }
+    }
+}
+
+/* ── My Lists button ──
+   A richer blue, a white label in a cleaner weight, and a little list-with-
+   a-star icon in front (the icon side gets the smaller padding). */
+.stats-btn {
+    --btn-bg: #2f7df6;
+    --btn-fg: #fff;
+    gap: 8px;
+    padding: 0 18px 0 13px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    text-shadow: 0 1px 1px rgb(0 40 120 / .45);
+}
+
+.stats-btn::before {
+    content: '';
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    -webkit-mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"%3E%3Cpath d="M3 5.5A1.5 1.5 0 0 1 4.5 4h9a1.5 1.5 0 0 1 0 3h-9A1.5 1.5 0 0 1 3 5.5zm0 6A1.5 1.5 0 0 1 4.5 10h5a1.5 1.5 0 0 1 0 3h-5A1.5 1.5 0 0 1 3 11.500zm0 6A1.5 1.5 0 0 1 4.500 16h4a1.5 1.5 0 0 1 0 3h-4A1.5 1.5 0 0 1 3 17.500zM17 9.200l1.650 3.350 3.700.540-2.680 2.610.630 3.680L17 17.640l-3.300 1.740.630-3.680-2.680-2.610 3.700-.540z"/%3E%3C/svg%3E') center / contain no-repeat;
+    mask: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"%3E%3Cpath d="M3 5.5A1.5 1.5 0 0 1 4.5 4h9a1.5 1.5 0 0 1 0 3h-9A1.5 1.5 0 0 1 3 5.5zm0 6A1.5 1.5 0 0 1 4.5 10h5a1.5 1.5 0 0 1 0 3h-5A1.5 1.5 0 0 1 3 11.500zm0 6A1.5 1.5 0 0 1 4.500 16h4a1.5 1.5 0 0 1 0 3h-4A1.5 1.5 0 0 1 3 17.500zM17 9.200l1.650 3.350 3.700.540-2.680 2.610.630 3.680L17 17.640l-3.300 1.740.630-3.680-2.680-2.610 3.700-.540z"/%3E%3C/svg%3E') center / contain no-repeat;
 }

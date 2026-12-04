@@ -856,3 +856,117 @@
     .activity-dot { animation: none; }
     .activity-line { transition: none; }
 }
+
+/* ── Donator row: moved by script (eases, follows the mouse) ── */
+.donators-card .donators-track.is-driven,
+.donators-list:hover .donators-track.is-driven {
+    animation: none;
+    will-change: transform;
+}
+
+/* ── Donate button: the original glossy gold, turned up ──
+   Same button and size as before; the gold is richer and the label a bit
+   bigger and bolder. */
+.donators-card .donate-btn {
+    --btn-bg: #ffc21a;
+    --btn-fg: #2b1d00;
+    font-size: 17px;
+    font-weight: 800;
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / .6),
+        inset 0 -8px 12px -6px rgb(120 70 0 / .35),
+        0 8px 22px -6px rgb(255 190 30 / .7);
+}
+
+.donators-card .donate-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* ── Donate popup: a cat peeks over the top, and each amount has its own
+      colour, warming up as the amount grows ── */
+.donate-dialog {
+    overflow: visible;
+    margin-top: max(120px, 22vh);
+}
+
+.donate-cat {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% - 38px);
+    width: 250px;
+    translate: -50% 0;
+    /* The picture's own white ledge is cut away; the popup's edge is the ledge. */
+    clip-path: inset(0 0 27% 0);
+    pointer-events: none;
+    user-select: none;
+    animation: donate-cat-peek .55s cubic-bezier(.2, 1.3, .4, 1) both .12s;
+}
+
+@keyframes donate-cat-peek {
+    from { translate: -50% 46%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .donate-cat { animation: none; }
+}
+
+.donate-amount {
+    --c1: #f2d77a;
+    --c2: #d9b24a;
+    --edge: #9c7c26;
+    --ink: #2a2105;
+    color: var(--ink);
+    background: var(--c1);
+    box-shadow: 0 3px 0 var(--edge);
+}
+
+.donate-amount:active {
+    box-shadow: 0 1px 0 var(--edge);
+}
+
+.donate-amount:nth-child(1) { --c1: #8ee6a5; --c2: #45c26f; --edge: #1f7a3f; --ink: #06301a; }
+.donate-amount:nth-child(2) { --c1: #7fe0e6; --c2: #2fb4c4; --edge: #16717d; --ink: #05292e; }
+.donate-amount:nth-child(3) { --c1: #8fc0ff; --c2: #4a8df0; --edge: #2356a8; --ink: #06204a; }
+.donate-amount:nth-child(4) { --c1: #c3a6ff; --c2: #8b63ee; --edge: #5332a8; --ink: #1d0c4a; }
+.donate-amount:nth-child(5) { --c1: #ff9fd0; --c2: #f0559f; --edge: #a82468; --ink: #4a0626; }
+.donate-amount:nth-child(6) { --c1: #ff9a8a; --c2: #f0503d; --edge: #a8261a; --ink: #4a0a05; }
+.donate-amount:nth-child(7) { --c1: #ffc078; --c2: #f58a1f; --edge: #a8540a; --ink: #3d1d02; }
+.donate-amount:nth-child(8) { --c1: #ffe98a; --c2: #f5c211; --edge: #a37e00; --ink: #3a2c00; }
+
+/* ── December: a mug of hot chocolate on the Donations card ── */
+.donators-card {
+    position: relative;
+    overflow: visible;
+}
+
+.hot-choc {
+    position: absolute;
+    top: -58px;
+    right: 14px;
+    z-index: 2;
+    line-height: 0;
+    pointer-events: none;
+    rotate: 4deg;
+}
+
+.hot-choc .steam {
+    fill: none;
+    stroke: rgb(255 255 255 / .8);
+    stroke-width: 5;
+    stroke-linecap: round;
+    animation: hot-choc-steam 3.2s ease-in-out infinite;
+}
+
+.hot-choc .steam.s2 { animation-delay: -1.1s; }
+.hot-choc .steam.s3 { animation-delay: -2.1s; }
+
+@keyframes hot-choc-steam {
+    0% { opacity: 0; transform: translateY(8px); }
+    35% { opacity: .9; }
+    100% { opacity: 0; transform: translateY(-10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hot-choc .steam { animation: none; opacity: .6; }
+}
