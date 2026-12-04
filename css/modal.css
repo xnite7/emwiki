@@ -1723,3 +1723,14 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 .modal-content:has(.modal-credits[style*="block"]) .modal-updated {
     margin-right: 44px;
 }
+
+/* ── Flip: faces swap at the halfway point, not at the click ──
+   The front and back used to start fading the instant the button was
+   pressed, while the card had barely begun to turn. Clicking quickly left a
+   blank, mirrored card on screen. Each face now holds until the card is
+   edge-on (0.3s into the 0.6s turn), so whichever face is toward you stays
+   drawn however fast the button is pressed. */
+.modal-front,
+.modal-back {
+    transition: opacity 0s linear 0.3s;
+}
