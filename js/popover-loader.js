@@ -33,6 +33,5 @@
             document.head.appendChild(script);
         }
     } else {
-        console.log('✅ Native Popover API supported');
     }
 })();
