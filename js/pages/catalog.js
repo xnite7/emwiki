@@ -2428,6 +2428,45 @@
                 const end = start + this.batchSize;
                 const batch = this.filtered.slice(start, end);
 
+                // Nothing matched at all: say so, and offer the way out.
+                document.getElementById('catalog-empty')?.remove();
+                if (this.filtered.length === 0) {
+                    const showing = document.getElementById('showing');
+                    if (showing) showing.textContent = '0';
+                    const term = (document.getElementById('search-bar')?.value || '').trim();
+                    const box = document.createElement('div');
+                    box.id = 'catalog-empty';
+                    box.className = 'catalog-empty';
+                    const face = document.createElement('img');
+                    face.src = '/imgs/epicfaces/kitta.png';
+                    face.alt = '';
+                    const title = document.createElement('strong');
+                    title.textContent = term ? `Nothing matches “${term}”` : 'Nothing matches these filters';
+                    const hint = document.createElement('span');
+                    hint.textContent = 'Check the spelling, or clear the search and filters.';
+                    const reset = document.createElement('button');
+                    reset.type = 'button';
+                    reset.textContent = 'Clear search and filters';
+                    reset.addEventListener('click', () => {
+                        this.clearAllFilters();
+                        // Clearing the box through its own input event resets the
+                        // stored search term the same way typing does.
+                        const bar = document.getElementById('search-bar');
+                        if (bar) {
+                            bar.value = '';
+                            bar.dispatchEvent(new Event('input', { bubbles: true }));
+                        }
+                    });
+                    box.append(face, title, hint, reset);
+                    document.getElementById('catalog')?.after(box);
+                    const more = document.getElementById('loadMore');
+                    more.disabled = true;
+                    more.textContent = '';
+                    more.hidden = true;
+                    return;
+                }
+                document.getElementById('loadMore').hidden = false;
+
                 if (batch.length === 0) {
                     document.getElementById('loadMore').disabled = true;
                     document.getElementById('loadMore').textContent = 'No more items';
