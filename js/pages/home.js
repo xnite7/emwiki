@@ -442,125 +442,140 @@
 			window.catalog = new Catalog();
 		});
 
-		// ==================== SNOW PARTICLES (CHRISTMAS) ====================
+		// ==================== SNOW (DECEMBER) ====================
+		/* Snow that belongs to the page instead of being stuck to the screen:
+		   three depths of flakes (far ones small, dim and slow; near ones
+		   bigger and quicker), a breeze that comes and goes, and when the
+		   page scrolls the flakes slide with it, near ones more than far
+		   ones. Each flake is a soft dot drawn once and stamped, so sixty of
+		   them cost less than the old twenty-five. */
 		class SnowParticleSystem {
 			constructor() {
-				// Check if it's December (Christmas season)
-				const now = new Date();
-				const month = now.getMonth(); // 0-11, where 11 is December
-				if (month !== 11) return; // Only show in December
+				if (new Date().getMonth() !== 11) return; // December only
 
-				document.getElementById('christmaslights').style.display = 'block';
+				const lights = document.getElementById('christmaslights');
+				if (lights) lights.style.display = 'block';
+				this.addHotChocolate();
 
+				this.calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 				this.canvas = document.createElement('canvas');
 				this.canvas.id = 'snow-canvas';
-				this.canvas.style.position = 'fixed';
-				this.canvas.style.top = '0';
-				this.canvas.style.left = '0';
-				this.canvas.style.width = '100%';
-				this.canvas.style.height = '100%';
-				this.canvas.style.pointerEvents = 'none';
-				this.canvas.style.zIndex = '1';
-				this.canvas.style.opacity = '0.6';
+				Object.assign(this.canvas.style, {
+					position: 'fixed', top: '0', left: '0', width: '100%', height: '100%',
+					pointerEvents: 'none', zIndex: '1'
+				});
 				document.body.appendChild(this.canvas);
-
 				this.ctx = this.canvas.getContext('2d');
-				this.particles = [];
-				this.maxParticles = 25; // Reduced amount
-				this.animationFrame = null;
 
+				// One soft white dot, stamped for every flake.
+				this.dot = document.createElement('canvas');
+				this.dot.width = this.dot.height = 64;
+				const d = this.dot.getContext('2d');
+				const glow = d.createRadialGradient(32, 32, 0, 32, 32, 32);
+				glow.addColorStop(0, 'rgba(255,255,255,1)');
+				glow.addColorStop(0.35, 'rgba(255,255,255,.85)');
+				glow.addColorStop(0.7, 'rgba(255,255,255,.25)');
+				glow.addColorStop(1, 'rgba(255,255,255,0)');
+				d.fillStyle = glow;
+				d.fillRect(0, 0, 64, 64);
+
+				this.flakes = [];
+				this.lastScroll = window.scrollY;
+				this.lastTime = performance.now();
+				this.breeze = 0;
 				this.resize();
 				window.addEventListener('resize', () => this.resize());
-				this.init();
+				document.addEventListener('visibilitychange', () => { this.lastTime = performance.now(); });
+				this.animationFrame = requestAnimationFrame((t) => this.animate(t));
 			}
 
 			resize() {
-				this.canvas.width = window.innerWidth;
-				this.canvas.height = window.innerHeight;
+				const ratio = Math.min(window.devicePixelRatio || 1, 2);
+				this.w = window.innerWidth;
+				this.h = window.innerHeight;
+				this.canvas.width = Math.round(this.w * ratio);
+				this.canvas.height = Math.round(this.h * ratio);
+				this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+				// About one flake per 18,000 px² of screen, between 28 and 90.
+				const want = Math.max(28, Math.min(90, Math.round(this.w * this.h / 18000)));
+				while (this.flakes.length < want) this.flakes.push(this.makeFlake(true));
+				this.flakes.length = want;
 			}
 
-			createParticle() {
+			makeFlake(anywhere) {
+				const depth = Math.random();                       // 0 far … 1 near
 				return {
-					x: Math.random() * this.canvas.width,
-					y: Math.random() * -200 - 50, // Start above screen
-					vx: (Math.random() - 0.5) * 0.5, // Gentle horizontal drift
-					vy: Math.random() * 0.5 + 0.3, // Slow fall speed
-					size: Math.random() * 3 + 1.5, // Small, subtle flakes
-					opacity: Math.random() * 0.5 + 0.3, // Semi-transparent
-					swing: Math.random() * Math.PI * 2, // For gentle swaying
-					swingSpeed: Math.random() * 0.02 + 0.01
+					x: Math.random() * this.w,
+					y: anywhere ? Math.random() * this.h : -12,
+					depth,
+					size: 1.6 + depth * depth * 5.5,                 // far 1.6px … near 7px
+					fall: 14 + depth * 46 + Math.random() * 10,      // px per second
+					alpha: 0.28 + depth * 0.6,
+					sway: Math.random() * Math.PI * 2,
+					swaySpeed: 0.5 + Math.random() * 1.1,
+					swayWidth: 6 + depth * 16
 				};
 			}
 
-			init() {
-				// Create initial particles
-				for (let i = 0; i < this.maxParticles; i++) {
-					this.particles.push(this.createParticle());
-				}
+			animate(now) {
+				const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+				this.lastTime = now;
+				const scrolled = window.scrollY - this.lastScroll;
+				this.lastScroll = window.scrollY;
+				// A slow breeze that drifts between left and right.
+				this.breeze = Math.sin(now / 9000) * 14 + Math.sin(now / 2300) * 5;
 
-				// Spawn new particles occasionally
-				setInterval(() => {
-					if (this.particles.length < this.maxParticles) {
-						this.particles.push(this.createParticle());
+				const { ctx, w, h } = this;
+				ctx.clearRect(0, 0, w, h);
+				for (const f of this.flakes) {
+					if (!this.calm) {
+						f.sway += f.swaySpeed * dt;
+						f.y += f.fall * dt;
+						f.x += (this.breeze * (0.4 + f.depth)) * dt;
 					}
-				}, 4000);
+					// Scrolling carries the flakes along, near ones the most.
+					f.y -= scrolled * (0.25 + f.depth * 0.6);
 
-				this.animate();
+					if (f.y > h + 12) { f.y = -12; f.x = Math.random() * w; }
+					else if (f.y < -14) { f.y = h + 10; f.x = Math.random() * w; }
+					if (f.x < -12) f.x = w + 10; else if (f.x > w + 12) f.x = -10;
+
+					const x = f.x + Math.sin(f.sway) * f.swayWidth;
+					ctx.globalAlpha = f.alpha;
+					ctx.drawImage(this.dot, x - f.size, f.y - f.size, f.size * 2, f.size * 2);
+				}
+				ctx.globalAlpha = 1;
+				this.animationFrame = requestAnimationFrame((t) => this.animate(t));
 			}
 
-			animate() {
-				this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-
-				for (let i = this.particles.length - 1; i >= 0; i--) {
-					const p = this.particles[i];
-
-					// Update swing for gentle horizontal movement
-					p.swing += p.swingSpeed;
-					p.x += Math.sin(p.swing) * 0.3 + p.vx;
-					p.y += p.vy;
-
-					// Reset if off screen
-					if (p.y > this.canvas.height + 10) {
-						p.x = Math.random() * this.canvas.width;
-						p.y = -10;
-						p.vx = (Math.random() - 0.5) * 0.5;
-					}
-
-					// Wrap horizontally
-					if (p.x < -5) p.x = this.canvas.width + 5;
-					if (p.x > this.canvas.width + 5) p.x = -5;
-
-					// Draw snowflake with Gaussian blur effect using radial gradient
-					this.ctx.save();
-					this.ctx.globalAlpha = p.opacity;
-
-					// Create a radial gradient for Gaussian blur effect
-					const gradient = this.ctx.createRadialGradient(
-						p.x, p.y, 0,
-						p.x, p.y, p.size * 2
-					);
-					gradient.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
-					gradient.addColorStop(0.3, 'rgba(255, 255, 255, 0.5)');
-					gradient.addColorStop(0.6, 'rgba(255, 255, 255, 0.2)');
-					gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-
-					this.ctx.fillStyle = gradient;
-					this.ctx.beginPath();
-					this.ctx.arc(p.x, p.y, p.size * 2, 0, Math.PI * 2);
-					this.ctx.fill();
-					this.ctx.restore();
-				}
-
-				this.animationFrame = requestAnimationFrame(() => this.animate());
+			/* A mug of hot chocolate resting on the Donations card. */
+			addHotChocolate() {
+				const card = document.querySelector('.donators-card');
+				if (!card || card.querySelector('.hot-choc')) return;
+				const mug = document.createElement('div');
+				mug.className = 'hot-choc';
+				mug.setAttribute('aria-hidden', 'true');
+				mug.innerHTML = `
+					<svg viewBox="0 0 96 110" width="72" height="82">
+						<path class="steam s1" d="M34 30c-6-7 6-11 0-19" />
+						<path class="steam s2" d="M48 28c-6-8 6-12 0-21" />
+						<path class="steam s3" d="M62 30c-6-7 6-11 0-19" />
+						<path d="M72 56h8a12 12 0 0 1 0 24h-9" fill="none" stroke="#b3202f" stroke-width="8" stroke-linecap="round"/>
+						<path d="M18 44h58v38a18 18 0 0 1-18 18H36a18 18 0 0 1-18-18z" fill="#d7263d"/>
+						<path d="M18 62h58v10H18z" fill="#fff"/>
+						<path d="M18 62h58v3H18z" fill="#f1d9dc"/>
+						<ellipse cx="47" cy="44" rx="29" ry="8" fill="#b3202f"/>
+						<ellipse cx="47" cy="44" rx="25" ry="5.6" fill="#5a3320"/>
+						<rect x="33" y="38" width="11" height="8" rx="3" fill="#fff"/>
+						<rect x="46" y="40" width="11" height="8" rx="3" fill="#fff8f0"/>
+						<rect x="41" y="34" width="10" height="7" rx="3" fill="#fff" transform="rotate(-14 46 37)"/>
+					</svg>`;
+				card.appendChild(mug);
 			}
 
 			stop() {
-				if (this.animationFrame) {
-					cancelAnimationFrame(this.animationFrame);
-				}
-				if (this.canvas && this.canvas.parentNode) {
-					this.canvas.parentNode.removeChild(this.canvas);
-				}
+				if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
+				this.canvas?.remove();
 			}
 		}
 

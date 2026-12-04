@@ -5194,7 +5194,7 @@ body {
    Every scrollbar is a floating pill instead of the browser's grey slab,
    coloured for where it lives:
      · the page itself      → the logo's red
-     · rows and grids of items → the game's green-to-yellow
+     · in December the page and the item rows → candy-cane stripes
      · My Lists             → wishlist-star gold
      · menus, popups, the rest → the site's blue
    Browsers that only support plain colours (Firefox) get a slim tinted bar. */
@@ -5257,7 +5257,7 @@ body {
             background: linear-gradient(180deg, #ff8679, #f03b30 60%, #ffe9e6) padding-box;
         }
 
-        /* Rows and grids of items */
+        /* Rows and grids of items: blue like the rest, on a thin groove */
         .items-grid::-webkit-scrollbar {
             height: 16px;
         }
@@ -5269,15 +5269,18 @@ body {
             background: light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .07)) padding-box;
         }
 
-        .items-grid::-webkit-scrollbar-thumb {
-            border-width: 4px;
-            background: linear-gradient(90deg, #8fd67f, #d9d06a) padding-box;
-            box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(0 0 0 / .2);
+        /* December: the page bar and the item rows turn into candy canes. */
+        html.is-december::-webkit-scrollbar-thumb,
+        html.is-december body::-webkit-scrollbar-thumb,
+        html.is-december .items-grid::-webkit-scrollbar-thumb {
+            background: repeating-linear-gradient(-45deg, #e3202f 0 7px, #ffffff 7px 14px) padding-box;
+            box-shadow: inset 0 0 0 1px rgb(120 0 10 / .35);
         }
 
-        .items-grid::-webkit-scrollbar-thumb:hover {
-            border-width: 3px;
-            background: linear-gradient(90deg, #a6e697, #ebe27e) padding-box;
+        html.is-december::-webkit-scrollbar-thumb:hover,
+        html.is-december body::-webkit-scrollbar-thumb:hover,
+        html.is-december .items-grid::-webkit-scrollbar-thumb:hover {
+            background: repeating-linear-gradient(-45deg, #ff3b4a 0 7px, #ffffff 7px 14px) padding-box;
         }
 
         /* My Lists */
@@ -5306,10 +5309,6 @@ body {
         html {
             scrollbar-width: thin;
             scrollbar-color: #e02a1f transparent;
-        }
-
-        .items-grid {
-            scrollbar-color: #b4d374 transparent;
         }
 
         .stats-content,

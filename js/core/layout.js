@@ -189,6 +189,8 @@ const Layout = {
       this.setupDockChip();
     }
     this.setupSearchClear();
+    // December: lets the styles turn on their festive touches.
+    if (new Date().getMonth() === 11) document.documentElement.classList.add('is-december');
     this.matchBrowserBars();
     this.dropHoverOnTouch();
     this.watchBrowserBar();
