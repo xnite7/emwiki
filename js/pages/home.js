@@ -443,13 +443,20 @@
 		});
 
 		// ==================== SNOW (DECEMBER) ====================
-		/* Snow that belongs to the page instead of being stuck to the screen:
-		   three depths of flakes (far ones small, dim and slow; near ones
-		   bigger and quicker), a breeze that comes and goes, and when the
-		   page scrolls the flakes slide with it, near ones more than far
-		   ones. Each flake is a soft dot drawn once and stamped, so sixty of
-		   them cost less than the old twenty-five. */
+		/* Snow that lives in the page:
+		   · three depths of flakes; far ones are small, dim and slow and pass
+		     BEHIND the cards, near ones are bigger and fall in front of them
+		   · near flakes settle on the top edge of the cards and the board, and
+		     build a little drift there that slowly melts
+		   · the mouse pushes falling flakes aside, and sweeping it along a
+		     drift knocks the snow off
+		   · scrolling carries the flakes with the page, near ones the most
+		   Each flake is a soft dot drawn once and stamped. */
 		class SnowParticleSystem {
+			static SURFACES = '.info-card, .bulletin-board, .activity-strip, .hero-stats, .dock';
+			static COLUMN = 4;      // width of one drift column, px
+			static DEEPEST = 10;    // tallest a drift gets, px
+
 			constructor() {
 				if (new Date().getMonth() !== 11) return; // December only
 
@@ -480,12 +487,22 @@
 				d.fillRect(0, 0, 64, 64);
 
 				this.flakes = [];
+				this.drifts = new Map();          // element → Float32Array of column heights
+				this.surfaces = [];               // [{ el, left, right, top, bottom }] this frame
+				this.mouse = { x: -999, y: -999, vx: 0, on: false };
 				this.lastScroll = window.scrollY;
 				this.lastTime = performance.now();
-				this.breeze = 0;
+				this.frame = 0;
 				this.resize();
 				window.addEventListener('resize', () => this.resize());
 				document.addEventListener('visibilitychange', () => { this.lastTime = performance.now(); });
+				window.addEventListener('pointermove', (e) => {
+					this.mouse.vx = e.clientX - this.mouse.x;
+					this.mouse.x = e.clientX;
+					this.mouse.y = e.clientY;
+					this.mouse.on = e.pointerType === 'mouse';
+				}, { passive: true });
+				document.addEventListener('pointerleave', () => { this.mouse.on = false; });
 				this.animationFrame = requestAnimationFrame((t) => this.animate(t));
 			}
 
@@ -496,10 +513,11 @@
 				this.canvas.width = Math.round(this.w * ratio);
 				this.canvas.height = Math.round(this.h * ratio);
 				this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-				// About one flake per 18,000 px² of screen, between 28 and 90.
-				const want = Math.max(28, Math.min(90, Math.round(this.w * this.h / 18000)));
+				// About one flake per 15,000 px² of screen, between 30 and 110.
+				const want = Math.max(30, Math.min(110, Math.round(this.w * this.h / 15000)));
 				while (this.flakes.length < want) this.flakes.push(this.makeFlake(true));
 				this.flakes.length = want;
+				this.drifts.clear();              // widths changed: drifts start over
 			}
 
 			makeFlake(anywhere) {
@@ -507,6 +525,7 @@
 				return {
 					x: Math.random() * this.w,
 					y: anywhere ? Math.random() * this.h : -12,
+					px: 0, py: 0,                                    // pushed-aside offset speed
 					depth,
 					size: 1.6 + depth * depth * 5.5,                 // far 1.6px … near 7px
 					fall: 14 + depth * 46 + Math.random() * 10,      // px per second
@@ -517,34 +536,143 @@
 				};
 			}
 
+			/* Where the cards are right now (they move when the page scrolls). */
+			readSurfaces() {
+				this.surfaces = [];
+				for (const el of document.querySelectorAll(SnowParticleSystem.SURFACES)) {
+					const r = el.getBoundingClientRect();
+					if (r.width < 80 || r.bottom < -20 || r.top > this.h + 20) continue;
+					this.surfaces.push({ el, left: r.left, right: r.right, top: r.top, bottom: r.bottom });
+				}
+			}
+
+			driftFor(surface) {
+				const columns = Math.max(1, Math.floor((surface.right - surface.left) / SnowParticleSystem.COLUMN));
+				let heights = this.drifts.get(surface.el);
+				if (!heights || heights.length !== columns) {
+					heights = new Float32Array(columns);
+					this.drifts.set(surface.el, heights);
+				}
+				return heights;
+			}
+
+			/* A flake lands: a small mound, spread over its neighbours. */
+			land(surface, x, size) {
+				const heights = this.driftFor(surface);
+				const at = Math.floor((x - surface.left) / SnowParticleSystem.COLUMN);
+				const rim = 4;                                     // keep clear of the rounded corners
+				for (let k = -3; k <= 3; k++) {
+					const c = at + k;
+					if (c < rim || c >= heights.length - rim) continue;
+					const add = size * 0.45 * (1 - Math.abs(k) / 4);
+					heights[c] = Math.min(SnowParticleSystem.DEEPEST, heights[c] + add);
+				}
+			}
+
 			animate(now) {
 				const dt = Math.min(0.05, (now - this.lastTime) / 1000);
 				this.lastTime = now;
 				const scrolled = window.scrollY - this.lastScroll;
 				this.lastScroll = window.scrollY;
 				// A slow breeze that drifts between left and right.
-				this.breeze = Math.sin(now / 9000) * 14 + Math.sin(now / 2300) * 5;
+				const breeze = Math.sin(now / 9000) * 14 + Math.sin(now / 2300) * 5;
+				// Card positions: every frame while scrolling, else a few times a second.
+				if (scrolled || this.frame++ % 20 === 0) this.readSurfaces();
 
-				const { ctx, w, h } = this;
+				const { ctx, w, h, mouse, surfaces } = this;
+				const COLUMN = SnowParticleSystem.COLUMN;
 				ctx.clearRect(0, 0, w, h);
+
 				for (const f of this.flakes) {
+					const before = f.y;
 					if (!this.calm) {
 						f.sway += f.swaySpeed * dt;
-						f.y += f.fall * dt;
-						f.x += (this.breeze * (0.4 + f.depth)) * dt;
+						// The mouse shoves nearby flakes aside; the shove fades out.
+						if (mouse.on) {
+							const dx = f.x - mouse.x, dy = f.y - mouse.y;
+							const far = Math.hypot(dx, dy);
+							const reach = 70 + f.depth * 50;
+							if (far < reach && far > 0.5) {
+								const push = (1 - far / reach) * (500 + f.depth * 700) * dt;
+								f.px += (dx / far) * push;
+								f.py += (dy / far) * push;
+							}
+						}
+						f.px *= Math.exp(-dt * 2.4);
+						f.py *= Math.exp(-dt * 2.4);
+						f.y += (f.fall + f.py) * dt;
+						f.x += (breeze * (0.4 + f.depth) + f.px) * dt;
 					}
 					// Scrolling carries the flakes along, near ones the most.
 					f.y -= scrolled * (0.25 + f.depth * 0.6);
 
-					if (f.y > h + 12) { f.y = -12; f.x = Math.random() * w; }
-					else if (f.y < -14) { f.y = h + 10; f.x = Math.random() * w; }
+					const x = f.x + Math.sin(f.sway) * f.swayWidth;
+
+					// Near flakes can settle on the top edge of a card.
+					let landed = false;
+					if (!this.calm && f.depth > 0.5 && !scrolled && f.py > -20) {
+						for (const s of surfaces) {
+							if (before <= s.top && f.y > s.top && x > s.left + 18 && x < s.right - 18) {
+								if (Math.random() < 0.7) { this.land(s, x, f.size); landed = true; }
+								break;
+							}
+						}
+					}
+					if (landed || f.y > h + 12) { f.y = -12; f.x = Math.random() * w; f.px = f.py = 0; continue; }
+					if (f.y < -14) { f.y = h + 10; f.x = Math.random() * w; }
 					if (f.x < -12) f.x = w + 10; else if (f.x > w + 12) f.x = -10;
 
-					const x = f.x + Math.sin(f.sway) * f.swayWidth;
+					// Far flakes fall behind the cards: not drawn while inside one.
+					if (f.depth < 0.42) {
+						let hidden = false;
+						for (const s of surfaces) {
+							if (x > s.left && x < s.right && f.y > s.top && f.y < s.bottom) { hidden = true; break; }
+						}
+						if (hidden) continue;
+					}
 					ctx.globalAlpha = f.alpha;
 					ctx.drawImage(this.dot, x - f.size, f.y - f.size, f.size * 2, f.size * 2);
 				}
+
+				// The drifts on top of the cards.
 				ctx.globalAlpha = 1;
+				for (const s of surfaces) {
+					const heights = this.drifts.get(s.el);
+					if (!heights) continue;
+					const usable = heights.length === Math.max(1, Math.floor((s.right - s.left) / COLUMN));
+					if (!usable) continue;
+					let any = false;
+					for (let c = 0; c < heights.length; c++) {
+						let v = heights[c];
+						if (v <= 0) continue;
+						// Sweeping the mouse along a drift knocks the snow off.
+						if (mouse.on && Math.abs(mouse.y - s.top) < 18) {
+							const cx = s.left + (c + 0.5) * COLUMN;
+							const near = Math.abs(cx - mouse.x);
+							if (near < 26) v -= v * Math.min(1, dt * (6 + Math.abs(mouse.vx)) * (1 - near / 26));
+						}
+						v -= dt * 0.012;                               // slow melt
+						// Snow slumps toward lower neighbours so mounds round off.
+						const left = heights[c - 1] ?? v, right = heights[c + 1] ?? v;
+						v += ((left + right) / 2 - v) * Math.min(1, dt * 1.5);
+						heights[c] = v > 0.02 ? v : 0;
+						if (heights[c]) any = true;
+					}
+					if (!any) continue;
+					ctx.beginPath();
+					ctx.moveTo(s.left, s.top + 1.5);
+					for (let c = 0; c < heights.length; c++) {
+						ctx.lineTo(s.left + (c + 0.5) * COLUMN, s.top + 1.5 - heights[c]);
+					}
+					ctx.lineTo(s.right, s.top + 1.5);
+					ctx.closePath();
+					ctx.fillStyle = 'rgba(255,255,255,.95)';
+					ctx.shadowColor = 'rgba(180,205,255,.55)';
+					ctx.shadowBlur = 5;
+					ctx.fill();
+					ctx.shadowBlur = 0;
+				}
+				mouse.vx *= 0.8;
 				this.animationFrame = requestAnimationFrame((t) => this.animate(t));
 			}
 
