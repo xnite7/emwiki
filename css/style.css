@@ -5170,3 +5170,22 @@ body {
         content: none;
     }
 }
+
+/* ── Pills with an icon in front ──
+   A round end leaves less usable room than a square one, so the icon side
+   gets less padding than the text side. Most pills already did this; these
+   three had equal padding and looked off-centre. */
+.feed-live {
+    padding-left: 8px;
+    padding-right: 12px;
+}
+
+.scammer-report-btn {
+    padding-left: 11px;
+    padding-right: 17px;
+}
+
+.scammer-block a[href*="discord"]:has(svg) {
+    padding-left: 9px;
+    padding-right: 13px;
+}
