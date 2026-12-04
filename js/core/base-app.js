@@ -1,6 +1,6 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=5';
+import { ItemModal } from '../components/item-modal.js?v=6';
 import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=3';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
@@ -756,6 +756,13 @@ class BaseApp {
                 img.loading = 'lazy';
                 img.decoding = 'async';
                 thumb.appendChild(img);
+            } else {
+                // Titles have no picture, only drawn artwork.
+                const art = item.svg || this.allItems.find(i => i.name === item.name)?.svg;
+                if (art) {
+                    thumb.classList.add('is-art');
+                    thumb.innerHTML = art;
+                }
             }
             const text = document.createElement('span');
             text.className = 'search-result-text';
@@ -1110,7 +1117,10 @@ class BaseApp {
                         else this.toggleFavorite(item.name);
                         return;
                     }
-                    this.modal.open(item);
+                    // Swiping stays inside this list (it used to jump to the
+                    // page's own rows, like New Items on Home).
+                    const listItems = itemsToShow.map(n => this.allItems.find(i => i.name === n)).filter(Boolean);
+                    this.modal.open(item, null, listItems);
                 };
                 wishlistDiv.appendChild(div);
 

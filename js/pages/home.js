@@ -311,8 +311,15 @@
 				box = document.createElement('dialog');
 				box.id = 'donate-dialog';
 				box.className = 'donate-dialog';
-				const product = (id) => `https://www.roblox.com/developer-product/${DONATE_UNIVERSE}/product/${id}`;
-				const game = `https://www.roblox.com/games/start?placeId=${DONATE_PLACE}`;
+				// Installed to the iPhone home screen, links open in a built-in
+				// browser that is not signed in to Roblox. There, product pages
+				// are handed to Safari and the game link to the Roblox app.
+				const standaloneIOS = (navigator.standalone === true || matchMedia('(display-mode: standalone)').matches)
+					&& /iPhone|iPad|iPod/.test(navigator.userAgent);
+				const product = (id) => `${standaloneIOS ? 'x-safari-https' : 'https'}://www.roblox.com/developer-product/${DONATE_UNIVERSE}/product/${id}`;
+				const game = standaloneIOS
+					? `roblox://experiences/start?placeId=${DONATE_PLACE}`
+					: `https://www.roblox.com/games/start?placeId=${DONATE_PLACE}`;
 				box.innerHTML = `
 					<form method="dialog"><button class="donate-close" aria-label="Close">✕</button></form>
 					<h3>Support EM Wiki 💛</h3>

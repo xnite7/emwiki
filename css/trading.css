@@ -3576,3 +3576,18 @@ content: '';
 @media (prefers-reduced-motion: reduce) {
     .feed-live.is-fetching i { animation: none; }
 }
+
+/* The swap arrows between the two halves: a plain inline glyph, no badge. */
+.trade-card .trade-swap-divider {
+    width: 16px;
+}
+
+.trade-card .trade-swap-divider svg {
+    padding: 0;
+    width: 13px;
+    height: 13px;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--text-secondary, #8f96a6);
+}

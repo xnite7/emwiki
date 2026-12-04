@@ -65,7 +65,7 @@ class Auth extends EventTarget {
                 <div id="auth-modal" popover>
                     <h2>Link Your <strong>Roblox Account</strong></h2>
                     <div id="auth-step-1">
-                        <p style="margin-bottom: 20px;">Choose your preferred verification method:</p>
+                        <p style="margin-bottom: 20px;">Sign in with your Roblox account to save lists and trade.</p>
 
                         <button class="auth-btn oauth-btn" onclick="auth.loginWithOAuth()">
                             <svg style="rotate: 35deg;width: 20px;margin: 0px 5px -4px 0px;" viewBox="0 0 134 134"><path fill="currentcolor" stroke-linejoin="round" stroke-width="12" d="m 134 106 l -103.9 27.8 l -27.9 -104 l 104 -27.9 z m -50 -30 l -25.1 6.7 l -6.7 -25.1 l 25.1 -6.7 z" fill-rule="evenodd"></path></svg>
@@ -78,16 +78,6 @@ class Auth extends EventTarget {
                             </span>
                         </button>
                         <p style="font-size: 12px; color: var(--text-secondary); margin: 10px 0;">Faster, easier, and more secure</p>
-
-                        <div style="margin: 25px 0; display: flex; align-items: center; gap: 10px;">
-                            <div style="flex: 1; height: 1px; background: var(--text-secondary); opacity: 0.3;"></div>
-                            <span style="color: var(--text-secondary); font-size: 12px;">OR</span>
-                            <div style="flex: 1; height: 1px; background: var(--text-secondary); opacity: 0.3;"></div>
-                        </div>
-
-                        <button class="auth-btn" onclick="auth.generateCode()">
-                            <span>Use In-Game Code</span>
-                        </button>
 
                     </div>
                     <div id="auth-step-2" style="display: none;">
