@@ -150,3 +150,81 @@ body {
         gap: 8px;
     }
 }
+
+/* ── Idea 03: phones get a tidy 4-across prize grid and a sticky year row ──
+   Prizes line up from the left instead of leaving a centred stub row, and the
+   year buttons stay in reach while you scroll years of Gamenights. */
+@media (max-width: 767.98px) {
+    .gn-wrap .gn-years {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 6px;
+        margin: 0 -12px 6px;
+        padding: 8px 12px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        background: var(--bg-1, #101217);
+        border-bottom: 1px solid light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .08));
+    }
+
+    .gn-wrap .gn-years::-webkit-scrollbar {
+        display: none;
+    }
+
+    .gn-wrap .gn-years a {
+        flex: none;
+        padding: 6px 14px;
+        font-size: 13.5px;
+    }
+
+    .gn-wrap .gn-year {
+        margin: 14px 0 8px;
+        font-size: 22px;
+        scroll-margin-top: 56px;
+    }
+
+    .gn-wrap .gn-night {
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 16px;
+    }
+
+    .gn-wrap .gn-night-head {
+        margin-bottom: 8px;
+    }
+
+    .gn-wrap .gn-night-head h3 {
+        font-size: 16px;
+    }
+
+    .gn-wrap .gn-night .items-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px 6px;
+        justify-content: stretch;
+        padding: 0;
+    }
+
+    .gn-wrap .gn-night .items-grid .item {
+        width: auto;
+        height: auto;
+        min-width: 0;
+        min-height: 0;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: 1;
+        margin: 0;
+    }
+
+    .gn-wrap .gn-night .items-grid .item .item-name {
+        font-size: calc(12.5px * (0.42 + 0.58 * var(--name-fit, 1))) !important;
+    }
+
+    .gn-wrap .gn-night .items-grid .item .item-price,
+    .gn-wrap .gn-night .items-grid .item .star-price {
+        font-size: 10.5px;
+    }
+}
