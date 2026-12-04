@@ -101,13 +101,47 @@
             }
         }
 
+        // Order the players already on the page; "Newest" keeps the server's order.
+        sortUsers(users) {
+            const list = [...users];
+            const mode = this.directorySort || 'default';
+            if (mode === 'rating') {
+                list.sort((a, b) => (b.average_rating || 0) - (a.average_rating || 0) || (b.total_trades || 0) - (a.total_trades || 0));
+            } else if (mode === 'trades') {
+                list.sort((a, b) => (b.total_trades || 0) - (a.total_trades || 0) || (b.average_rating || 0) - (a.average_rating || 0));
+            } else if (mode === 'name') {
+                list.sort((a, b) => String(a.display_name || a.username || '').localeCompare(String(b.display_name || b.username || ''), undefined, { sensitivity: 'base' }));
+            }
+            return list;
+        }
+
+        setupDirectorySort() {
+            const bar = document.getElementById('directory-sort');
+            if (!bar || bar.dataset.ready) return;
+            bar.dataset.ready = '1';
+            bar.addEventListener('click', (e) => {
+                const btn = e.target.closest('.directory-sort-btn');
+                if (!btn) return;
+                this.directorySort = btn.dataset.sort;
+                bar.querySelectorAll('.directory-sort-btn').forEach((b) => {
+                    const on = b === btn;
+                    b.classList.toggle('active', on);
+                    b.setAttribute('aria-pressed', String(on));
+                });
+                if (this.directoryUsers) this.renderUsersGrid(this.directoryUsers);
+            });
+        }
+
         renderUsersGrid(users) {
             const container = document.getElementById('users-grid-container');
+            this.setupDirectorySort();
+            this.directoryUsers = users || [];
 
             if (!users || users.length === 0) {
                 container.innerHTML = '<p class="no-users-message">No users found</p>';
                 return;
             }
+            users = this.sortUsers(users);
 
             const grid = document.createElement('div');
             grid.className = 'users-grid';
