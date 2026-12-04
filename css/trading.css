@@ -2860,3 +2860,290 @@ content: '';
         padding: 12px 16px;
     }
 }
+
+/* ══ Trading rework ═══════════════════════════════════════════════════════
+   Pill tabs, a tighter hero, and trade cards built as two tinted trays
+   (what they give / what they want) with a swap badge between them. */
+.trading-hero-section {
+    padding-top: 1rem;
+    padding-bottom: 0.75rem;
+}
+
+.trading-tabs {
+    border-bottom: 0;
+    padding: 8px 0;
+}
+
+.tabs-inner {
+    gap: 6px;
+    padding: 0 12px;
+}
+
+.tab-btn {
+    flex: none;
+    gap: 6px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .06));
+    color: var(--text-secondary);
+    transition: background-color .2s, color .2s;
+}
+
+.tab-btn:hover {
+    background: light-dark(rgb(0 0 0 / .09), rgb(255 255 255 / .11));
+}
+
+.tab-btn.active,
+.tab-btn.tab-create.active {
+    color: #fff;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow: 0 4px 12px rgb(47 111 208 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
+}
+
+.tab-btn.tab-create:not(.active) {
+    color: var(--accent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.tab-btn.tab-disabled:hover {
+    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .06));
+}
+
+@media (min-width: 768px) {
+    .tabs-inner {
+        justify-content: center;
+    }
+}
+
+/* ── Trade card ── */
+.trade-card {
+    --give: #34d399;
+    --want: #fbbf24;
+    border-radius: 20px;
+    background: light-dark(#ffffff, #171a21);
+    border-color: light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .09));
+    box-shadow: 0 6px 18px rgb(0 0 0 / .16);
+}
+
+.trade-card-top {
+    align-items: center;
+    padding: 12px 14px 0;
+}
+
+.trader-avatar {
+    width: 38px;
+    height: 38px;
+    border-width: 0;
+    box-shadow: 0 0 0 2px light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .14));
+}
+
+.trade-status-badge {
+    padding: 4px 9px;
+    font-size: 10.5px;
+    letter-spacing: .04em;
+    color: light-dark(#0f7a4d, #6ee7b7);
+    background: light-dark(rgb(16 185 129 / .14), rgb(52 211 153 / .14));
+}
+
+.trade-status-badge.completed {
+    color: light-dark(#1d4ed8, #93c5fd);
+    background: rgb(59 130 246 / .16);
+}
+
+.trade-status-badge.cancelled,
+.trade-status-badge.expired {
+    color: light-dark(#b91c1c, #fca5a5);
+    background: rgb(239 68 68 / .16);
+}
+
+.trade-exchange {
+    gap: 0;
+    padding: 12px 14px 10px;
+}
+
+.trade-side {
+    box-sizing: border-box;
+    padding: 9px 10px 10px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--tray) 10%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tray) 22%, transparent);
+}
+
+.trade-side.offering { --tray: var(--give); }
+.trade-side.seeking { --tray: var(--want); }
+
+.trade-exchange .trade-side-label {
+    margin-bottom: 6px;
+    font-size: 11px;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+
+.trade-side.offering .trade-side-label { color: light-dark(#0f7a4d, var(--give)); }
+.trade-side.seeking .trade-side-label { color: light-dark(#a16207, var(--want)); }
+
+/* The swap glyph becomes a round badge that bridges the two trays. */
+.trade-swap-divider {
+    position: relative;
+    z-index: 1;
+    justify-content: center;
+    height: 8px;
+    opacity: 1;
+}
+
+.trade-swap-divider::before,
+.trade-swap-divider::after {
+    content: none;
+}
+
+.trade-swap-divider svg {
+    box-sizing: content-box;
+    width: 12px;
+    height: 12px;
+    padding: 6px;
+    border-radius: 50%;
+    color: light-dark(#374151, #e5e7eb);
+    background: light-dark(#ffffff, #232733);
+    box-shadow: 0 0 0 1px light-dark(rgb(0 0 0 / .1), rgb(255 255 255 / .14)), 0 3px 8px rgb(0 0 0 / .25);
+}
+
+.trade-open-offers {
+    display: inline-block;
+    padding: 6px 2px;
+    font-style: normal;
+    font-weight: 600;
+}
+
+.trade-card-description {
+    padding: 0 16px 10px;
+    font-size: 12.5px;
+}
+
+.trade-card-actions {
+    gap: 8px;
+    padding: 0 14px 14px;
+    border-top: 0;
+}
+
+.trade-card-actions .btn-view-trade {
+    min-height: 38px;
+    border: 0;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow: 0 4px 12px rgb(47 111 208 / .35), inset 0 1px 0 rgb(255 255 255 / .35);
+}
+
+.trade-card-actions .btn-view-trade:hover {
+    filter: brightness(1.08);
+}
+
+.trade-card-actions .btn-like {
+    min-height: 38px;
+    border-radius: 12px;
+}
+
+/* ── Themed cards: trays and text sit on the art ── */
+.trade-card[class*="theme-"] {
+    color-scheme: dark;
+    --give: #6ee7b7;
+    --want: #fde68a;
+}
+
+.trade-card[class*="theme-"] .trade-side {
+    background: rgb(0 0 0 / .28);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+}
+
+.trade-card[class*="theme-"] .trade-card-description {
+    color: rgb(255 255 255 / .78);
+}
+
+.trade-card[class*="theme-"] .trade-swap-divider svg {
+    color: #fff;
+    background: rgb(0 0 0 / .55);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .22);
+}
+
+/* ── New themes ── */
+/* Galaxy: a violet nebula with scattered stars */
+.trade-card.theme-galaxy,
+.preview-card.theme-galaxy {
+    color-scheme: dark;
+    border-color: rgb(196 181 253 / .32);
+    background:
+        radial-gradient(1.5px 1.5px at 18% 22%, #fff 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 62% 12%, rgb(255 255 255 / .8) 50%, transparent 51%),
+        radial-gradient(1.6px 1.6px at 84% 38%, #fff 50%, transparent 51%),
+        radial-gradient(1.1px 1.1px at 36% 58%, rgb(255 255 255 / .7) 50%, transparent 51%),
+        radial-gradient(1.4px 1.4px at 72% 76%, rgb(255 255 255 / .85) 50%, transparent 51%),
+        radial-gradient(1.2px 1.2px at 10% 84%, rgb(255 255 255 / .7) 50%, transparent 51%),
+        radial-gradient(90% 60% at 85% 0%, rgb(236 72 153 / .38), transparent 62%),
+        radial-gradient(90% 70% at 0% 100%, rgb(56 189 248 / .30), transparent 60%),
+        linear-gradient(160deg, #12082e 0%, #2a1466 52%, #150a3a 100%);
+}
+
+/* Candy: bubblegum stripes */
+.trade-card.theme-candy,
+.preview-card.theme-candy {
+    color-scheme: dark;
+    border-color: rgb(251 207 232 / .4);
+    background:
+        radial-gradient(120% 70% at 100% 0%, rgb(255 255 255 / .22), transparent 55%),
+        repeating-linear-gradient(135deg, rgb(255 255 255 / .09) 0 16px, transparent 16px 32px),
+        linear-gradient(160deg, #b0246e 0%, #d6457f 48%, #7a3fc0 100%);
+}
+
+/* Arcade: neon grid at dusk */
+.trade-card.theme-arcade,
+.preview-card.theme-arcade {
+    color-scheme: dark;
+    border-color: rgb(34 211 238 / .4);
+    background:
+        radial-gradient(80% 50% at 50% 0%, rgb(232 121 249 / .32), transparent 65%),
+        linear-gradient(rgb(34 211 238 / .16) 1px, transparent 1px) 0 0 / 100% 22px,
+        linear-gradient(90deg, rgb(34 211 238 / .16) 1px, transparent 1px) 0 0 / 22px 100%,
+        linear-gradient(180deg, #0b0520 0%, #1a0b3d 60%, #2a0f4a 100%);
+}
+
+/* Frost: pale ice light over deep blue */
+.trade-card.theme-frost,
+.preview-card.theme-frost {
+    color-scheme: dark;
+    border-color: rgb(186 230 253 / .4);
+    background:
+        radial-gradient(110% 60% at 15% -10%, rgb(224 242 254 / .42), transparent 60%),
+        conic-gradient(from 210deg at 80% 110%, rgb(125 211 252 / .22), transparent 25%, rgb(186 230 253 / .16) 40%, transparent 60%),
+        linear-gradient(165deg, #0b2a4a 0%, #14507e 55%, #0d3558 100%);
+}
+
+.swatch-galaxy { background: linear-gradient(135deg, #2a1466, #ec4899); }
+.swatch-candy { background: linear-gradient(135deg, #d6457f, #7a3fc0); }
+.swatch-arcade { background: linear-gradient(135deg, #1a0b3d, #22d3ee); }
+.swatch-frost { background: linear-gradient(135deg, #14507e, #bae6fd); }
+
+@media (max-width: 767.98px) {
+    .trading-content {
+        margin-top: 8px;
+        padding: 10px;
+        border-radius: 16px;
+    }
+
+    .trade-card {
+        width: auto;
+        margin-bottom: 12px;
+    }
+}
+
+/* Long "5 stars · 2 trades · 3h ago" lines wrap instead of running under the status pill. */
+.trade-card .trader-meta {
+    flex-wrap: wrap;
+    row-gap: 0;
+}
+
+.trade-card .trade-status-badge {
+    align-self: flex-start;
+    margin-top: 2px;
+}
