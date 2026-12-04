@@ -1526,8 +1526,7 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 }
 
 /* ── Card tune-up ──────────────────────────────────────────────────────────
-   Bigger card and art on phones, the game font on the name, tidier text
-   boxes, and the heart / star as small glass chips instead of bare outlines. */
+   The game font on the name, tidier text boxes, and the heart / star as small glass chips instead of bare outlines. */
 .modal-title {
     font-family: var(--font-hero);
     font-weight: 400;
@@ -1540,11 +1539,6 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 
 .modal-header {
     gap: 10px;
-}
-
-.modal-image {
-    width: 176px;
-    height: 176px;
 }
 
 /* A soft light behind the art so it lifts off the card. */
@@ -1597,21 +1591,6 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 }
 
 @media (max-width: 768px) {
-    .modal-container {
-        width: 82%;
-        max-width: 400px;
-    }
-
-    .modal-content {
-        min-height: 540px;
-        padding: 28px 26px 30px;
-    }
-
-    .modal-image {
-        width: 204px;
-        height: 204px;
-    }
-
     .modal-actions {
         bottom: -18px;
         gap: 12px;
