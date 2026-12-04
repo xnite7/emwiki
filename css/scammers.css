@@ -747,3 +747,50 @@ object-fit: cover;
         margin-left: 0;
     }
 }
+
+/* ── Idea 19: tighter top of the scammers page ──
+   The count and a clear "Report a scammer" button share one row under the
+   search box, with the who-to-ask note as one small line. */
+.scammer-report {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.scammer-report .scammer-stats {
+    margin: 0;
+    padding: 8px 14px;
+    font-size: 13.5px;
+}
+
+.scammer-report-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    background: #5865f2;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .25);
+}
+
+.scammer-report-btn:hover {
+    filter: brightness(1.1);
+}
+
+.scammer-report-note {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+.scammer-report-note a {
+    color: #6ea8ff;
+    text-decoration: none;
+}
