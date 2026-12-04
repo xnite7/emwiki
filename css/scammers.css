@@ -794,3 +794,53 @@ object-fit: cover;
     color: #6ea8ff;
     text-decoration: none;
 }
+
+/* ── Idea 29: normal-looking buttons on scammer cards ──
+   "Evidence" was a boxy small-caps frame and the Discord tag a tiny square.
+   Both become regular rounded buttons that read as tappable. */
+#scammers-container .thread-evidence-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    min-height: 36px;
+    margin: 10px auto 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant: normal;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #fff;
+    background: linear-gradient(180deg, #ef5a5a, #c62f3a);
+    box-shadow: 0 4px 12px rgb(198 47 58 / .35), inset 0 1px 0 rgb(255 255 255 / .3);
+    clip-path: none;
+}
+
+#scammers-container .thread-evidence-btn::before,
+#scammers-container .thread-evidence-btn::after {
+    content: none;
+}
+
+#scammers-container #scammerdiscordpill,
+#scammers-container .scammer-info [id="scammerdiscordpill"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    corner-shape: round;
+}
+
+#scammers-container .thread-evidence-btn {
+    min-width: 120px;
+    border-radius: 18px !important;
+    corner-shape: round;
+}
