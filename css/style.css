@@ -4302,3 +4302,16 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
         animation: none;
     }
 }
+
+/* ── Idea 57: the NEW ribbon no longer covers item names ──
+   The ribbon is a little smaller and the name is drawn on top of it, so
+   "Drop Bux" reads as "Drop Bux" instead of "op Bux". */
+.item .badge.new {
+    width: 38%;
+    z-index: 2;
+}
+
+.item:has(.badge.new) .item-name {
+    position: relative;
+    z-index: 3;
+}
