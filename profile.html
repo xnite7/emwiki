@@ -25,8 +25,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        <link rel="stylesheet" href="/css/style.css?v=3.0.8">
-    <link rel="stylesheet" href="/css/profile.css?v=2.9.7">
+        <link rel="stylesheet" href="/css/style.css?v=3.0.9">
+    <link rel="stylesheet" href="/css/profile.css?v=2.9.8">
     <style>
 		body {
 			min-height: 100vh;
@@ -58,6 +58,13 @@
                         placeholder="Search traders by name…"
                         autocomplete="off">
                 </div>
+            </div>
+
+            <div class="directory-sort" id="directory-sort" role="group" aria-label="Sort players">
+                <button type="button" class="directory-sort-btn active" data-sort="default" aria-pressed="true">Newest</button>
+                <button type="button" class="directory-sort-btn" data-sort="rating" aria-pressed="false">Top rated</button>
+                <button type="button" class="directory-sort-btn" data-sort="trades" aria-pressed="false">Most trades</button>
+                <button type="button" class="directory-sort-btn" data-sort="name" aria-pressed="false">A–Z</button>
             </div>
 
             <div id="users-grid-container" class="users-grid-container">
@@ -251,8 +258,8 @@
 
 <div id="site-footer"></div>
 
-    <script type="module" src="/js/core/bridge.js?v=7"></script>
-    <script type="module" src="/js/pages/profile.js?v=2"></script>
+    <script type="module" src="/js/core/bridge.js?v=8"></script>
+    <script type="module" src="/js/pages/profile.js?v=3"></script>
 </body>
 
 </html>

@@ -1793,3 +1793,100 @@
         font-size: 10.5px;
     }
 }
+
+/* ── Idea 24: sort chips for the Player Directory ── */
+.directory-sort {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.directory-sort::-webkit-scrollbar {
+    display: none;
+}
+
+.directory-sort-btn {
+    flex: none;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-2, rgb(255 255 255 / .7));
+    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
+    cursor: pointer;
+}
+
+.directory-sort-btn.active {
+    color: #fff;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow: 0 4px 12px rgb(47 111 208 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
+}
+
+@media (min-width: 768px) {
+    .directory-sort {
+        justify-content: center;
+    }
+}
+
+/* ── Idea 34: a player's gallery posts are a grid, not a slider ──
+   Two across on phones, four on PC, with no arrow buttons to hunt for. */
+#profile-content .gallery-nav-arrows {
+    display: none;
+}
+
+#profile-content .gallery-posts-carousel {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    overflow: visible;
+    padding: 0;
+    scroll-snap-type: none;
+}
+
+#profile-content .gallery-posts-carousel .gallery-post-card {
+    min-width: 0;
+    max-width: none;
+    width: auto;
+}
+
+#profile-content .gallery-posts-carousel > .no-data-message {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 767.98px) {
+    #profile-content .gallery-posts-carousel {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ── Idea 45: player pages use two columns on PC ──
+   The header spans the top; trades and reviews sit on the left, gallery and
+   wishlist on the right, so the page is half as long. */
+@media (min-width: 1000px) {
+    #profile-content.profile-container:not([style*="none"]) {
+        max-width: 1120px;
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        column-gap: 22px;
+        align-items: start;
+    }
+
+    #profile-content > .back-to-directory,
+    #profile-content > .profile-header,
+    #profile-content > .profile-stats {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    #profile-content > .profile-header {
+        justify-self: stretch;
+    }
+
+    #profile-content > .profile-section {
+        min-width: 0;
+    }
+}

@@ -337,3 +337,119 @@ svg:hover #cloud {
         margin-top: 14px;
     }
 }
+
+/* ── Idea 08: compact footer on phones ──
+   Links become rows of chips instead of two tall lists, and the bottom line
+   clears the floating bar. */
+@media (max-width: 767.98px) {
+    footer .footer-content {
+        display: block !important;
+        padding: 18px 14px 6px;
+    }
+
+    footer .footer-section {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        width: auto;
+        margin: 0 0 14px !important;
+        padding: 0;
+    }
+
+    footer .footer-section h4 {
+        flex-basis: 100%;
+        margin: 0 0 2px;
+        font-size: 12px;
+    }
+
+    footer .footer-section a:not(#kypsus) {
+        display: inline-block;
+        margin: 0 !important;
+        padding: 7px 12px !important;
+        border-radius: 999px;
+        font-size: 13.5px;
+        background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
+    }
+
+    footer .footer-section p {
+        flex-basis: 100%;
+        margin: 0;
+        font-size: 13.5px;
+    }
+
+    footer .footer-bottom {
+        padding: 12px 14px calc(var(--dock-height) + 14px);
+        font-size: 12.5px;
+    }
+}
+
+/* ── Idea 10: slimmer header on phones ──
+   The logo sits on the left at a smaller size, giving every page about 45px
+   back at the top. */
+@media (max-width: 767.98px) {
+    header {
+        justify-content: flex-start;
+        align-items: center;
+        min-height: 0;
+        padding: 4px 12px;
+        padding-top: calc(4px + env(safe-area-inset-top, 0px));
+    }
+
+    header a.site-logo {
+        display: block;
+        line-height: 0;
+    }
+
+    header a svg {
+        min-width: 104px;
+        width: 104px;
+        height: auto;
+        margin-top: 10px;
+    }
+}
+
+/* ── Idea 26: one-row header on PC ──
+   Logo on the left, the page links in the middle, the account button on the
+   right, instead of a logo stacked over a row of links. Adds Gamenights and
+   Values to the links, which PC had no way to reach from the header. */
+@media (min-width: 768px) {
+    header {
+        flex-direction: row;
+        justify-content: center;
+        min-height: 64px;
+        padding: 4px 190px 4px 24px;
+    }
+
+    header a.site-logo {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        translate: 0 -50%;
+        line-height: 0;
+    }
+
+    header a svg {
+        width: 104px;
+        min-width: 104px;
+        margin-top: 8px;
+    }
+
+    header .nav-links {
+        gap: 4px;
+        flex-wrap: nowrap;
+    }
+
+    header .nav-link {
+        padding: 9px 14px;
+        border-radius: 999px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    header .nav-link.active {
+        color: #fff;
+        background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+        box-shadow: 0 4px 12px rgb(47 111 208 / .35), inset 0 1px 0 rgb(255 255 255 / .35);
+    }
+}

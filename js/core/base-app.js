@@ -743,10 +743,35 @@ class BaseApp {
             const item = result.item;
             const div = document.createElement('div');
             div.className = 'search-result-item';
-            div.style.padding = '12px';
-            div.style.cursor = 'pointer';
-            div.style.borderBottom = '1px solid var(--border-color)';
-            div.textContent = item.name;
+            // Picture, name and category, and the value on the right.
+            const thumb = document.createElement('span');
+            thumb.className = 'search-result-thumb';
+            if (item.img) {
+                const img = document.createElement('img');
+                img.src = item.img;
+                img.alt = '';
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                thumb.appendChild(img);
+            }
+            const text = document.createElement('span');
+            text.className = 'search-result-text';
+            const name = document.createElement('strong');
+            name.textContent = item.name;
+            text.appendChild(name);
+            if (item.category) {
+                const cat = document.createElement('small');
+                cat.textContent = String(item.category).replace(/s$/, '');
+                text.appendChild(cat);
+            }
+            div.append(thumb, text);
+            const priced = Number(item.price) > 0 || (typeof item.price === 'string' && /\d/.test(item.price) && !/^0+$/.test(item.price));
+            if (priced) {
+                const price = document.createElement('span');
+                price.className = 'search-result-price';
+                price.textContent = this.convertPrice(Utils.formatPrice(item.price));
+                div.appendChild(price);
+            }
             div.onclick = () => {
                 this.modal.open(item);
                 searchResults.style.display = 'none';
@@ -1072,9 +1097,12 @@ class BaseApp {
         // Show empty state if no items
         if (itemsToShow.length === 0) {
             const listType = this.currentListMode === 'wishlist' ? 'wishlist' : 'favorites';
-            wishlistDiv.innerHTML = `<div class="empty" style="text-align: center; padding: 20px; color: var(--text-secondary);">
-                Your ${listType} is empty.<br>
-                <small>Add items from the <a href="/catalog" style="color: var(--text-primary);">catalog</a>!</small>
+            const isWish = listType === 'wishlist';
+            wishlistDiv.innerHTML = `<div class="empty list-empty">
+                <div class="list-empty-icon" aria-hidden="true">${isWish ? '⭐' : '❤️'}</div>
+                <strong>Your ${listType} is empty</strong>
+                <span>${isWish ? 'Tap the star on any item to save what you want.' : 'Tap the heart on any item to keep your favorites here.'}</span>
+                <a class="list-empty-cta" href="/catalog">Browse the Catalog</a>
             </div>`;
             document.getElementById('wishlist-value').style.gridTemplateColumns = 'unset';
 

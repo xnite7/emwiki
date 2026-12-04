@@ -11,17 +11,17 @@
 
 @import url("../css/fonts.css?v=5");
 @import url("../css/tokens.css?v=12") layer(tokens);
-@import url("../css/base.css?v=9") layer(base);
-@import url("../css/layout.css?v=16") layer(layout);
+@import url("../css/base.css?v=10") layer(base);
+@import url("../css/layout.css?v=17") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
-@import url("../css/components.css?v=15");
+@import url("../css/components.css?v=16");
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
-@import url("../css/auth.css?v=12");
-@import url("../css/modal.css?v=17");
+@import url("../css/auth.css?v=13");
+@import url("../css/modal.css?v=18");
 @import url("../css/chests.css?v=10");
-@import url("../css/menus.css?v=11");
+@import url("../css/menus.css?v=12");
 
 
 /* Smooth scroll behavior */
@@ -4301,4 +4301,323 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
     .stats-content.editing #wishlist-items .item {
         animation: none;
     }
+}
+
+/* ── Idea 09: slimmer catalog top on phones ──
+   Category tiles become one row of chips (icon beside the name) and the
+   search box and buttons lose some height, so about one more row of items
+   shows before you scroll. */
+@media (max-width: 767.98px) {
+    .category-carousel-container {
+        height: auto;
+    }
+
+    .category-carousel-container .category-carousel {
+        height: auto;
+        gap: 6px;
+        padding: 8px 10px;
+        align-items: center;
+    }
+
+    .category-carousel-container .category-item {
+        flex: none;
+        flex-direction: row;
+        gap: 6px;
+        width: auto !important;
+        height: 40px !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        padding: 0 13px 0 9px !important;
+        border-radius: 20px;
+        scale: 1 !important;
+        transform: none !important;
+    }
+
+    .category-carousel-container .category-item img {
+        width: 24px;
+        height: 24px;
+    }
+
+    .category-carousel-container .category-item small {
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: nowrap;
+    }
+
+    .controls-bar {
+        padding: 8px 12px 10px;
+    }
+
+    .controls-bar .search-container {
+        height: 46px;
+        margin-bottom: 8px;
+    }
+
+    .controls-bar #search-bar {
+        height: 46px;
+        font-size: 15px;
+    }
+
+    .controls-bar .stats-btn {
+        height: 36px;
+        padding: 0 14px;
+    }
+
+    .controls-bar .filters .dropdown-btn {
+        min-height: 36px;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+}
+
+/* ── Idea 13: friendlier empty My Lists ── */
+.list-empty {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 18px 14px 20px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.list-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    font-size: 26px;
+    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
+}
+
+.list-empty strong {
+    font-size: 15.5px;
+    color: var(--text-1, CanvasText);
+}
+
+.list-empty span {
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.list-empty-cta {
+    margin-top: 10px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow: 0 4px 12px rgb(47 111 208 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
+}
+
+/* ── Idea 14: search results show the item, not just its name ── */
+.search-results {
+    padding: 6px;
+    border-width: 1px;
+    border-radius: 18px;
+}
+
+.search-results .search-result-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px 7px 7px;
+    border: 0;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.search-result-thumb {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .08));
+    overflow: hidden;
+}
+
+.search-result-thumb img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.search-result-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.search-result-text strong {
+    font-size: 14.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.search-result-text small {
+    font-size: 12px;
+    text-transform: capitalize;
+    color: var(--text-secondary);
+}
+
+.search-result-price {
+    flex: none;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .09));
+}
+
+/* The open results list sits above the bulletin notes under the hero. */
+.hero-section:has(#search-results) {
+    position: relative;
+    z-index: 30;
+}
+
+/* ── Idea 22: a back-to-top button you can actually see and hit ──
+   The small bare arrow becomes a round 44px button above the phone bar. */
+.back-to-top {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow: 0 6px 16px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
+}
+
+.back-to-top img {
+    width: 20px;
+    height: 20px;
+    filter: brightness(0) invert(1);
+}
+
+.back-to-top:hover {
+    filter: brightness(1.1);
+}
+
+@media (max-width: 767.98px) {
+    .back-to-top {
+        right: 14px;
+        bottom: calc(var(--dock-height) + 6px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+/* ── Idea 23: a real "nothing found" state in the catalog ── */
+.catalog-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 28px 20px 36px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.catalog-empty img {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 4px;
+    rotate: -8deg;
+    opacity: .9;
+}
+
+.catalog-empty strong {
+    font-size: 17px;
+    color: var(--text-1, CanvasText);
+    overflow-wrap: anywhere;
+}
+
+.catalog-empty span {
+    font-size: 14px;
+}
+
+.catalog-empty button {
+    margin-top: 10px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
+    box-shadow: 0 4px 12px rgb(47 111 208 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
+    cursor: pointer;
+}
+
+/* ── Idea 32: shorter page tops on phones ──
+   Every page's title block (title, one-line subtitle, search) takes less
+   height, so the content starts sooner. */
+@media (max-width: 767.98px) {
+    .hero-section {
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .hero-section .hero-epic {
+        font-size: clamp(28px, 9vw, 36px);
+        line-height: 1;
+    }
+
+    .hero-section .hero-catalogue {
+        font-size: clamp(18px, 5.5vw, 22px);
+    }
+
+    .hero-section .hero-subtitle {
+        margin: 4px 0 10px;
+        font-size: 14px;
+        line-height: 1.35;
+    }
+
+    .hero-section .search-container {
+        margin-top: 6px;
+    }
+
+    .hero-section .search-container input {
+        height: 46px;
+    }
+}
+
+/* ── Idea 37: let people select and copy text ──
+   The whole site blocked text selection. Reading text (forum posts, item
+   descriptions, bulletin notes, names, trade notes) can now be selected and
+   copied; buttons, tiles and menus still can't, so taps don't highlight them. */
+.post-title, .post-preview, .thread-title, .thread-body, .comment-body, .comment-content,
+.modal-description, .modal-lore-content, .modal-title,
+.bulletin-note .note-content,
+.trade-card-description, .detail-description, .review-comment,
+.profile-display-name, .profile-username, .trader-name, .detail-trader-name,
+.scammer-info, .tiers-page, .patch-list, .footer-section p,
+.gallery-post-title, .gfeed-caption, .message-text {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* ── Idea 57: the NEW ribbon no longer covers item names ──
+   The ribbon is a little smaller and the name is drawn on top of it, so
+   "Drop Bux" reads as "Drop Bux" instead of "op Bux". */
+.item .badge.new {
+    width: 38%;
+    z-index: 2;
+}
+
+.item:has(.badge.new) .item-name {
+    position: relative;
+    z-index: 3;
 }

@@ -223,3 +223,398 @@
 			}
 		}
 }
+
+/* ── Idea 05: on phones the bulletin is one row of notes you swipe ──
+   Four stacked notes pushed everything else a full screen down. */
+@media (max-width: 767.98px) {
+    .bulletin-section .bulletin-board {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: 14px;
+        padding: 22px 16px 18px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 16px;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .bulletin-section .bulletin-board::-webkit-scrollbar {
+        display: none;
+    }
+
+    .bulletin-section .bulletin-note {
+        flex: none;
+        width: 78%;
+        max-width: 300px;
+        margin: 0;
+        scroll-snap-align: start;
+        display: flex;
+        align-items: center;
+    }
+}
+
+/* ── Idea 06: tighter home hero ──
+   The two counts become chips and My Lists sits on the same row, so the hero
+   ends right under the search box instead of a third of a screen later. */
+.hero-section .quick-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin: 14px auto 0;
+}
+
+.hero-section .quick-stats .stat-card {
+    align-items: baseline;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
+    box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .08));
+}
+
+.hero-section .quick-stats .stat-value {
+    font-size: 16px;
+}
+
+.hero-section .quick-stats .stat-label {
+    font-size: 12.5px;
+}
+
+.hero-section .quick-stats .stats-btn {
+    margin: 0;
+    padding: 8px 16px;
+    font-size: 13.5px;
+}
+
+@media (max-width: 767.98px) {
+    .hero-section:has(.quick-stats .stats-btn) {
+        padding-bottom: 18px;
+    }
+
+    .hero-section:has(.quick-stats .stats-btn) .hero-subtitle {
+        margin-bottom: 12px;
+    }
+}
+
+/* ── Idea 07: the loose link tiles become a tidy "Hang Out" grid ──
+   Same four links, as even cards with the picture on the left and a line
+   saying what each one is. */
+.quick-links-title {
+    margin: 28px 0 10px;
+}
+
+.quick-links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 32px;
+}
+
+.quick-links .quick-link,
+.quick-links .quick-link.anuc {
+    position: relative;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 16px;
+    text-align: left;
+    color: var(--text-1, CanvasText);
+    background: light-dark(#ffffff, #171a21);
+    box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / .08), rgb(255 255 255 / .09));
+}
+
+.quick-links .quick-link img,
+.quick-links .quick-link.anuc img {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.quick-links .quick-link.discord img {
+    object-fit: contain;
+    padding: 8px;
+    box-sizing: border-box;
+    background: #5865f2;
+}
+
+.quick-links .quick-link span,
+.quick-links .quick-link.anuc span {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 700;
+    text-shadow: none;
+}
+
+.quick-links .quick-link small {
+    margin-top: 1px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-2, rgb(255 255 255 / .6));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 767.98px) {
+    .quick-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.quick-links .quick-link span {
+    white-space: nowrap;
+}
+
+/* ── Idea 15: patch notes show the newest few, the rest on tap ── */
+.patch-notes-card:not(.expanded) .patch-list li:nth-child(n + 7) {
+    display: none;
+}
+
+.patch-notes-card .patch-more {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    color: var(--text-1, CanvasText);
+    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
+    cursor: pointer;
+}
+
+.patch-notes-card .patch-more:hover {
+    background: light-dark(rgb(0 0 0 / .09), rgb(255 255 255 / .12));
+}
+
+/* ── Idea 16: a podium for the top three donators ──
+   First place stands tallest in the middle; everyone else still scrolls past
+   underneath. */
+.donators-card .donators-list {
+    display: block;
+    height: auto;
+    padding: 8px 0 12px;
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow: hidden;
+}
+
+.donators-podium {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+    margin: 4px 0 14px;
+}
+
+.donators-podium .podium-step {
+    position: relative;
+    width: auto;
+    height: auto;
+    margin: 0;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px 6px 10px;
+    border-radius: 16px 16px 10px 10px;
+    text-align: center;
+    background: light-dark(rgb(0 0 0 / .04), rgb(255 255 255 / .06));
+    box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .08));
+}
+
+.donators-podium .podium-step[data-rank="1"] {
+    padding-top: 22px;
+    padding-bottom: 18px;
+    background: linear-gradient(180deg, rgb(242 201 76 / .26), rgb(242 201 76 / .06));
+    box-shadow: inset 0 0 0 1px rgb(242 201 76 / .45);
+}
+
+.donators-podium .podium-step[data-rank="2"] {
+    padding-top: 16px;
+}
+
+.donators-podium .podium-medal {
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    translate: -50% 0;
+    font-size: 20px;
+    line-height: 1;
+}
+
+.donators-podium .donator-avatar {
+    width: 44px;
+    height: 44px;
+}
+
+.donators-podium .podium-step[data-rank="1"] .donator-avatar {
+    width: 56px;
+    height: 56px;
+}
+
+.donators-podium .donator-text {
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+}
+
+.donators-podium .donator-name {
+    max-width: 100%;
+    font-size: 13px;
+}
+
+.donators-card .donators-track {
+    align-items: center;
+    -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+}
+
+/* ── Idea 17: bigger item rows on the phone home page ──
+   Three and a bit tiles per row instead of four and a bit, snapping as you
+   swipe, with "See all" and the timers as chips. */
+@media (max-width: 767.98px) {
+    .lists-grid .content-section {
+        margin-bottom: 18px;
+    }
+
+    .lists-grid .section-header {
+        margin-bottom: 8px;
+    }
+
+    .lists-grid .items-grid {
+        zoom: 1 !important;
+        gap: 10px;
+        padding: 4px 14px 10px;
+        margin: 0 -14px;
+        scroll-snap-type: x proximity;
+        scroll-padding-inline: 14px;
+        scrollbar-width: none;
+    }
+
+    .lists-grid .items-grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .lists-grid .items-grid .item {
+        flex: none;
+        zoom: 1 !important;
+        width: 100px !important;
+        height: 100px !important;
+        min-width: 100px !important;
+        min-height: 100px !important;
+        max-width: 100px !important;
+        max-height: 100px !important;
+        scroll-snap-align: start;
+    }
+
+    .lists-grid .see-all-btn,
+    .lists-grid .countdown {
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        text-decoration: none;
+        background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .08));
+    }
+}
+
+/* ── Idea 25: the random item says what it is ──
+   The tile sits beside its name, category and value, with a labelled
+   "Roll again" button instead of a bare refresh icon. */
+.refresh-card .refresh-btn {
+    display: none;
+}
+
+.random-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.random-row .items-grid {
+    flex: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+}
+
+.random-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+.random-info strong {
+    max-width: 100%;
+    font-size: 17px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.random-info span {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.random-roll {
+    margin-top: 8px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-1, CanvasText);
+    background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .09));
+    box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / .07), rgb(255 255 255 / .1));
+    cursor: pointer;
+}
+
+.random-roll:active {
+    scale: .96;
+}
+
+/* ── Idea 49: calmer section titles on the phone home page ──
+   "New Items", "Weekly Shop" and the rest drop from poster size to a normal
+   heading, with their icons scaled to match. */
+@media (max-width: 767.98px) {
+    main .section-title,
+    main .card-title {
+        font-size: 19px;
+        line-height: 1.2;
+        gap: 8px;
+    }
+
+    main .section-title::before,
+    main .card-title::before {
+        scale: .8;
+        transform-origin: left center;
+        margin-right: -4px;
+    }
+
+    main .section-header {
+        align-items: center;
+        margin-bottom: 8px;
+    }
+}

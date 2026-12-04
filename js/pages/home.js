@@ -123,6 +123,7 @@
 				// Render initial random item
 				if (this.randomItem) {
 					this.renderItems('random-items-grid', [this.randomItem]);
+					this.describeRandom();
 				}
 			}
 
@@ -176,6 +177,20 @@
 				});
 			}
 
+			// Name, category and value beside the random tile.
+			describeRandom() {
+				const item = this.randomItem;
+				const name = document.getElementById('random-name');
+				const meta = document.getElementById('random-meta');
+				if (!item || !name || !meta) return;
+				name.textContent = item.name;
+				const parts = [];
+				if (item.category) parts.push(String(item.category).replace(/s$/, '').replace(/^./, (c) => c.toUpperCase()));
+				const priced = Number(item.price) > 0 || (typeof item.price === 'string' && /[1-9]/.test(item.price));
+				if (priced) parts.push(`${this.convertPrice(Utils.formatPrice(item.price))} Robux`);
+				meta.textContent = parts.join(' · ');
+			}
+
 			async refreshRandom() {
 				try {
 					const res = await fetch('/api/items/random');
@@ -185,6 +200,7 @@
 					if (data.item) {
 						this.randomItem = data.item;
 						this.renderItems('random-items-grid', [this.randomItem]);
+					this.describeRandom();
 					}
 				} catch (error) {
 					console.error('Failed to refresh random item:', error);
@@ -240,11 +256,29 @@
 						return div;
 					};
 
-					// Add all donators twice for seamless infinite scroll
-					allDonators.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i)));
-					allDonators.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i)));
+					// The top three stand on a podium (2nd, 1st, 3rd); everyone else
+					// scrolls past underneath.
+					const podium = document.createElement('div');
+					podium.className = 'donators-podium';
+					[1, 0, 2].forEach((i) => {
+						if (!allDonators[i]) return;
+						const step = createDonatorItem(allDonators[i], i);
+						step.classList.add('podium-step');
+						const medal = document.createElement('span');
+						medal.className = 'podium-medal';
+						medal.setAttribute('aria-hidden', 'true');
+						medal.textContent = ['🥇', '🥈', '🥉'][i];
+						step.prepend(medal);
+						podium.appendChild(step);
+					});
+					if (podium.children.length) donatorsList.appendChild(podium);
 
-					donatorsList.appendChild(track);
+					const rest = allDonators.slice(3);
+					// Add the rest twice for seamless infinite scroll
+					rest.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i + 3)));
+					rest.forEach((donator, i) => track.appendChild(createDonatorItem(donator, i + 3)));
+
+					if (rest.length) donatorsList.appendChild(track);
 
 					// Adjust animation speed based on number of donators
 					const itemCount = allDonators.length;

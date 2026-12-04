@@ -1629,3 +1629,38 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
         font-size: 17px;
     }
 }
+
+/* ── Idea 33: item card tags say what they mean ──
+   "Untradable", "Roblox Plus" and the others show their word next to the
+   icon instead of hiding it until you tap. */
+.item-modal .modal-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    height: 30px;
+    padding: 0 11px 0 7px;
+    border-radius: 15px;
+}
+
+.item-modal .modal-tag svg,
+.item-modal .modal-tag img {
+    width: 17px;
+    height: 17px;
+}
+
+.item-modal .modal-tag::after {
+    position: static;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    font: 700 12px/1 var(--font-body);
+    opacity: 1;
+    translate: 0 0;
+    transition: none;
+}
+
+.item-modal .modal-tags {
+    flex-wrap: wrap;
+    gap: 6px;
+}

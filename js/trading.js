@@ -428,7 +428,13 @@ class TradingHub {
             btn.addEventListener('click', () => {
                 // Logged-out visitors can browse but the account-gated tabs are greyed out.
                 if (btn.classList.contains('tab-disabled')) {
-                    this.showToast('Please sign in to use this', 'warning');
+                    // Open the sign-in popup straight away instead of only saying so.
+                    const signIn = document.getElementById('auth-modal');
+                    if (signIn?.showPopover) {
+                        try { signIn.showPopover(); } catch { /* already open */ }
+                    } else {
+                        this.showToast('Please sign in to use this', 'warning');
+                    }
                     return;
                 }
                 this.switchTab(btn.dataset.tab);
@@ -1214,6 +1220,13 @@ class TradingHub {
 
         // Event listeners — Make Offer lives inside the detail view now.
         card.querySelector('.btn-view-trade')?.addEventListener('click', () => this.viewTrade(trade.id));
+        // Tapping anywhere on the card opens its details too (not only the
+        // button), unless the tap was on another control or the trader's name.
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('button, a, input, select, .trade-item')) return;
+            this.viewTrade(trade.id);
+        });
+        card.style.cursor = 'pointer';
         card.querySelector('.btn-like')?.addEventListener('click', (e) => this.toggleLike(trade.id, e.currentTarget));
         card.querySelector('.btn-mod-delete')?.addEventListener('click', () => this.modDeleteListing(trade.id));
 
@@ -1234,7 +1247,13 @@ class TradingHub {
     // Toggle the signed-in user's like on a listing and update the button in place.
     async toggleLike(listingId, btnEl) {
         if (!this.currentUser) {
-            this.showToast('Please sign in to like trades', 'warning');
+            // Open the sign-in popup instead of only saying so.
+            const signIn = document.getElementById('auth-modal');
+            if (signIn?.showPopover) {
+                try { signIn.showPopover(); } catch { /* already open */ }
+            } else {
+                this.showToast('Please sign in to like trades', 'warning');
+            }
             return;
         }
         try {

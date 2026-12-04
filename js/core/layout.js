@@ -22,6 +22,8 @@ const Layout = {
     { href: '/trading', label: 'Trade', key: 'trading', new: true},
     { href: '/forum', label: 'Forum', key: 'forum' },
     { href: '/gallery', label: 'Gallery', key: 'gallery' },
+    { href: '/gamenights', label: 'Gamenights', key: 'gamenights' },
+    { href: '/value-tiers', label: 'Values', key: 'value-tiers' },
     { href: '/scammers', label: 'Scammers', key: 'scammers' }
   ],
 
@@ -133,6 +135,7 @@ const Layout = {
 				<a href="/trading">Trading</a>
 				<a href="/gallery">Gallery</a>
 				<a href="/profile">Profiles</a>
+				<a href="https://discord.gg/WZwRgZuEyQ" target="_blank" rel="noopener noreferrer">Discord</a>
 			</div>
 			<div class="footer-section">
 				<h4>Contact</h4>
@@ -155,6 +158,20 @@ const Layout = {
   },
 
   init() {
+    // Keyboard: "/" jumps to the page's search box, Esc leaves it.
+    document.addEventListener('keydown', (e) => {
+      const box = document.querySelector('#search-bar, #searchInput');
+      if (!box) return;
+      const typing = e.target.closest?.('input, textarea, select, [contenteditable]');
+      if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        box.focus();
+        box.select?.();
+      } else if (e.key === 'Escape' && e.target === box) {
+        box.blur();
+      }
+    });
+
     const headerEl = document.getElementById('site-header');
     const footerEl = document.getElementById('site-footer');
     const opts = {
@@ -170,6 +187,35 @@ const Layout = {
       document.body.insertAdjacentHTML('beforeend', this.renderDock());
       this.setupDockChip();
     }
+    this.setupSearchClear();
+  },
+
+  /* A small "clear" (×) button inside every search box, shown while it has
+     text. Clearing goes through the box's own input event, so each page's
+     search reacts exactly as if the text had been deleted by hand. */
+  setupSearchClear() {
+    document.querySelectorAll('#search-bar, #forum-search, #searchInput, #user-search-input').forEach((input) => {
+      const box = input.parentElement;
+      if (!box || box.querySelector('.search-clear')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'search-clear';
+      btn.hidden = true;
+      btn.setAttribute('aria-label', 'Clear search');
+      btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+      box.classList.add('has-search-clear');
+      input.after(btn);
+      const sync = () => { btn.hidden = !input.value; };
+      input.addEventListener('input', sync);
+      btn.addEventListener('click', () => {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus();
+        sync();
+      });
+      sync();
+    });
   },
 
   /* The lit pill behind the current tab is one element that slides to the tab
@@ -177,6 +223,13 @@ const Layout = {
      draws the pill in the same place, so it reads as one move. The row also
      remembers how far it was swiped, so it doesn't jump between pages. */
   setupDockChip() {
+    // Tapping the tab you are already on scrolls back to the top, like an app.
+    document.querySelector('.dock .dock-item.active')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    });
+
     const dock = document.querySelector('.dock');
     const row = dock?.querySelector('.dock-scroll');
     if (!row) return;

@@ -680,3 +680,167 @@ object-fit: cover;
         padding: 15px;
     }
 }
+
+/* ── Idea 02: compact scammer cards on phones ──
+   Avatar on the left, details beside it, left-aligned, so about three cards
+   fit a screen instead of one and a half. */
+@media (max-width: 767.98px) {
+    #scammers-container .scammer-block,
+    #scammers-container .scammer-skeleton {
+        width: auto;
+        margin: 0 0 10px;
+        padding: 12px;
+        border-radius: 16px;
+    }
+
+    #scammers-container .scammer-content {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 0;
+        text-align: left;
+    }
+
+    #scammers-container .scammer-img {
+        flex: none;
+        width: 56px;
+        height: 56px;
+        margin: 0;
+    }
+
+    #scammers-container .scammer-info {
+        flex: 1;
+        width: auto;
+        text-align: left;
+    }
+
+    #scammers-container .scammer-info h2 {
+        margin: 0 0 2px;
+        font-size: 17px;
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    #scammers-container .scammer-info .scammer-username {
+        margin: 0 0 6px;
+        font-size: 12.5px;
+    }
+
+    #scammers-container .scammer-info p {
+        margin: 3px 0;
+        font-size: 13px;
+        line-height: 1.35;
+        text-align: left;
+    }
+
+    #scammers-container .thread-evidence-btn {
+        width: auto;
+        margin: 8px 0 0;
+        padding: 6px 14px;
+        font-size: 14px;
+    }
+
+    #scammers-container .scammer-info > a,
+    #scammers-container .scammer-info > div,
+    #scammers-container .scammer-info > span {
+        justify-content: flex-start;
+        margin-left: 0;
+    }
+}
+
+/* ── Idea 19: tighter top of the scammers page ──
+   The count and a clear "Report a scammer" button share one row under the
+   search box, with the who-to-ask note as one small line. */
+.scammer-report {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.scammer-report .scammer-stats {
+    margin: 0;
+    padding: 8px 14px;
+    font-size: 13.5px;
+}
+
+.scammer-report-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fff;
+    text-decoration: none;
+    background: #5865f2;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .25);
+}
+
+.scammer-report-btn:hover {
+    filter: brightness(1.1);
+}
+
+.scammer-report-note {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+.scammer-report-note a {
+    color: #6ea8ff;
+    text-decoration: none;
+}
+
+/* ── Idea 29: normal-looking buttons on scammer cards ──
+   "Evidence" was a boxy small-caps frame and the Discord tag a tiny square.
+   Both become regular rounded buttons that read as tappable. */
+#scammers-container .thread-evidence-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    min-height: 36px;
+    margin: 10px auto 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant: normal;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #fff;
+    background: linear-gradient(180deg, #ef5a5a, #c62f3a);
+    box-shadow: 0 4px 12px rgb(198 47 58 / .35), inset 0 1px 0 rgb(255 255 255 / .3);
+    clip-path: none;
+}
+
+#scammers-container .thread-evidence-btn::before,
+#scammers-container .thread-evidence-btn::after {
+    content: none;
+}
+
+#scammers-container #scammerdiscordpill,
+#scammers-container .scammer-info [id="scammerdiscordpill"] {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    corner-shape: round;
+}
+
+#scammers-container .thread-evidence-btn {
+    min-width: 120px;
+    border-radius: 18px !important;
+    corner-shape: round;
+}
