@@ -150,3 +150,23 @@ body {
         gap: 8px;
     }
 }
+
+/* ── Idea 27: on PC, Gamenight months flow in two columns ──
+   Each month card was a full-width strip holding a handful of tiles. */
+@media (min-width: 900px) {
+    .gn-wrap #gn-list,
+    .gn-wrap .gn-list {
+        column-count: 2;
+        column-gap: 18px;
+    }
+
+    .gn-wrap .gn-year {
+        column-span: all;
+        margin-top: 18px;
+    }
+
+    .gn-wrap .gn-night {
+        break-inside: avoid;
+        margin-bottom: 18px;
+    }
+}
