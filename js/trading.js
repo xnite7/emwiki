@@ -428,7 +428,13 @@ class TradingHub {
             btn.addEventListener('click', () => {
                 // Logged-out visitors can browse but the account-gated tabs are greyed out.
                 if (btn.classList.contains('tab-disabled')) {
-                    this.showToast('Please sign in to use this', 'warning');
+                    // Open the sign-in popup straight away instead of only saying so.
+                    const signIn = document.getElementById('auth-modal');
+                    if (signIn?.showPopover) {
+                        try { signIn.showPopover(); } catch { /* already open */ }
+                    } else {
+                        this.showToast('Please sign in to use this', 'warning');
+                    }
                     return;
                 }
                 this.switchTab(btn.dataset.tab);
