@@ -228,3 +228,25 @@ body {
         font-size: 10.5px;
     }
 }
+
+/* ── Idea 27: on PC, Gamenight months sit two to a row ──
+   Each month card was a full-width strip holding a handful of tiles. Months
+   still read left to right, newest first. */
+@media (min-width: 900px) {
+    .gn-wrap #gn-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px 18px;
+        align-items: start;
+    }
+
+    .gn-wrap #gn-list > .gn-year,
+    .gn-wrap #gn-list > .gn-empty {
+        grid-column: 1 / -1;
+        margin: 10px 0 0;
+    }
+
+    .gn-wrap #gn-list > .gn-night {
+        margin: 0;
+    }
+}
