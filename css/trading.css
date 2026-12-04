@@ -3176,3 +3176,59 @@ content: '';
         box-sizing: border-box;
     }
 }
+
+/* ── Idea 46: Messages and Notifications stay on screen on phones ──
+   They sat at the far end of the tab row, off the edge until you swiped.
+   They now stay pinned to the right while the tabs scroll under them. */
+@media (max-width: 767.98px) {
+    .tabs-inner {
+        padding-right: 0;
+    }
+
+    .tabs-inner .notif-wrapper {
+        position: sticky;
+        z-index: 3;
+        flex: none;
+        display: grid;
+        place-items: center;
+        align-self: stretch;
+        background: var(--bg-1);
+    }
+
+    .tabs-inner #msgWrapper {
+        right: 44px;
+        padding-left: 6px;
+        box-shadow: -14px 0 12px -6px var(--bg-1);
+    }
+
+    .tabs-inner #notifWrapper {
+        right: 0;
+        padding-right: 8px;
+    }
+
+    .tabs-inner .notif-bell {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        padding: 0;
+    }
+}
+
+/* Text-only tabs on phones so all three fit beside the pinned icons. */
+@media (max-width: 767.98px) {
+    .tabs-inner .tab-btn > svg {
+        display: none;
+    }
+
+    .tabs-inner .tab-btn {
+        padding: 9px 12px;
+        font-size: 13.5px;
+    }
+
+    .tabs-inner {
+        gap: 5px;
+        padding-left: 8px;
+    }
+}
