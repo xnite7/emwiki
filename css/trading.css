@@ -3147,3 +3147,12 @@ content: '';
     align-self: flex-start;
     margin-top: 2px;
 }
+
+/* Phones: every trade card fills the column (short ones used to shrink and
+   sit centred). */
+@media (max-width: 767.98px) {
+    #tradesFeed .trade-card {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
