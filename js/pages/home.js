@@ -123,6 +123,7 @@
 				// Render initial random item
 				if (this.randomItem) {
 					this.renderItems('random-items-grid', [this.randomItem]);
+					this.describeRandom();
 				}
 			}
 
@@ -176,6 +177,20 @@
 				});
 			}
 
+			// Name, category and value beside the random tile.
+			describeRandom() {
+				const item = this.randomItem;
+				const name = document.getElementById('random-name');
+				const meta = document.getElementById('random-meta');
+				if (!item || !name || !meta) return;
+				name.textContent = item.name;
+				const parts = [];
+				if (item.category) parts.push(String(item.category).replace(/s$/, '').replace(/^./, (c) => c.toUpperCase()));
+				const priced = Number(item.price) > 0 || (typeof item.price === 'string' && /[1-9]/.test(item.price));
+				if (priced) parts.push(`${this.convertPrice(Utils.formatPrice(item.price))} Robux`);
+				meta.textContent = parts.join(' · ');
+			}
+
 			async refreshRandom() {
 				try {
 					const res = await fetch('/api/items/random');
@@ -185,6 +200,7 @@
 					if (data.item) {
 						this.randomItem = data.item;
 						this.renderItems('random-items-grid', [this.randomItem]);
+					this.describeRandom();
 					}
 				} catch (error) {
 					console.error('Failed to refresh random item:', error);

@@ -215,7 +215,14 @@
 						</svg>
 					</button>
 				</div>
-				<div class="items-grid" id="random-items-grid"></div>
+				<div class="random-row">
+					<div class="items-grid" id="random-items-grid"></div>
+					<div class="random-info">
+						<strong id="random-name">Rolling…</strong>
+						<span id="random-meta"></span>
+						<button type="button" class="random-roll" onclick="catalog.refreshRandom()">🎲 Roll again</button>
+					</div>
+				</div>
 			</div>
 		</div>
 
