@@ -4560,3 +4560,36 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
     box-shadow: 0 4px 12px rgb(47 111 208 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
     cursor: pointer;
 }
+
+/* ── Idea 32: shorter page tops on phones ──
+   Every page's title block (title, one-line subtitle, search) takes less
+   height, so the content starts sooner. */
+@media (max-width: 767.98px) {
+    .hero-section {
+        padding-top: 14px;
+        padding-bottom: 14px;
+    }
+
+    .hero-section .hero-epic {
+        font-size: clamp(28px, 9vw, 36px);
+        line-height: 1;
+    }
+
+    .hero-section .hero-catalogue {
+        font-size: clamp(18px, 5.5vw, 22px);
+    }
+
+    .hero-section .hero-subtitle {
+        margin: 4px 0 10px;
+        font-size: 14px;
+        line-height: 1.35;
+    }
+
+    .hero-section .search-container {
+        margin-top: 6px;
+    }
+
+    .hero-section .search-container input {
+        height: 46px;
+    }
+}
