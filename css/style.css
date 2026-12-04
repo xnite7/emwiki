@@ -5072,3 +5072,8 @@ body {
         top: calc(env(safe-area-inset-top, 0px) + 6px);
     }
 }
+
+/* Item names: outline only, no drop shadow behind the letters. */
+.item-name {
+    text-shadow: none;
+}

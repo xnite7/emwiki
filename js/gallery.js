@@ -278,6 +278,29 @@ class Gallery {
         this.setupSongSearch(chip);
     }
 
+    /* Songs matching the words: asked of the music catalogue straight from
+       the browser, with the site's own endpoint as a second try. Returns a
+       list, or null when neither could be reached. */
+    async findSongs(q) {
+        try {
+            const res = await fetch('https://itunes.apple.com/search?media=music&entity=song&limit=25&term=' + encodeURIComponent(q));
+            if (res.ok) {
+                const data = await res.json();
+                return (data.results || [])
+                    .filter(r => r.kind === 'song' && r.previewUrl && r.trackExplicitness !== 'explicit')
+                    .slice(0, 20)
+                    .map(r => ({ id: r.trackId, name: r.trackName, artist: r.artistName, art: r.artworkUrl100 || null, preview: r.previewUrl }));
+            }
+        } catch { /* try the site's endpoint */ }
+        try {
+            const res = await fetch('/api/music?q=' + encodeURIComponent(q));
+            const data = await res.json();
+            return res.ok && !data.busy ? data.songs : null;
+        } catch {
+            return null;
+        }
+    }
+
     /* Search real songs by name or artist. Tapping a result plays its clip
        and picks it; the pick shows up as a chip next to the built-in sounds. */
     setupSongSearch(chip) {
@@ -339,12 +362,11 @@ class Gallery {
                 const mine = ++asked;
                 show([], 'Searching…');
                 try {
-                    const res = await fetch('/api/music?q=' + encodeURIComponent(q));
-                    const data = await res.json();
+                    const songs = await this.findSongs(q);
                     if (mine !== asked) return;
-                    if (!res.ok) show([], data.error || 'Song search is busy. Try again in a moment.');
-                    else if (!data.songs.length) show([], 'No songs found. Try another name.');
-                    else show(data.songs);
+                    if (songs === null) show([], 'Song search is busy. Try again in a moment.');
+                    else if (!songs.length) show([], 'No songs found. Try another name.');
+                    else show(songs);
                 } catch {
                     if (mine === asked) show([], 'Song search is busy. Try again in a moment.');
                 }

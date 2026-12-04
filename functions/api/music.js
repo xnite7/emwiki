@@ -36,14 +36,29 @@ const shape = (r) => ({
 
 /* One song by id, or null. Shared with the gallery API, which checks a
    picked song exists before saving it on a post. */
+// Apple turns away some server-to-server requests that carry no browser-like
+// identity, so every call says who is asking.
+const APPLE_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (compatible; emwiki.net song search)',
+  Accept: 'application/json',
+};
+
+/* One song by id. Returns the song, null when the catalogue has no such
+   song, or undefined when the catalogue could not be reached at all. */
 export async function lookupSong(id) {
   if (!/^\d{1,12}$/.test(String(id))) return null;
-  const res = await fetch(`https://itunes.apple.com/lookup?id=${id}&entity=song`, {
-    signal: AbortSignal.timeout(6000),
-    cf: { cacheTtl: 86400, cacheEverything: true },
-  });
-  if (!res.ok) return null;
-  const data = await res.json();
+  let res;
+  try {
+    res = await fetch(`https://itunes.apple.com/lookup?id=${id}&entity=song`, {
+      headers: APPLE_HEADERS,
+      signal: AbortSignal.timeout(6000),
+    });
+  } catch {
+    return undefined;
+  }
+  if (!res.ok) return undefined;
+  let data;
+  try { data = await res.json(); } catch { return undefined; }
   const hit = (data.results || []).find((r) => r.kind === 'song' && r.previewUrl);
   return hit ? shape(hit) : null;
 }
@@ -59,7 +74,10 @@ export async function onRequest({ request }) {
   try {
     if (id) {
       const song = await lookupSong(id);
-      return song ? json({ song }, 200, 86400) : json({ error: 'Song not found' }, 404);
+      if (song) return json({ song }, 200, 86400);
+      return song === null
+        ? json({ error: 'Song not found' }, 404)
+        : json({ error: 'Song search is busy. Try again in a moment.', busy: true });
     }
     if (q.length < 2) return json({ songs: [] });
 
@@ -68,11 +86,10 @@ export async function onRequest({ request }) {
     api.searchParams.set('media', 'music');
     api.searchParams.set('entity', 'song');
     api.searchParams.set('limit', '25');
-    const res = await fetch(api, {
-      signal: AbortSignal.timeout(6000),
-      cf: { cacheTtl: 3600, cacheEverything: true },
-    });
-    if (!res.ok) return json({ error: 'Song search is busy. Try again in a moment.' }, 502);
+    const res = await fetch(api, { headers: APPLE_HEADERS, signal: AbortSignal.timeout(6000) });
+    // Answered with 200 and a `busy` flag: an error status here would have
+    // its body swapped for a generic error page on the way out.
+    if (!res.ok) return json({ songs: [], busy: true, error: 'Song search is busy. Try again in a moment.' });
     const data = await res.json();
     const songs = (data.results || [])
       .filter((r) => r.kind === 'song' && r.previewUrl && r.trackExplicitness !== 'explicit')
@@ -80,6 +97,6 @@ export async function onRequest({ request }) {
       .map(shape);
     return json({ songs }, 200, 3600);
   } catch {
-    return json({ error: 'Song search is busy. Try again in a moment.' }, 502);
+    return json({ songs: [], busy: true, error: 'Song search is busy. Try again in a moment.' });
   }
 }

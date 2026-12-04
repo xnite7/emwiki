@@ -197,8 +197,20 @@
     };
     const songClip = async (songId) => {
         if (songClips.has(songId)) return songClips.get(songId);
-        const res = await fetch('/api/music?id=' + songId);
-        const clip = res.ok ? (await res.json()).song?.preview : null;
+        // Straight from the catalogue first (it answers browsers directly),
+        // the site's own endpoint as a second try.
+        let clip = null;
+        try {
+            const res = await fetch(`https://itunes.apple.com/lookup?id=${songId}&entity=song`);
+            const hit = res.ok ? ((await res.json()).results || []).find(r => r.previewUrl) : null;
+            clip = hit ? hit.previewUrl : null;
+        } catch { /* fall through */ }
+        if (!clip) {
+            try {
+                const res = await fetch('/api/music?id=' + songId);
+                clip = res.ok ? (await res.json()).song?.preview || null : null;
+            } catch { /* no clip */ }
+        }
         if (clip) songClips.set(songId, clip);
         return clip || null;
     };

@@ -475,6 +475,10 @@ class ItemModal {
         const FLICK = 0.3;        // px/ms that commits it regardless of travel
         const CLOSE_DISTANCE = 110;
         let startX = 0, startY = 0, startTime = 0, dx = 0, dy = 0, shownX = 0;
+        // Where the finger wants the card (targetX, dy) versus where it is drawn
+        // (shownX, easedDy). The drawn position eases toward the finger every
+        // frame, so quick or shaky movements arrive smoothed instead of jittery.
+        let targetX = 0, easedDy = 0;
         let grabX = 0, grabY = 0;     // where the finger holds the card, from its centre
         let shownTransform = '';      // the card's transform as last drawn
         // The card hangs from the finger: its angle is a damped spring chasing
@@ -493,7 +497,7 @@ class ItemModal {
         };
 
         const draw = () => {
-            const shownY = (open ? dy : dy * 0.25) / metrics.scale;
+            const shownY = (open ? easedDy : easedDy * 0.25) / metrics.scale;
             // Turning about a point p is turning about the centre plus a shift
             // of p − R(θ)p, which keeps that point of the card under the finger.
             const theta = angle * Math.PI / 180;
@@ -512,6 +516,11 @@ class ItemModal {
             if (mode !== 'swipe') return;
             const dt = Math.min(0.034, Math.max(0.004, (now - lastTick) / 1000));
             lastTick = now;
+            // Ease toward the finger (about a twentieth of a second behind).
+            const follow = 1 - Math.exp(-dt * 22);
+            shownX += (targetX - shownX) * follow;
+            easedDy += (dy - easedDy) * follow;
+            carry();
             // Held near the top it swings one way, near the bottom the other.
             const lean = grabY > 0 ? -1 : 1;
             const target = Math.max(-24, Math.min(24, (shownX / 20 + vx * 16) * lean));
@@ -523,16 +532,9 @@ class ItemModal {
             raf = requestAnimationFrame(tick);
         };
 
-        const place = (x) => {
-            const direction = x < 0 ? 1 : -1;
-            // Dragging toward a side with no card behind it resists.
-            open = this.canNavigate(direction);
-            shownX = (open ? x : x * 0.25) / metrics.scale;
-            draw();
-            if (!raf) {
-                lastTick = performance.now();
-                raf = requestAnimationFrame(tick);
-            }
+        // Everything that depends on where the card is drawn right now.
+        const carry = () => {
+            const direction = shownX < 0 ? 1 : -1;
             // The heart and star fade away as the card is carried off.
             this.elements.actions.style.opacity = String(Math.max(0, 1 - Math.abs(shownX) / 110));
             if (open) {
@@ -546,6 +548,17 @@ class ItemModal {
                 if (this._peekDim) this._peekDim.style.opacity = this.dimAt(peekX, metrics.spacing).toFixed(3);
             } else {
                 this.hidePeek();
+            }
+        };
+
+        const place = (x) => {
+            const direction = x < 0 ? 1 : -1;
+            // Dragging toward a side with no card behind it resists.
+            open = this.canNavigate(direction);
+            targetX = (open ? x : x * 0.25) / metrics.scale;
+            if (!raf) {
+                lastTick = performance.now();
+                raf = requestAnimationFrame(tick);
             }
         };
 
@@ -581,7 +594,7 @@ class ItemModal {
             startX = e.touches[0].clientX;
             startY = e.touches[0].clientY;
             startTime = performance.now();
-            dx = dy = shownX = 0;
+            dx = dy = shownX = targetX = easedDy = 0;
             angle = spin = vx = 0;
             lastMoveX = startX;
             lastMoveT = startTime;
