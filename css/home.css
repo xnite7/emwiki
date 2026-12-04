@@ -970,3 +970,32 @@
 @media (prefers-reduced-motion: reduce) {
     .hot-choc .steam { animation: none; opacity: .6; }
 }
+
+/* The mug can be clicked for a sip: it tips toward you and settles back. */
+.hot-choc {
+    pointer-events: auto;
+    cursor: pointer;
+    transform-origin: 50% 90%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.hot-choc:focus-visible {
+    outline: 3px solid #9fc0ff;
+    outline-offset: 4px;
+    border-radius: 12px;
+}
+
+.hot-choc.sipping {
+    animation: hot-choc-sip .75s cubic-bezier(.3, 1.4, .5, 1);
+}
+
+@keyframes hot-choc-sip {
+    0% { rotate: 4deg; translate: 0 0; }
+    35% { rotate: -22deg; translate: -6px -8px; }
+    70% { rotate: -20deg; translate: -6px -8px; }
+    100% { rotate: 4deg; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hot-choc.sipping { animation: none; }
+}

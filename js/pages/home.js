@@ -745,6 +745,60 @@
 						<path d="M26 53.5a36 10.5 0 0 1 30-8" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.4" stroke-linecap="round"/>
 					</svg>`;
 				card.appendChild(mug);
+
+				// Click the mug to take a sip. Plays /imgs/drink.mp3 when that file
+				// exists (drop the real sound there); until then a slurp is made
+				// on the spot from filtered noise.
+				mug.setAttribute('role', 'button');
+				mug.setAttribute('aria-label', 'Sip the hot chocolate');
+				mug.removeAttribute('aria-hidden');
+				mug.tabIndex = 0;
+				let clip = null, clipMissing = false, audio = null;
+				const madeSlurp = () => {
+					const Ctx = window.AudioContext || window.webkitAudioContext;
+					if (!Ctx) return;
+					audio ??= new Ctx();
+					audio.resume?.();
+					const t = audio.currentTime, len = 0.62;
+					const buf = audio.createBuffer(1, Math.ceil(audio.sampleRate * len), audio.sampleRate);
+					const data = buf.getChannelData(0);
+					for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+					const noise = audio.createBufferSource();
+					noise.buffer = buf;
+					const band = audio.createBiquadFilter();
+					band.type = 'bandpass';
+					band.Q.value = 5;
+					band.frequency.setValueAtTime(420, t);
+					band.frequency.exponentialRampToValueAtTime(2600, t + len * 0.85);
+					// The wet, bubbly flutter of a slurp.
+					const flutter = audio.createOscillator();
+					flutter.frequency.setValueAtTime(34, t);
+					flutter.frequency.linearRampToValueAtTime(58, t + len);
+					const depth = audio.createGain();
+					depth.gain.value = 0.45;
+					const out = audio.createGain();
+					out.gain.setValueAtTime(0.0001, t);
+					out.gain.exponentialRampToValueAtTime(0.55, t + 0.06);
+					out.gain.setValueAtTime(0.55, t + len * 0.7);
+					out.gain.exponentialRampToValueAtTime(0.0001, t + len);
+					flutter.connect(depth).connect(out.gain);
+					noise.connect(band).connect(out).connect(audio.destination);
+					noise.start(t); flutter.start(t);
+					noise.stop(t + len); flutter.stop(t + len);
+				};
+				const sip = () => {
+					mug.classList.remove('sipping');
+					void mug.offsetWidth;                 // restart the tilt
+					mug.classList.add('sipping');
+					if (clipMissing) return madeSlurp();
+					clip ??= Object.assign(new Audio('/imgs/drink.mp3'), { preload: 'auto' });
+					clip.currentTime = 0;
+					clip.play().catch(() => { clipMissing = true; madeSlurp(); });
+				};
+				mug.addEventListener('click', sip);
+				mug.addEventListener('keydown', (e) => {
+					if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sip(); }
+				});
 			}
 
 			stop() {
