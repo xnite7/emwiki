@@ -6,8 +6,8 @@
 const RAMP_DAYS = 7;
 
 const PRESETS = {
-  gallery: { likes: [12, 70], viewsPerLike: [9, 18], viewsBase: [40, 160] },
-  forum:   { likes: [2, 14],  viewsPerLike: [6, 12], viewsBase: [15, 60] },
+  gallery: { likes: [6, 35], viewsPerLike: [9, 18], viewsBase: [20, 80] },
+  forum:   { likes: [1, 7],   viewsPerLike: [6, 12], viewsBase: [8, 30] },
 };
 
 // Small stable hash so the same post always gets the same boost
