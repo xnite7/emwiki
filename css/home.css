@@ -534,3 +534,63 @@
         background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .08));
     }
 }
+
+/* ── Idea 25: the random item says what it is ──
+   The tile sits beside its name, category and value, with a labelled
+   "Roll again" button instead of a bare refresh icon. */
+.refresh-card .refresh-btn {
+    display: none;
+}
+
+.random-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.random-row .items-grid {
+    flex: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+}
+
+.random-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+}
+
+.random-info strong {
+    max-width: 100%;
+    font-size: 17px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.random-info span {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.random-roll {
+    margin-top: 8px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text-1, CanvasText);
+    background: light-dark(rgb(0 0 0 / .06), rgb(255 255 255 / .09));
+    box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / .07), rgb(255 255 255 / .1));
+    cursor: pointer;
+}
+
+.random-roll:active {
+    scale: .96;
+}
