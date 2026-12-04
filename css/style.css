@@ -4817,3 +4817,24 @@ html {
         padding: .2em .6em .2em .42em;
     }
 }
+
+/* ── My Lists, bin on: every item shows a faint cross and a tap anywhere on
+      it removes it ── */
+.stats-content.editing #wishlist-items .item {
+    cursor: pointer;
+}
+
+.stats-content.editing #wishlist-items .item::after {
+    content: '✕';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    border-radius: inherit;
+    font-size: 34px;
+    font-weight: 900;
+    color: rgb(255 255 255 / .55);
+    background: rgb(120 10 16 / .22);
+    pointer-events: none;
+}

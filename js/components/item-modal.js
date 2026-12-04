@@ -487,7 +487,10 @@ class ItemModal {
             const cos = Math.cos(theta), sin = Math.sin(theta);
             const tx = shownX + grabX - (grabX * cos - grabY * sin);
             const ty = shownY + grabY - (grabX * sin + grabY * cos);
-            shownTransform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${angle.toFixed(2)}deg)`;
+            // A slight lean in depth toward where the card is being carried.
+            const leanY = Math.max(-9, Math.min(9, shownX / 16));
+            const leanX = Math.max(-6, Math.min(6, -shownY / 26));
+            shownTransform = `perspective(900px) translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) rotate(${angle.toFixed(2)}deg) rotateY(${leanY.toFixed(2)}deg) rotateX(${leanX.toFixed(2)}deg)`;
             container.style.transform = shownTransform + this.flipPart();
         };
 
