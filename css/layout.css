@@ -453,3 +453,23 @@ svg:hover #cloud {
         box-shadow: 0 4px 12px rgb(47 111 208 / .35), inset 0 1px 0 rgb(255 255 255 / .35);
     }
 }
+
+/* ── Idea 61: footer loose ends on phones ──
+   The Google Sheet link was bigger than everything around it and the page
+   ended in an empty black band. The link is now a chip like the others and
+   the copyright line sits right above the bar. */
+@media (max-width: 767.98px) {
+    footer .footer-section a#kypsus {
+        display: inline-block;
+        margin: 6px 0 0 !important;
+        padding: 7px 12px !important;
+        border-radius: 999px;
+        font-size: 13.5px;
+        background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
+    }
+
+    footer .footer-bottom {
+        padding-bottom: 14px;
+        border-bottom: 0;
+    }
+}
