@@ -3981,7 +3981,7 @@ body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item
 
 /* ...and doesn't shift sideways when its scrollbar goes: the scrollbar's
    width (measured in bridge.js) is kept as space on the right. */
-body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item-menu-backdrop, dialog[open]) {
+html[data-page-scrolls] body:has(.stats-dashboard.show, .item-modal.active, .modal-overlay.active, .item-menu-backdrop, dialog[open]) {
     padding-right: var(--scrollbar-w, 0px);
 }
 
