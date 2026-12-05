@@ -219,6 +219,12 @@ export class CatalogMinimap {
         } finally {
             this.busy = false;
         }
+        // Landing next to the end of what's loaded may not count as a new
+        // scroll for infinite loading, so start the next batch here.
+        requestAnimationFrame(() => {
+            const c = this.catalog;
+            if (!c.loading && c.isSentinelNear?.() && this.grid.children.length < this.items.length) c.loadBatch();
+        });
     }
 
     async ensureLoaded(index) {
