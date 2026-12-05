@@ -193,6 +193,7 @@ export class ItemMap {
             const cat = CATEGORY_COLORS[item.category] ? item.category : 'gears';
             return { item, cat, x: 0, y: 0, fx: 0, fy: 0, tx: 0, ty: 0, delay: 0, color: item.color || CATEGORY_COLORS[cat] };
         });
+        this.loadCategoryIcons();
         this.countEl.textContent = `· ${this.items.length.toLocaleString()} items`;
         this.searchInput.value = '';
         this.query = '';
@@ -212,6 +213,18 @@ export class ItemMap {
             if (!this.isOpen) return;
             for (const n of this.items) n.color = n.item.color || CATEGORY_COLORS[n.cat];
             this.applyLayout(this.layout, true);
+        }
+    }
+
+    /* The same category pictures the catalog's tabs use, for the island labels. */
+    loadCategoryIcons() {
+        if (this.catIcons) return;
+        this.catIcons = {};
+        for (const c of this.catalog.categories || []) {
+            if (!c.img || c.id === 'all') continue;
+            const img = new Image();
+            img.onload = () => { this.catIcons[c.id] = img; this.invalidate(); };
+            img.src = c.img;
         }
     }
 
@@ -293,16 +306,12 @@ export class ItemMap {
         return (ka[0] - kb[0]) || (ka[1] - kb[1]) || a.item.name.localeCompare(b.item.name);
     }
 
-    /* One cluster per category, roughly square, tinted in colour order
-       inside, set out in a row with room between them. */
+    /* One cluster per category, roughly square, A to Z inside, set out in
+       rows with room between them. */
     layoutIslands() {
         const groups = new Map(CATEGORY_ORDER.map(c => [c, []]));
         for (const n of this.items) groups.get(n.cat)?.push(n);
-        const keys = new Map(this.items.map(n => [n, this.colorKey(n)]));
-        const sortFn = (a, b) => {
-            const ka = keys.get(a), kb = keys.get(b);
-            return (ka[0] - kb[0]) || (ka[1] - kb[1]) || a.item.name.localeCompare(b.item.name);
-        };
+        const sortFn = (a, b) => (a.item.name || '').localeCompare(b.item.name || '', undefined, { sensitivity: 'base', numeric: true });
         const islands = [];
         for (const cat of CATEGORY_ORDER) {
             const list = groups.get(cat);
@@ -331,6 +340,7 @@ export class ItemMap {
                 });
                 this.labels.push({
                     text: CATEGORY_LABELS[isl.cat],
+                    icon: isl.cat,
                     sub: `${isl.list.length.toLocaleString()} items`,
                     x: ox + (isl.cols * CELL) / 2,
                     y: oy - CELL * 0.9,
@@ -433,6 +443,7 @@ export class ItemMap {
 
     flyCamera(x, y, s) {
         this.vel.x = this.vel.y = 0;
+        this.zoomTo = null;
         if (this.calm) { this.cam = { x, y, s }; this.camAnim = null; this.invalidate(); return; }
         this.camAnim = { from: { ...this.cam }, to: { x, y, s }, t0: performance.now() };
         this.invalidate();
@@ -445,6 +456,22 @@ export class ItemMap {
         const x = before.x - (sx - this.w / 2) / s;
         const y = before.y - (sy - this.h / 2) / s;
         this.flyCamera(x, y, s);
+    }
+
+    /* Move the zoom part of the way to its target, keeping the point under
+       the cursor still. k = 1 jumps straight there. */
+    stepZoom(k) {
+        const z = this.zoomTo;
+        if (!z) return false;
+        const before = this.toWorld(z.sx, z.sy);
+        const ls = Math.log(this.cam.s), lt = Math.log(z.s);
+        const next = Math.abs(lt - ls) < 0.002 ? lt : ls + (lt - ls) * k;
+        this.cam.s = Math.exp(next);
+        const after = this.toWorld(z.sx, z.sy);
+        this.cam.x += before.x - after.x;
+        this.cam.y += before.y - after.y;
+        if (next === lt) { this.zoomTo = null; return false; }
+        return true;
     }
 
     toWorld(sx, sy) {
@@ -470,11 +497,11 @@ export class ItemMap {
         }
         const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
         const f = Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0018));
-        const before = this.toWorld(e.offsetX, e.offsetY);
-        this.cam.s = clamp(this.cam.s * f, MIN_SCALE, MAX_SCALE);
-        const after = this.toWorld(e.offsetX, e.offsetY);
-        this.cam.x += before.x - after.x;
-        this.cam.y += before.y - after.y;
+        // Each notch moves a target; the camera glides to it every frame, so
+        // zooming feels smooth instead of stepping. Notches in a row add up.
+        const from = this.zoomTo ? this.zoomTo.s : this.cam.s;
+        this.zoomTo = { s: clamp(from * f, MIN_SCALE, MAX_SCALE), sx: e.offsetX, sy: e.offsetY };
+        if (this.calm) this.stepZoom(1);
         this.hintEl.classList.add('gone');
         this.invalidate();
     }
@@ -483,6 +510,7 @@ export class ItemMap {
         if (e.button !== 0) return;
         this.canvas.setPointerCapture(e.pointerId);
         this.camAnim = null;
+        this.zoomTo = null;
         this.vel.x = this.vel.y = 0;
         this.drag = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0, samples: [] };
         this.canvas.classList.add('grabbing');
@@ -640,10 +668,30 @@ export class ItemMap {
             }
             if (!url) { rec.ok = false; continue; }
             this.loading++;
-            img.onload = () => { this.loading--; rec.img = img; rec.ok = true; this.invalidate(); this.pumpLoads(); };
+            img.onload = () => {
+                this.loading--;
+                // SVGs (titles) are re-rendered by the browser on every draw,
+                // which made panning over them stutter. Paint each one once to
+                // a small bitmap and draw that instead.
+                rec.img = rec.blob ? this.rasterize(img, 320) : img;
+                if (rec.blob) { URL.revokeObjectURL(rec.blob); rec.blob = null; }
+                rec.ok = true;
+                this.invalidate();
+                this.pumpLoads();
+            };
             img.onerror = () => { this.loading--; rec.ok = false; this.pumpLoads(); };
             img.src = url;
         }
+    }
+
+    rasterize(img, max = 192) {
+        const iw = img.naturalWidth || 300, ih = img.naturalHeight || 150;
+        const k = max / Math.max(iw, ih);
+        const c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(iw * k));
+        c.height = Math.max(1, Math.round(ih * k));
+        try { c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); } catch (e) { return img; }
+        return c;
     }
 
     /* ── Drawing ─────────────────────────────────────────────────────── */
@@ -657,6 +705,12 @@ export class ItemMap {
         this.raf = 0;
         if (!this.isOpen) return;
         let moving = false;
+
+        const dt = Math.min(64, now - (this.lastFrame || now));
+        this.lastFrame = now;
+        if (this.zoomTo && !this.camAnim) {
+            if (this.stepZoom(1 - Math.pow(1 - 0.2, dt / 16.7))) moving = true;
+        }
 
         if (this.camAnim) {
             const a = this.camAnim;
@@ -694,6 +748,7 @@ export class ItemMap {
         this.drawMini();
         this.dirty = false;
         if (moving || this.loading) this.raf = requestAnimationFrame((t) => this.frame(t));
+        else this.lastFrame = 0;
     }
 
     draw(now) {
@@ -821,8 +876,20 @@ export class ItemMap {
                 ctx.lineWidth = Math.max(4, big / 6);
                 ctx.strokeStyle = 'rgb(0 0 0 / .8)';
                 ctx.fillStyle = rgb(l.color);
-                ctx.strokeText(l.text, p.x, p.y);
-                ctx.fillText(l.text, p.x, p.y);
+                // Category picture in front of the name, the pair centred.
+                const icon = l.icon && this.catIcons?.[l.icon];
+                const is = big * 1.15, gap = big * 0.25;
+                const tx = icon ? p.x + (is + gap) / 2 : p.x;
+                if (icon) {
+                    const tw = ctx.measureText(l.text).width;
+                    ctx.save();
+                    ctx.shadowColor = 'rgb(0 0 0 / .7)';
+                    ctx.shadowBlur = 8;
+                    this.drawContain(ctx, icon, tx - tw / 2 - gap - is, p.y - big * 0.92, is, is);
+                    ctx.restore();
+                }
+                ctx.strokeText(l.text, tx, p.y);
+                ctx.fillText(l.text, tx, p.y);
                 if (l.sub) {
                     ctx.font = `600 ${Math.round(big * 0.38)}px ${font}`;
                     ctx.lineWidth = 3;
@@ -920,6 +987,7 @@ export class ItemMap {
 
     drawContain(ctx, img, x, y, w, h) {
         const iw = img.naturalWidth || img.width || w, ih = img.naturalHeight || img.height || h;
+        if (!iw || !ih) return;
         const k = Math.min(w / iw, h / ih);
         const dw = iw * k, dh = ih * k;
         ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
