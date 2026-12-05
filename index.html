@@ -45,7 +45,7 @@
 	<!-- Preload critical CSS to prevent FOUC -->
 	<link rel="stylesheet" href="./css/style.css?v=3.3.12">
 
-	<link rel="stylesheet" href="/css/home.css?v=3.0.6">
+	<link rel="stylesheet" href="/css/home.css?v=3.0.7">
 
 </head>
 
@@ -191,13 +191,9 @@
 				<div class="patch-date">Last updated: Dec 5, 2026</div>
 				<ul class="patch-list">
 					<li class="patch-new">December Update</li>
-					<li>New Players Page: Search, Filter and Browse Every Player! 👥</li>
-					<li>Gallery Posts Load in as you Scroll on PC, 24 per Page! 🖼️</li>
-					<li>New Compact List View for Trades! 📋</li>
 					<li>New Games Wiki: Every Minigame and Map, with How to Play, Tips and Trivia! 🎮</li>
 					<li>Gamenights Go Live on the Site: Countdown, Join Button, Alerts and Auto-Join! 🔔</li>
 					<li>Fly Around Every Item at Once on the New Item Map on PC! 🗺️</li>
-					<li>See what's Happening on the Wiki, Live on the Home Page! 📡</li>
 					<li>Sort the Catalog by Colour and Jump Around the Rainbow on PC! 🌈</li>
 					<li>Swipe through the Gallery on your Phone! 📱</li>
 					<li>Add Real Songs, Sounds and Animated Filters to your Gallery Posts! 🎵</li>
@@ -207,20 +203,24 @@
 					<li>New Player Pages with a Banner and your Avatar on top! 🖼️</li>
 					<li>Fresh Trading Hub Look and 4 new Card Themes! 🌌</li>
 					<li>Share any Trade as a Link, with a Picture in Discord! 🔗</li>
-					<li>New Header on PC with every Page in one Row! 💻</li>
-					<li>Forum, Gallery, Gamenights and Player Pages use the whole Screen on PC! 🖥️</li>
-					<li>Fresh Home Page, Forum, Scammers List and a new 404 Page! ✨</li>
 					<li>Say Thanks to the Google Sheet that started it all! 🌈</li>
 					<li>Smaller Trade Cards that update Live on their own! 🔴</li>
 					<li>Pick your Donation Amount right from the Home Page! 💛</li>
-					<li>Cleaner Account Menu, Filters and Item Tiles on Phones! 📱</li>
 					<li>We Moved to emwiki.net! 🏠</li>
 					<li>Play the new Burrito Game! 🌯</li>
 					<li>Check out the new Gamenight Prizes Page! 🌙</li>
 					<li>and everything Loads Faster and works better on Phones!</li>
 				</ul>
-				<button type="button" class="patch-link patch-more" aria-expanded="false"
-					onclick="const c=this.closest('.patch-notes-card');const on=c.classList.toggle('expanded');this.setAttribute('aria-expanded',on);this.textContent=on?'Show less':'Show all updates'">Show all updates</button>
+				<button type="button" class="patch-link patch-more" aria-haspopup="dialog"
+					onclick="const d=document.getElementById('patch-dialog');d.querySelector('.patch-list').innerHTML=this.closest('.patch-notes-card').querySelector('.patch-list').innerHTML;d.showModal()">Show all updates</button>
+				<dialog class="patch-dialog" id="patch-dialog" aria-label="All updates"
+					onclick="if(event.target===this)this.close()">
+					<div class="patch-dialog-head">
+						<h3 class="card-title"> Patch Notes</h3>
+						<button type="button" class="patch-dialog-close" aria-label="Close" onclick="this.closest('dialog').close()">✕</button>
+					</div>
+					<ul class="patch-list"></ul>
+				</dialog>
 			</div>
 			<!-- Random Items Section -->
 			<div class="info-card refresh-card">

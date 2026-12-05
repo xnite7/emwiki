@@ -378,9 +378,71 @@
     white-space: nowrap;
 }
 
-/* ── Idea 15: patch notes show the newest few, the rest on tap ── */
-.patch-notes-card:not(.expanded) .patch-list li:nth-child(n + 7) {
+/* Patch notes: the card shows the first 9 lines; "Show all updates" opens
+   every line in a popup. */
+.patch-notes-card > .patch-list li:nth-child(n + 10) {
     display: none;
+}
+
+.patch-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(560px, calc(100vw - 32px));
+    height: fit-content;
+    max-height: min(80vh, 720px);
+    padding: 0;
+    border: 1px solid var(--border-1);
+    border-radius: 20px;
+    background: var(--bg-1);
+    color: var(--text-1);
+    box-shadow: 0 20px 60px rgb(0 0 0 / .5);
+    overflow: hidden;
+}
+
+.patch-dialog[open] {
+    display: flex;
+    flex-direction: column;
+    animation: patch-pop .25s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes patch-pop {
+    from { opacity: 0; scale: .96; }
+}
+
+.patch-dialog::backdrop {
+    background: rgb(0 0 0 / .6);
+    backdrop-filter: blur(4px);
+}
+
+.patch-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px 4px;
+}
+
+.patch-dialog-head .card-title { margin: 0; }
+
+.patch-dialog-close {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    border: 0;
+    border-radius: 50%;
+    background: var(--bg-2);
+    color: var(--text-1);
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.patch-dialog .patch-list {
+    margin: 0;
+    padding: 6px 22px 20px;
+    overflow-y: auto;
 }
 
 .patch-notes-card .patch-more {
