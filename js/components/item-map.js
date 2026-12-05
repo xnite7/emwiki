@@ -34,7 +34,8 @@ const FLY_MS = 1100;         // layout change
 const CAM_MS = 650;          // camera moves (fit, search, minimap, double-click)
 
 /* Easter egg: fly far enough off the map and an arrow on the screen edge
-   points at a glowing "?" out there. Click it and see. */
+   points at a glowing "?" out there. Clicking it spins the page and turns
+   all its text into Chinese (refresh to undo). */
 const SECRET_SIZE = CELL * 4;
 
 const LAYOUTS = [
@@ -763,9 +764,8 @@ export class ItemMap {
         const z = this.secret;
         z.state = 'gone';
         this.close();
-        const type = Math.floor(Math.random() * 3);
-        try { await window.Auth?.triggerJumpScare?.(type); } catch (e) { /* nothing to undo */ }
-        if (type === 0) setTimeout(() => document.getElementById('scammer-jumpscare')?.remove(), 2600);
+        // The page spins and every bit of text turns into Chinese.
+        try { await window.Auth?.triggerJumpScare?.(2); } catch (e) { /* nothing to undo */ }
     }
 
     drawSecret(ctx, now, font) {
