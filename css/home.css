@@ -378,9 +378,10 @@
     white-space: nowrap;
 }
 
-/* Patch notes: the card shows the first 9 lines; "Show all updates" opens
-   every line in a popup. */
-.patch-notes-card > .patch-list li:nth-child(n + 10) {
+/* Patch notes: the card shows about 9 lines of text (whole updates only,
+   counted by the script under the card); "Show all updates" opens every
+   update in a popup. */
+.patch-notes-card > .patch-list li.patch-over {
     display: none;
 }
 
