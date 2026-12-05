@@ -26,16 +26,40 @@ import * as ValueTiers from './valueTiers.js';
 
 // Popups hide the page's scrollbar (see the "page behind a popup stays put"
 // rule in style.css). On PC that made everything jump sideways by the
-// scrollbar's width. Its width is measured here so the page can keep that
-// space while the scrollbar is hidden. Phones have no scrollbar: 0px.
+// scrollbar's width, so that space is kept while a popup is open.
+// The width comes from a hidden probe, not from the page itself, so it is
+// right even when a page loads with a card already open (a shared ?item=
+// link): measuring the page then saw no scrollbar and kept 0px, and every
+// card after that made the page jump. Phones have no scrollbar: 0px.
 function measureScrollbar() {
     const root = document.documentElement;
-    if (getComputedStyle(root).overflowY === 'hidden') return; // locked: keep the last value
-    root.style.setProperty('--scrollbar-w', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
+    // Exact when the page has its scrollbar showing right now.
+    if (getComputedStyle(root).overflowY !== 'hidden' && root.scrollHeight > window.innerHeight + 1) {
+        const w = window.innerWidth - root.clientWidth;
+        if (w > 0) { root.style.setProperty('--scrollbar-w', `${w}px`); return; }
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;top:-9999px;width:100px;height:100px;overflow:scroll;visibility:hidden';
+    document.body.appendChild(probe);
+    root.style.setProperty('--scrollbar-w', `${Math.max(0, probe.offsetWidth - probe.clientWidth)}px`);
+    probe.remove();
 }
-measureScrollbar();
-window.addEventListener('load', measureScrollbar);
-window.addEventListener('resize', measureScrollbar);
+
+// Only keep the space when the page is tall enough to have a scrollbar.
+function markPageScrolls() {
+    const root = document.documentElement;
+    root.toggleAttribute('data-page-scrolls', root.scrollHeight > window.innerHeight + 1);
+    measureScrollbar();
+}
+
+if (document.body) measureScrollbar();
+else document.addEventListener('DOMContentLoaded', measureScrollbar, { once: true });
+window.addEventListener('resize', () => { measureScrollbar(); markPageScrolls(); });
+document.addEventListener('DOMContentLoaded', () => {
+    markPageScrolls();
+    if ('ResizeObserver' in window) new ResizeObserver(markPageScrolls).observe(document.body);
+}, { once: true });
+if (document.readyState !== 'loading') markPageScrolls();
 
 // Globals first, so everything that runs later (inline page modules, classic
 // page scripts, DOMContentLoaded handlers, onclick=) can resolve them.
