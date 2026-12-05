@@ -144,7 +144,7 @@ export class ItemMap {
         const m = this.mini;
         const miniGo = (e) => {
             const p = this.miniToWorld(e.offsetX, e.offsetY);
-            if (p) { this.camAnim = null; this.cam.x = p.x; this.cam.y = p.y; this.vel.x = this.vel.y = 0; this.invalidate(); }
+            if (p) { this.camAnim = null; this.zoomTo = null; this.cam.x = p.x; this.cam.y = p.y; this.vel.x = this.vel.y = 0; this.invalidate(); }
         };
         m.addEventListener('pointerdown', (e) => { m.setPointerCapture(e.pointerId); this.miniDrag = true; miniGo(e); });
         m.addEventListener('pointermove', (e) => { if (this.miniDrag) miniGo(e); });
@@ -243,6 +243,7 @@ export class ItemMap {
     close() {
         if (!this.isOpen) return;
         this.isOpen = false;
+        this.zoomTo = null; // a half-finished scroll zoom doesn't carry into the next open
         this.el.classList.remove('show');
         document.documentElement.classList.remove('item-map-open');
         cancelAnimationFrame(this.raf);
