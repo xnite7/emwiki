@@ -662,10 +662,8 @@ class Gallery {
             }
         }
         if (!Array.isArray(roles)) roles = [roles];
-        const highestRole = this.getHighestRole(roles);
-        const label = { admin: 'Admin', moderator: 'Mod', mod: 'Mod', vip: 'VIP', donator: 'Donator' }[highestRole];
-        const roleLabel = label
-            ? `<span class="role-badge primary ${highestRole === 'mod' ? 'moderator' : highestRole} gallery-role">${label}</span>` : '';
+        // The best role as the small round icon from the profile menu.
+        const roleLabel = window.RoleIcons?.html(roles) || '';
         const avatar = avatarUrl || 'https://via.placeholder.com/48';
 
         return `

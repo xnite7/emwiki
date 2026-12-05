@@ -282,13 +282,8 @@ class GalleryFeed {
 
     // The member's best role, as the site's role badge (nothing for plain users).
     roleBadge(role) {
-        let roles = [];
-        try { roles = Array.isArray(role) ? role : JSON.parse(role || '[]'); } catch { roles = [role]; }
-        if (!Array.isArray(roles)) roles = [roles];
-        const best = ['admin', 'moderator', 'mod', 'vip', 'donator'].find(r => roles.includes(r));
-        if (!best) return '';
-        const label = { admin: 'Admin', moderator: 'Mod', mod: 'Mod', vip: 'VIP', donator: 'Donator' }[best];
-        return ` <span class="role-badge primary ${best === 'mod' ? 'moderator' : best} gallery-role">${label}</span>`;
+        const icon = window.RoleIcons?.html(role) || '';
+        return icon ? ` ${icon}` : '';
     }
 
     compact(n) {

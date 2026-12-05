@@ -23,6 +23,7 @@ import { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemNa
 import { openSurface } from '../components/surface.js';
 import { Menu } from './menu.js';
 import * as ValueTiers from './valueTiers.js';
+import './role-icons.js';
 import { startSeasonal } from './seasonal.js?v=2';
 
 // Popups hide the page's scrollbar (see the "page behind a popup stays put"

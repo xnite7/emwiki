@@ -1622,16 +1622,15 @@ main {
     }
 }
 
-/* ── Role badge beside the poster's name (best role only) ── */
-.profile-pill .gallery-role,
-.gslide-byline .gallery-role {
+/* ── Role icon beside the poster's name (best role only) ── */
+.role-icon--sm {
     flex: none;
-    padding: 2px 6px 3px;
-    font-size: 9.5px;
-    letter-spacing: .4px;
-    line-height: 1.1;
-    box-shadow: none;
+    width: 18px;
+    height: 18px;
+    cursor: default;
 }
+
+.role-icon--sm svg { width: 11px; height: 11px; }
 
 .gslide-byline {
     display: inline-flex;
