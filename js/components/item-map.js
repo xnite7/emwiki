@@ -22,25 +22,19 @@ const CATEGORY_COLORS = {
     titles: [201, 96, 254],
     pets: [55, 122, 250]
 };
+const PENDING_COLOR = [70, 70, 78]; // until an item's real colour is known
 const CATEGORY_LABELS = { gears: 'Gears', pets: 'Pets', effects: 'Effects', titles: 'Titles', deaths: 'Deaths' };
 const CATEGORY_ORDER = ['gears', 'pets', 'effects', 'titles', 'deaths'];
 
 const CELL = 100;            // world units per grid step
 const TILE = 88;             // drawn tile size inside a cell
 const MIN_SCALE = 0.02;
-const MAX_SCALE = 3;
+const MAX_SCALE = 1.05;      // close-up cards at about their real size
 const FLY_MS = 1100;         // layout change
 const CAM_MS = 650;          // camera moves (fit, search, minimap, double-click)
 
 /* Easter egg: fly far enough off the map and an arrow on the screen edge
-   points at someone hiding out there. Each time the map opens it's one of
-   these people, doing one of these things. */
-const SECRET_PEOPLE = [
-    { id: '4399446295', name: 'xnite' },
-    { id: '867021758', name: 'Mason' },
-    { id: '792651524', name: 'Nooby_Dev' }
-];
-const SECRET_KINDS = ['spin', 'flee', 'badge', 'troll'];
+   points at a glowing "?" out there. Click it and see. */
 const SECRET_SIZE = CELL * 4;
 
 const LAYOUTS = [
@@ -202,7 +196,7 @@ export class ItemMap {
         const list = this.catalog.filtered ?? this.catalog.allItems ?? [];
         this.items = list.map(item => {
             const cat = CATEGORY_COLORS[item.category] ? item.category : 'gears';
-            return { item, cat, x: 0, y: 0, fx: 0, fy: 0, tx: 0, ty: 0, delay: 0, color: item.color || CATEGORY_COLORS[cat] };
+            return { item, cat, x: 0, y: 0, fx: 0, fy: 0, tx: 0, ty: 0, delay: 0, color: item.color || PENDING_COLOR };
         });
         this.loadCategoryIcons();
         this.countEl.textContent = `· ${this.items.length.toLocaleString()} items`;
@@ -221,10 +215,15 @@ export class ItemMap {
         // tinted by them and Rainbow depends on them, so lay out again once
         // they're in.
         if (!this.catalog._colorsExtracted && this.catalog.extractAllColors) {
-            try { await this.catalog.extractAllColors(); } catch (e) { /* keep category colours */ }
+            // Colours fill in as they're read (most come from a ready-made
+            // list in one go), rather than all at once at the very end.
+            const refresh = () => { for (const n of this.items) n.color = n.item.color || PENDING_COLOR; this.invalidate(); };
+            const tick = setInterval(refresh, 300);
+            try { await this.catalog.extractAllColors(); } catch (e) { /* keep what we have */ }
+            clearInterval(tick);
             if (!this.isOpen) return;
-            for (const n of this.items) n.color = n.item.color || CATEGORY_COLORS[n.cat];
-            this.applyLayout(this.layout, true);
+            refresh();
+            if (this.layout === 'rainbow') this.applyLayout(this.layout, true);
         }
     }
 
@@ -235,9 +234,23 @@ export class ItemMap {
         for (const c of this.catalog.categories || []) {
             if (!c.img || c.id === 'all') continue;
             const img = new Image();
-            img.onload = () => { this.catIcons[c.id] = img; this.invalidate(); };
+            img.onload = () => { this.catIcons[c.id] = this.tint(img, CATEGORY_COLORS[c.id]); this.invalidate(); };
             img.src = c.img;
         }
+    }
+
+    /* The icon in the category's own colour (keeps its shape, swaps the colour). */
+    tint(img, color) {
+        if (!color) return img;
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth || 64;
+        c.height = img.naturalHeight || 64;
+        const x = c.getContext('2d');
+        x.drawImage(img, 0, 0, c.width, c.height);
+        x.globalCompositeOperation = 'source-in';
+        x.fillStyle = rgb(color);
+        x.fillRect(0, 0, c.width, c.height);
+        return c;
     }
 
     close() {
@@ -633,7 +646,7 @@ export class ItemMap {
         let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
         for (const n of m) { x0 = Math.min(x0, n.tx); y0 = Math.min(y0, n.ty); x1 = Math.max(x1, n.tx + TILE); y1 = Math.max(y1, n.ty + TILE); }
         const b = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
-        const s = Math.min(this.fitScale(b, 200), 1.1);
+        const s = Math.min(this.fitScale(b, 200), MAX_SCALE);
         this.flyCamera(b.x + b.w / 2, b.y + b.h / 2, s);
     }
 
@@ -642,7 +655,7 @@ export class ItemMap {
         if (!n) return;
         this.matchIndex = i;
         this.hitsEl.textContent = `${i + 1} / ${this.matches.length}`;
-        this.flyCamera(n.tx + TILE / 2, n.ty + TILE / 2, Math.max(this.cam.s, 1.1));
+        this.flyCamera(n.tx + TILE / 2, n.ty + TILE / 2, clamp(Math.max(this.cam.s, 1.1), MIN_SCALE, MAX_SCALE));
     }
 
     openMatch() {
@@ -704,27 +717,14 @@ export class ItemMap {
     /* ── Easter egg ──────────────────────────────────────────────────── */
 
     hideSecret() {
-        const person = SECRET_PEOPLE[Math.floor(Math.random() * SECRET_PEOPLE.length)];
-        const kind = SECRET_KINDS[Math.floor(Math.random() * SECRET_KINDS.length)];
-        this.secret = { person, kind, angle: Math.random() * Math.PI * 2, state: 'hiding', img: null, name: person.name };
+        this.secret = { angle: Math.random() * Math.PI * 2, state: 'hiding' };
         this.placeSecret();
-        fetch(`/api/profile/${person.id}`)
-            .then(r => (r.ok ? r.json() : null))
-            .then(d => {
-                if (!d?.user || this.secret?.person !== person) return;
-                if (d.user.displayName) this.secret.name = d.user.displayName;
-                if (!d.user.avatarUrl) return;
-                const img = new Image();
-                img.onload = () => { if (this.secret?.person === person) { this.secret.img = img; this.invalidate(); } };
-                img.src = d.user.avatarUrl;
-            })
-            .catch(() => { /* no picture: drawn as a glowing "?" */ });
     }
 
     /* Well outside the map, in the same direction each time it's re-laid out. */
     placeSecret() {
         const z = this.secret;
-        if (!z || z.state === 'fleeing' || z.state === 'gone') return;
+        if (!z || z.state === 'gone') return;
         const b = this.bounds;
         const r = Math.max(b.w, b.h) * 1.5 + CELL * 45;
         z.x = b.x + b.w / 2 + Math.cos(z.angle) * r;
@@ -747,81 +747,20 @@ export class ItemMap {
 
     hitSecret(sx, sy) {
         const z = this.secret;
-        if (!z || !['hiding', 'found'].includes(z.state)) return false;
+        if (!z || z.state !== 'hiding') return false;
         const p = this.toWorld(sx, sy);
         return Math.hypot(p.x - z.x, p.y - z.y) <= SECRET_SIZE / 2;
     }
 
-    /* Every frame: a 'flee' one bolts as soon as it's properly on screen.
-       Returns true while something needs animating. */
-    updateSecret(now) {
+    /* Every frame. Returns true while the arrow or the "?" needs animating. */
+    updateSecret() {
         const z = this.secret;
         if (!z || z.state === 'gone') return false;
-        if (z.state === 'hiding' && this.secretOnScreen(Math.min(this.w, this.h) * 0.12)) {
-            z.state = 'found';
-            if (z.kind === 'flee') {
-                z.state = 'fleeing';
-                z.t0 = now;
-                const c = this.toWorld(this.w / 2, this.h / 2);
-                const d = Math.hypot(z.x - c.x, z.y - c.y) || 1;
-                z.from = { x: z.x, y: z.y };
-                z.dir = d > 1 ? { x: (z.x - c.x) / d, y: (z.y - c.y) / d } : { x: Math.cos(z.angle), y: Math.sin(z.angle) };
-            }
-        }
-        if (z.state === 'fleeing') {
-            const t = clamp((now - z.t0) / 650, 0, 1);
-            const travel = (this.w / this.cam.s) * 1.4 * t * t; // accelerates away
-            z.x = z.from.x + z.dir.x * travel;
-            z.y = z.from.y + z.dir.y * travel;
-            z.fade = 1 - t;
-            if (t >= 1) z.state = 'gone';
-            return true;
-        }
-        if (z.state === 'popping') {
-            const t = clamp((now - z.t0) / 500, 0, 1);
-            z.fade = 1 - t;
-            z.pop = 1 + t * 0.6;
-            if (t >= 1) z.state = 'gone';
-            return true;
-        }
-        // A spinning one keeps turning; the arrow pulses while it's showing.
-        return (z.kind === 'spin' && this.secretOnScreen()) || (this.farOut() && !this.secretOnScreen());
+        return this.secretOnScreen() || this.farOut();
     }
 
     async clickSecret() {
         const z = this.secret;
-        const U = window.Utils;
-        if (z.kind === 'spin' || z.kind === 'flee') {
-            z.spinBoost = performance.now();
-            this.invalidate();
-            U?.showToast?.(`👋 You found ${z.name}!`, 'Nice flying. Nothing else out here…', 'info');
-            return;
-        }
-        if (z.kind === 'badge') {
-            z.state = 'popping';
-            z.t0 = performance.now();
-            this.invalidate();
-            const token = localStorage.getItem('auth_token');
-            if (!token) {
-                U?.showToast?.(`🧭 You found ${z.name}!`, 'Sign in and find them again to get the Map Explorer badge on your profile.', 'info');
-                return;
-            }
-            try {
-                const r = await fetch('/api/profile/me/badges', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                    body: JSON.stringify({ badge: 'map-explorer' })
-                });
-                const d = r.ok ? await r.json() : null;
-                if (!d?.ok) throw new Error('claim failed');
-                U?.showToast?.(d.new ? '🧭 Badge unlocked: Map Explorer' : `🧭 You found ${z.name} again!`,
-                    d.new ? `You found ${z.name}. It now shows on your profile.` : 'You already have the Map Explorer badge.', 'success');
-            } catch (e) {
-                U?.showToast?.(`🧭 You found ${z.name}!`, "Couldn't save the badge right now. Try again later.", 'warning');
-            }
-            return;
-        }
-        // 'troll': the old scammer surprise, for whoever clicks it.
         z.state = 'gone';
         this.close();
         const type = Math.floor(Math.random() * 3);
@@ -834,43 +773,25 @@ export class ItemMap {
         if (!z || z.state === 'gone') return;
         const s = this.cam.s;
         const p = this.toScreen(z.x, z.y);
-        const r = Math.max(10, (SECRET_SIZE / 2) * s) * (z.pop || 1);
+        const r = Math.max(10, (SECRET_SIZE / 2) * s);
         const onScreen = p.x + r > 0 && p.x - r < this.w && p.y + r > 0 && p.y - r < this.h;
 
         if (onScreen) {
-            const fast = z.spinBoost && now - z.spinBoost < 1500;
-            const angle = z.kind === 'spin' || fast ? now * (fast ? 0.02 : 0.0025) : 0;
+            const bob = Math.sin(now / 400) * r * 0.06;
             ctx.save();
-            ctx.globalAlpha = z.fade ?? 1;
-            ctx.translate(p.x, p.y);
+            ctx.translate(p.x, p.y + bob);
             ctx.shadowColor = 'rgb(255 214 77 / .9)';
             ctx.shadowBlur = 30;
             ctx.fillStyle = '#ffd84d';
             ctx.beginPath(); ctx.arc(0, 0, r + 4, 0, Math.PI * 2); ctx.fill();
             ctx.shadowBlur = 0;
-            ctx.rotate(angle);
-            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
             ctx.fillStyle = '#1c1c24';
-            ctx.fillRect(-r, -r, r * 2, r * 2);
-            if (z.img) ctx.drawImage(z.img, -r, -r, r * 2, r * 2);
-            else {
-                ctx.fillStyle = '#ffd84d';
-                ctx.font = `900 ${r}px ${font}`;
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('?', 0, 0);
-            }
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffd84d';
+            ctx.font = `900 ${r * 1.2}px ${font}`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('?', 0, r * 0.06);
             ctx.restore();
-            if (z.state === 'found' && r > 18) {
-                ctx.save();
-                ctx.font = `900 ${clamp(r * 0.32, 13, 30)}px ${font}`;
-                ctx.textAlign = 'center';
-                ctx.lineWidth = 4; ctx.lineJoin = 'round';
-                ctx.strokeStyle = 'rgb(0 0 0 / .8)'; ctx.fillStyle = '#ffd84d';
-                const label = z.kind === 'spin' ? z.name : `${z.name} · click me!`;
-                ctx.strokeText(label, p.x, p.y + r + 30);
-                ctx.fillText(label, p.x, p.y + r + 30);
-                ctx.restore();
-            }
             return;
         }
 
@@ -957,7 +878,7 @@ export class ItemMap {
             if (done) this.flying = false; else moving = true;
         }
 
-        if (this.updateSecret(now)) moving = true;
+        if (this.updateSecret()) moving = true;
         this.draw(now);
         this.drawMini();
         this.dirty = false;
@@ -1013,9 +934,6 @@ export class ItemMap {
                 // A little card: category colour, picture, name, price.
                 ctx.fillStyle = rgb(CATEGORY_COLORS[n.cat]);
                 this.roundRect(ctx, n.x, n.y, TILE, TILE, 12);
-                ctx.fill();
-                ctx.fillStyle = 'rgb(0 0 0 / .12)';
-                this.roundRect(ctx, n.x + 4, n.y + 18, TILE - 8, TILE - 36, 8);
                 ctx.fill();
                 if (img) this.drawContain(ctx, img, n.x + 10, n.y + 20, TILE - 20, TILE - 40);
                 else { ctx.fillStyle = rgb(n.color, 0.6); ctx.fillRect(n.x + 30, n.y + 34, TILE - 60, TILE - 68); }
