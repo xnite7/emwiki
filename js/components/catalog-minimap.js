@@ -50,7 +50,7 @@ export class CatalogMinimap {
         const schedule = () => {
             if (queued) return;
             queued = true;
-            requestAnimationFrame(() => { queued = false; this.updateView(); });
+            requestAnimationFrame(() => { queued = false; if (this.layout()) this.drawBands(); this.updateView(); });
         };
         window.addEventListener('scroll', schedule, { passive: true });
         window.addEventListener('resize', () => { this.redraw(); schedule(); });
@@ -69,6 +69,28 @@ export class CatalogMinimap {
             : CATEGORY_COLORS[item.category] || [128, 128, 128];
     }
 
+    /* Fit the strip into the free space on the left: it starts below the
+       search/sort controls (or at the top once they've scrolled away) and
+       stops above the footer, so it never slides behind the page's UI.
+       Returns true when its height changed and the bands need redrawing. */
+    layout() {
+        const margin = 16;
+        const gridTop = this.grid.getBoundingClientRect().top;
+        const footer = document.querySelector('footer');
+        const footerTop = footer ? footer.getBoundingClientRect().top : Infinity;
+        const top = Math.max(margin, gridTop);
+        const bottom = Math.min(window.innerHeight - margin, footerTop - margin);
+        const height = Math.round(bottom - top);
+        const fits = height >= 80;
+        this.el.classList.toggle('squeezed-out', !fits);
+        if (!fits) return false;
+        this.el.style.top = `${Math.round(top)}px`;
+        this.el.style.height = `${height}px`;
+        const changed = Math.abs(height - (this._height || 0)) > 1;
+        this._height = height;
+        return changed;
+    }
+
     /* Draw one band per item. Call after the list or its colours change. */
     redraw() {
         if (!this.el) return;
@@ -76,7 +98,14 @@ export class CatalogMinimap {
         const show = this.media.matches && items.length > 30;
         this.el.classList.toggle('show', show);
         if (!show) return;
+        this.layout();
+        this.drawBands();
+        this.updateView();
+    }
 
+    drawBands() {
+        const items = this.items;
+        if (!items.length) return;
         const rect = this.el.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const w = Math.max(1, Math.round(rect.width * dpr));
@@ -92,7 +121,6 @@ export class CatalogMinimap {
             // Overlap a hair so thin bands don't leave seams.
             ctx.fillRect(0, Math.floor(i * band), w, Math.ceil(band) + 1);
         }
-        this.updateView();
     }
 
     /* Tiles are a regular grid: work out which list positions are on screen. */
