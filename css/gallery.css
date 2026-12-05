@@ -1643,3 +1643,30 @@ main {
 }
 
 .gslide-byline .gslide-user { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Under the grid: loads the next 24 posts as you get near the bottom */
+.pagination-container.gallery-more {
+    min-height: 56px;
+    gap: 10px;
+    color: var(--text-secondary);
+    font: 600 14px var(--font-body);
+}
+
+.gallery-more-spinner {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid rgb(from currentColor r g b / .25);
+    border-top-color: currentColor;
+    animation: gallery-more-spin .8s linear infinite;
+}
+
+@keyframes gallery-more-spin { to { rotate: 360deg; } }
+
+.gallery-more-retry {
+    background: none;
+    border: 0;
+    color: var(--accent);
+    font: inherit;
+    cursor: pointer;
+}
