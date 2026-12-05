@@ -23,6 +23,7 @@ import { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemNa
 import { openSurface } from '../components/surface.js';
 import { Menu } from './menu.js';
 import * as ValueTiers from './valueTiers.js';
+import { startSeasonal } from './seasonal.js?v=1';
 
 // Popups hide the page's scrollbar (see the "page behind a popup stays put"
 // rule in style.css). On PC that made everything jump sideways by the
@@ -128,6 +129,8 @@ window.appSettings = appSettings;
 function initScript() {
     // Render header/footer first so Auth can find <header>
     Layout.init();
+    // Snow + Christmas lights in December, hearts for Valentine's — every page.
+    startSeasonal();
 
     // Apply saved theme / price prefs on every page (BaseApp pages also do this;
     // it's idempotent). Fixes prefs not persisting on non-BaseApp pages.
