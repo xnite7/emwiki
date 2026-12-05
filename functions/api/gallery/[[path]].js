@@ -238,7 +238,7 @@ async function handleGet({ request, env, params }) {
     }
 
     const items = await env.DBA.prepare(
-      `SELECT g.id, g.user_id, u.username, g.title, g.description, g.media_url, g.thumbnail_url,
+      `SELECT g.id, g.user_id, u.username, u.display_name, g.title, g.description, g.media_url, g.thumbnail_url,
               g.status, g.created_at, g.views, g.likes, u.avatar_url, u.role${extraCols}
        FROM gallery_items g
        LEFT JOIN users u ON g.user_id = u.user_id
@@ -319,7 +319,7 @@ async function handleGet({ request, env, params }) {
     try {
       // Get item first
       const item = await env.DBA.prepare(
-        `SELECT g.id, g.user_id, u.username, g.title, g.description, g.media_url, g.thumbnail_url,
+        `SELECT g.id, g.user_id, u.username, u.display_name, g.title, g.description, g.media_url, g.thumbnail_url,
                 g.created_at, g.views, g.likes, u.avatar_url, u.role${extraCols}
          FROM gallery_items g
          LEFT JOIN users u ON g.user_id = u.user_id
@@ -400,7 +400,7 @@ async function handleGet({ request, env, params }) {
   if (sortBy === 'likes') {
     // Use likes_count column for efficient SQL-based sorting and pagination
     const items = await env.DBA.prepare(
-      `SELECT g.id, g.user_id, u.username, g.title, g.description, g.media_url, g.thumbnail_url,
+      `SELECT g.id, g.user_id, u.username, u.display_name, g.title, g.description, g.media_url, g.thumbnail_url,
               g.created_at, g.views, g.likes, g.likes_count, u.avatar_url, u.role${extraCols}
        FROM gallery_items g
        LEFT JOIN users u ON g.user_id = u.user_id
@@ -427,7 +427,7 @@ async function handleGet({ request, env, params }) {
   } else {
     // For newest, we can paginate in SQL efficiently
     const items = await env.DBA.prepare(
-      `SELECT g.id, g.user_id, u.username, g.title, g.description, g.media_url, g.thumbnail_url,
+      `SELECT g.id, g.user_id, u.username, u.display_name, g.title, g.description, g.media_url, g.thumbnail_url,
               g.created_at, g.views, g.likes, u.avatar_url, u.role${extraCols}
        FROM gallery_items g
        LEFT JOIN users u ON g.user_id = u.user_id

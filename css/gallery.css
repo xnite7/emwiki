@@ -1621,3 +1621,23 @@ main {
         font-weight: 600;
     }
 }
+
+/* ── Role badge beside the poster's name (best role only) ── */
+.profile-pill .gallery-role,
+.gslide-byline .gallery-role {
+    flex: none;
+    padding: 2px 6px 3px;
+    font-size: 9.5px;
+    letter-spacing: .4px;
+    line-height: 1.1;
+    box-shadow: none;
+}
+
+.gslide-byline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+}
+
+.gslide-byline .gslide-user { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
