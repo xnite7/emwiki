@@ -1644,8 +1644,11 @@ main {
 
 .gslide-byline .gslide-user { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Under the grid: loads the next 24 posts as you get near the bottom */
-.pagination-container.gallery-more {
+/* Under the grid: loads the next 6 posts of the page as you get near the bottom */
+.gallery-more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     min-height: 56px;
     gap: 10px;
     color: var(--text-secondary);

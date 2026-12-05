@@ -1,10 +1,10 @@
 /* Players page (/players): profile.html in directory mode, js/pages/players.js. */
 
 /* overflow-x: hidden (style.css) would break the sticky bar; clip doesn't. */
-html:has(body.pl-page),
-body.pl-page { overflow-x: clip; }
+html:has(body.pl-mode),
+body.pl-mode { overflow-x: clip; }
 
-.pl-page main {
+.pl-mode main {
     max-width: none;
     padding: 0;
     background: none;
@@ -384,7 +384,7 @@ body.pl-page { overflow-x: clip; }
 
 .pl-empty b { color: var(--text-1); font-size: 18px; }
 
-/* Under the grid: spinner while the next 24 load, then a quiet end line. */
+/* Under the grid: spinner while the next 12 load, then the page buttons. */
 .pl-more {
     display: flex;
     align-items: center;
@@ -416,6 +416,37 @@ body.pl-page { overflow-x: clip; }
     font: inherit;
     cursor: pointer;
 }
+
+.pl-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 18px 0 6px;
+}
+
+.pl-page {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border-1);
+    border-radius: 999px;
+    background: var(--bg-1);
+    color: var(--text-1);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+
+.pl-page:hover:not(:disabled, .is-current) { background: var(--bg-2); border-color: var(--border-2); }
+.pl-page.is-current { background: var(--accent); border-color: var(--accent); color: #fff; cursor: default; }
+.pl-page:disabled { opacity: .35; cursor: default; }
+.pl-page--nav { font-size: 18px; }
+.pl-page-gap { color: var(--text-3); padding: 0 2px; }
 
 @media (prefers-reduced-motion: reduce) {
     .pl-card { animation: none; transition: none; }

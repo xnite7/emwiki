@@ -2,7 +2,9 @@
 class Gallery {
     constructor() {
         this.currentPage = 1;
-        this.itemsPerPage = 24;   // one batch; more load as you scroll
+        this.pageLoaded = 0;
+        this.itemsPerPage = 24;   // posts per page
+        this.batchSize = 6;       // loaded at a time while scrolling a page
         this.isLoading = false;
         this.totalItems = 0;
         this.totalPages = 0;
@@ -161,9 +163,14 @@ class Gallery {
         // Viewer modal
         this.setupViewerModal();
 
-        // "Couldn't load more" retry under the grid
+        // Page buttons, and the "couldn't load more" retry under the grid
         document.addEventListener('click', (e) => {
-            if (e.target.closest('.gallery-more-retry')) this.loadMore();
+            if (e.target.closest('.gallery-more-retry')) return this.loadMore();
+            const btn = e.target.closest('.pagination-btn');
+            if (btn) {
+                const page = parseInt(btn.dataset.page);
+                if (!isNaN(page)) this.goToPage(page);
+            }
         });
 
         // Sort controls
@@ -593,24 +600,26 @@ class Gallery {
         }
     }
 
-    /* Grid on wider screens: 24 posts at a time. Reaching the bottom loads
-       the next 24 into the same grid (no page buttons). Calling it with
-       append=false starts over from the top (sort change, delete, refresh). */
+    /* Grid on wider screens. Each page holds 24 posts; they come in 6 at a
+       time as you scroll, and once all 24 are in, the page buttons show.
+       append=false starts the current page over (page change, sort, delete). */
     async loadGallery(append = false) {
         if (this.isLoading && append) return;
-        if (append && this.loadedCount >= this.totalItems) return;
+        if (append && !this.pageHasMore()) return;
 
         const generation = append ? this.gridGeneration : (this.gridGeneration = (this.gridGeneration || 0) + 1);
         this.isLoading = true;
         const container = document.getElementById('gallery-grid');
-        if (!append) this.loadedCount = 0;
-        const offset = this.loadedCount || 0;
-        this.setGridStatus('loading');
+        if (!append) this.pageLoaded = 0;
+        const offset = (this.currentPage - 1) * this.itemsPerPage + this.pageLoaded;
+        const limit = Math.min(this.batchSize, this.itemsPerPage - this.pageLoaded);
+        this.setGridStatus(append ? 'loading' : null);
+        if (!append) this.updatePagination(true);
 
         try {
             const token = localStorage.getItem('auth_token');
             const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-            const response = await fetch(`/api/gallery?limit=${this.itemsPerPage}&offset=${offset}&sort=${this.currentSort}`, {
+            const response = await fetch(`/api/gallery?limit=${limit}&offset=${offset}&sort=${this.currentSort}`, {
                 headers
             });
             if (!response.ok) throw new Error(`Gallery request failed (${response.status})`);
@@ -619,6 +628,7 @@ class Gallery {
             this.setExtras(extras);
 
             this.totalItems = Number.isFinite(total) ? total : offset + items.length;
+            this.totalPages = Math.max(1, Math.ceil(this.totalItems / this.itemsPerPage));
 
             if (!append) container.innerHTML = '';
             if (items.length === 0 && offset === 0) {
@@ -633,9 +643,12 @@ class Gallery {
                 items.forEach(item => fragment.appendChild(this.createGalleryItem(item)));
                 container.appendChild(fragment);
             }
-            this.loadedCount = offset + items.length;
-            if (!items.length) this.totalItems = this.loadedCount;
-            this.setGridStatus(this.loadedCount >= this.totalItems ? (this.loadedCount > this.itemsPerPage ? 'end' : null) : 'more');
+            this.pageLoaded += items.length;
+            if (items.length < limit) this.totalItems = offset + items.length;   // ran out early
+
+            const more = this.pageHasMore();
+            this.setGridStatus(more ? 'more' : null);
+            this.updatePagination(more);
         } catch (error) {
             console.error('Failed to load gallery:', error);
             this.setGridStatus('error');
@@ -643,35 +656,47 @@ class Gallery {
         } finally {
             if (generation === this.gridGeneration) this.isLoading = false;
             this.refreshStaleGrid();
-            // A short first batch on a tall screen leaves the sentinel in view.
+            // A short batch on a tall screen leaves the trigger in view.
             requestAnimationFrame(() => this.checkGridSentinel());
         }
     }
 
-    /* The strip under the grid: spinner while loading, a quiet line at the end.
-       It doubles as the "near the bottom" trigger for the next batch. */
+    // More of this page still to load (under 24 shown, and posts left).
+    pageHasMore() {
+        const start = (this.currentPage - 1) * this.itemsPerPage;
+        return this.pageLoaded < this.itemsPerPage && start + this.pageLoaded < (this.totalItems ?? Infinity);
+    }
+
+    /* Strip under the grid: a spinner while the next 6 load. It is also the
+       "near the bottom" trigger for them. */
+    gridSentinel() {
+        let el = document.getElementById('gallery-more');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'gallery-more';
+            el.className = 'gallery-more';
+            document.querySelector('.pagination-container')?.before(el);
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver((entries) => {
+                    if (entries.some(e => e.isIntersecting)) this.loadMore();
+                }, { rootMargin: '0px 0px 900px 0px' }).observe(el);
+            }
+        }
+        return el;
+    }
+
     setGridStatus(state) {
-        const el = document.querySelector('.pagination-container');
-        if (!el) return;
-        el.classList.add('gallery-more');
+        const el = this.gridSentinel();
         el.dataset.state = state || '';
-        el.style.display = state ? 'flex' : 'none';
         el.innerHTML = state === 'loading' ? '<span class="gallery-more-spinner" aria-hidden="true"></span><span>Loading more…</span>'
-            : state === 'end' ? '<span>That\'s everything 🎉</span>'
             : state === 'error' ? '<button type="button" class="gallery-more-retry">Couldn\'t load more, tap to try again</button>'
             : '';
-        if (!this._gridObserver && 'IntersectionObserver' in window) {
-            this._gridObserver = new IntersectionObserver((entries) => {
-                if (entries.some(e => e.isIntersecting)) this.loadMore();
-            }, { rootMargin: '0px 0px 1200px 0px' });
-            this._gridObserver.observe(el);
-        }
     }
 
     checkGridSentinel() {
-        const el = document.querySelector('.pagination-container');
+        const el = document.getElementById('gallery-more');
         if (!el || this.feedMode || el.dataset.state !== 'more') return;
-        if (el.getBoundingClientRect().top < window.innerHeight + 1200) this.loadMore();
+        if (el.getBoundingClientRect().top < window.innerHeight + 900) this.loadMore();
     }
 
     createProfilePill(username, avatarUrl, role, userId) {
@@ -1178,6 +1203,7 @@ class Gallery {
 
         this.currentSort = sortBy;
         this.currentPage = 1;
+        this.pageLoaded = 0;
 
         // Update active sort button
         document.querySelectorAll('.sort-btn').forEach(btn => {
@@ -1186,6 +1212,85 @@ class Gallery {
 
         // Reload gallery
         this.loadGallery();
+    }
+
+    goToPage(page) {
+        if (page < 1 || page > this.totalPages || page === this.currentPage) return;
+        this.currentPage = page;
+        this.loadGallery();
+        const grid = document.getElementById('gallery-grid');
+        if (grid) scrollTo({ top: grid.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' });
+    }
+
+    // Page buttons show once the page's 24 posts are all in (hide = still loading).
+    updatePagination(hide = false) {
+        const paginationContainer = document.querySelector('.pagination-container');
+        if (!paginationContainer) return;
+        if (hide) {
+            paginationContainer.style.display = 'none';
+            return;
+        }
+
+        if (this.totalPages <= 1) {
+            paginationContainer.style.display = 'none';
+            return;
+        }
+
+        paginationContainer.style.display = 'flex';
+
+        let html = '';
+
+        // Previous button
+        html += `<button class="pagination-btn pagination-prev" data-page="${this.currentPage - 1}" ${this.currentPage === 1 ? 'disabled' : ''}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>Previous</span>
+        </button>`;
+
+        // Page numbers
+        html += '<div class="pagination-numbers">';
+
+        const maxVisible = 7;
+        let startPage = Math.max(1, this.currentPage - Math.floor(maxVisible / 2));
+        let endPage = Math.min(this.totalPages, startPage + maxVisible - 1);
+
+        if (endPage - startPage < maxVisible - 1) {
+            startPage = Math.max(1, endPage - maxVisible + 1);
+        }
+
+        // First page + ellipsis
+        if (startPage > 1) {
+            html += `<button class="pagination-btn pagination-num" data-page="1">1</button>`;
+            if (startPage > 2) {
+                html += `<span class="pagination-ellipsis">...</span>`;
+            }
+        }
+
+        // Page numbers
+        for (let i = startPage; i <= endPage; i++) {
+            html += `<button class="pagination-btn pagination-num ${i === this.currentPage ? 'active' : ''}" data-page="${i}">${i}</button>`;
+        }
+
+        // Ellipsis + last page
+        if (endPage < this.totalPages) {
+            if (endPage < this.totalPages - 1) {
+                html += `<span class="pagination-ellipsis">...</span>`;
+            }
+            html += `<button class="pagination-btn pagination-num" data-page="${this.totalPages}">${this.totalPages}</button>`;
+        }
+
+        html += '</div>';
+
+        // Next button
+        html += `<button class="pagination-btn pagination-next" data-page="${this.currentPage + 1}" ${this.currentPage === this.totalPages ? 'disabled' : ''}>
+            <span>Next</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+        </button>`;
+
+        paginationContainer.innerHTML = html;
     }
 
     async toggleLike(itemId, buttonElement) {
@@ -1269,6 +1374,7 @@ class Gallery {
 
             // Reload gallery
             this.currentPage = 1;
+        this.pageLoaded = 0;
             this.loadGallery();
 
         } catch (error) {

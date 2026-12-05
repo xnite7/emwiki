@@ -6,7 +6,7 @@
 //   filter: all (default) | online | staff | vip | donator | traders
 //   limit:  24 by default, at most 48. The page loads the next batch as you scroll.
 //
-// The first batch (offset 0) also carries the page's headline numbers:
+// The first batch (offset 0, or summary=1) also carries the page's headline numbers:
 // how many players there are, how many are online now, and how many are staff.
 
 const ONLINE_MS = 10 * 60 * 1000;
@@ -75,7 +75,7 @@ export async function onRequestGet({ request, env }) {
         const total = await env.DBA.prepare(`SELECT COUNT(*) AS n ${from}`).bind(...binds).first('n');
 
         let summary;
-        if (offset === 0) {
+        if (offset === 0 || url.searchParams.get('summary') === '1') {
             summary = await env.DBA.prepare(`
                 SELECT COUNT(*) AS players,
                        SUM(CASE WHEN last_online > ? THEN 1 ELSE 0 END) AS online,

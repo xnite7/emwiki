@@ -1,11 +1,13 @@
-/* Players page (/players): every member of the site, 24 at a time.
-   Scrolling near the bottom loads the next 24. Search, the filter chips and
-   the sort all live in the URL (?q=&filter=&sort=) so a view can be shared.
+/* Players page (/players): 24 players per page. A page's players come in
+   12 at a time as you scroll; once all 24 are in, the page buttons show.
+   Search, filter chips, sort and page live in the URL
+   (?q=&filter=&sort=&page=) so a view can be shared.
    Data: GET /api/players (functions/api/players.js). */
 
 import { roleIconHTML } from '../core/role-icons.js';
 
-const PAGE = 24;
+const PAGE = 24;   // players per page
+const BATCH = 12;  // loaded at a time while scrolling a page
 const ROLE_ORDER = ['admin', 'moderator', 'mod', 'vip', 'donator'];
 const FILTERS = ['all', 'online', 'staff', 'vip', 'donator', 'traders'];
 const SORTS = ['newest', 'online', 'rating', 'trades', 'name'];
@@ -43,7 +45,9 @@ export class PlayerDirectory {
         this.q = (params.get('q') || '').slice(0, 40);
         this.filter = FILTERS.includes(params.get('filter')) ? params.get('filter') : 'all';
         this.sort = SORTS.includes(params.get('sort')) ? params.get('sort') : 'newest';
-        this.next = 0;
+        this.page = Math.max(1, parseInt(params.get('page'), 10) || 1);
+        this.pageLoaded = 0;
+        this.total = null;
         this.loading = false;
         this.generation = 0;
 
@@ -51,7 +55,7 @@ export class PlayerDirectory {
         this.sortSelect.value = this.sort;
         this.syncChips();
         this.bindEvents();
-        this.reset();
+        this.showPage();
     }
 
     bindEvents() {
@@ -80,7 +84,9 @@ export class PlayerDirectory {
         });
 
         this.more.addEventListener('click', (e) => {
-            if (e.target.closest('.pl-retry')) this.loadNext();
+            if (e.target.closest('.pl-retry')) return this.loadNext();
+            const btn = e.target.closest('[data-page]');
+            if (btn && !btn.disabled) this.goToPage(Number(btn.dataset.page));
         });
 
         // The next 24 start loading well before you hit the bottom.
@@ -113,14 +119,36 @@ export class PlayerDirectory {
         if (this.q) p.set('q', this.q);
         if (this.filter !== 'all') p.set('filter', this.filter);
         if (this.sort !== 'newest') p.set('sort', this.sort);
+        if (this.page > 1) p.set('page', String(this.page));
         const qs = p.toString();
         history.replaceState(null, '', `${location.pathname}${qs ? `?${qs}` : ''}`);
     }
 
-    // Start over from the first 24 (new search, filter or sort).
+    // New search, filter or sort: back to page 1.
     reset() {
+        this.page = 1;
+        this.showPage();
+    }
+
+    goToPage(n) {
+        const pages = this.pageCount();
+        if (n < 1 || n > pages || n === this.page) return;
+        this.page = n;
+        this.showPage();
+    }
+
+    pageCount() {
+        return Math.max(1, Math.ceil((this.total || 0) / PAGE));
+    }
+
+    // More of this page still to load (under 24 shown, and players left).
+    pageHasMore() {
+        return this.pageLoaded < PAGE && (this.total === null || (this.page - 1) * PAGE + this.pageLoaded < this.total);
+    }
+
+    showPage() {
         this.generation++;
-        this.next = 0;
+        this.pageLoaded = 0;
         this.loading = false;
         this.total = null;
         this.syncUrl();
@@ -128,21 +156,24 @@ export class PlayerDirectory {
         this.grid.setAttribute('aria-busy', 'true');
         this.more.innerHTML = '';
         this.count.textContent = '';
-        // Back to the list's top if we're far down it.
-        const top = this.bar.offsetTop;
+        // Back to the top of the list if we're further down it.
+        const top = this.count.getBoundingClientRect().top + scrollY - this.bar.offsetHeight - 8;
         if (scrollY > top) scrollTo(0, top);
         this.loadNext();
     }
 
     async loadNext() {
-        if (this.loading || this.next === null) return;
+        if (this.loading || !this.pageHasMore()) return;
         this.loading = true;
         const generation = this.generation;
-        const first = this.next === 0;
+        const first = this.pageLoaded === 0;
         if (!first) this.more.innerHTML = '<span class="pl-spinner" aria-hidden="true"></span><span>Loading more players…</span>';
 
-        const params = new URLSearchParams({ offset: String(this.next), limit: String(PAGE), sort: this.sort, filter: this.filter });
+        const offset = (this.page - 1) * PAGE + this.pageLoaded;
+        const limit = Math.min(BATCH, PAGE - this.pageLoaded);
+        const params = new URLSearchParams({ offset: String(offset), limit: String(limit), sort: this.sort, filter: this.filter });
         if (this.q) params.set('q', this.q);
+        if (!this.statsShown) params.set('summary', '1');
 
         try {
             const res = await fetch(`/api/players?${params}`);
@@ -153,10 +184,17 @@ export class PlayerDirectory {
             if (first) {
                 this.grid.innerHTML = '';
                 this.grid.removeAttribute('aria-busy');
-                if (data.summary) this.renderStats(data.summary);
+                if (data.summary) { this.renderStats(data.summary); this.statsShown = true; }
+            }
+            // A shared link past the last page: jump to the last one.
+            if (first && !data.players.length && this.page > 1 && data.total) {
+                this.loading = false;
+                this.page = Math.max(1, Math.ceil(data.total / PAGE));
+                return this.showPage();
             }
             this.total = data.total;
-            this.next = data.next;
+            this.pageLoaded += data.players.length;
+            if (data.players.length < limit) this.total = offset + data.players.length;
 
             const frag = document.createDocumentFragment();
             const start = this.grid.children.length;
@@ -167,10 +205,10 @@ export class PlayerDirectory {
             if (!data.total) {
                 this.grid.innerHTML = `<div class="pl-empty"><b>No players found</b><span>${this.q ? `Nobody matches “${esc(this.q)}”.` : 'Try another filter.'}</span></div>`;
                 this.more.innerHTML = '';
-            } else if (this.next === null) {
-                this.more.innerHTML = data.total > PAGE ? '<span class="pl-end">That’s everyone</span>' : '';
-            } else {
+            } else if (this.pageHasMore()) {
                 this.more.innerHTML = '';
+            } else {
+                this.more.innerHTML = this.pagerHTML();
             }
         } catch (err) {
             console.error('Players failed to load:', err);
@@ -182,10 +220,31 @@ export class PlayerDirectory {
                 this.loading = false;
                 // A tall screen can still show the bottom after one batch.
                 requestAnimationFrame(() => {
-                    if (this.next !== null && this.more.getBoundingClientRect().top < innerHeight + 1000) this.loadNext();
+                    if (this.pageHasMore() && this.more.getBoundingClientRect().top < innerHeight + 1000) this.loadNext();
                 });
             }
         }
+    }
+
+    // ‹ 1 … 4 [5] 6 … 108 ›
+    pagerHTML() {
+        const pages = this.pageCount();
+        if (pages <= 1) return '';
+        const cur = this.page;
+        const want = new Set([1, pages, cur - 1, cur, cur + 1]);
+        const parts = [];
+        let prev = 0;
+        for (let p = 1; p <= pages; p++) {
+            if (!want.has(p)) continue;
+            if (prev && p - prev > 1) parts.push('<span class="pl-page-gap">…</span>');
+            parts.push(`<button type="button" class="pl-page${p === cur ? ' is-current' : ''}" data-page="${p}"${p === cur ? ' aria-current="page"' : ''}>${p}</button>`);
+            prev = p;
+        }
+        return `<nav class="pl-pager" aria-label="Pages">
+            <button type="button" class="pl-page pl-page--nav" data-page="${cur - 1}"${cur <= 1 ? ' disabled' : ''} aria-label="Previous page">‹</button>
+            ${parts.join('')}
+            <button type="button" class="pl-page pl-page--nav" data-page="${cur + 1}"${cur >= pages ? ' disabled' : ''} aria-label="Next page">›</button>
+        </nav>`;
     }
 
     renderStats(s) {

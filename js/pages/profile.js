@@ -34,11 +34,11 @@
         // No player in the URL: the Players page (search, filters, endless scroll).
         async showDirectoryView() {
             document.getElementById('loading-state').style.display = 'none';
-            document.body.classList.add('pl-page');
+            document.body.classList.add('pl-mode');
             document.getElementById('players-top').hidden = false;
             document.getElementById('directory-view').hidden = false;
             document.title = 'Players - EM Wiki';
-            const { PlayerDirectory } = await import('/js/pages/players.js?v=1');
+            const { PlayerDirectory } = await import('/js/pages/players.js?v=2');
             this.directory = new PlayerDirectory();
         }
 

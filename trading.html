@@ -26,7 +26,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="stylesheet" href="./css/style.css?v=3.3.12">
-    <link rel="stylesheet" href="./css/trading.css?v=3.0.3">
+    <link rel="stylesheet" href="./css/trading.css?v=3.0.4">
     <script src="./js/main/masonry.pkgd.min.js"></script>
     <style>
         body {
@@ -137,6 +137,14 @@
                             <option value="completed">Completed</option>
                         </select>
                         <div class="sort-dropdown" id="sortDropdown"><!-- built by TradingHub.renderSortDropdown() -->
+                        </div>
+                        <div class="view-toggle" id="viewToggle" role="group" aria-label="Layout">
+                            <button type="button" class="view-toggle-btn" data-view="cards" aria-pressed="true" title="Cards" aria-label="Cards">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+                            </button>
+                            <button type="button" class="view-toggle-btn" data-view="list" aria-pressed="false" title="Compact list" aria-label="Compact list">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -505,7 +513,7 @@
 
     <script type="module" src="./js/core/bridge.js?v=39"></script>
     <script src="./js/components/pull-refresh.js?v=2"></script>
-    <script src="./js/trading.js?v=7"></script>
+    <script src="./js/trading.js?v=8"></script>
 </body>
 
 </html>
