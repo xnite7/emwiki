@@ -34,9 +34,10 @@ const FLY_MS = 1100;         // layout change
 const CAM_MS = 650;          // camera moves (fit, search, minimap, double-click)
 
 /* Easter egg: fly far enough off the map and an arrow on the screen edge
-   points at a glowing "?" out there. Clicking it spins the page and turns
+   points at a "?" out there (only some of the time). Clicking it spins the page and turns
    all its text into Chinese (refresh to undo). */
 const SECRET_SIZE = CELL * 4;
+const SECRET_CHANCE = 1 / 8;
 
 const LAYOUTS = [
     { id: 'islands', label: 'Islands', key: '1' },
@@ -717,8 +718,9 @@ export class ItemMap {
 
     /* ── Easter egg ──────────────────────────────────────────────────── */
 
+    /* Only there sometimes: about 1 in 8 times the map is opened. */
     hideSecret() {
-        this.secret = { angle: Math.random() * Math.PI * 2, state: 'hiding' };
+        this.secret = Math.random() < SECRET_CHANCE ? { angle: Math.random() * Math.PI * 2, state: 'hiding' } : null;
         this.placeSecret();
     }
 
@@ -777,20 +779,13 @@ export class ItemMap {
         const onScreen = p.x + r > 0 && p.x - r < this.w && p.y + r > 0 && p.y - r < this.h;
 
         if (onScreen) {
+            // Just a plain "?" floating in the dark.
             const bob = Math.sin(now / 400) * r * 0.06;
             ctx.save();
-            ctx.translate(p.x, p.y + bob);
-            ctx.shadowColor = 'rgb(255 214 77 / .9)';
-            ctx.shadowBlur = 30;
             ctx.fillStyle = '#ffd84d';
-            ctx.beginPath(); ctx.arc(0, 0, r + 4, 0, Math.PI * 2); ctx.fill();
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = '#1c1c24';
-            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffd84d';
-            ctx.font = `900 ${r * 1.2}px ${font}`;
+            ctx.font = `900 ${r * 1.6}px ${font}`;
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('?', 0, r * 0.06);
+            ctx.fillText('?', p.x, p.y + bob);
             ctx.restore();
             return;
         }
