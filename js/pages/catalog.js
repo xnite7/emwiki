@@ -1,6 +1,6 @@
 /* Catalog page app. Extracted from catalog.html's inline module.
    Globals (BaseApp, Utils, CountdownManager, auth) come from js/core/bridge.js. */
-import { CatalogMinimap } from '../components/catalog-minimap.js?v=2';
+import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
         class Catalog extends BaseApp {
             constructor() {
                 super();
@@ -2587,6 +2587,28 @@ import { CatalogMinimap } from '../components/catalog-minimap.js?v=2';
                 };
 
                 requestAnimationFrame(renderChunk);
+            }
+
+            /* Minimap jumps: put every item up to `count` on the page in one go
+               (one fragment, one layout) instead of 50 at a time across many
+               frames, so a jump lands straight away. Rounds up to a whole
+               batch so infinite scroll carries on normally from there. */
+            fillTo(count) {
+                if (this.loading) return false;   // a normal batch is mid-render; caller retries next frame
+                const catalog = document.getElementById('catalog');
+                const have = this.currentBatch * this.batchSize;
+                const want = Math.min(this.filtered.length, Math.ceil(count / this.batchSize) * this.batchSize);
+                if (want <= have) return true;
+                const fragment = document.createDocumentFragment();
+                for (const item of this.filtered.slice(have, want)) fragment.appendChild(this.createItemElement(item));
+                catalog.appendChild(fragment);
+                this.currentBatch = Math.ceil(want / this.batchSize);
+                document.getElementById('showing').textContent = this.modal.displayed.length;
+                const more = document.getElementById('loadMore');
+                const done = this.modal.displayed.length >= this.filtered.length;
+                more.textContent = done ? 'All items loaded' : 'Load More Items';
+                more.disabled = done;
+                return true;
             }
 
             isSentinelNear() {

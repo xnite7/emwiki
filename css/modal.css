@@ -1684,12 +1684,7 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
     rotate: 0deg;
 }
 
-.modal-stamp--removed::before {
-    content: '✕';
-    margin-right: .45em;
-    font-weight: 900;
-    color: #ff6b6b;
-}
+
 
 /* Creator name up the right edge: centred on the card's lower two thirds
    (clear of the price pill), sized by the card code so it never runs past
@@ -1914,11 +1909,7 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
     text-shadow: 0 1px 2px rgb(0 0 0 / .6);
 }
 
-.modal-ribbon--removed span::before {
-    content: '✕';
-    margin-right: .4em;
-    color: #ff5a5a;
-}
+
 
 /* Nothing of the price pill may peek out under it. */
 .modal-front.no-price .modal-price {
