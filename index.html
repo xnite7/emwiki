@@ -45,7 +45,7 @@
 	<!-- Preload critical CSS to prevent FOUC -->
 	<link rel="stylesheet" href="./css/style.css?v=3.3.12">
 
-	<link rel="stylesheet" href="/css/home.css?v=3.0.7">
+	<link rel="stylesheet" href="/css/home.css?v=3.0.8">
 
 </head>
 
@@ -222,6 +222,30 @@
 					<ul class="patch-list"></ul>
 				</dialog>
 			</div>
+			<script>
+				/* Patch notes card: keep only as many updates as fit in 9 lines of text. */
+				(() => {
+					const list = document.querySelector('#patchnotes > .patch-list');
+					if (!list) return;
+					const MAX = 9;
+					const fit = () => {
+						let used = 0;
+						for (const li of list.children) {
+							li.classList.remove('patch-over');
+							const cs = getComputedStyle(li);
+							const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.5;
+							const text = li.getBoundingClientRect().height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+							const lines = Math.max(1, Math.round(text / lh));
+							if (used + lines > MAX) li.classList.add('patch-over');
+							else used += lines;
+						}
+					};
+					fit();
+					let t;
+					addEventListener('resize', () => { clearTimeout(t); t = setTimeout(fit, 150); });
+					document.fonts?.ready.then(fit);
+				})();
+			</script>
 			<!-- Random Items Section -->
 			<div class="info-card refresh-card">
 				<div class="section-header">
