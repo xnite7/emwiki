@@ -41,7 +41,10 @@ const EVENT_MONTH = {
     thanksgiving: 11, christmas: 12, winter: 12
 };
 const eventMonth = (name) => EVENT_MONTH[String(name).toLowerCase()] ?? 6;
-const catKey = (c) => `${c.year}-${c.event}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+// One key per (year, event) group, readable in the URL and never shared by two groups.
+const eventKey = (e) => String(e).trim().toLowerCase();
+const catKey = (c) => `${c.year}-${encodeURIComponent(eventKey(c.event)).replace(/%20/g, '+')}`;
+const matchesHash = (c) => { try { return catKey(c) === decodeURIComponent(location.hash.slice(1)) || `#${catKey(c)}` === location.hash; } catch { return false; } };
 
 let cats = [];   // [{ year, event, pieces }] oldest → newest
 let catIndex = -1;
@@ -57,7 +60,7 @@ const barCount = document.getElementById('fa-cat-count');
 barPrev.addEventListener('click', () => showCat(catIndex - 1, true));
 barNext.addEventListener('click', () => showCat(catIndex + 1, true));
 window.addEventListener('hashchange', () => {
-    const i = cats.findIndex(c => `#${catKey(c)}` === location.hash);
+    const i = cats.findIndex(matchesHash);
     if (i !== -1 && i !== catIndex) showCat(i, false);
 });
 
@@ -101,7 +104,7 @@ function render() {
 
     const byKey = new Map();
     for (const p of pieces) {
-        const k = `${p.year}|${p.event.toLowerCase()}`;
+        const k = `${p.year}|${eventKey(p.event)}`;
         if (!byKey.has(k)) byKey.set(k, { year: p.year, event: p.event, pieces: [] });
         byKey.get(k).pieces.push(p);
     }
@@ -110,7 +113,7 @@ function render() {
         (a.year - b.year) || (eventMonth(a.event) - eventMonth(b.event)) || a.event.localeCompare(b.event));
 
     // Open the link's category, else the one already open, else the newest.
-    let i = cats.findIndex(c => `#${catKey(c)}` === location.hash);
+    let i = cats.findIndex(matchesHash);
     if (i === -1 && prevKey) i = cats.findIndex(c => catKey(c) === prevKey);
     if (i === -1) i = cats.length - 1;
     catIndex = -1;
@@ -135,6 +138,8 @@ function showCat(i, fromArrow) {
     if (fromArrow && location.hash !== hash) history.replaceState(null, '', hash);
     if (!changed && list.firstChild) return;
 
+    // The viewer belongs to the old category; close it so Remove can't hit another piece.
+    if (!viewer.hidden) closeViewer();
     order = cat.pieces.slice();
     const mosaic = document.createElement('div');
     mosaic.className = 'fa-mosaic';
@@ -334,6 +339,7 @@ sendBtn.addEventListener('click', async () => {
     busy = true;
     note.textContent = '';
     let added = 0;
+    let lastAdded = null;
     // Read the shared fields once, so editing them mid-batch can't split it.
     const shared = {
         year: form.year.value,
@@ -364,6 +370,7 @@ sendBtn.addEventListener('click', async () => {
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || `Upload failed (${res.status})`);
             pieces.unshift(data.piece);
+            lastAdded = data.piece;
             q.state = 'done';
             added++;
         } catch (e) {
@@ -378,7 +385,7 @@ sendBtn.addEventListener('click', async () => {
     if (added) {
         pieces.sort((a, b) => (b.year - a.year) || (b.createdAt - a.createdAt));
         // Show the category the new pieces went into.
-        history.replaceState(null, '', `#${catKey({ year: shared.year, event: shared.event })}`);
+        if (lastAdded) history.replaceState(null, '', `#${catKey(lastAdded)}`);
         render();
         note.textContent = `${added} added.`;
     }
