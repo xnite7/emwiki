@@ -132,7 +132,7 @@ small {
     outline: 5px solid #2d1f00;
     outline-offset: -1px;
     box-sizing: border-box;
-    width: 280px;
+    width: min(280px, 100%);
     aspect-ratio: 3 / 2;
     padding: 12px 24px;
     border: 12px solid;
