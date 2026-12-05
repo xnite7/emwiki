@@ -981,19 +981,20 @@ html:has(.item-modal.active) {
 
 .modal-ribbon span {
     position: absolute;
-    left: -66px;
-    bottom: 20px;
-    width: 220px;
-    padding: 4px 0 2px;
+    left: -81px;
+    bottom: 0px;
+    width: 227px;
+    padding: 10px 0 19px;
     rotate: 45deg;
     text-align: center;
-    font: italic 900 18px/1 var(--font-body);
-    letter-spacing: 0.06em;
+    font: italic 900 20px/1 var(--font-body);
+    letter-spacing: 0.08em;
     color: #fff;
-    -webkit-text-stroke: 4px #111;
+    -webkit-text-stroke: 5px #111;
     paint-order: stroke fill;
-    background: linear-gradient(#fff833, #f5d400);
-    border-block: 3px solid #111;
+    background: linear-gradient(#efe921, #f5d400, #ad9600);
+    border-block: 8px solid #ffffff;
+    border-block-end: 0;
     box-shadow: 0 2px 8px rgb(0 0 0 / .35);
 }
 
