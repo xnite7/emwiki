@@ -1976,4 +1976,10 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
         bottom: calc(100% + 14px);
         font-size: 12px;
     }
+
+    /* Keep the creator line clear of the date on the right. */
+    .modal-front:has(> .modal-updated:not([hidden])) .modal-credits {
+        max-width: 55%;
+        white-space: nowrap;
+    }
 }

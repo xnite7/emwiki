@@ -380,7 +380,8 @@ small {
     }
 }
 
-.modal-content {
+/* Gallery's own modals only; the item card (.modal-front/.modal-back) keeps its look. */
+.modal-content:not(.modal-front):not(.modal-back) {
     display: unset;
     justify-items: unset;
     padding: unset;
