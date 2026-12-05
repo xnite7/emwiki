@@ -104,7 +104,8 @@ body:has(.item-modal.active) {
 }
 
 .modal-container.tilting {
-    transition: transform 0.12s ease-out;
+    /* Eased frame by frame in item-modal.js (setupTilt). */
+    transition: none;
 }
 
 .modal-container.settling {
@@ -938,9 +939,9 @@ html:has(.item-modal.active) {
 }
 
 .modal-stamp {
-    padding: 3px 12px 2px;
     border: 3px solid currentColor;
-    border-radius: 8px;
+    border-radius: 7px;
+    corner-shape: superellipse(0.5);
     outline: 1px solid currentColor;
     outline-offset: 2px;
     /* The same inked rubber stamp the tiles carry: typewriter face, double
@@ -948,11 +949,11 @@ html:has(.item-modal.active) {
        one inside the card makes dragging it stutter on phones.) */
     font-family: 'Special Elite', var(--font-body);
     font-size: 24px;
-    font-weight: 400;
+    font-weight: 600;
     letter-spacing: 0.1em;
     text-transform: uppercase;
     line-height: 1;
-    padding: 8px 12px 2px;
+    padding: 8px 10px 2px;
     color: rgb(122 6 16 / .9);
     background: none;
     rotate: -9deg;
@@ -1198,11 +1199,13 @@ html:has(.item-modal.active) {
 .flipped~.modal-flip-btn {
     transform: rotateY(180deg);
     color: #fff;
-    animation: fadeout-in 0.6s ease forwards alternate;
 }
 
-.unflipping~.modal-flip-btn {
-    opacity: 0;
+/* Hidden while the card turns; fades back in once it has landed. */
+.modal-flip-btn.flip-busy {
+    opacity: 0 !important;
+    pointer-events: none;
+    transition: opacity 0.08s ease;
 }
 
 .modal-flip-btn.hidden {
@@ -1883,11 +1886,6 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 /* Same corner on both faces: bottom right. */
 .flipped ~ .modal-chrome .modal-flip-btn {
     color: #fff;
-    animation: fadeout-in 0.6s ease forwards alternate;
-}
-
-.unflipping ~ .modal-chrome .modal-flip-btn {
-    opacity: 0;
 }
 
 
@@ -1944,15 +1942,12 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 }
 
 
-/* ── Retired stamp sits in the flow under the description and the
-   code / rarity / price row; the "Updated" date hangs under the card, left. ── */
+/* ── Retired stamp: stamped over the top-left of the picture. ── */
 .modal-front > .modal-stamps {
-    position: relative;
+    position: absolute;
     inset: auto;
-    flex-direction: row;
-    justify-content: center;
-    align-self: center;
-    margin: 6px auto 4px;
+    top: 15%;
+    left: 16%;
 }
 
 .modal-front > .modal-stamps:empty {

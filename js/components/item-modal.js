@@ -285,13 +285,16 @@ class ItemModal {
             this.elements.container.style.transform = '';
             this._tiltPausedUntil = performance.now() + 750;
             Utils.haptic();
-            if (!isFlipped) {
-                this.elements.contentWrapper.classList.add('unflipping');
-                setTimeout(() => {
-                    this.elements.contentWrapper.classList.remove('unflipping');
-                }, 400);
-            }
-            this.updateFlipButton(isFlipped);
+            // The button hides while the card turns and comes back, with its
+            // new label, once the turn has landed.
+            const btn = this.elements.flipBtn;
+            btn.classList.add('flip-busy');
+            this.syncFaces(isFlipped);
+            clearTimeout(this._flipBtnTimer);
+            this._flipBtnTimer = setTimeout(() => {
+                this.updateFlipButton(this.elements.contentWrapper.classList.contains('flipped'));
+                btn.classList.remove('flip-busy');
+            }, 600);
         });
 
         // Wishlist and Favorite buttons
@@ -321,11 +324,17 @@ class ItemModal {
         // Keyboard
         document.addEventListener('keydown', (e) => {
             if (!this.isOpen) return;
+            // Typing in a field inside the card keeps its own arrow keys.
+            if (e.target.closest?.('input, textarea, select, [contenteditable="true"]')) return;
 
             switch (e.key) {
                 case 'Escape': this.close(); break;
-                case 'ArrowLeft': this.navigate(-1); break;
-                case 'ArrowRight': this.navigate(1); break;
+                case 'ArrowLeft': e.preventDefault(); this.navigate(-1); break;
+                case 'ArrowRight': e.preventDefault(); this.navigate(1); break;
+                // The page behind the card shouldn't scroll while it's open.
+                case 'ArrowUp': case 'ArrowDown': case 'PageUp': case 'PageDown': case ' ':
+                    if (!e.target.closest?.('button, a')) e.preventDefault();
+                    break;
             }
         });
 
@@ -745,21 +754,55 @@ class ItemModal {
             }, 1550);
         };
 
+        // The card's flat position, read once per hover. Reading it from the
+        // tilted card every move made the angle feed back on itself (jitter).
+        let rect = null;
+        const flatRect = () => {
+            if (!rect) {
+                const saved = container.style.transform;
+                container.style.transform = this.flipPart() || 'none';
+                rect = container.getBoundingClientRect();
+                container.style.transform = saved;
+            }
+            return rect;
+        };
+        window.addEventListener('resize', () => { rect = null; }, { passive: true });
+        this._resetTiltRect = () => { rect = null; };
+
+        // Angles ease toward the pointer each frame instead of jumping.
+        const cur = { x: 0, y: 0 };
+        const goal = { x: 0, y: 0 };
+        let raf = 0;
+        const step = () => {
+            raf = 0;
+            if (!container.classList.contains('tilting')) return;
+            cur.x += (goal.x - cur.x) * 0.2;
+            cur.y += (goal.y - cur.y) * 0.2;
+            container.style.transform =
+                `rotateX(${cur.x.toFixed(2)}deg) rotateY(${cur.y.toFixed(2)}deg)${this.flipPart() || ' rotateY(0deg)'}`;
+            if (Math.abs(goal.x - cur.x) > 0.02 || Math.abs(goal.y - cur.y) > 0.02) raf = requestAnimationFrame(step);
+        };
+
         this.elements.modal.addEventListener('mousemove', (e) => {
             if (this._navigating || this._closing || performance.now() < (this._tiltPausedUntil || 0)) return;
             if (container.classList.contains('card-opening') || container.classList.contains('dragging')) return;
-            const rect = container.getBoundingClientRect();
-            const inside = e.clientX >= rect.left - MARGIN && e.clientX <= rect.right + MARGIN &&
-                e.clientY >= rect.top - MARGIN && e.clientY <= rect.bottom + MARGIN;
-            if (!inside) return settle();
-            const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-            const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
+            const r = flatRect();
+            const inside = e.clientX >= r.left - MARGIN && e.clientX <= r.right + MARGIN &&
+                e.clientY >= r.top - MARGIN && e.clientY <= r.bottom + MARGIN;
+            if (!inside) { rect = null; return settle(); }
+            const px = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+            const py = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
             const flipped = this.elements.contentWrapper.classList.contains('flipped');
             clearTimeout(this._settleTimer);
+            if (!container.classList.contains('tilting') && !container.classList.contains('untilting')) {
+                // Coming in from flat. (Coming back mid-ease keeps the last angles.)
+                cur.x = 0; cur.y = 0;
+            }
             container.classList.remove('settling', 'untilting');
             container.classList.add('tilting');
-            container.style.transform =
-                `rotateX(${((0.5 - py) * 2 * MAX).toFixed(2)}deg) rotateY(${((px - 0.5) * 2 * MAX).toFixed(2)}deg)${this.flipPart() || ' rotateY(0deg)'}`;
+            goal.x = (0.5 - py) * 2 * MAX;
+            goal.y = (px - 0.5) * 2 * MAX;
+            if (!raf) raf = requestAnimationFrame(step);
             // The highlight is drawn on the card, so on the back it's mirrored.
             glare.style.setProperty('--gx', `${(flipped ? 1 - px : px) * 100}%`);
             glare.style.setProperty('--gy', `${py * 100}%`);
@@ -767,6 +810,7 @@ class ItemModal {
         });
 
         this.elements.modal.addEventListener('mouseleave', () => {
+            rect = null;
             if (this._navigating || this._closing) return;
             settle();
         });
@@ -1446,6 +1490,7 @@ class ItemModal {
        was pushed to while the next arrives from the opposite screen edge.
        `fromX` is where the finger left the card (0 for buttons and keys). */
     navigate(direction, fromX = 0, fromTransform = '') {
+        this._resetTiltRect?.();
         if (this._closing || !this.canNavigate(direction)) return;
         // Swiping again before the last card has landed is fine: that card
         // snaps into place and this swipe starts from there. (The one that was

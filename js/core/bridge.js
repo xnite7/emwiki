@@ -13,7 +13,7 @@ import './vendor.js';
 import { Layout } from './layout.js?v=13';
 import { Utils } from './utils.js';
 import { BaseApp } from './base-app.js?v=19';
-import { PriceGraph, ItemModal } from '../components/item-modal.js?v=17';
+import { PriceGraph, ItemModal } from '../components/item-modal.js?v=18';
 import { Auth } from './auth.js?v=4';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
