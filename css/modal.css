@@ -73,7 +73,9 @@ body:has(.item-modal.active) {
 }
 
 .modal-container:has(.flipped) {
-    transform: rotateY(180deg);
+    /* Same three turns the hover tilt uses, so going between them eases
+       each angle instead of spinning the card. */
+    transform: rotateX(0deg) rotateY(0deg) rotateY(180deg);
 }
 
 /* The dark fade lives on the card itself, not on its two faces, so it stays

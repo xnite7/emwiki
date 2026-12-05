@@ -725,29 +725,52 @@ class ItemModal {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const MAX = 7; // degrees
 
-        container.addEventListener('mousemove', (e) => {
+        // Listened for on the whole popup, not the card: the tilted card's
+        // edge moves out from under a pointer resting near it, which used to
+        // fire leave → settle → enter → tilt over and over (the card shook and
+        // looked like it was flipping). A small margin round the card keeps
+        // the pointer "on" it until it's clearly off.
+        const MARGIN = 14;
+        const settle = () => {
+            if (!container.classList.contains('tilting')) return;
+            container.classList.remove('tilting');
+            container.classList.add('settling');
+            // Same list of turns as the tilt, all at zero, so the browser eases
+            // each angle back instead of blending whole matrices (which spun a
+            // flipped card the long way round).
+            container.style.transform = `rotateX(0deg) rotateY(0deg)${this.flipPart() || ' rotateY(0deg)'}`;
+            glare.style.opacity = '';
+            clearTimeout(this._settleTimer);
+            this._settleTimer = setTimeout(() => {
+                container.classList.remove('settling');
+                if (!container.classList.contains('tilting')) container.style.transform = '';
+            }, 320);
+        };
+
+        this.elements.modal.addEventListener('mousemove', (e) => {
             if (this._navigating || this._closing || performance.now() < (this._tiltPausedUntil || 0)) return;
-            if (container.classList.contains('card-opening')) return;
+            if (container.classList.contains('card-opening') || container.classList.contains('dragging')) return;
             const rect = container.getBoundingClientRect();
+            const inside = e.clientX >= rect.left - MARGIN && e.clientX <= rect.right + MARGIN &&
+                e.clientY >= rect.top - MARGIN && e.clientY <= rect.bottom + MARGIN;
+            if (!inside) return settle();
             const px = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
             const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
             const flipped = this.elements.contentWrapper.classList.contains('flipped');
+            clearTimeout(this._settleTimer);
+            container.classList.remove('settling');
             container.classList.add('tilting');
             container.style.transform =
-                `rotateX(${((0.5 - py) * 2 * MAX).toFixed(2)}deg) rotateY(${((px - 0.5) * 2 * MAX).toFixed(2)}deg)${this.flipPart()}`;
+                `rotateX(${((0.5 - py) * 2 * MAX).toFixed(2)}deg) rotateY(${((px - 0.5) * 2 * MAX).toFixed(2)}deg)${this.flipPart() || ' rotateY(0deg)'}`;
             // The highlight is drawn on the card, so on the back it's mirrored.
             glare.style.setProperty('--gx', `${(flipped ? 1 - px : px) * 100}%`);
             glare.style.setProperty('--gy', `${py * 100}%`);
             glare.style.opacity = '0.3';
         });
 
-        container.addEventListener('mouseleave', () => {
-            if (this._navigating || this._closing || !container.classList.contains('tilting')) return;
-            container.classList.remove('tilting');
-            container.classList.add('settling');
-            container.style.transform = '';
-            glare.style.opacity = '';
-            setTimeout(() => container.classList.remove('settling'), 320);
+        this.elements.modal.addEventListener('mouseleave', () => {
+            if (this._navigating || this._closing) return;
+            settle();
         });
     }
 
