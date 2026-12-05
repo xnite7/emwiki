@@ -1868,7 +1868,7 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 }
 
 .modal-content-wrapper.flipped ~ .modal-chrome {
-    transform: rotateY(-180deg) translateZ(-2px);
+    transform: rotateY(-180deg) translateZ(2px);
 }
 
 /* Same corner on both faces: bottom right. */
@@ -1922,4 +1922,14 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
    keeps that much clear space on top. */
 .modal-back .modal-lore-section {
     margin-top: 26px;
+}
+
+
+/* The hover shine used mix-blend-mode, which flattened the card's 3D layers:
+   on the back face it painted over the Back button and swallowed its clicks.
+   A plain, lighter white overlay looks almost the same and keeps the button
+   on top and clickable. */
+.modal-glare {
+    mix-blend-mode: normal;
+    background: radial-gradient(circle at var(--gx, 50%) var(--gy, 20%), rgb(255 255 255 / .32), rgb(255 255 255 / 0) 55%);
 }
