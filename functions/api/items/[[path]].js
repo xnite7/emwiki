@@ -116,6 +116,11 @@ export async function onRequest(context) {
             return await batchGetItems(request, env, corsHeaders);
         }
 
+        // POST /api/items/colors - Store colours the catalogue measured (public, write-once)
+        if (request.method === 'POST' && path === 'colors') {
+            return await saveMeasuredColors(request, env, corsHeaders);
+        }
+
         // POST /api/items/sync-icons - Fetch item icons from Roblox and store them (admin only)
         if (request.method === 'POST' && path === 'sync-icons') {
             return await syncIcons(request, env, corsHeaders);
@@ -715,6 +720,26 @@ async function fetchRobloxImageAsset(assetId, depth = 0) {
 
 // POST /api/items/sync-icons (admin only)
 // Body: { entries: [{ id?, name?, assetId, force? }], force?, dryRun? }
+// The catalogue's Colour sort measures items that have no colour yet (new
+// uploads, titles) in the visitor's browser and sends the results here, so
+// the next visitor gets them straight from the list. Only empty colours are
+// filled, never overwritten; editing an item's picture clears its colour.
+async function saveMeasuredColors(request, env, corsHeaders) {
+    const json = (body, status = 200) => new Response(JSON.stringify(body), {
+        status, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+    let data;
+    try { data = await request.json(); } catch { return json({ error: 'Invalid JSON' }, 400); }
+    const entries = Object.entries((data && data.colors) || {}).slice(0, 300);
+    const valid = entries.filter(([id, rgb]) =>
+        /^\d+$/.test(id) && Array.isArray(rgb) && rgb.length === 3 &&
+        rgb.every(v => Number.isInteger(v) && v >= 0 && v <= 255));
+    if (!valid.length) return json({ saved: 0 });
+    const stmt = env.DBA.prepare(`UPDATE items SET color = ? WHERE id = ? AND color IS NULL`);
+    const results = await env.DBA.batch(valid.map(([id, rgb]) => stmt.bind(JSON.stringify(rgb), Number(id))));
+    return json({ saved: results.reduce((n, r) => n + (r.meta?.changes || 0), 0) });
+}
+
 async function syncIcons(request, env, corsHeaders) {
     const auth = await requireAdmin(request, env, corsHeaders);
     if (auth.error) return auth.error;
@@ -807,7 +832,7 @@ async function syncIcons(request, env, corsHeaders) {
             // Re-check emptiness at write time so concurrent syncs can't clobber
             // an icon that landed after our read (unless force is set).
             const writeResult = await env.DBA.prepare(`
-                UPDATE items SET img = ?, updated_at = strftime('%s', 'now')
+                UPDATE items SET img = ?, color = NULL, updated_at = strftime('%s', 'now')
                 WHERE id = ? AND (? = 1 OR img IS NULL OR img = '')
             `).bind(uploaded.url, item.id, force ? 1 : 0).run();
 
@@ -1048,7 +1073,7 @@ async function updateItem(id, request, env, corsHeaders) {
             lore = ?,
             alias = ?,
             quantity = ?,
-            color = ?,
+            color = CASE WHEN img IS NOT ? OR svg IS NOT ? THEN NULL ELSE ? END,
             demand_updated_at = CASE WHEN ? = 1 THEN strftime('%s', 'now') ELSE demand_updated_at END,
             updated_at = strftime('%s', 'now')
         WHERE id = ?
@@ -1070,6 +1095,7 @@ async function updateItem(id, request, env, corsHeaders) {
         lore !== undefined ? lore : null,
         alias !== undefined ? alias : null,
         quantity !== undefined ? quantity : null,
+        storedItemImage(img, env), svg, // a new picture clears the colour
         color !== undefined ? (color ? JSON.stringify(color) : null) : null,
         demandChanged ? 1 : 0, // Update demand_updated_at if demand changed
         id
