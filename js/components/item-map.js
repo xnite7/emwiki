@@ -776,7 +776,10 @@ export class ItemMap {
         const s = this.cam.s;
         const p = this.toScreen(z.x, z.y);
         const r = Math.max(10, (SECRET_SIZE / 2) * s);
-        const onScreen = p.x + r > 0 && p.x - r < this.w && p.y + r > 0 && p.y - r < this.h;
+        // The plain "?" is about half as wide as r; test against its real size,
+        // so if it's off screen the arrow shows instead.
+        const g = r * 0.5;
+        const onScreen = p.x + g > 0 && p.x - g < this.w && p.y + g > 0 && p.y - g < this.h;
 
         if (onScreen) {
             // Just a plain "?" floating in the dark.
