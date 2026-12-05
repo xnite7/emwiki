@@ -31,10 +31,11 @@ export async function onRequest({ params, request, env }) {
       'SELECT user_id, username, display_name, avatar_url FROM users WHERE user_id = ?'
     ).bind(userId).first();
     if (user) {
+      // Older rows keep the id as text with a trailing ".0" (e.g. "2257394152.0").
       const prefs = await env.DBA.prepare(
         `SELECT preference_key, preference_value FROM user_preferences
-         WHERE user_id = ? AND preference_key IN ('wishlist', 'wishlist_card')`
-      ).bind(userId).all();
+         WHERE user_id IN (?, ?) AND preference_key IN ('wishlist', 'wishlist_card')`
+      ).bind(userId, `${userId}.0`).all();
       for (const row of prefs.results || []) {
         try {
           const value = JSON.parse(row.preference_value);
@@ -62,7 +63,8 @@ export async function onRequest({ params, request, env }) {
   }
 
   const cardUrl = names.length ? trustedCardUrl(card?.url, env) : null;
-  const avatar = typeof user.avatar_url === 'string' && /^https:\/\//.test(user.avatar_url) ? user.avatar_url : `${url.origin}/imgs/placeholder.png`;
+  // Through our own domain: Roblox labels its pictures "image/Png", which Discord won't show.
+  const avatar = `${url.origin}/api/wishlist/avatar/${userId}`;
   // Version the picture by its save time so Discord doesn't show a cached old card.
   const image = cardUrl ? `${cardUrl}${cardUrl.includes('?') ? '&' : '?'}v=${Number(card.updated_at) || 0}` : avatar;
 
