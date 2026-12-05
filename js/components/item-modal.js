@@ -1016,6 +1016,16 @@ class ItemModal {
             this._pageDisplayed = null;
         }
         this.currentItem = item;
+
+        // Pages that re-render rows keep appending to `displayed`; cap it.
+        // A page that shows a fixed list longer than this sets maxDisplayed
+        // (Gamenights), otherwise Prev/Next would skip the trimmed cards.
+        const cap = this.maxDisplayed ?? 100;
+        if (this.displayed.length > cap) {
+            this.displayed = this.displayed.slice(-cap);
+        }
+        // Find the card's place only after trimming, or Prev/Next land on the
+        // wrong neighbour.
         this.currentIndex = this.displayed.findIndex(i => i.name === item.name);
 
         // Update content
@@ -1029,14 +1039,6 @@ class ItemModal {
 
         // Show/hide flip button
         this.elements.flipBtn.classList.toggle('hidden', !hasBackContent);
-
-        // Pages that re-render rows keep appending to `displayed`; cap it.
-        // A page that shows a fixed list longer than this sets maxDisplayed
-        // (Gamenights), otherwise Prev/Next would skip the trimmed cards.
-        const cap = this.maxDisplayed ?? 100;
-        if (this.displayed.length > cap) {
-            this.displayed = this.displayed.slice(-cap);
-        }
 
         // Update back content if exists
         if (hasBackContent) {

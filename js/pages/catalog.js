@@ -4,6 +4,8 @@ import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
         class Catalog extends BaseApp {
             constructor() {
                 super();
+                // The catalog swipes through every loaded card in grid order.
+                this.modal.maxDisplayed = Infinity;
                 this.filtered = [];
                 this.batchSize = 50;
                 this.currentBatch = 0;
