@@ -53,20 +53,6 @@ body { overflow-x: clip; }
     margin: 0 auto;
 }
 
-.fa-hero-kicker {
-    display: inline-block;
-    margin-bottom: 10px;
-    padding: 4px 12px;
-    border: 1px solid rgb(255 255 255 / .18);
-    border-radius: 999px;
-    color: rgb(255 255 255 / .75);
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: .12em;
-    text-transform: uppercase;
-    backdrop-filter: blur(6px);
-}
-
 .fa-hero-title {
     margin: 0;
     color: #fff;
