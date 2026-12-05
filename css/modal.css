@@ -1849,3 +1849,39 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
     outline: 2px solid #fff;
     outline-offset: 3px;
 }
+
+
+/* ── Buttons that don't flip ──
+   The heart, star and More Info/Back button sit in a layer the size of the
+   card that turns back by exactly as much as the card turns, round the same
+   centre and on the same timing. So while the card flips they stay where
+   they are and the right way round, instead of jumping to the other side
+   and mirroring. They still follow a drag or swipe. */
+.modal-chrome {
+    position: absolute;
+    inset: 0;
+    z-index: 10000;
+    pointer-events: none;
+    transform-origin: 50% 50%;
+    /* A hair in front of the card's faces so it never sinks behind them. */
+    transform: rotateY(0deg) translateZ(2px);
+    transition: transform 0.6s ease-in-out;
+}
+
+.modal-chrome > * {
+    pointer-events: auto;
+}
+
+.modal-content-wrapper.flipped ~ .modal-chrome {
+    transform: rotateY(-180deg) translateZ(-2px);
+}
+
+/* Same corner on both faces: bottom right. */
+.flipped ~ .modal-chrome .modal-flip-btn {
+    color: #fff;
+    animation: fadeout-in 0.6s ease forwards alternate;
+}
+
+.unflipping ~ .modal-chrome .modal-flip-btn {
+    opacity: 0;
+}

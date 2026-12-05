@@ -189,6 +189,9 @@ class ItemModal {
                     </div>
                 </div>
 
+                <!-- Buttons that stay put while the card flips: this layer turns
+                     back by exactly as much as the card turns (see modal.css). -->
+                <div class="modal-chrome">
                 <!-- Flip Button (only shown when back content exists) -->
                 <button class="modal-flip-btn hidden">
                     <svg class="flip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
@@ -204,6 +207,7 @@ class ItemModal {
                         <button class="modal-action-btn modal-wishlist-btn" title="Add to Wishlist">
                         </button>
                     </div>
+                </div>
                 </div>
             </div>
         </div>
