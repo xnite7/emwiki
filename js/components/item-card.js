@@ -169,6 +169,17 @@ export function renderItemCard(item, ctx = {}) {
     return div;
 }
 
+/* Staff / Unreleased: the item says it's unreleased, or it's a staff-only
+   item that lists a staff member (Developer, Head Moderator titles).
+   "Given by @TypicalType" only says who handed it out (Mini Typical at
+   gamenights), so that phrase doesn't count. */
+export function isStaffItem(item) {
+    const from = (item?.from || '').toLowerCase();
+    if (from.includes('unreleased')) return true;
+    const rest = from.replace(/given(?: out)? by @\w+/g, '');
+    return rest.includes('@zarabelle') || rest.includes('@typicaltype');
+}
+
 export function addItemBadges(element, item) {
     if (item.premium) {
         const badge = document.createElement('img');
@@ -193,9 +204,7 @@ export function addItemBadges(element, item) {
         element.appendChild(badge);
     }
 
-    if (item.from?.toLowerCase().includes('unreleased') ||
-        item.from?.toLowerCase().includes('@zarabelle') ||
-        item.from?.toLowerCase().includes('@typicaltype')) {
+    if (isStaffItem(item)) {
         const badge = document.createElement('div');
         badge.className = 'badge staff';
         badge.title = 'Staff/Unreleased';
