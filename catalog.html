@@ -25,7 +25,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="stylesheet" href="./css/style.css?v=3.3.8">
+    <link rel="stylesheet" href="./css/style.css?v=3.3.9">
 
 </head>
 <div class="bn">
@@ -90,6 +90,12 @@
 
             <!-- Stats Dashboard -->
             
+
+            <!-- Item map (PC only; hidden on phones and tablets by CSS) -->
+            <button type="button" class="map-btn" onclick="catalog.openMap()" title="Item Map: every item on one zoomable canvas">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>
+                <span>Item Map</span>
+            </button>
 
             <!-- Filters Dropdown -->
             <div class="filters-dropdown">
@@ -251,7 +257,7 @@
     <div id="site-footer"></div>
 
     <script type="module" src="./js/core/bridge.js?v=27"></script>
-    <script type="module" src="/js/pages/catalog.js?v=12"></script>
+    <script type="module" src="/js/pages/catalog.js?v=13"></script>
 
 </body>
 

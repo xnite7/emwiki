@@ -1,6 +1,7 @@
 /* Catalog page app. Extracted from catalog.html's inline module.
    Globals (BaseApp, Utils, CountdownManager, auth) come from js/core/bridge.js. */
 import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
+import { ItemMap } from '../components/item-map.js?v=1';
         class Catalog extends BaseApp {
             constructor() {
                 super();
@@ -1434,6 +1435,16 @@ import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
                 try { seen = JSON.parse(localStorage.getItem('emwiki-sort-new-v1') || '{}'); } catch (e) { seen = {}; }
                 if (!seen.menu) document.querySelector('.sort-dropdown .dropdown-btn')?.classList.add('has-new');
                 if (!seen.color) document.querySelector('#sort-menu [data-sort="color-asc"]')?.classList.add('is-new');
+                if (!seen.map) document.querySelector('.map-btn')?.classList.add('is-new');
+            }
+
+            /* Item map (PC): every item in the current list on one zoomable canvas. */
+            openMap() {
+                if (!ItemMap.supported()) return;
+                this.closeMenus?.();
+                this.itemMap ??= new ItemMap(this);
+                this.itemMap.open();
+                this.markSortNewSeen('map');
             }
 
             markSortNewSeen(which) {
@@ -1444,6 +1455,7 @@ import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
                 try { localStorage.setItem('emwiki-sort-new-v1', JSON.stringify(seen)); } catch (e) { /* storage blocked */ }
                 if (which === 'menu') document.querySelector('.sort-dropdown .dropdown-btn')?.classList.remove('has-new');
                 if (which === 'color') document.querySelector('#sort-menu [data-sort="color-asc"]')?.classList.remove('is-new');
+                if (which === 'map') document.querySelector('.map-btn')?.classList.remove('is-new');
             }
 
             toggleFilters() {
