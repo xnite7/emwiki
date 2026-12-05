@@ -1009,6 +1009,25 @@ class ItemModal {
        out of it instead of just appearing. */
     /* `list` (optional): the items to swipe through for this opening, e.g. the
        wishlist in My Lists. Without it the page's own cards are used. */
+    /* The page's own cards, even while a card opened with its own list
+       (My Lists, the Item Map) is showing. Pages add and count rendered
+       cards here, never in `displayed` directly. */
+    get pageList() {
+        return this._pageDisplayed ?? this.displayed;
+    }
+
+    resetPageList() {
+        if (this._pageDisplayed) this._pageDisplayed = [];
+        else this.displayed = [];
+    }
+
+    restorePageList() {
+        if (this._pageDisplayed) {
+            this.displayed = this._pageDisplayed;
+            this._pageDisplayed = null;
+        }
+    }
+
     open(item, origin = null, list = null) {
         if (list && list.length) {
             this._pageDisplayed ??= this.displayed;
@@ -1638,6 +1657,9 @@ class ItemModal {
 
         this.isOpen = false;
         document.body.style.overflow = '';
+        // A card opened with its own list (My Lists, the Item Map) hands the
+        // page its own list back, so the grid's count of loaded cards is right.
+        this.restorePageList();
 
         // Clear URL
         const url = new URL(window.location);

@@ -1,6 +1,7 @@
 /* Catalog page app. Extracted from catalog.html's inline module.
    Globals (BaseApp, Utils, CountdownManager, auth) come from js/core/bridge.js. */
 import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
+import { ItemMap } from '../components/item-map.js?v=2';
         class Catalog extends BaseApp {
             constructor() {
                 super();
@@ -541,7 +542,13 @@ import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
                 }
             }
 
-            async extractAllColors() {
+            /* One run at a time: the Colour sort and the Item Map can both ask. */
+            extractAllColors() {
+                this._colorsRun ??= this.runColorExtraction().finally(() => { this._colorsRun = null; });
+                return this._colorsRun;
+            }
+
+            async runColorExtraction() {
                 // Runs at most once (deferred until the color sort is picked). Guard against a second
                 // call re-decoding every image.
                 if (this._colorsExtracted) return;
@@ -1434,6 +1441,16 @@ import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
                 try { seen = JSON.parse(localStorage.getItem('emwiki-sort-new-v1') || '{}'); } catch (e) { seen = {}; }
                 if (!seen.menu) document.querySelector('.sort-dropdown .dropdown-btn')?.classList.add('has-new');
                 if (!seen.color) document.querySelector('#sort-menu [data-sort="color-asc"]')?.classList.add('is-new');
+                if (!seen.map) document.querySelector('.map-btn')?.classList.add('is-new');
+            }
+
+            /* Item map (PC): every item in the current list on one zoomable canvas. */
+            openMap() {
+                if (!ItemMap.supported()) return;
+                this.closeMenus?.();
+                this.itemMap ??= new ItemMap(this);
+                this.itemMap.open();
+                this.markSortNewSeen('map');
             }
 
             markSortNewSeen(which) {
@@ -1444,6 +1461,7 @@ import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
                 try { localStorage.setItem('emwiki-sort-new-v1', JSON.stringify(seen)); } catch (e) { /* storage blocked */ }
                 if (which === 'menu') document.querySelector('.sort-dropdown .dropdown-btn')?.classList.remove('has-new');
                 if (which === 'color') document.querySelector('#sort-menu [data-sort="color-asc"]')?.classList.remove('is-new');
+                if (which === 'map') document.querySelector('.map-btn')?.classList.remove('is-new');
             }
 
             toggleFilters() {
@@ -1824,7 +1842,7 @@ import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
                 // Reset display
                 this.currentBatch = 0;
                 this.loading = false;
-                this.modal.displayed = [];
+                this.modal.resetPageList();
                 document.getElementById('catalog').innerHTML = '';
 
                 // Load first batch
@@ -2570,9 +2588,9 @@ import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
                     this.currentBatch++;
                     this.loading = false;
 
-                    document.getElementById('showing').textContent = this.modal.displayed.length;
+                    document.getElementById('showing').textContent = this.modal.pageList.length;
 
-                    if (this.modal.displayed.length >= this.filtered.length) {
+                    if (this.modal.pageList.length >= this.filtered.length) {
                         document.getElementById('loadMore').textContent = 'All items loaded';
                         document.getElementById('loadMore').disabled = true;
                     } else {
@@ -2605,9 +2623,9 @@ import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
                 for (const item of this.filtered.slice(have, want)) fragment.appendChild(this.createItemElement(item));
                 catalog.appendChild(fragment);
                 this.currentBatch = Math.ceil(want / this.batchSize);
-                document.getElementById('showing').textContent = this.modal.displayed.length;
+                document.getElementById('showing').textContent = this.modal.pageList.length;
                 const more = document.getElementById('loadMore');
-                const done = this.modal.displayed.length >= this.filtered.length;
+                const done = this.modal.pageList.length >= this.filtered.length;
                 more.textContent = done ? 'All items loaded' : 'Load More Items';
                 more.disabled = done;
                 return true;
