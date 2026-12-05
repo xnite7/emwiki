@@ -216,7 +216,7 @@ function drawPage() {
           : `<span class="gw-type">${typeIcon(g.type)}${g.type || 'Minigame'}</span>${label ? `<span class="gw-flag gw-flag--${g.status}">${label}</span>` : ''}${g.badge ? '<span class="gw-flag gw-flag--badge">Badge</span>' : ''}`}
         </div>
         ${ed('name', g.name, 'h1', 'gw-name')}
-        ${ed('summary', g.summary, 'div', 'gw-summary')}
+        ${editing ? ed('summary', g.summary, 'div', 'gw-summary') : ''}
         ${canEdit ? `<div class="gw-admin">
           ${editing
             ? `<button type="button" class="gw-btn gw-btn--primary" data-act="save">Save</button>
@@ -408,7 +408,7 @@ function readDraft() {
   const plain = (f) => el.querySelector(`[data-field="${f}"]`)?.textContent.trim() ?? '';
   const val = (k) => el.querySelector(`[data-k="${k}"]`);
   draft.name = esc(plain('name'));
-  draft.summary = html('summary');
+  if ($('gw-page').querySelector('[data-field="summary"]')) draft.summary = html('summary');
   draft.gameplay = html('gameplay');
   draft.type = val('type')?.value || null;
   draft.status = val('status')?.value || 'current';
