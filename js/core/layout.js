@@ -281,7 +281,16 @@ const Layout = {
       if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
       box.classList.add('has-search-clear');
       input.after(btn);
-      const sync = () => { btn.hidden = !input.value; };
+      // Keep the × inside the box's right end, wherever the input sits in its
+      // row (the catalog has My Lists beside it, whose width varies).
+      const place = () => {
+        const right = box.clientWidth - (input.offsetLeft + input.offsetWidth);
+        btn.style.right = `${Math.max(0, right) + 12}px`;
+        btn.style.left = 'auto';
+      };
+      if ('ResizeObserver' in window) new ResizeObserver(place).observe(box);
+      place();
+      const sync = () => { btn.hidden = !input.value; if (!btn.hidden) place(); };
       input.addEventListener('input', sync);
       btn.addEventListener('click', () => {
         input.value = '';
