@@ -1983,3 +1983,22 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
         white-space: nowrap;
     }
 }
+
+/* ── Flip easing: eases in, then swings a touch past and settles back ──
+   Only while flipping (.flip-blur is on for the turn), so the hover tilt keeps
+   its own easing. The card, its buttons layer and the face swap share one
+   curve and length, so the buttons stay put and the faces swap edge-on
+   (49% of the turn on this curve = 0.345s). */
+.modal-container.flip-blur {
+    transition: all 0.3s ease, transform 0.7s cubic-bezier(0.7, 0, 0.4, 1.4);
+}
+
+.modal-container.flip-blur .modal-chrome {
+    transition: transform 0.7s cubic-bezier(0.7, 0, 0.4, 1.4);
+}
+
+.modal-container.flip-blur .modal-front,
+.modal-container.flip-blur .modal-back {
+    transition: opacity 0s linear 0.345s;
+    animation-duration: 0.7s;
+}

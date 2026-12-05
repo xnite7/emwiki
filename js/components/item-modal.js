@@ -275,14 +275,16 @@ class ItemModal {
 
         // Flip button
         this.elements.flipBtn.addEventListener('click', () => {
+            // Flip easing goes on first (with .flip-blur), so the turn starts
+            // on it rather than on the tilt's easing.
+            this.blurWhileFlipping();
             const isFlipped = this.elements.contentWrapper.classList.toggle('flipped');
             // Hand the transform back to the stylesheet so the flip animates,
             // and keep the hover tilt out of its way until it lands.
             this.elements.container.classList.remove('tilting');
             this.elements.container.style.transform = '';
-            this._tiltPausedUntil = performance.now() + 650;
+            this._tiltPausedUntil = performance.now() + 750;
             Utils.haptic();
-            this.blurWhileFlipping();
             if (!isFlipped) {
                 this.elements.contentWrapper.classList.add('unflipping');
                 setTimeout(() => {
@@ -344,7 +346,7 @@ class ItemModal {
         void container.offsetWidth; // restart the animation on a quick double tap
         container.classList.add('flip-blur');
         clearTimeout(this._flipBlurTimer);
-        this._flipBlurTimer = setTimeout(() => container.classList.remove('flip-blur'), 620);
+        this._flipBlurTimer = setTimeout(() => container.classList.remove('flip-blur'), 760);
     }
 
     /* Nothing behind the card scrolls while it's open. `overflow: hidden` on the
