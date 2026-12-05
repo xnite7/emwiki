@@ -1,5 +1,6 @@
 /* Catalog page app. Extracted from catalog.html's inline module.
    Globals (BaseApp, Utils, CountdownManager, auth) come from js/core/bridge.js. */
+import { CatalogMinimap } from '../components/catalog-minimap.js?v=1';
         class Catalog extends BaseApp {
             constructor() {
                 super();
@@ -1416,7 +1417,31 @@
 
             toggleSort() {
                 if (document.getElementById('sort-menu').classList.contains('show')) this.closeMenus();
-                else this.openMenu('sort-menu');
+                else {
+                    this.openMenu('sort-menu');
+                    this.markSortNewSeen('menu');
+                }
+            }
+
+            /* "New" markers for the Colour sort: a dot on the Sort button until
+               the menu has been opened once, and a NEW tag on the option until
+               it's been tried. Both stop showing for everyone after January. */
+            setupSortNewMarkers() {
+                if (Date.now() > Date.UTC(2027, 1, 1)) return;
+                let seen = {};
+                try { seen = JSON.parse(localStorage.getItem('emwiki-sort-new-v1') || '{}'); } catch (e) { seen = {}; }
+                if (!seen.menu) document.querySelector('.sort-dropdown .dropdown-btn')?.classList.add('has-new');
+                if (!seen.color) document.querySelector('#sort-menu [data-sort="color-asc"]')?.classList.add('is-new');
+            }
+
+            markSortNewSeen(which) {
+                let seen = {};
+                try { seen = JSON.parse(localStorage.getItem('emwiki-sort-new-v1') || '{}'); } catch (e) { seen = {}; }
+                if (seen[which]) return;
+                seen[which] = true;
+                try { localStorage.setItem('emwiki-sort-new-v1', JSON.stringify(seen)); } catch (e) { /* storage blocked */ }
+                if (which === 'menu') document.querySelector('.sort-dropdown .dropdown-btn')?.classList.remove('has-new');
+                if (which === 'color') document.querySelector('#sort-menu [data-sort="color-asc"]')?.classList.remove('is-new');
             }
 
             toggleFilters() {
@@ -1460,6 +1485,11 @@
                     await this.extractAllColors();
                 }
 
+                // Colour sort: every tile goes flat grey so the items' own
+                // colours are what you see.
+                document.getElementById('catalog')?.classList.toggle('color-mode', sortType === 'color-asc');
+                if (sortType === 'color-asc') this.markSortNewSeen('color');
+
                 // The copies sort needs live badge/group counts for items whose quantity
                 // is dynamic. Fetch them once on demand (results are cached by Utils).
                 if ((sortType === 'copies-desc' || sortType === 'copies-asc') && !this._ownerCountsFetched) {
@@ -1472,6 +1502,7 @@
 
 
             setupEventListeners() {
+                this.setupSortNewMarkers();
 
 
                 // Tag menu items
@@ -1796,6 +1827,10 @@
 
                 // Load first batch
                 this.loadBatch(currentRequestId);
+
+                // PC item map down the left edge follows the new list.
+                if (!this.minimap) this.minimap = new CatalogMinimap(this);
+                this.minimap.redraw();
 
                 // Update chest label with item count
                 if (this.chestFilter !== 'all') {
