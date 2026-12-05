@@ -10,7 +10,7 @@
    ========================================================================== */
 
 import './vendor.js';
-import { Layout } from './layout.js?v=11';
+import { Layout } from './layout.js?v=12';
 import { Utils } from './utils.js';
 import { BaseApp } from './base-app.js?v=19';
 import { PriceGraph, ItemModal } from '../components/item-modal.js?v=17';
