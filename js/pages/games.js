@@ -48,6 +48,7 @@ async function route() {
     $('gw-page').hidden = false;
     await showPage(slug);
   } else {
+    stopSong();
     $('gw-page').hidden = true;
     $('gw-page').replaceChildren();
     $('gw-index').hidden = false;
@@ -203,6 +204,7 @@ function drawPage() {
   const mapsWithImg = g.maps.filter(m => m.image);
   const hero = mapsWithImg[0]?.image;
 
+  stopSong();
   el.innerHTML = `
     <header class="gw-head">
       <div class="gw-head-bg" ${hero ? `style="background-image:url('${img(hero)}')"` : ''}></div>
@@ -228,16 +230,19 @@ function drawPage() {
 
     <div class="gw-body">
       <aside class="gw-facts">
-        ${hero ? `<img class="gw-facts-img" src="${img(hero)}" alt="">` : ''}
-        <dl>
-          <dt>Maps</dt><dd>${g.maps.length}</dd>
-          <dt>Scripter</dt><dd>${editing ? `<input data-k="scripter" value="${esc(unesc(g.scripter))}">` : txt(g.scripter || '—')}</dd>
-          <dt>Large servers</dt><dd>${editing ? `<input data-k="largeServer" value="${esc(unesc(g.largeServer))}">` : txt(g.largeServer || '—')}</dd>
-          <dt>Song</dt><dd>${editing
-            ? `<input data-k="songTitle" placeholder="Artist - Song" value="${esc(unesc(g.song?.title))}"><input data-k="songUrl" placeholder="https://youtube.com/…" value="${esc(g.song?.url || '')}">`
-            : g.song?.title ? (g.song.url ? `<a href="${esc(g.song.url)}" target="_blank" rel="noopener nofollow">♪ ${txt(g.song.title)}</a>` : txt(g.song.title)) : '—'}</dd>
-          ${editing ? `<dt>Badge</dt><dd><label class="gw-check"><input type="checkbox" data-k="badge" ${g.badge ? 'checked' : ''}> Has a badge</label></dd>` : ''}
-        </dl>
+        ${editing ? `<dl>
+          <dt>Scripter</dt><dd><input data-k="scripter" value="${esc(unesc(g.scripter))}"></dd>
+          <dt>Large servers</dt><dd><input data-k="largeServer" value="${esc(unesc(g.largeServer))}"></dd>
+          <dt>Song</dt><dd><input data-k="songTitle" placeholder="Artist - Song" value="${esc(unesc(g.song?.title))}"><input data-k="songUrl" placeholder="https://youtube.com/…" value="${esc(g.song?.url || '')}"></dd>
+          <dt>Badge</dt><dd><label class="gw-check"><input type="checkbox" data-k="badge" ${g.badge ? 'checked' : ''}> Has a badge</label></dd>
+        </dl>` : `
+        ${g.song?.title ? `<div class="gw-song">
+          <p class="gw-song-title"><span aria-hidden="true">♪</span> ${g.song.url
+            ? `<a href="${esc(g.song.url)}" target="_blank" rel="noopener nofollow">${txt(g.song.title)}</a>` : txt(g.song.title)}</p>
+          ${youtubeId(g.song.url) ? `<div class="gw-yt" data-yt="${youtubeId(g.song.url)}"></div>
+          <canvas class="gw-viz" aria-hidden="true"></canvas>` : ''}
+        </div>` : ''}
+        ${g.largeServer ? `<dl><dt>Large servers</dt><dd>${txt(g.largeServer)}</dd></dl>` : ''}`}
       </aside>
 
       <div class="gw-main">
@@ -281,6 +286,8 @@ function drawPage() {
       </div>
     </div>`;
 
+  if (!editing) mountSong(el.querySelector('.gw-yt'), el.querySelector('.gw-viz'));
+
   function listSection(key, title, items) {
     if (!editing && !items?.length) return '';
     return `<section class="gw-sec">
@@ -296,6 +303,100 @@ function drawPage() {
 
 // Text the API escaped once, back to plain characters for an input box.
 const unesc = (s) => String(s ?? '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+
+/* ── Song: YouTube player + a visualizer hanging under it ───────────── */
+
+function youtubeId(url) {
+  const m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(String(url || ''));
+  return m ? m[1] : null;
+}
+
+let ytReady = null;
+function loadYouTubeApi() {
+  if (window.YT?.Player) return Promise.resolve();
+  ytReady ||= new Promise((resolve, reject) => {
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { prev?.(); resolve(); };
+    const s = document.createElement('script');
+    s.src = 'https://www.youtube.com/iframe_api';
+    s.onerror = () => { ytReady = null; reject(new Error('YouTube API blocked')); };
+    document.head.appendChild(s);
+  });
+  return ytReady;
+}
+
+let song = null; // { player, raf, playing }
+
+function stopSong() {
+  if (!song) return;
+  cancelAnimationFrame(song.raf);
+  try { song.player?.destroy(); } catch { /* gone */ }
+  song = null;
+}
+
+async function mountSong(box, canvas) {
+  if (!box || !canvas) return;
+  const id = box.dataset.yt;
+  const mine = { player: null, raf: 0, playing: false };
+  song = mine;
+  const holder = document.createElement('div');
+  box.appendChild(holder);
+  startViz(canvas, mine);
+  try {
+    await loadYouTubeApi();
+    if (song !== mine) return;
+    mine.player = new window.YT.Player(holder, {
+      videoId: id,
+      host: 'https://www.youtube-nocookie.com',
+      playerVars: { rel: 0, playsinline: 1, modestbranding: 1 },
+      events: { onStateChange: (e) => { mine.playing = e.data === 1; } }
+    });
+  } catch {
+    holder.outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0&playsinline=1" title="Song" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  }
+}
+
+/* Browsers don't let a page read the sound inside a YouTube player, so the
+   bars dance to the beat while the song plays and settle when it stops. */
+function startViz(canvas, state) {
+  const ctx = canvas.getContext('2d');
+  const BARS = 40;
+  const level = new Float32Array(BARS);
+  const seed = Array.from({ length: BARS }, () => Math.random() * 6.28);
+  const color = getComputedStyle(canvas).getPropertyValue('--t').trim() || '#8a8fa8';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const draw = (t) => {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const beat = Math.pow(Math.max(0, Math.sin(t / 1000 * Math.PI * 2 * (124 / 60) / 2)), 6);
+    const gap = 2;
+    const bw = (w - gap * (BARS - 1)) / BARS;
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, color);
+    grad.addColorStop(1, 'transparent');
+    ctx.fillStyle = grad;
+    for (let i = 0; i < BARS; i++) {
+      const bass = 1 - i / BARS;
+      let target = 0.04;
+      if (state.playing && !reduce) {
+        const wobble = 0.5 + 0.5 * Math.sin(t / (180 + i * 7) + seed[i]) * Math.sin(t / 530 + seed[i] * 2);
+        target = 0.12 + wobble * (0.35 + 0.35 * bass) + beat * (0.55 * bass + 0.15);
+      }
+      level[i] += (Math.min(1, target) - level[i]) * (target > level[i] ? 0.45 : 0.12);
+      const bh = Math.max(2, level[i] * h);
+      const x = i * (bw + gap);
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x, 0, bw, bh, [0, 0, bw / 2, bw / 2]) : ctx.rect(x, 0, bw, bh);
+      ctx.fill();
+    }
+    state.raf = requestAnimationFrame(draw);
+  };
+  state.raf = requestAnimationFrame(draw);
+}
 
 /* ── Editing ─────────────────────────────────────────────────────────── */
 

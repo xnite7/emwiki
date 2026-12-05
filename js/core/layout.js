@@ -22,7 +22,8 @@ const Layout = {
     { href: '/catalog', label: 'Catalog', key: 'catalog' },
     { href: '/trading', label: 'Trade', key: 'trading', new: true},
     { href: '/games', label: 'Games', key: 'games' },
-    { href: '/forum', label: 'Forum', key: 'forum' },
+    // Forum hidden for now (people used it for trades); the page still works by link.
+    // { href: '/forum', label: 'Forum', key: 'forum' },
     { href: '/gallery', label: 'Gallery', key: 'gallery' },
     { href: '/gamenights', label: 'Gamenights', key: 'gamenights' },
     { href: '/value-tiers', label: 'Values', key: 'value-tiers' },
@@ -37,7 +38,7 @@ const Layout = {
     { href: '/trading', label: 'Trade', key: 'trading', icon: 'trading' },
     { href: '/games', label: 'Games', key: 'games', icon: 'games' },
     { href: '/gallery', label: 'Gallery', key: 'gallery', icon: 'gallery' },
-    { href: '/forum', label: 'Forum', key: 'forum', icon: 'forum' },
+    // { href: '/forum', label: 'Forum', key: 'forum', icon: 'forum' },
     { href: '/gamenights', label: 'Gamenights', key: 'gamenights', icon: 'calendar' },
     { href: '/value-tiers', label: 'Values', key: 'value-tiers', icon: 'tag' },
     { href: '/scammers', label: 'Scammers', key: 'scammers', icon: 'shield' },
@@ -135,7 +136,6 @@ const Layout = {
 			</div>
 			<div class="footer-section">
 				<h4>Community</h4>
-				<a href="/forum">Forum</a>
 				<a href="/trading">Trading</a>
 				<a href="/gallery">Gallery</a>
 				<a href="/profile">Profiles</a>

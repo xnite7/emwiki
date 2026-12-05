@@ -396,6 +396,7 @@ body { min-height: 100vh; }
     font-size: clamp(36px, 6vw, 60px);
     font-weight: 700;
     line-height: 1.05;
+    padding-bottom: 8px;
     text-shadow: 0 4px 24px rgb(0 0 0 / .5);
 }
 
@@ -427,7 +428,7 @@ body { min-height: 100vh; }
 
 .gw-body {
     display: grid;
-    grid-template-columns: 280px 1fr;
+    grid-template-columns: minmax(0, 1fr) 320px;
     gap: 28px;
     max-width: 1100px;
     margin: 0 auto;
@@ -435,6 +436,7 @@ body { min-height: 100vh; }
 }
 
 .gw-facts {
+    order: 2;
     position: sticky;
     top: 16px;
     align-self: start;
@@ -460,6 +462,46 @@ body { min-height: 100vh; }
     padding: 14px 16px 16px;
     font-size: 14px;
 }
+
+.gw-facts:empty { display: none; }
+
+/* Song: the YouTube player, with bars hanging out of its bottom edge. */
+.gw-song { padding: 14px 14px 0; }
+
+.gw-song-title {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.gw-song-title span { color: var(--t); }
+.gw-song-title a { color: var(--text-primary); text-decoration: none; }
+.gw-song-title a:hover { text-decoration: underline; }
+
+.gw-yt {
+    position: relative;
+    z-index: 1;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #000;
+    box-shadow: 0 6px 20px rgb(0 0 0 / .35);
+}
+
+.gw-yt iframe { display: block; width: 100%; height: 100%; border: 0; }
+
+.gw-viz {
+    display: block;
+    width: calc(100% - 12px);
+    height: 64px;
+    margin: 0 6px;
+    opacity: .85;
+}
+
+.gw-facts dl:first-child { border-top: 0; }
+.gw-song + dl { border-top: 1px solid var(--border-color, rgb(255 255 255 / .08)); }
 
 .gw-facts dt { color: var(--text-secondary); font-weight: 600; }
 .gw-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
@@ -633,7 +675,6 @@ body { min-height: 100vh; }
 @media (max-width: 860px) {
     .gw-body { grid-template-columns: 1fr; gap: 18px; }
     .gw-facts { position: static; }
-    .gw-facts-img { display: none; }
 }
 
 @media (max-width: 560px) {
