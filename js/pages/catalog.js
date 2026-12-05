@@ -587,10 +587,22 @@
                     await new Promise(resolve => setTimeout(resolve, 0));
                 }
 
+                // Remember what was measured here, and send it to the wiki so the
+                // next visitor (on any device) gets these colours with the list.
+                const measured = {};
                 for (const item of todo) {
-                    if (item.color && item.color.join() !== '128,128,128') cache[cacheKey(item)] = item.color;
+                    if (!item.color || item.color.join() === '128,128,128') continue;
+                    cache[cacheKey(item)] = item.color;
+                    if (item.id) measured[item.id] = item.color;
                 }
                 try { localStorage.setItem('emwiki-item-colors-v1', JSON.stringify(cache)); } catch (e) { /* storage full or blocked */ }
+                if (Object.keys(measured).length) {
+                    fetch('/api/items/colors', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ colors: measured })
+                    }).catch(() => { /* next visitor will try again */ });
+                }
 
                 this._colorsExtracted = true;
             }
@@ -1981,7 +1993,9 @@
                         const imageUrlObj = new URL(imageUrl, window.location.href);
                         const currentOrigin = window.location.origin;
                         // Only set crossOrigin if same origin (allows reading canvas pixels)
-                        if (imageUrlObj.origin === currentOrigin) {
+                        // New uploads live on imagedelivery.net, which allows reading
+                        // its pictures, so ask for that everywhere.
+                        if (imageUrlObj.origin === currentOrigin || imageUrlObj.host === 'imagedelivery.net') {
                             img.crossOrigin = 'anonymous';
                         }
                         // For cross-origin images, don't set crossOrigin - canvas will be tainted
