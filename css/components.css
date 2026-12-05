@@ -852,12 +852,6 @@ dialog.surface::backdrop {
     fill: none !important;
 }
 
-/* The catalog's box has the My Lists button on its right: sit left of it. */
-.controls-bar .search-container .search-clear {
-    right: auto;
-    left: calc(100% - 140px);
-}
-
 .has-search-clear > input {
     padding-right: 44px;
 }
