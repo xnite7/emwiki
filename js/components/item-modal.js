@@ -137,7 +137,7 @@ class ItemModal {
                 <div class="modal-content-wrapper">
                     <!-- Front Side -->
                     <div class="modal-content modal-front">
-                    <div class="modal-credits" id="modal-credits"></div>
+                    <div class="modal-credits-clip" aria-hidden="true"><div class="modal-credits" id="modal-credits"></div></div>
                         <div class="modal-header">
                             <div class="modal-title-wrapper">
                                 <h1 class="modal-title"></h1>
@@ -210,6 +210,18 @@ class ItemModal {
     `;
 
         document.body.insertAdjacentHTML('beforeend', modalHTML);
+
+        // Creator name look: ?credits=corner|out-br|out-tr|out-tl (or edge)
+        // picks one and remembers it on this device.
+        try {
+            const looks = ['edge', 'corner', 'out-br', 'out-tr', 'out-tl'];
+            const asked = new URLSearchParams(location.search).get('credits');
+            if (looks.includes(asked)) localStorage.setItem('emwiki-credits-look', asked);
+            const look = localStorage.getItem('emwiki-credits-look');
+            if (look && look !== 'edge' && looks.includes(look)) {
+                document.getElementById('item-modal')?.classList.add(`credits--${look}`);
+            }
+        } catch (e) { /* storage blocked: default look */ }
 
         // Cache elements
         this.elements = {

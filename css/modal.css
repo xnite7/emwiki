@@ -1728,35 +1728,95 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 }
 
 
-/* ── Creator name: big, up the card's left edge, half hanging off it ──
-   It sits behind everything on the card, so the description and details
-   keep their full width and simply cover it where they overlap. The left
-   edge is free (the heart and star live on the right). Size comes from
-   item-modal.js so long names still fit. */
-.modal-credits {
-    top: 50%;
-    right: auto;
-    left: 0;
+/* ── Creator name ──
+   Default ("edge"): big, up the card's right edge, running past the edge
+   and cut off by it, so it reads like it's printed under the card's rim.
+   It sits behind the card's content, which keeps its full width.
+   Other looks (pick with ?credits=… on any page with the card; the choice
+   is remembered on that device):
+     corner     small tag inside the card, bottom right
+     out-br     signature under the card, bottom right
+     out-tr     above the card, top right
+     out-tl     above the card, top left */
+.modal-credits-clip {
+    position: absolute;
+    inset: 0;
     z-index: 0;
-    max-height: 86%;
-    transform: translate(-46%, -50%) rotate(-180deg);
-    color: rgb(255 255 255 / .16);
-    opacity: 1;
-    font-family: var(--font-hero);
-    font-weight: 700;
-    letter-spacing: .02em;
-    -webkit-text-stroke: 1px rgb(255 255 255 / .1);
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
 }
 
-.modal-front > :not(.modal-credits) {
+.modal-front > :not(.modal-credits-clip) {
     position: relative;
     z-index: 1;
 }
 
-/* The stamps, ribbon and tags are absolutely placed: keep them where they were. */
 .modal-front > .modal-stamps,
 .modal-front > .modal-ribbon {
     position: absolute;
+}
+
+.modal-credits {
+    top: 50%;
+    right: 0;
+    max-height: none;
+    transform: translate(38%, -50%) rotate(-180deg);
+    opacity: 1;
+    color: rgb(255 255 255 / .16);
+}
+
+/* Horizontal looks share a small, quiet "by NAME" line. */
+.item-modal[class*="credits--"] .modal-credits {
+    writing-mode: horizontal-tb;
+    transform: none;
+    top: auto;
+    right: auto;
+    left: auto;
+    bottom: auto;
+    font-size: 13px !important;
+    font-weight: 600;
+    line-height: 1.2;
+    max-width: 75%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: rgb(255 255 255 / .82);
+    text-shadow: 0 1px 2px rgb(0 0 0 / .5);
+}
+
+.item-modal[class*="credits--"] .modal-credits::before {
+    content: 'by ';
+    font-weight: 500;
+    opacity: .7;
+}
+
+.item-modal[class*="credits--out"] .modal-credits-clip {
+    overflow: visible;
+}
+
+.item-modal.credits--corner .modal-credits {
+    right: 22px;
+    bottom: 18px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / .28);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12);
+}
+
+.item-modal.credits--out-br .modal-credits {
+    right: 4px;
+    top: calc(100% + 14px);
+    font-style: italic;
+}
+
+.item-modal.credits--out-tr .modal-credits {
+    right: 4px;
+    bottom: calc(100% + 14px);
+}
+
+.item-modal.credits--out-tl .modal-credits {
+    left: 4px;
+    bottom: calc(100% + 14px);
 }
 
 /* ── Link button (Visit / Play / Open Link) ──
