@@ -30,7 +30,7 @@
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<link rel="stylesheet" href="/css/style.css?v=3.3.10">
 	<link rel="stylesheet" href="/css/modal.css?v=3.0.12">
-	<link rel="stylesheet" href="/css/gamenights.css?v=5">
+	<link rel="stylesheet" href="/css/gamenights.css?v=6">
 </head>
 
 <body data-active-nav="gamenights">
@@ -47,6 +47,8 @@
 				<div><b data-u="s">00</b><span>sec</span></div>
 			</div>
 			<p class="gn-when" id="gn-when">Checking Discord…</p>
+			<div class="gn-meta" id="gn-meta"></div>
+			<button type="button" class="gn-poster" id="gn-poster" hidden aria-label="View poster"><img alt=""></button>
 			<a class="gn-join" id="gn-join" hidden target="_blank" rel="noopener noreferrer">
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
 				Join gamenight
@@ -72,10 +74,22 @@
 	</section>
 
 	<main class="gn-wrap">
+		<section class="gn-upcoming" id="gn-upcoming" hidden>
+			<h2 class="gn-section-title">Also coming up</h2>
+			<div class="gn-cards" id="gn-upcoming-list"></div>
+		</section>
+
 		<section class="gn-past" id="gn-past" hidden>
 			<h2 class="gn-section-title">Past gamenights</h2>
-			<ol class="gn-history" id="gn-history"></ol>
+			<div class="gn-cards gn-cards--past" id="gn-history"></div>
 		</section>
+
+		<div class="gn-viewer" id="gn-viewer" hidden role="dialog" aria-modal="true" aria-label="Gamenight pictures">
+			<button type="button" class="gn-viewer-close" aria-label="Close">✕</button>
+			<button type="button" class="gn-viewer-nav" data-d="-1" aria-label="Previous">‹</button>
+			<figure><img alt=""><figcaption></figcaption></figure>
+			<button type="button" class="gn-viewer-nav" data-d="1" aria-label="Next">›</button>
+		</div>
 
 		<h2 class="gn-section-title">Prizes</h2>
 		<p class="gn-summary" id="gn-summary" aria-live="polite">Loading Gamenights…</p>
@@ -88,7 +102,7 @@
 	<script src="./js/main/masonry.pkgd.min.js"></script>
 	<script type="module" src="/js/core/bridge.js?v=31"></script>
 	<script type="module" src="/js/pages/gamenights.js?v=6"></script>
-	<script type="module" src="/js/pages/gamenight-live.js?v=1"></script>
+	<script type="module" src="/js/pages/gamenight-live.js?v=2"></script>
 </body>
 
 </html>

@@ -63,8 +63,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) load
 
 const DAYS = ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'];
 
-function estimate(history) {
-  const recent = history.slice(0, 12).map(h => new Date(h.at));
+function estimate(past) {
+  const recent = past.filter(p => !p.game || p.game === 'em').slice(0, 12).map(h => new Date(h.at));
   if (recent.length < 3) return null;
   const byDay = new Map();
   for (const d of recent) byDay.set(d.getDay(), [...(byDay.get(d.getDay()) || []), d]);
@@ -77,7 +77,7 @@ function estimate(history) {
   let add = (day - next.getDay() + 7) % 7;
   if (add === 0 && next.getTime() < now()) add = 7;
   next.setDate(next.getDate() + add);
-  return { at: next.getTime(), day: DAYS[day], minutes: mid };
+  return { at: next.getTime(), day: DAYS[day] };
 }
 
 const fmtTime = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -89,29 +89,61 @@ const ago = (ms) => {
   const h = Math.floor(m / 60);
   return `${h}h ${m % 60}m ago`;
 };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const gameName = (g) => state?.games?.[g] || null;
+
+function hostsHtml(ids = []) {
+  const people = ids.map(id => state.users?.[id]).filter(Boolean);
+  if (!people.length) return '';
+  const names = people.map(p => esc(p.name));
+  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0];
+  return `<span class="gn-hosts">${people.map(p => p.avatar
+    ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : '<i aria-hidden="true"></i>').join('')}Hosted by ${list}</span>`;
+}
+
+function metaHtml(ev, game) {
+  if (!ev && !game) return '';
+  const g = gameName(ev?.game || game);
+  const bits = [];
+  if (g) bits.push(`<span class="gn-chip gn-chip--${esc(ev?.game || game)}">🎮 ${esc(g)}</span>`);
+  if (ev?.prizes === false) bits.push('<span class="gn-chip">No prizes · casual</span>');
+  if (ev?.prizes === true) bits.push('<span class="gn-chip gn-chip--prize">🏆 Prizes</span>');
+  const hosts = hostsHtml(ev?.hosts);
+  return bits.join('') + hosts;
+}
+
+const titleOf = (ev) => (ev?.title && ev.title.startsWith('#') ? ev.title : 'Gamenight');
 
 /* ── Drawing ─────────────────────────────────────────────────────────── */
 
+const poster = $('gn-poster');
+
 function render() {
-  const { live, next, history = [] } = state;
+  const { live, next, past = [] } = state;
   join.hidden = true;
   target = null;
+  let posterPic = null;
+  let meta = '';
 
   if (live) {
     stage.dataset.state = 'live';
     pill.innerHTML = '<i class="gn-dot" aria-hidden="true"></i> Live now';
-    title.textContent = 'Gamenight is on!';
+    title.textContent = live.event?.title?.startsWith('#') ? `${live.event.title} is on!` : 'Gamenight is on!';
     when.textContent = `Started ${ago(live.at)}. Hop in before the server fills up.`;
     join.href = live.link;
     join.hidden = false;
+    meta = metaHtml(live.event, live.game);
+    posterPic = live.event?.poster;
   } else if (next) {
     stage.dataset.state = 'next';
     pill.textContent = 'Next gamenight';
-    title.textContent = 'Gamenight';
+    title.textContent = titleOf(next);
     target = next.at;
     when.textContent = `${fmtDay(next.at)} · ${fmtTime(next.at)} your time`;
+    meta = metaHtml(next);
+    posterPic = next.poster;
   } else {
-    const est = estimate(history);
+    const est = estimate(past);
     if (est) {
       stage.dataset.state = 'estimate';
       pill.textContent = 'Next gamenight · estimate';
@@ -122,10 +154,22 @@ function render() {
       stage.dataset.state = 'none';
       pill.textContent = 'Next gamenight';
       title.textContent = 'Not announced yet';
-      when.textContent = history.length
-        ? `Last one was ${fmtDay(history[0].at)}. Turn on alerts and we'll ping you when it starts.`
-        : "Turn on alerts and we'll ping you the moment it starts.";
+      when.textContent = past.length
+        ? `Last one was ${fmtDay(past[0].at)}. Turn on alerts and we'll ping you when the next is announced.`
+        : "Turn on alerts and we'll ping you the moment one is announced.";
     }
+  }
+  $('gn-meta').innerHTML = meta;
+  $('gn-meta').hidden = !meta;
+  poster.hidden = !posterPic;
+  if (posterPic) {
+    const im = poster.querySelector('img');
+    if (im.getAttribute('src') !== posterPic.src) im.src = posterPic.src;
+    poster.onclick = () => openViewer([posterPic], 0, titleOf(live?.event || next));
+    stage.style.setProperty('--gn-poster', `url("${posterPic.src}")`);
+    stage.classList.add('has-poster');
+  } else {
+    stage.classList.remove('has-poster');
   }
   count.hidden = !target;
   tick();
@@ -133,7 +177,8 @@ function render() {
   alertsBtn.setAttribute('aria-checked', String(!!state.alerts));
   autoBtn.setAttribute('aria-checked', String(store.get('gn_autojoin') === '1'));
   drawHint();
-  drawHistory(history);
+  drawUpcoming(state.upcoming || []);
+  drawPast(past);
 
   if (state.admin) {
     $('gn-admin').hidden = false;
@@ -175,20 +220,87 @@ function drawHint() {
   hint.hidden = !bits.length;
 }
 
-function drawHistory(history) {
-  const past = $('gn-past');
-  const list = $('gn-history');
-  const items = history.filter(h => !state.live || h.at !== state.live.at).slice(0, 24);
-  past.hidden = !items.length;
-  list.replaceChildren(...items.map(h => {
-    const li = document.createElement('li');
-    const d = new Date(h.at);
-    li.innerHTML = `<b>${d.toLocaleDateString([], { day: 'numeric' })}</b>
-      <span>${d.toLocaleDateString([], { month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : '2-digit' })}</span>
-      <small>${d.toLocaleDateString([], { weekday: 'short' })} ${fmtTime(h.at)}</small>`;
-    return li;
-  }));
+function card(ev, upcoming) {
+  const cover = ev.photos?.[0] || ev.poster;
+  const g = gameName(ev.game);
+  const count = (ev.photos?.length || 0);
+  return `<button type="button" class="gn-card" data-ev="${esc(ev.id)}" ${cover ? '' : 'data-nopic'}>
+    <span class="gn-card-img">${cover ? `<img src="${esc(cover.src)}" alt="" loading="lazy" decoding="async">` : `<b>${new Date(ev.at).getDate()}</b>`}
+      ${count ? `<em>📸 ${count}</em>` : ''}</span>
+    <span class="gn-card-body">
+      <strong>${esc(ev.title?.startsWith('#') ? ev.title : g || 'Gamenight')}</strong>
+      <small>${upcoming ? `${fmtDay(ev.at)} · ${fmtTime(ev.at)}` : new Date(ev.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}${g && ev.title?.startsWith('#') ? ` · ${esc(g)}` : ''}${ev.prizes === false ? ' · casual' : ''}</small>
+      ${hostsHtml(ev.hosts)}
+    </span>
+  </button>`;
 }
+
+function drawUpcoming(list) {
+  $('gn-upcoming').hidden = !list.length;
+  $('gn-upcoming-list').innerHTML = list.map(e => card(e, true)).join('');
+}
+
+function drawPast(list) {
+  $('gn-past').hidden = !list.length;
+  $('gn-history').innerHTML = list.slice(0, 24).map(e => card(e, false)).join('');
+}
+
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('.gn-card');
+  if (!c || !state) return;
+  const ev = [...(state.past || []), ...(state.upcoming || [])].find(x => x.id === c.dataset.ev);
+  const pics = [...(ev?.photos || []), ...(ev?.poster ? [ev.poster] : [])];
+  if (pics.length) openViewer(pics, 0, `${titleOf(ev)} · ${fmtDay(ev.at)}`);
+});
+
+/* ── Picture viewer ──────────────────────────────────────────────────── */
+
+const viewer = $('gn-viewer');
+let vPics = [];
+let vIndex = 0;
+let vCaption = '';
+let vFocus = null;
+
+function openViewer(pics, i, caption) {
+  vPics = pics;
+  vCaption = caption;
+  if (viewer.hidden) vFocus = document.activeElement;
+  viewer.hidden = false;
+  document.documentElement.classList.add('gn-viewing');
+  showPic(i);
+  viewer.querySelector('.gn-viewer-close').focus({ preventScroll: true });
+}
+
+function showPic(i) {
+  vIndex = (i + vPics.length) % vPics.length;
+  viewer.querySelector('img').src = vPics[vIndex].src;
+  viewer.querySelector('figcaption').textContent = vPics.length > 1 ? `${vCaption} · ${vIndex + 1}/${vPics.length}` : vCaption;
+  viewer.querySelectorAll('.gn-viewer-nav').forEach(b => { b.hidden = vPics.length < 2; });
+}
+
+function closeViewer() {
+  viewer.hidden = true;
+  document.documentElement.classList.remove('gn-viewing');
+  vFocus?.focus?.({ preventScroll: true });
+}
+
+viewer.addEventListener('click', (e) => {
+  if (e.target === viewer || e.target.closest('.gn-viewer-close')) closeViewer();
+  const nav = e.target.closest('.gn-viewer-nav');
+  if (nav) showPic(vIndex + Number(nav.dataset.d));
+});
+document.addEventListener('keydown', (e) => {
+  if (viewer.hidden) return;
+  if (e.key === 'Escape') closeViewer();
+  if (e.key === 'ArrowRight') showPic(vIndex + 1);
+  if (e.key === 'ArrowLeft') showPic(vIndex - 1);
+  if (e.key === 'Tab') {
+    const f = [...viewer.querySelectorAll('button:not([hidden])')];
+    const at = f.indexOf(document.activeElement);
+    e.preventDefault();
+    f[(at + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();
+  }
+});
 
 /* ── Auto-join ───────────────────────────────────────────────────────── */
 

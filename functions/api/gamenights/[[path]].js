@@ -1,5 +1,6 @@
 // Gamenights API
-//   GET  /api/gamenights               → { live, next, history, alerts, vapidKey }
+//   GET  /api/gamenights               → { live, next, upcoming, past, users, alerts, vapidKey }
+//   GET  /api/gamenights/media/:id     a poster or photo (copied from Discord to R2)
 //   POST /api/gamenights/alerts        { subscription? }  turn alerts on for this browser / account
 //   POST /api/gamenights/alerts/off    { endpoint? }      turn them off
 //   POST /api/gamenights/sync          (admin) read the Discord channel now
@@ -24,6 +25,17 @@ const validSub = (s) => s && typeof s.endpoint === 'string' && /^https:\/\//.tes
 export async function onRequest({ request, env, params, waitUntil }) {
   const path = (Array.isArray(params.path) ? params.path.join('/') : params.path) || '';
   try {
+    if (request.method === 'GET' && path.startsWith('media/')) {
+      const id = path.slice(6);
+      if (!/^\d{15,21}-\d{1,2}$/.test(id) || !env.MY_BUCKET) return json({ error: 'Not found' }, 404);
+      const obj = await env.MY_BUCKET.get(`gamenights/${id}`);
+      if (!obj) return json({ error: 'Not found' }, 404);
+      return new Response(obj.body, { headers: {
+        'Content-Type': obj.httpMetadata?.contentType || 'image/png',
+        'Cache-Control': 'public, max-age=31536000, immutable'
+      } });
+    }
+
     await ensureTables(env);
 
     if (request.method === 'GET' && !path) {
