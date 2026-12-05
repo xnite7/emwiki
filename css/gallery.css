@@ -124,23 +124,27 @@ small {
 
 /* The frame: gilded moulding, dark inner lip, linen canvas. */
 .gallery-grid:empty::after {
+    corner-shape: inherit;
     content: "Gallery has been robbed :(";
     display: grid;
     place-items: center;
+    border-radius: 10px;
+    outline: 5px solid #2d1f00;
+    outline-offset: -1px;
     box-sizing: border-box;
-    width: min(280px, 74vw);
-    aspect-ratio: 4 / 3;
-    padding: 18px 22px;
-    border: 15px solid;
-    border-image: linear-gradient(135deg, #7c5a20, #f0d992 18%, #a37a2c 38%, #e6c874 58%, #6a4a18 78%, #d4b360) 1;
-    font: italic 600 26px/1.15 'Caveat', cursive;
+    width: 280px;
+    aspect-ratio: 3 / 2;
+    padding: 12px 24px;
+    border: 12px solid;
+    border-image: linear-gradient(135deg, #7c5a20, #ad7f47 18%, #7b5d25 38%, #896f26 58%, #654a20 78%, #060503) 90;
+    font: italic 600 30px / 1.15 'Caveat', cursive;
     text-align: center;
     color: #3b2f20;
     background:
-        radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(60 42 18 / .35)),
-        repeating-linear-gradient(0deg, rgb(0 0 0 / .035) 0 1px, transparent 1px 3px),
-        repeating-linear-gradient(90deg, rgb(0 0 0 / .03) 0 1px, transparent 1px 3px),
-        linear-gradient(#e2d6bd, #cdbf9f);
+        radial-gradient(120% 90% at 50% 40%, #00000000 55%, rgb(0 0 0 / 35%)),
+        repeating-linear-gradient(194deg, rgb(0 0 0 / 4%) 0 1px, #00000000 1px 3px),
+        repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 1px, transparent 1px 3px),
+        linear-gradient(#bba983, #7f7561bd);
     box-shadow:
         inset 0 0 0 3px #3a2a10,
         inset 0 0 0 4px rgb(255 240 190 / .35),
@@ -149,7 +153,6 @@ small {
         0 22px 34px rgb(0 0 0 / .6),
         0 4px 6px rgb(0 0 0 / .5);
     transform-origin: 50% -52px;
-    rotate: 3deg;
     animation: frame-swing 2.8s cubic-bezier(.36, .02, .3, 1) both;
 }
 
