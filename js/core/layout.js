@@ -191,6 +191,9 @@ const Layout = {
     this.setupSearchClear();
     // December: lets the styles turn on their festive touches.
     if (new Date().getMonth() === 11) document.documentElement.classList.add('is-december');
+    // Seasonal app icon (used when someone adds the site to their home screen).
+    const seasonalIcon = { 9: '/imgs/apphalloween.png', 11: '/imgs/appchristmas.png' }[new Date().getMonth()];
+    if (seasonalIcon) document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(l => { l.href = seasonalIcon; });
     this.matchBrowserBars();
     this.dropHoverOnTouch();
     this.watchBrowserBar();
