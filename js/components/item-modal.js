@@ -154,9 +154,8 @@ class ItemModal {
                         <div class="modal-description"></div>
                         
                         <div class="modal-details"></div>
-                        <div class="modal-updated" hidden></div>
-                        
                         <div class="modal-stamps" aria-hidden="true"></div>
+                        <div class="modal-updated" hidden></div>
                         <div class="modal-ribbon" aria-hidden="true" hidden><span>NEW</span></div>
                         <div class="modal-ribbon modal-ribbon--removed" aria-hidden="true" hidden><span>REMOVED</span></div>
                         <div class="modal-tags"></div>
@@ -833,7 +832,7 @@ class ItemModal {
         button._popTimer = setTimeout(() => button.classList.remove('pop'), 450);
     }
 
-    /* Retired / Removed are stamped across the card; everything else uses the
+    /* Retired is stamped under the details; everything else uses the
        same icons the tiles (and the game) use. Tap or hover an icon for its name. */
     renderTags(item) {
         const { stamps, tags } = this.elements;

@@ -1933,3 +1933,53 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
     mix-blend-mode: normal;
     background: radial-gradient(circle at var(--gx, 50%) var(--gy, 20%), rgb(255 255 255 / .32), rgb(255 255 255 / 0) 55%);
 }
+
+
+/* ── Retired stamp sits in the flow under the description and the
+   code / rarity / price row; the "Updated" date hangs under the card, left. ── */
+.modal-front > .modal-stamps {
+    position: relative;
+    inset: auto;
+    flex-direction: row;
+    justify-content: center;
+    align-self: center;
+    margin: 6px auto 4px;
+}
+
+.modal-front > .modal-stamps:empty {
+    display: none;
+}
+
+.modal-front > .modal-updated {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 4px;
+    margin: 0;
+    text-align: left;
+    font-size: 13px;
+    color: rgb(255 255 255 / .72);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.modal-front > .modal-updated[hidden] {
+    display: none;
+}
+
+/* Phones and tablets: the heart / star row lives under the card, so the date moves
+   above it, top right, opposite the creator name. */
+@media (max-width: 768px) {
+    .modal-front > .modal-updated {
+        top: auto;
+        left: auto;
+        right: 4px;
+        bottom: calc(100% + 14px);
+        font-size: 12px;
+    }
+
+    /* Keep the creator line clear of the date on the right. */
+    .modal-front:has(> .modal-updated:not([hidden])) .modal-credits {
+        max-width: 55%;
+        white-space: nowrap;
+    }
+}
