@@ -1,6 +1,6 @@
 /* Catalog page app. Extracted from catalog.html's inline module.
    Globals (BaseApp, Utils, CountdownManager, auth) come from js/core/bridge.js. */
-import { CatalogMinimap } from '../components/catalog-minimap.js?v=1';
+import { CatalogMinimap } from '../components/catalog-minimap.js?v=2';
         class Catalog extends BaseApp {
             constructor() {
                 super();
