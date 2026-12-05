@@ -10,7 +10,7 @@ body {
     position: relative;
     overflow: hidden;
     isolation: isolate;
-    padding: 56px 20px 44px;
+    padding: 26px 20px 44px;
     text-align: center;
     background-color: #160630;
     background-image: url(/imgs/gamenightbg.png);
@@ -52,23 +52,15 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 14px;
-    border: 1px solid rgb(255 255 255 / .2);
-    border-radius: 999px;
-    background: rgb(255 255 255 / .06);
-    color: rgb(255 255 255 / .85);
+    padding: 0;
+    color: rgb(255 255 255 / .7);
     font-size: 12px;
     font-weight: 800;
     letter-spacing: .12em;
     text-transform: uppercase;
-    backdrop-filter: blur(6px);
 }
 
-.gn-stage[data-state="live"] .gn-pill {
-    border-color: rgb(255 80 110 / .6);
-    background: rgb(255 60 100 / .18);
-    color: #fff;
-}
+.gn-stage[data-state="live"] .gn-pill { color: #ff6b8f; }
 
 .gn-dot {
     width: 8px;
@@ -486,7 +478,7 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 }
 
 @media (max-width: 560px) {
-    .gn-stage { padding: 40px 14px 32px; }
+    .gn-stage { padding: 20px 14px 32px; }
     .gn-count { gap: 6px; }
     .gn-count div { min-width: 64px; padding: 10px 4px 6px; border-radius: 12px; }
     .gn-count b { font-size: 30px; }
