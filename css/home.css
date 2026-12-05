@@ -501,8 +501,10 @@
     .lists-grid .items-grid {
         zoom: 1 !important;
         gap: 10px;
-        padding: 4px 14px 10px;
-        margin: 0 -14px;
+        /* room above the cards so the heart / star poking out the top corner
+           isn't cut off by the sideways scroller */
+        padding: 18px 18px 10px 14px;
+        margin: -14px -14px 0;
         scroll-snap-type: x proximity;
         scroll-padding-inline: 14px;
         scrollbar-width: none;
