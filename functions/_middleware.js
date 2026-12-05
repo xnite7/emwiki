@@ -68,6 +68,18 @@ export async function onRequest(context) {
     }
   }
 
+  // /players is the player directory, which lives in profile.html.
+  if ((url.pathname === "/players" || url.pathname === "/players/") && context.env.ASSETS) {
+    let assetUrl = new URL("/profile.html", url.origin);
+    for (let i = 0; i < 5; i++) {
+      const res = await context.env.ASSETS.fetch(assetUrl);
+      if (res.ok) return res;
+      const loc = res.headers.get("location");
+      if (!loc || res.status < 301 || res.status > 308) break;
+      assetUrl = new URL(loc, assetUrl);
+    }
+  }
+
   // Redirect old profile URLs to new format
   // /profile?user=X or /profile.html?user=X -> /profile/X
   if ((url.pathname === "/profile" || url.pathname === "/profile.html") && url.searchParams.has("user")) {

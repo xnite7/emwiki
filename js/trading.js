@@ -6,6 +6,8 @@ class TradingHub {
         this.allItems = [];
         // Browse-feed pagination: numbered pages over the server's total count.
         this.browsePage = 1;
+        // Browse layout: 'cards' (masonry) or 'list' (compact rows). Remembered.
+        try { this.viewMode = localStorage.getItem('tradeView') === 'list' ? 'list' : 'cards'; } catch { this.viewMode = 'cards'; }
         this.browseTotal = 0;
         this.wishlist = [];          // item names on the signed-in user's wishlist
         this._wishlistSet = new Set(); // lowercased, for fast lookup while sorting
@@ -476,6 +478,22 @@ class TradingHub {
             });
         }
 
+        // Cards / compact list switch
+        const viewToggle = document.getElementById('viewToggle');
+        if (viewToggle) {
+            const syncToggle = () => viewToggle.querySelectorAll('[data-view]').forEach(b =>
+                b.setAttribute('aria-pressed', String(b.dataset.view === this.viewMode)));
+            syncToggle();
+            viewToggle.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-view]');
+                if (!btn || btn.dataset.view === this.viewMode) return;
+                this.viewMode = btn.dataset.view;
+                try { localStorage.setItem('tradeView', this.viewMode); } catch { /* private mode */ }
+                syncToggle();
+                this.renderTrades();
+            });
+        }
+
         // Browse feed pagination (numbered page buttons, rendered dynamically)
         document.getElementById('paginationContainer')?.addEventListener('click', (e) => {
             const btn = e.target.closest('button[data-page]');
@@ -681,6 +699,7 @@ class TradingHub {
 
     // Max item chips shown per side on a feed card before collapsing to "+N".
     static CARD_MAX_ITEMS = 8;
+    static ROW_MAX_ITEMS = 5;   // per side in the compact list
 
     // Browse feed page size (server caps a single request at 100).
     static BROWSE_PAGE_SIZE = 24;
@@ -1124,16 +1143,25 @@ class TradingHub {
         }
 
         feed.innerHTML = '';
+        const asList = this.viewMode === 'list';
+        feed.classList.toggle('is-list', asList);
         // Build off-document, then attach once — appending card by card made the
         // browser re-run layout against the live feed on every insert.
         const fragment = document.createDocumentFragment();
         filtered.forEach(trade => {
-            fragment.appendChild(this.createTradeCard(trade));
+            fragment.appendChild(asList ? this.createTradeRow(trade) : this.createTradeCard(trade));
         });
         feed.appendChild(fragment);
 
         this.updateStats();
-        this.layoutMasonry('.trades-feed');
+        if (asList) {
+            this._masonry?.['.trades-feed']?.destroy();
+            if (this._masonry) this._masonry['.trades-feed'] = null;
+            feed.style.width = '';
+            feed.style.height = '';
+        } else {
+            this.layoutMasonry('.trades-feed');
+        }
     }
 
     // Masonry only on desktop; on mobile the feed uses a single-column flow layout.
@@ -1186,6 +1214,47 @@ class TradingHub {
             ${parts.join('')}
             <button type="button" class="page-btn page-nav" data-page="${current + 1}"${current >= pages ? ' disabled' : ''} aria-label="Next page">›</button>
         `;
+    }
+
+    /* Compact list view: one slim row per trade — trader, what they give,
+       what they want, when, likes. Tapping the row opens the trade. */
+    createTradeRow(trade) {
+        const row = document.createElement('div');
+        row.className = `trade-row${trade.status !== 'active' ? ' is-' + trade.status : ''}`;
+        row.tabIndex = 0;
+        row.setAttribute('role', 'button');
+        const name = trade.user?.username || 'Unknown';
+        const rating = trade.user?.average_rating || 0;
+        const seeking = trade.seeking_items && trade.seeking_items.length > 0
+            ? this.renderTradeItems(trade.seeking_items, TradingHub.ROW_MAX_ITEMS)
+            : '<span class="trade-open-offers">Open to offers</span>';
+
+        row.innerHTML = `
+            <div class="trade-row-who">
+                <img class="trade-row-avatar" src="${trade.user?.avatar_url || './imgs/placeholder.png'}" alt="" loading="lazy" decoding="async" onerror="this.src='./imgs/placeholder.png'">
+                <div class="trade-row-trader">
+                    <span class="trade-row-name">${this.esc(name)}</span>
+                    <span class="trade-row-meta">${rating > 0 ? `<b>★ ${rating.toFixed(1)}</b> · ` : ''}${this.getTimeAgo(trade.created_at)}</span>
+                </div>
+            </div>
+            <div class="trade-row-side trade-row-side--give" aria-label="Offering">${this.renderTradeItems(trade.offering_items, TradingHub.ROW_MAX_ITEMS)}</div>
+            <span class="trade-row-swap" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 18 18"><path fill="currentColor" d="M0,11h11.2l-2.6,2.6L10,15l6-6H0V11z M4.8,5l2.6-2.6L6,1L0,7h16V5H4.8z"></path></svg></span>
+            <div class="trade-row-side trade-row-side--want" aria-label="Looking for">${seeking}</div>
+            <div class="trade-row-end">
+                ${trade.status !== 'active' ? `<span class="trade-status-badge ${trade.status}">${trade.status}</span>` : ''}
+                ${this.likeButtonHTML(trade)}
+                ${this.isModerator() ? `<button class="btn-mod-delete" title="Remove listing (moderator)" data-id="${trade.id}">Remove</button>` : ''}
+            </div>`;
+
+        const open = (e) => {
+            if (e.target.closest('button, a, input, select')) return;
+            this.viewTrade(trade.id);
+        };
+        row.addEventListener('click', open);
+        row.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === row) this.viewTrade(trade.id); });
+        row.querySelector('.btn-like')?.addEventListener('click', (e) => this.toggleLike(trade.id, e.currentTarget));
+        row.querySelector('.btn-mod-delete')?.addEventListener('click', () => this.modDeleteListing(trade.id));
+        return row;
     }
 
     createTradeCard(trade) {

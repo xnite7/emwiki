@@ -26,7 +26,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <link rel="stylesheet" href="/css/style.css?v=3.3.12">
-    <link rel="stylesheet" href="/css/profile.css?v=2.9.9">
+    <link rel="stylesheet" href="/css/profile.css?v=3.0.0">
+    <link rel="stylesheet" href="/css/players.css?v=2">
     <style>
 		body {
 			min-height: 100vh;
@@ -37,40 +38,49 @@
 <body data-layout-report-scammer>
     <div id="site-header"></div>
 
-    <main>
-        <!-- User Directory View -->
-        <div id="directory-view" class="directory-container" style="display: none;">
-            <div class="directory-header">
-                <h1 class="hero-epic">Player Directory</h1>
-                <p class="hero-subtitle">Look up a trader's reputation before you deal</p>
+    <div id="players-top" hidden>
+        <section class="hero-section pl-hero">
+            <div class="hero-content">
+                <h1 class="hero-title"><span class="hero-epic">Players</span></h1>
+                <p class="pl-stats" id="pl-stats">
+                    <span><b data-stat="players">—</b> players</span>
+                    <span class="pl-stats-online"><i aria-hidden="true"></i><b data-stat="online">—</b> online now</span>
+                    <span><b data-stat="staff">—</b> staff</span>
+                </p>
             </div>
+        </section>
 
-            <div class="search-section">
-                <div class="search-bar-container">
-                    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-                        <path
-                            d="M79.5 74.1 62.9 57.6c3.4-4.7 5.1-10.7 4.2-17.1C65.6 29.8 56.9 21.3 46 20.3c-14.7-1.5-27.2 11-25.7 25.8 1 10.7 9.5 19.6 20.2 21.1 6.4.9 12.3-.9 17.1-4.2l16.6 16.6c.7.7 1.9.7 2.6 0l2.6-2.6c.8-.9.8-2.1.1-2.9M27.7 43.7c0-8.8 7.2-16.1 16.1-16.1s16.1 7.2 16.1 16.1-7.2 16.1-16.1 16.1-16.1-7.1-16.1-16.1" />
-                    </svg>
-                    <input
-                        type="text"
-                        id="user-search-input"
-                        class="user-search-input"
-                        placeholder="Search traders by name…"
-                        autocomplete="off">
+        <div class="pl-bar" id="pl-bar">
+            <div class="pl-bar-inner">
+                <label class="pl-search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+                    <input type="search" id="pl-search" placeholder="Search players" autocomplete="off" spellcheck="false" aria-label="Search players">
+                </label>
+                <div class="pl-chips" id="pl-filters" role="group" aria-label="Show">
+                    <button type="button" class="pl-chip" data-filter="all" aria-pressed="true">Everyone</button>
+                    <button type="button" class="pl-chip" data-filter="online" aria-pressed="false"><i class="pl-chip-dot" aria-hidden="true"></i>Online</button>
+                    <button type="button" class="pl-chip" data-filter="staff" aria-pressed="false" style="--t:#e5484d">Staff</button>
+                    <button type="button" class="pl-chip" data-filter="vip" aria-pressed="false" style="--t:#d4b45a">VIP</button>
+                    <button type="button" class="pl-chip" data-filter="donator" aria-pressed="false" style="--t:#2ab6d9">Donators</button>
+                    <button type="button" class="pl-chip" data-filter="traders" aria-pressed="false">Traders</button>
                 </div>
+                <select class="pl-sort" id="pl-sort" aria-label="Sort players">
+                    <option value="newest">Newest</option>
+                    <option value="online">Recently online</option>
+                    <option value="rating">Top rated</option>
+                    <option value="trades">Most trades</option>
+                    <option value="name">A–Z</option>
+                </select>
             </div>
+        </div>
+    </div>
 
-            <div class="directory-sort" id="directory-sort" role="group" aria-label="Sort players">
-                <button type="button" class="directory-sort-btn active" data-sort="default" aria-pressed="true">Newest</button>
-                <button type="button" class="directory-sort-btn" data-sort="rating" aria-pressed="false">Top rated</button>
-                <button type="button" class="directory-sort-btn" data-sort="trades" aria-pressed="false">Most trades</button>
-                <button type="button" class="directory-sort-btn" data-sort="name" aria-pressed="false">A–Z</button>
-            </div>
-
-            <div id="users-grid-container" class="users-grid-container">
-                <div class="loading-spinner"></div>
-                <p>Loading users...</p>
-            </div>
+    <main>
+        <!-- Players directory (/players, /profile): js/pages/players.js -->
+        <div id="directory-view" class="pl-wrap" hidden>
+            <p class="pl-count" id="pl-count" aria-live="polite"></p>
+            <div class="pl-grid" id="pl-grid"></div>
+            <div class="pl-more" id="pl-more"></div>
         </div>
 
         <!-- Loading State -->
@@ -84,14 +94,14 @@
             <div class="error-message">
                 <h2>User Not Found</h2>
                 <p>The user profile you're looking for doesn't exist or has been removed.</p>
-                <a href="/profile" class="btn btn-primary">Browse All Users</a>
+                <a href="/players" class="btn btn-primary">Browse All Players</a>
             </div>
         </div>
 
         <!-- Profile Content -->
         <div id="profile-content" class="profile-container" style="display: none;">
             <!-- Back to Directory Button -->
-            <a href="/profile" class="back-to-directory">
+            <a href="/players" class="back-to-directory">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M19 12H5M12 19l-7-7 7-7"/>
                 </svg>
@@ -258,8 +268,8 @@
 
 <div id="site-footer"></div>
 
-    <script type="module" src="/js/core/bridge.js?v=38"></script>
-    <script type="module" src="/js/pages/profile.js?v=5"></script>
+    <script type="module" src="/js/core/bridge.js?v=39"></script>
+    <script type="module" src="/js/pages/profile.js?v=7"></script>
 </body>
 
 </html>

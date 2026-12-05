@@ -1,6 +1,5 @@
 /* Profile Page Styles */
 
-
 .hero-epic {
     margin-bottom: 10px;
 }
@@ -32,259 +31,6 @@
     flex-shrink: 0;
 }
 
-/* Directory View Styles */
-.directory-container {
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 0 20px;
-}
-
-.directory-header {
-    text-align: center;
-    margin-bottom: 28px;
-}
-
-.directory-title {
-    font-size: 3rem;
-    font-weight: 800;
-    color: white;
-    margin: 0 0 10px 0;
-    font-family: var(--font-body);
-    background: linear-gradient(135deg, var(--accent), var(--accent));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.directory-subtitle {
-    font-size: var(--text-lg);
-    color: rgba(255, 255, 255, 0.7);
-    margin: 0;
-}
-
-.search-section {
-    margin-bottom: 26px;
-}
-
-.search-bar-container {
-    position: relative;
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-.search-icon {
-    position: absolute;
-    left: 15px;
-    width: 30px;
-    top: 49%;
-    transform: translateY(-50%);
-    fill: var(--text-secondary);
-    pointer-events: none;
-}
-
-.user-search-input {
-    width: 100%;
-    padding: 18px 20px 18px 55px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 16px;
-    color: CanvasText;
-    font-size: var(--text-lg);
-    transition: all 0.3s;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-}
-
-.user-search-input:focus {
-    outline: none;
-    border-color: var(--accent);
-    background: rgba(255, 255, 255, 0.08);
-    box-shadow: 0 4px 20px var(--accent-soft);
-}
-
-.user-search-input::placeholder {
-    color: rgba(from CanvasText r g b / 0.4);
-}
-
-.users-grid-container {
-    min-height: 400px;
-}
-
-.users-grid-container:has(.loading-spinner) {
-    display: flex;
-    justify-items: center;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-evenly;
-}
-
-/* ── Player directory: trader roster ──────────────────────────────────────
-   Each card is a compact "trader card" that leads with reputation (rating +
-   trades) — the thing you check before dealing. A per-role accent (`--tier`)
-   colours the top bar, avatar ring and hover so status reads at a glance. */
-.users-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 16px;
-}
-
-.user-card {
-    --tier: rgba(150, 234, 102, 0.55);   /* default: brand green */
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 10px;
-    padding: 24px 16px 16px;
-    border-radius: 18px;
-    background:
-        radial-gradient(130% 80% at 50% -20%, rgba(255, 255, 255, 0.07), transparent 62%),
-        rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
-    text-decoration: none;
-    color: inherit;
-    overflow: hidden;
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-
-    /* The user directory renders every result in one grid — off-screen cards skip
-       style/layout/paint so scrolling cost tracks the viewport, not the user count. */
-    content-visibility: auto;
-    contain-intrinsic-size: auto 214px;
-}
-
-/* tier accent bar across the top */
-.user-card::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, var(--tier), transparent);
-}
-
-.user-card.tier-admin { --tier: #e0a94a; }
-.user-card.tier-moderator,
-.user-card.tier-mod { --tier: #6aa8f5; }
-.user-card.tier-vip { --tier: var(--gold, #ffd24a); }
-.user-card.tier-donator { --tier: #e480ad; }
-
-.user-card:hover {
-    border-color: color-mix(in srgb, var(--tier) 60%, transparent);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4);
-}
-
-.user-card-avatar-wrap {
-    padding: 3px;
-    border-radius: 50%;
-    background: var(--tier);
-    line-height: 0;
-}
-
-.user-card-avatar {
-    display: block;
-    width: 74px;
-    height: 74px;
-    border-radius: 50%;
-    object-fit: cover;
-    background: #21253a;
-    border: 3px solid #12151b;
-}
-
-.user-card-role {
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    font-size: var(--text-2xs);
-    padding: 2px 7px;
-    letter-spacing: 0.4px;
-}
-
-.user-card-identity {
-    width: 100%;
-}
-
-.user-card-name {
-    font-size: var(--text-base);
-    font-weight: 800;
-    color: white;
-    margin: 0;
-    font-family: var(--font-body);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.user-card-username {
-    font-size: var(--text-sm);
-    color: rgba(255, 255, 255, 0.5);
-    margin: 2px 0 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.user-card-stats {
-    display: flex;
-    width: 100%;
-    margin-top: 2px;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-/* No rating and no trades yet: one quiet line instead of "★ — / 0 Trades",
-   same height as the stats row so the grid stays even. */
-.user-card-stats--empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    color: var(--text-3);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.01em;
-}
-
-.user-card-stat {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    min-width: 0;
-}
-
-.user-card-stat + .user-card-stat {
-    border-left: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.user-card-stat-value {
-    font-size: var(--text-base);
-    font-weight: 800;
-    color: white;
-    font-family: var(--font-body);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-}
-
-.user-card-rating svg {
-    width: 13px;
-    height: 13px;
-    color: #fbbf24;
-    transform: translateY(-1px);
-}
-
-.user-card-stat-label {
-    font-size: var(--text-2xs);
-    color: rgba(255, 255, 255, 0.42);
-}
-
-.no-users-message {
-    text-align: center;
-    color: rgba(255, 255, 255, 0.5);
-    padding: 60px 20px;
-    font-size: var(--text-lg);
-}
 
 /* Light Theme Directory Adjustments */
 .light-theme .back-to-directory {
@@ -295,49 +41,6 @@
 
 .light-theme .back-to-directory:hover {
     background: rgba(0, 0, 0, 0.1);
-}
-
-.light-theme .directory-title {
-    background: linear-gradient(135deg, var(--accent), var(--accent));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.light-theme .directory-subtitle {
-    color: rgba(0, 0, 0, 0.7);
-}
-
-.light-theme .user-search-input {
-    background: rgba(0, 0, 0, 0.05);
-    border-color: rgba(0, 0, 0, 0.1);
-    color: #000;
-}
-
-.light-theme .user-search-input:focus {
-    background: rgba(0, 0, 0, 0.08);
-}
-
-.light-theme .user-card {
-    background: rgba(255, 255, 255, 0.8);
-    border-color: rgba(0, 0, 0, 0.1);
-}
-
-.light-theme .user-card-name {
-    color: #000;
-}
-
-.light-theme .user-card-username,
-.light-theme .user-card-stat-label {
-    color: rgba(0, 0, 0, 0.6);
-}
-
-.light-theme .user-card-stat-value {
-    color: #000;
-}
-
-.light-theme .no-users-message {
-    color: rgba(0, 0, 0, 0.5);
 }
 
 /* Loading & Error States */
@@ -968,38 +671,7 @@
 
 /* Responsive Design */
 @media (max-width: 768px) {
-    .directory-title {
-        font-size: var(--text-3xl);
-    }
 
-    .directory-subtitle {
-        font-size: var(--text-base);
-    }
-
-    /* Two-up roster on phones so you can scan more traders at once */
-    .users-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-    }
-
-    .user-card {
-        padding: 18px 10px 12px;
-        gap: 8px;
-    }
-
-    .user-card-avatar {
-        width: 62px;
-        height: 62px;
-    }
-
-    .user-card-name {
-        font-size: var(--text-sm);
-    }
-
-    .user-card-avatar {
-        width: 80px;
-        height: 80px;
-    }
 
     .profile-header-content {
         flex-direction: column;
@@ -1144,7 +816,6 @@
     justify-content: center;
     padding: 20px;
 }
-
 
 .review-modal-content {
     position: relative;
@@ -1300,7 +971,6 @@
     position: unset;
 }
 
-
 /* Light theme modal adjustments */
 .light-theme .modal-content {
     background: rgba(255, 255, 255, 0.95);
@@ -1329,9 +999,6 @@
     background: rgba(0, 0, 0, 0.1);
     color: #000;
 }
-
-
-
 
 /* ── Section header with an action (e.g. Wishlist + Share) ── */
 .section-head {
@@ -1735,100 +1402,6 @@
 
     #profile-content .wishlist-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-}
-
-/* ── Directory: denser on phones ── */
-@media (max-width: 768px) {
-    .directory-container .directory-header {
-        margin-bottom: 14px;
-    }
-
-    .directory-container .hero-subtitle {
-        font-size: 14px;
-        margin-top: 4px;
-    }
-
-    .directory-container .user-search-input {
-        padding-top: 11px;
-        padding-bottom: 11px;
-        font-size: 15px;
-    }
-
-    .directory-container .users-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-    }
-
-    .directory-container .user-card {
-        padding: 12px 6px 8px;
-        gap: 6px;
-        border-radius: 16px;
-    }
-
-    .directory-container .user-card-avatar {
-        width: 56px;
-        height: 56px;
-    }
-
-    .directory-container .user-card-name {
-        font-size: 13px;
-    }
-
-    .directory-container .user-card-username {
-        font-size: 11px;
-    }
-
-    .directory-container .user-card-stats {
-        padding-top: 6px;
-        gap: 6px;
-    }
-
-    .directory-container .user-card-stat-value {
-        font-size: 13px;
-    }
-
-    .directory-container .user-card-stat-label,
-    .directory-container .user-card-stats--empty {
-        font-size: 10.5px;
-    }
-}
-
-/* ── Idea 24: sort chips for the Player Directory ── */
-.directory-sort {
-    display: flex;
-    gap: 6px;
-    margin: 0 0 12px;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.directory-sort::-webkit-scrollbar {
-    display: none;
-}
-
-.directory-sort-btn {
-    flex: none;
-    padding: 8px 14px;
-    border: 0;
-    border-radius: 999px;
-    font: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--text-2, rgb(255 255 255 / .7));
-    background: light-dark(rgb(0 0 0 / .05), rgb(255 255 255 / .07));
-    cursor: pointer;
-}
-
-.directory-sort-btn.active {
-    color: #fff;
-    background: linear-gradient(180deg, #5b9df0, #2f6fd0);
-    box-shadow: 0 4px 12px rgb(47 111 208 / .4), inset 0 1px 0 rgb(255 255 255 / .35);
-}
-
-@media (min-width: 768px) {
-    .directory-sort {
-        justify-content: center;
     }
 }
 
