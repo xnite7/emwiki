@@ -356,7 +356,7 @@ class SnowParticleSystem {
 			void mug.offsetWidth;                 // restart the tilt
 			mug.classList.add('sipping');
 			if (clipMissing) return madeSlurp();
-			clip ??= Object.assign(new Audio('/imgs/roblox-drink.mp3'), { preload: 'auto' });
+			clip ??= Object.assign(new Audio('/imgs/roblox-drink.mp3?v=2'), { preload: 'auto' });
 			clip.currentTime = 0;
 			clip.play().catch(() => { clipMissing = true; madeSlurp(); });
 		};

@@ -24,7 +24,7 @@ import { openSurface } from '../components/surface.js';
 import { Menu } from './menu.js';
 import * as ValueTiers from './valueTiers.js';
 import './role-icons.js';
-import { startSeasonal } from './seasonal.js?v=3';
+import { startSeasonal } from './seasonal.js?v=4';
 
 // Popups hide the page's scrollbar (see the "page behind a popup stays put"
 // rule in style.css). On PC that made everything jump sideways by the
