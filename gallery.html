@@ -60,6 +60,8 @@
 					Upload Media
 				</button>
 				<button id="my-submissions-btn" class="btn btn-secondary">My Submissions</button>
+				<!-- Shown once there's fan art to see (or to admins, who add it). -->
+				<a id="fanart-link" class="btn btn-secondary" href="/fanart" style="text-decoration:none;display:none">Fan Art</a>
 			</div>
 		</div>
 			<!-- Sort Controls -->
@@ -191,6 +193,16 @@
 	<script src="./js/gallery-sound.js?v=6"></script>
 	<script src="./js/gallery-feed.js?v=3"></script>
 	<script src="./js/gallery.js?v=6"></script>
+	<script>
+		(async () => {
+			try {
+				const t = localStorage.getItem('auth_token');
+				const r = await fetch('/api/fanart', { headers: t ? { Authorization: 'Bearer ' + t } : {} });
+				const d = r.ok ? await r.json() : null;
+				if (d && (d.pieces?.length || d.canUpload)) document.getElementById("fanart-link").style.display = "";
+			} catch { /* stays hidden */ }
+		})();
+	</script>
 </body>
 
 </html>

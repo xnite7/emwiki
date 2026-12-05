@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-LJ02XLZ4KJ"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag() { dataLayer.push(arguments); }
+		gtag('js', new Date());
+		gtag('config', 'G-LJ02XLZ4KJ');
+	</script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Fan Art - EM Wiki</title>
+	<meta name="description" content="Epic Minigames fan art from the community, by year and event." />
+	<meta property="og:title" content="Fan Art - EM Wiki">
+	<meta property="og:image" content="https://emwiki.net/imgs/app.png">
+	<meta property="og:description" content="Epic Minigames fan art from the community, by year and event.">
+	<meta property="og:site_name" content="EM Wiki">
+	<meta name="author" content="@xnite">
+	<link rel="icon" href="/imgs/favicon.png" type="image/png">
+	<link rel="apple-touch-icon" href="/imgs/app.png">
+	<link rel="manifest" href="/site.webmanifest">
+	<meta name="theme-color" content="#121316">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<link rel="stylesheet" href="/css/style.css?v=3.3.10">
+	<link rel="stylesheet" href="/css/fanart.css?v=1">
+</head>
+
+<body data-active-nav="gallery">
+	<div id="site-header"></div>
+
+	<section class="hero-section fa-hero">
+		<div class="hero-content">
+			<div class="hero-title">
+				<h1 class="hero-epic">Fan Art</h1>
+			</div>
+			<p class="hero-subtitle">Art made by the Epic Minigames community, by year and event.</p>
+		</div>
+	</section>
+
+	<main class="fa-wrap">
+		<div class="fa-bar">
+			<nav class="fa-years" id="fa-years" aria-label="Jump to a year"></nav>
+			<button type="button" class="fa-upload-btn" id="fa-upload-btn" hidden>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
+				Add fan art
+			</button>
+		</div>
+		<p class="fa-status" id="fa-status" aria-live="polite">Loading fan art…</p>
+		<div id="fa-list"></div>
+	</main>
+
+	<!-- Full-size view -->
+	<div class="fa-viewer" id="fa-viewer" hidden role="dialog" aria-modal="true" aria-label="Fan art">
+		<button type="button" class="fa-viewer-close" aria-label="Close">✕</button>
+		<button type="button" class="fa-viewer-nav fa-prev" aria-label="Previous">‹</button>
+		<figure>
+			<img alt="">
+			<figcaption>
+				<strong class="fa-viewer-title"></strong>
+				<span class="fa-viewer-by"></span>
+				<span class="fa-viewer-where"></span>
+				<button type="button" class="fa-viewer-delete" hidden>Remove</button>
+			</figcaption>
+		</figure>
+		<button type="button" class="fa-viewer-nav fa-next" aria-label="Next">›</button>
+	</div>
+
+	<!-- Admin upload -->
+	<dialog class="fa-upload" id="fa-upload">
+		<form method="dialog" class="fa-upload-form">
+			<div class="fa-up-head">
+				<h2>Add fan art</h2>
+				<button type="button" class="fa-upload-close" aria-label="Close">✕</button>
+			</div>
+			<div class="fa-fields">
+				<label>Year <input type="number" name="year" min="2010" required></label>
+				<label>Event <input type="text" name="event" list="fa-events" maxlength="40" placeholder="Christmas" required></label>
+				<datalist id="fa-events"></datalist>
+				<label>Artist <input type="text" name="artist" maxlength="60" placeholder="Their name or @" required></label>
+				<label>Artist link <small>(optional)</small> <input type="url" name="artist_link" maxlength="300" placeholder="https://"></label>
+			</div>
+			<label class="fa-drop" id="fa-drop">
+				<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+				<span>Drop pictures here or <u>pick files</u></span>
+				<small>JPG, PNG, WebP or GIF, up to 15 MB each. All of them get this year, event and artist; you can change the artist per picture below.</small>
+			</label>
+			<ul class="fa-queue" id="fa-queue"></ul>
+			<div class="fa-up-foot">
+				<span class="fa-upload-note" id="fa-upload-note"></span>
+				<button type="button" class="fa-send" id="fa-send" disabled>Upload</button>
+			</div>
+		</form>
+	</dialog>
+
+	<div id="site-footer"></div>
+
+	<script type="module" src="/js/core/bridge.js?v=31"></script>
+	<script type="module" src="/js/pages/fanart.js?v=1"></script>
+</body>
+
+</html>
