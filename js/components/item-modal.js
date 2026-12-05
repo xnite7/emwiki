@@ -211,18 +211,6 @@ class ItemModal {
 
         document.body.insertAdjacentHTML('beforeend', modalHTML);
 
-        // Creator name look: ?credits=corner|out-br|out-tr|out-tl (or edge)
-        // picks one and remembers it on this device.
-        try {
-            const looks = ['edge', 'corner', 'out-br', 'out-tr', 'out-tl'];
-            const asked = new URLSearchParams(location.search).get('credits');
-            if (looks.includes(asked)) localStorage.setItem('emwiki-credits-look', asked);
-            const look = localStorage.getItem('emwiki-credits-look');
-            if (look && look !== 'edge' && looks.includes(look)) {
-                document.getElementById('item-modal')?.classList.add(`credits--${look}`);
-            }
-        } catch (e) { /* storage blocked: default look */ }
-
         // Cache elements
         this.elements = {
             modal: document.getElementById('item-modal'),
@@ -1341,27 +1329,13 @@ class ItemModal {
 
         this.elements.container.style.backgroundColor = colors[item.category] || '#333';
 
-        // Credits (displayed vertically on right side)
+        // Credits: "by NAME" above the card, top left
         const creditsEl = document.getElementById('modal-credits');
         if (item.credits && item.credits.trim() && creditsEl) {
             // Fetch username if it's a Roblox ID, otherwise use as-is
-
-
-
-
-
             Utils.getRobloxUsername(item.credits).then(username => {
                 if (this.currentItem !== item) return;   // swiped on before this arrived
                 creditsEl.textContent = username;
-                // Size the name to the card: it runs up the left edge, so its
-                // length stays inside most of the card's height. Long names
-                // shrink, short ones get really big.
-                const cardHeight = creditsEl.offsetParent?.clientHeight || 500;
-                const room = cardHeight * 0.84;
-                const fontSize = Math.max(30, Math.min(96, room / (Math.max(username.length, 1) * 0.58)));
-
-            creditsEl.style.fontSize = `${fontSize}px`;
-
             });
             creditsEl.style.display = 'block';
         } else if (creditsEl) {
