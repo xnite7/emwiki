@@ -229,6 +229,7 @@ function drawPage() {
     </header>
 
     <div class="gw-body">
+      <div class="gw-side">
       <aside class="gw-facts">
         ${editing ? `<dl>
           <dt>Scripter</dt><dd><input data-k="scripter" value="${esc(unesc(g.scripter))}"></dd>
@@ -239,11 +240,12 @@ function drawPage() {
         ${g.song?.title ? `<div class="gw-song">
           <p class="gw-song-title"><span aria-hidden="true">♪</span> ${g.song.url
             ? `<a href="${esc(g.song.url)}" target="_blank" rel="noopener nofollow">${txt(g.song.title)}</a>` : txt(g.song.title)}</p>
-          ${youtubeId(g.song.url) ? `<div class="gw-yt" data-yt="${youtubeId(g.song.url)}"></div>
-          <canvas class="gw-viz" aria-hidden="true"></canvas>` : ''}
+          ${youtubeId(g.song.url) ? `<div class="gw-yt" data-yt="${youtubeId(g.song.url)}"></div>` : ''}
         </div>` : ''}
         ${g.largeServer ? `<dl><dt>Large servers</dt><dd>${txt(g.largeServer)}</dd></dl>` : ''}`}
       </aside>
+      ${!editing && youtubeId(g.song?.url) ? '<canvas class="gw-viz" aria-hidden="true"></canvas>' : ''}
+      </div>
 
       <div class="gw-main">
         <section class="gw-sec">
