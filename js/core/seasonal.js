@@ -12,7 +12,10 @@
    · scrolling carries the flakes with the page, near ones the most
    Each flake is a soft dot drawn once and stamped. */
 class SnowParticleSystem {
-	static SURFACES = '.info-card, .bulletin-board, .activity-strip, .hero-stats, .dock';
+	// Snow settles on Home's cards; on every other page it only lands on the dock.
+	static SURFACES = /^\/(index(\.html)?)?$/.test(location.pathname)
+		? '.info-card, .bulletin-board, .activity-strip, .hero-stats, .dock'
+		: '.dock';
 	static COLUMN = 4;      // width of one drift column, px
 	static DEEPEST = 10;    // tallest a drift gets, px
 
