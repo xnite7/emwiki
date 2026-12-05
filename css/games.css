@@ -432,14 +432,19 @@ body { min-height: 100vh; }
     gap: 28px;
     max-width: 1100px;
     margin: 0 auto;
-    padding: 6px 20px 90px;
+    padding: 34px 20px 90px;
 }
 
-.gw-facts {
+.gw-side {
     order: 2;
     position: sticky;
     top: 16px;
     align-self: start;
+}
+
+.gw-facts {
+    position: relative;
+    z-index: 1;
     overflow: hidden;
     border: 1px solid var(--border-color, rgb(255 255 255 / .1));
     border-radius: 16px;
@@ -466,7 +471,7 @@ body { min-height: 100vh; }
 .gw-facts:empty { display: none; }
 
 /* Song: the YouTube player, with bars hanging out of its bottom edge. */
-.gw-song { padding: 14px 14px 0; }
+.gw-song { padding: 14px; }
 
 .gw-song-title {
     display: flex;
@@ -492,11 +497,12 @@ body { min-height: 100vh; }
 
 .gw-yt iframe { display: block; width: 100%; height: 100%; border: 0; }
 
+/* Bars hang out of the bottom of the whole card. */
 .gw-viz {
     display: block;
-    width: calc(100% - 12px);
-    height: 64px;
-    margin: 0 6px;
+    width: calc(100% - 24px);
+    height: 70px;
+    margin: 0 12px;
     opacity: .85;
 }
 
@@ -674,7 +680,7 @@ body { min-height: 100vh; }
 
 @media (max-width: 860px) {
     .gw-body { grid-template-columns: 1fr; gap: 18px; }
-    .gw-facts { position: static; }
+    .gw-side { position: static; }
 }
 
 @media (max-width: 560px) {
@@ -685,6 +691,6 @@ body { min-height: 100vh; }
     .gw-card-body strong { font-size: 14px; }
     .gw-card-meta { font-size: 11.5px; }
     .gw-head { padding: 22px 16px 26px; }
-    .gw-body { padding: 4px 14px 90px; }
+    .gw-body { padding: 22px 14px 90px; }
     .gw-maps { grid-template-columns: 1fr; }
 }
