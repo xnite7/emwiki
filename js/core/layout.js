@@ -8,6 +8,7 @@ const DOCK_ICONS = {
   forum: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a7.5 7.5 0 0 1-7.5 7.5c-1.1 0-2.14-.22-3.08-.63L5 20l1.63-5.42A7.5 7.5 0 1 1 21 11.5Z"/></svg>',
   profile: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>',
   more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  games: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-3.96 3.43l-.9 6.32A2.6 2.6 0 0 0 4.4 17.7c.85 0 1.64-.43 2.1-1.14L8 14h8l1.5 2.56c.46.71 1.25 1.14 2.1 1.14a2.6 2.6 0 0 0 2.56-2.95l-.9-6.32A4 4 0 0 0 17.3 5Z"/></svg>',
   gallery: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 4.5-4.5 3 3L16 11l4 4.5"/></svg>',
   shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8.1 7 10 4-1.9 7-5.5 7-10V6l-7-3Z"/></svg>',
   tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V5a1.5 1.5 0 0 1 1.5-1.5h7.200a1.500 1.500 0 0 1 1.060.44l7.300 7.300a1.500 1.500 0 0 1 0 2.120l-7.200 7.200a1.500 1.500 0 0 1-2.120 0l-7.300-7.300a1.500 1.500 0 0 1-.44-1.060Z"/><circle cx="8.2" cy="8.2" r="1.3"/></svg>',
@@ -20,6 +21,7 @@ const Layout = {
   navItems: [
     { href: '/catalog', label: 'Catalog', key: 'catalog' },
     { href: '/trading', label: 'Trade', key: 'trading', new: true},
+    { href: '/games', label: 'Games', key: 'games' },
     { href: '/forum', label: 'Forum', key: 'forum' },
     { href: '/gallery', label: 'Gallery', key: 'gallery' },
     { href: '/gamenights', label: 'Gamenights', key: 'gamenights' },
@@ -33,6 +35,7 @@ const Layout = {
     { href: '/', label: 'Home', key: 'home', icon: 'home' },
     { href: '/catalog', label: 'Catalog', key: 'catalog', icon: 'catalog' },
     { href: '/trading', label: 'Trade', key: 'trading', icon: 'trading' },
+    { href: '/games', label: 'Games', key: 'games', icon: 'games' },
     { href: '/gallery', label: 'Gallery', key: 'gallery', icon: 'gallery' },
     { href: '/forum', label: 'Forum', key: 'forum', icon: 'forum' },
     { href: '/gamenights', label: 'Gamenights', key: 'gamenights', icon: 'calendar' },
@@ -45,7 +48,7 @@ const Layout = {
     if (data) return data;
     const path = (window.location.pathname || '').replace(/\/$/, '') || '/';
     if (path === '/' || path === '/index' || path === '/index.html') return null;
-    const match = path.match(/^\/(catalog|trading|forum|gallery|scammers|profile|gamenights|value-tiers)/);
+    const match = path.match(/^\/(catalog|trading|forum|gallery|scammers|profile|gamenights|value-tiers|games)/);
     return match ? match[1] : null;
   },
 

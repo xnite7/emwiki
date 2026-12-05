@@ -56,6 +56,18 @@ export async function onRequest(context) {
     return context.next(new Request(rewriteUrl, context.request));
   }
 
+  // Games wiki pages: /games/avalanche → games.html (the page reads the slug from the path)
+  if (/^\/games\/[a-z0-9-]+\/?$/.test(url.pathname) && context.env.ASSETS) {
+    let assetUrl = new URL("/games.html", url.origin);
+    for (let i = 0; i < 5; i++) {
+      const res = await context.env.ASSETS.fetch(assetUrl);
+      if (res.ok) return res;
+      const loc = res.headers.get("location");
+      if (!loc || res.status < 301 || res.status > 308) break;
+      assetUrl = new URL(loc, assetUrl);
+    }
+  }
+
   // Redirect old profile URLs to new format
   // /profile?user=X or /profile.html?user=X -> /profile/X
   if ((url.pathname === "/profile" || url.pathname === "/profile.html") && url.searchParams.has("user")) {
