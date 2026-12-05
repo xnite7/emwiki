@@ -19,7 +19,7 @@
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
 @import url("../css/auth.css?v=13");
-@import url("../css/modal.css?v=32");
+@import url("../css/modal.css?v=33");
 @import url("../css/chests.css?v=10");
 @import url("../css/menus.css?v=13");
 
@@ -632,8 +632,11 @@ main {
     cursor: pointer;
     /* Only the properties hover/active actually animate — `all` made every style
        recalc consider transitions on every card in the grid. */
-    transition: transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-spring),
-        background 0.3s var(--ease-spring), filter 0.3s var(--ease-spring);
+    transition: transform 0.18s ease-out, box-shadow 0.18s ease-out,
+        background 0.3s var(--ease-spring), filter 0.18s ease-out,
+        /* Stays "visible" (unclipped) until the ⭐/❤ have faded out after
+           unhovering, so they don't get cut off at the card edge on the way. */
+        content-visibility 0.5s allow-discrete;
     position: relative;
     min-height: var(--item-size, 110px);
     min-width: var(--item-size, 110px);
@@ -676,33 +679,16 @@ main {
     content-visibility: visible;
 }
 
-.item::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 0;
-    height: 0;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
-    transform: translate(-50%, -50%);
-    transition: width 0.6s ease, height 0.6s ease;
-    z-index: 0;
-}
-
 /* Lift, glow and press effects only where there is a real pointer. On a
    touch screen they fired on whatever tile your finger landed on while
    scrolling. */
 @media (hover: hover) {
-    .item:hover::before {
-        width: calc(var(--item-size, 110px) * 0.82);
-        height: calc(var(--item-size, 110px) * 0.82);
-    }
-
+    /* A quick little lift with the faintest glow and a touch of light. */
     .item:hover {
-        transform: translateY(-5px) scale(1.08) rotate(2deg);
-        background: var(--border-color);
-        box-shadow: 0 12px 30px var(--shadow-color), inset -2px -2px 6px var(--edges-color), 0 0 20px rgba(74, 158, 255, 0.2);
+        transform: translateY(-3px);
+        filter: brightness(1.06);
+        box-shadow: 0 6px 14px var(--shadow-color), inset -2px -2px 4px var(--edges-color),
+            inset 0 1px 0 rgb(255 255 255 / .18), 0 0 12px rgb(255 255 255 / .07);
     }
 
     .item:active {
@@ -744,14 +730,8 @@ main {
 }
 
 .stats-content .item:hover {
-    transform: translateY(-2px) scale(1.08) rotate(1deg);
-    background: var(--border-color);
+    transform: translateY(-2px);
     box-shadow: unset;
-}
-
-.stats-content .item:hover::before {
-    width: 0px;
-    height: 0px;
 }
 
 /* Tiles press in under the finger and spring back on release. */
@@ -3220,7 +3200,8 @@ header svg * {
     }
 
     .item:hover {
-        transform: translateY(-5px) scale(1.08) rotate(2deg);
+        transform: none;
+        filter: none;
         background: var(--bg-item);
         box-shadow: 0 0px 0px var(--shadow-color), inset -2px -2px 4px var(--edges-color);
     }

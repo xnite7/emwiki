@@ -730,7 +730,9 @@ class ItemModal {
         const settle = () => {
             if (!container.classList.contains('tilting')) return;
             container.classList.remove('tilting');
-            container.classList.add('settling');
+            // A long, soft ease back to flat (its own class: 'settling' is the
+            // quick springy return after a swipe).
+            container.classList.add('untilting');
             // Same list of turns as the tilt, all at zero, so the browser eases
             // each angle back instead of blending whole matrices (which spun a
             // flipped card the long way round).
@@ -738,9 +740,9 @@ class ItemModal {
             glare.style.opacity = '';
             clearTimeout(this._settleTimer);
             this._settleTimer = setTimeout(() => {
-                container.classList.remove('settling');
+                container.classList.remove('untilting');
                 if (!container.classList.contains('tilting')) container.style.transform = '';
-            }, 320);
+            }, 1550);
         };
 
         this.elements.modal.addEventListener('mousemove', (e) => {
@@ -754,7 +756,7 @@ class ItemModal {
             const py = Math.min(1, Math.max(0, (e.clientY - rect.top) / rect.height));
             const flipped = this.elements.contentWrapper.classList.contains('flipped');
             clearTimeout(this._settleTimer);
-            container.classList.remove('settling');
+            container.classList.remove('settling', 'untilting');
             container.classList.add('tilting');
             container.style.transform =
                 `rotateX(${((0.5 - py) * 2 * MAX).toFixed(2)}deg) rotateY(${((px - 0.5) * 2 * MAX).toFixed(2)}deg)${this.flipPart() || ' rotateY(0deg)'}`;
@@ -1468,7 +1470,7 @@ class ItemModal {
                 try { canvas.getContext('2d').drawImage(source, 0, 0); } catch { /* leave it blank */ }
             });
             const style = getComputedStyle(container);
-            leaving.classList.remove('dragging', 'settling', 'tilting', 'card-opening', 'flip-blur');
+            leaving.classList.remove('dragging', 'settling', 'untilting', 'tilting', 'card-opening', 'flip-blur');
             leaving.classList.add('card-ghost');
             leaving.setAttribute('aria-hidden', 'true');
             leaving.inert = true;
@@ -1504,7 +1506,7 @@ class ItemModal {
         this.updateURL(this.currentItem.name);
         this.catalog.addToRecentlyViewed(this.currentItem.name);
 
-        container.classList.remove('dragging', 'settling', 'tilting', 'card-opening');
+        container.classList.remove('dragging', 'settling', 'untilting', 'tilting', 'card-opening');
         this.elements.glare.style.opacity = '';
         this.elements.actions.style.opacity = '';
         this.hidePeek();
@@ -1627,7 +1629,7 @@ class ItemModal {
 
     resetCardMotion() {
         const container = this.elements.container;
-        container.classList.remove('dragging', 'settling', 'tilting', 'card-leaving', 'card-parked', 'card-entering', 'card-opening', 'flip-blur');
+        container.classList.remove('dragging', 'settling', 'untilting', 'tilting', 'card-leaving', 'card-parked', 'card-entering', 'card-opening', 'flip-blur');
         container.style.transform = '';
         container.style.opacity = '';
         this.elements.overlay.classList.remove('dragging');
@@ -1673,7 +1675,7 @@ class ItemModal {
 
         this._closing = true;
         const tile = pulled ? null : this.tileFor(this.currentItem);
-        container.classList.remove('dragging', 'settling', 'tilting', 'card-opening', 'card-entering');
+        container.classList.remove('dragging', 'settling', 'untilting', 'tilting', 'card-opening', 'card-entering');
         overlay.classList.remove('dragging');
         modal.classList.add('closing');
         container.classList.add('card-leaving');

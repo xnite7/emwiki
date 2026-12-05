@@ -111,6 +111,15 @@ body:has(.item-modal.active) {
     transition: transform 0.32s cubic-bezier(0.2, 1.3, 0.4, 1);
 }
 
+/* Mouse leaves the card: drift back to flat, slow and very eased. */
+.modal-container.untilting {
+    transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.modal-container.untilting .modal-glare {
+    transition: opacity 1.2s ease;
+}
+
 /* The new card eases in and settles with a small overshoot; the old one keeps
    the speed of the throw and accelerates away. */
 .modal-container.card-entering {
