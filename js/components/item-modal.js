@@ -1318,12 +1318,12 @@ class ItemModal {
             Utils.getRobloxUsername(item.credits).then(username => {
                 if (this.currentItem !== item) return;   // swiped on before this arrived
                 creditsEl.textContent = username;
-                // Size the name to fit the card: it runs up the right edge, so its
-                // length must stay inside about two thirds of the card's height,
-                // below the price pill. Long names shrink, short ones stay big.
-                const cardHeight = creditsEl.offsetParent?.clientHeight || 420;
-                const room = cardHeight * 0.66;
-                const fontSize = Math.max(18, Math.min(56, room / (Math.max(username.length, 1) * 0.6)));
+                // Size the name to the card: it runs up the left edge, so its
+                // length stays inside most of the card's height. Long names
+                // shrink, short ones get really big.
+                const cardHeight = creditsEl.offsetParent?.clientHeight || 500;
+                const room = cardHeight * 0.84;
+                const fontSize = Math.max(30, Math.min(96, room / (Math.max(username.length, 1) * 0.58)));
 
             creditsEl.style.fontSize = `${fontSize}px`;
 
@@ -1340,13 +1340,22 @@ class ItemModal {
         if (urlPattern.test(detail)) {
             const url = detail.match(urlPattern)[0];
             const isRoblox = url.includes('roblox.com');
+            // Say where the link goes: a game, a catalog item, a badge…
+            const label = !isRoblox ? 'Open Link'
+                : /\/games\//.test(url) ? 'Play on Roblox'
+                : /\/(catalog|bundles)\//.test(url) ? 'View in Catalog'
+                : /\/badges\//.test(url) ? 'View Badge'
+                : /\/game-pass\//.test(url) ? 'View Game Pass'
+                : 'Open on Roblox';
 
             return `
-            <a href="${url}" target="_blank" class="detail-link-btn">
-                <span>${isRoblox ? 'Visit' : 'Open Link'}</span>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
-                </svg>
+            <a href="${url}" target="_blank" rel="noopener" class="detail-link-btn">
+                <span>${label}</span>
+                <span class="link-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 17 17 7M8 7h9v9"/>
+                    </svg>
+                </span>
             </a>
         `;
         }
