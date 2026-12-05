@@ -27,29 +27,39 @@
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<link rel="stylesheet" href="/css/style.css?v=3.3.10">
-	<link rel="stylesheet" href="/css/fanart.css?v=2">
+	<link rel="stylesheet" href="/css/fanart.css?v=3">
 </head>
 
 <body data-active-nav="gallery">
 	<div id="site-header"></div>
 
-	<section class="hero-section fa-hero">
-		<div class="hero-content">
-			<div class="hero-title">
-				<h1 class="hero-epic">Fan Art</h1>
-			</div>
-			<p class="hero-subtitle">Art made by the Epic Minigames community, by year and event.</p>
+	<section class="fa-hero">
+		<div class="fa-hero-inner">
+			<span class="fa-hero-kicker">EM Wiki · Community</span>
+			<h1 class="fa-hero-title">Fan Art</h1>
+			<p class="fa-hero-sub">Art made by the Epic Minigames community, season by season.</p>
 		</div>
 	</section>
 
-	<main class="fa-wrap">
-		<div class="fa-bar">
-			<nav class="fa-years" id="fa-years" aria-label="Jump to a year"></nav>
-			<button type="button" class="fa-upload-btn" id="fa-upload-btn" hidden>
-				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>
-				Add fan art
+	<div class="fa-bar" id="fa-bar">
+		<div class="fa-bar-inner">
+			<button type="button" class="fa-cat-arrow" id="fa-cat-prev" aria-label="Previous" disabled>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+			</button>
+			<div class="fa-cat-mid" aria-live="polite">
+				<strong class="fa-cat" id="fa-cat">Fan Art</strong>
+				<span class="fa-cat-count" id="fa-cat-count"></span>
+			</div>
+			<button type="button" class="fa-cat-arrow" id="fa-cat-next" aria-label="Next" disabled>
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+			</button>
+			<button type="button" class="fa-upload-btn" id="fa-upload-btn" hidden aria-label="Add fan art" title="Add fan art">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
 			</button>
 		</div>
+	</div>
+
+	<main class="fa-wrap">
 		<p class="fa-status" id="fa-status" aria-live="polite">Loading fan art…</p>
 		<div id="fa-list"></div>
 	</main>
@@ -100,7 +110,7 @@
 	<div id="site-footer"></div>
 
 	<script type="module" src="/js/core/bridge.js?v=31"></script>
-	<script type="module" src="/js/pages/fanart.js?v=2"></script>
+	<script type="module" src="/js/pages/fanart.js?v=3"></script>
 </body>
 
 </html>

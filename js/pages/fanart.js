@@ -2,10 +2,9 @@
    admins and mods) an upload panel right on the page.
    API: functions/api/fanart/[[path]].js */
 
-const EVENT_ORDER = ['Christmas', 'Halloween', 'Thanksgiving', 'Summer', 'Easter', "Valentine's", 'Anniversary', 'Art Contest'];
+const EVENT_ORDER = ['Winter', 'Christmas', 'Autumn', 'Halloween', 'Thanksgiving', 'Summer', 'Spring', 'Easter', "Valentine's", 'Anniversary', 'Art Contest'];
 const list = document.getElementById('fa-list');
 const status = document.getElementById('fa-status');
-const yearsNav = document.getElementById('fa-years');
 const uploadBtn = document.getElementById('fa-upload-btn');
 
 let pieces = [];
@@ -35,66 +34,152 @@ async function load() {
     render();
 }
 
-function eventRank(name) {
-    const i = EVENT_ORDER.findIndex(e => e.toLowerCase() === name.toLowerCase());
-    return i === -1 ? EVENT_ORDER.length : i;
-}
+/* Where an event falls in the year, so the newest category comes first. */
+const EVENT_MONTH = {
+    "valentine's": 2, valentines: 2, easter: 4, spring: 4, anniversary: 6,
+    summer: 7, 'art contest': 8, autumn: 9, fall: 9, halloween: 10,
+    thanksgiving: 11, christmas: 12, winter: 12
+};
+const eventMonth = (name) => EVENT_MONTH[String(name).toLowerCase()] ?? 6;
+const catKey = (c) => `${c.year}-${c.event}`.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+let cats = [];   // [{ year, event, pieces }] oldest → newest
+let catIndex = -1;
+
+/* ── Season bar: ‹ 2026 Autumn › ───────────────────────────────────── */
+
+const bar = document.getElementById('fa-bar');
+const barLabel = document.getElementById('fa-cat');
+const barPrev = document.getElementById('fa-cat-prev');
+const barNext = document.getElementById('fa-cat-next');
+const barCount = document.getElementById('fa-cat-count');
+
+barPrev.addEventListener('click', () => showCat(catIndex - 1, true));
+barNext.addEventListener('click', () => showCat(catIndex + 1, true));
+window.addEventListener('hashchange', () => {
+    const i = cats.findIndex(c => `#${catKey(c)}` === location.hash);
+    if (i !== -1 && i !== catIndex) showCat(i, false);
+});
+
+/* Hide on the way down, back on the way up. At rest it sits under the hero. */
+(() => {
+    const anchor = document.createElement('div');
+    bar.before(anchor);
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+        ticking = false;
+        const y = window.scrollY;
+        const stuck = anchor.getBoundingClientRect().top < 0;
+        bar.classList.toggle('is-stuck', stuck);
+        if (!stuck) bar.classList.remove('is-hidden');
+        else if (y > lastY + 4) bar.classList.add('is-hidden');
+        else if (y < lastY - 4) bar.classList.remove('is-hidden');
+        if (Math.abs(y - lastY) > 4) lastY = y;
+    };
+    window.addEventListener('scroll', () => {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }, { passive: true });
+    bar.addEventListener('focusin', () => bar.classList.remove('is-hidden'));
+})();
 
 function render() {
     list.textContent = '';
-    yearsNav.textContent = '';
     order = [];
     if (!pieces.length) {
+        cats = [];
+        bar.classList.add('is-empty');
+        status.hidden = false;
         status.textContent = canUpload
             ? 'No fan art yet. Use “Add fan art” to put the first pieces up.'
             : 'Fan art is on its way. Check back soon!';
+        setHeroArt(null);
         return;
     }
-    const artists = new Set(pieces.map(p => p.artist.toLowerCase())).size;
-    status.textContent = `${pieces.length} piece${pieces.length === 1 ? '' : 's'} by ${artists} artist${artists === 1 ? '' : 's'}`;
+    bar.classList.remove('is-empty');
+    status.hidden = true;
 
-    const byYear = new Map();
+    const byKey = new Map();
     for (const p of pieces) {
-        if (!byYear.has(p.year)) byYear.set(p.year, new Map());
-        const events = byYear.get(p.year);
-        if (!events.has(p.event)) events.set(p.event, []);
-        events.get(p.event).push(p);
+        const k = `${p.year}|${p.event.toLowerCase()}`;
+        if (!byKey.has(k)) byKey.set(k, { year: p.year, event: p.event, pieces: [] });
+        byKey.get(k).pieces.push(p);
     }
+    const prevKey = cats[catIndex] ? catKey(cats[catIndex]) : null;
+    cats = [...byKey.values()].sort((a, b) =>
+        (a.year - b.year) || (eventMonth(a.event) - eventMonth(b.event)) || a.event.localeCompare(b.event));
 
-    const years = [...byYear.keys()].sort((a, b) => b - a);
-    for (const year of years) {
-        const a = document.createElement('a');
-        a.href = `#y${year}`;
-        a.textContent = year;
-        yearsNav.appendChild(a);
+    // Open the link's category, else the one already open, else the newest.
+    let i = cats.findIndex(c => `#${catKey(c)}` === location.hash);
+    if (i === -1 && prevKey) i = cats.findIndex(c => catKey(c) === prevKey);
+    if (i === -1) i = cats.length - 1;
+    catIndex = -1;
+    showCat(i, false);
 
-        const section = document.createElement('section');
-        section.className = 'fa-year';
-        section.id = `y${year}`;
-        section.innerHTML = `<h2>${year}</h2>`;
-        const events = [...byYear.get(year).entries()].sort((x, y) => eventRank(x[0]) - eventRank(y[0]) || x[0].localeCompare(y[0]));
-        for (const [event, group] of events) {
-            const block = document.createElement('div');
-            block.className = 'fa-event';
-            block.innerHTML = `<h3>${esc(event)} <span>${group.length}</span></h3>`;
-            const mosaic = document.createElement('div');
-            mosaic.className = 'fa-mosaic';
-            for (const p of group) {
-                const index = order.push(p) - 1;
-                const tile = document.createElement('button');
-                tile.type = 'button';
-                tile.className = 'fa-tile';
-                tile.setAttribute('aria-label', `${p.title || 'Fan art'} by ${p.artist}`);
-                const ratio = p.width && p.height ? `aspect-ratio:${p.width}/${p.height}` : '';
-                tile.innerHTML = `<img src="${esc(p.thumb)}" alt="" loading="lazy" decoding="async" style="${ratio}"><span class="fa-tile-by">${esc(p.artist)}</span>`;
-                tile.addEventListener('click', () => openViewer(index));
-                mosaic.appendChild(tile);
-            }
-            block.appendChild(mosaic);
-            section.appendChild(block);
-        }
-        list.appendChild(section);
+    const newest = cats[cats.length - 1].pieces;
+    setHeroArt(newest[0]);
+}
+
+function showCat(i, fromArrow) {
+    if (i < 0 || i >= cats.length) return;
+    const changed = i !== catIndex;
+    catIndex = i;
+    const cat = cats[i];
+    barLabel.textContent = `${cat.year} ${cat.event}`;
+    barCount.textContent = `${cat.pieces.length} piece${cat.pieces.length === 1 ? '' : 's'}`;
+    barPrev.disabled = i === 0;
+    barNext.disabled = i === cats.length - 1;
+    barPrev.setAttribute('aria-label', i > 0 ? `Previous: ${cats[i - 1].year} ${cats[i - 1].event}` : 'Previous');
+    barNext.setAttribute('aria-label', i < cats.length - 1 ? `Next: ${cats[i + 1].year} ${cats[i + 1].event}` : 'Next');
+    const hash = `#${catKey(cat)}`;
+    if (fromArrow && location.hash !== hash) history.replaceState(null, '', hash);
+    if (!changed && list.firstChild) return;
+
+    order = cat.pieces.slice();
+    const mosaic = document.createElement('div');
+    mosaic.className = 'fa-mosaic';
+    order.forEach((p, index) => mosaic.appendChild(tileFor(p, index)));
+    list.replaceChildren(mosaic);
+    list.classList.remove('fa-swap');
+    void list.offsetWidth;
+    list.classList.add('fa-swap');
+
+    // Keep the bar in view when switching from far down the page.
+    if (fromArrow && bar.classList.contains('is-stuck')) {
+        const top = list.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 8;
+        window.scrollTo({ top, behavior: 'smooth' });
     }
+}
+
+/* Photography-site grid: wide pieces span two columns, tall ones two rows,
+   and a few square-ish ones go big (2×2) so the grid has rhythm. */
+function tileFor(p, index) {
+    const ratio = p.width && p.height ? p.width / p.height : 1;
+    let shape = '';
+    if (ratio >= 1.6) shape = 'fa-tile--wide';
+    else if (ratio <= 0.72) shape = 'fa-tile--tall';
+    else if (index % 7 === 0) shape = 'fa-tile--big';
+    else if (ratio >= 1.25 && index % 3 === 1) shape = 'fa-tile--wide';
+    else if (ratio <= 0.85 && index % 3 === 2) shape = 'fa-tile--tall';
+
+    const tile = document.createElement('button');
+    tile.type = 'button';
+    tile.className = `fa-tile ${shape}`.trim();
+    tile.style.setProperty('--i', Math.min(index, 18));
+    tile.setAttribute('aria-label', `${p.title || 'Fan art'} by ${p.artist}`);
+    tile.innerHTML = `<img src="${esc(p.thumb)}" alt="" loading="lazy" decoding="async">
+        <span class="fa-tile-by">${p.title ? `<b>${esc(p.title)}</b>` : ''}${esc(p.artist)}</span>`;
+    tile.addEventListener('click', () => openViewer(index));
+    return tile;
+}
+
+/* Hero backdrop: the newest piece, blurred and dimmed. */
+function setHeroArt(p) {
+    const hero = document.querySelector('.fa-hero');
+    if (!hero) return;
+    if (!p) { hero.style.removeProperty('--fa-hero-art'); hero.classList.remove('has-art'); return; }
+    hero.style.setProperty('--fa-hero-art', `url("${p.thumb.replace(/"/g, '%22')}")`);
+    hero.classList.add('has-art');
 }
 
 /* ── Full-size viewer ───────────────────────────────────────────────── */
@@ -292,6 +377,8 @@ sendBtn.addEventListener('click', async () => {
     drawQueue();
     if (added) {
         pieces.sort((a, b) => (b.year - a.year) || (b.createdAt - a.createdAt));
+        // Show the category the new pieces went into.
+        history.replaceState(null, '', `#${catKey({ year: shared.year, event: shared.event })}`);
         render();
         note.textContent = `${added} added.`;
     }
