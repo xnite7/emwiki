@@ -28,16 +28,19 @@ const CATEGORY_ORDER = ['gears', 'pets', 'effects', 'titles', 'deaths'];
 
 const CELL = 100;            // world units per grid step
 const TILE = 88;             // drawn tile size inside a cell
-const MIN_SCALE = 0.02;
-const MAX_SCALE = 1.05;      // close-up cards at about their real size
+// Zoomed all the way out, items are the coloured squares (see `far` in draw()).
+const MIN_SCALE = 13 / 88;
+const MAX_SCALE = 1.7;       // one step past real size, for a closer look
 const FLY_MS = 1100;         // layout change
 const CAM_MS = 650;          // camera moves (fit, search, minimap, double-click)
 
-/* Easter egg: fly far enough off the map and an arrow on the screen edge
-   points at a "?" out there (only some of the time). Clicking it spins the page and turns
-   all its text into Chinese (refresh to undo). */
-const SECRET_SIZE = CELL * 4;
-const SECRET_CHANCE = 1 / 8;
+/* Easter egg: now and then the Babadook hides far out in the dark, off in a
+   random direction. An arrow on the screen edge only starts pointing at him
+   once you've flown most of the way there. Clicking him spins the page and
+   turns all its text into Chinese (refresh to undo). */
+const SECRET_SIZE = CELL * 2.2;
+const SECRET_CHANCE = 1 / 25;
+const SECRET_IMG = '/imgs/Babadook.png';
 
 const LAYOUTS = [
     { id: 'islands', label: 'Islands', key: '1' },
@@ -693,20 +696,35 @@ export class ItemMap {
             img.decoding = 'async';
             let url = null;
             if (it.img) {
-                url = (window.Utils?.getOptimizedImage?.(it.img, { width: 128, height: 128, format: 'webp', fit: 'scale-down' })) || it.img;
+                url = (window.Utils?.getOptimizedImage?.(it.img, { width: 192, height: 192, format: 'webp', fit: 'scale-down' })) || it.img;
             } else if (it.svg) {
-                url = URL.createObjectURL(new Blob([it.svg], { type: 'image/svg+xml' }));
-                rec.blob = url;
+                // An SVG drawn as a picture can't fetch anything, so its
+                // pictures and fonts are packed into it first (see inlineSvg).
+                this.loading++;
+                this.inlineSvg(it.svg).then((svg) => {
+                    const blobUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+                    rec.blob = blobUrl;
+                    img.onload = () => {
+                        this.loading--;
+                        // SVGs (titles) are re-rendered by the browser on every draw,
+                        // which made panning over them stutter. Paint each one once to
+                        // a small bitmap and draw that instead.
+                        rec.img = this.rasterize(img, 360);
+                        URL.revokeObjectURL(blobUrl); rec.blob = null;
+                        rec.ok = true;
+                        this.invalidate();
+                        this.pumpLoads();
+                    };
+                    img.onerror = () => { this.loading--; URL.revokeObjectURL(blobUrl); rec.ok = false; this.pumpLoads(); };
+                    img.src = blobUrl;
+                });
+                continue;
             }
             if (!url) { rec.ok = false; continue; }
             this.loading++;
             img.onload = () => {
                 this.loading--;
-                // SVGs (titles) are re-rendered by the browser on every draw,
-                // which made panning over them stutter. Paint each one once to
-                // a small bitmap and draw that instead.
-                rec.img = rec.blob ? this.rasterize(img, 320) : img;
-                if (rec.blob) { URL.revokeObjectURL(rec.blob); rec.blob = null; }
+                rec.img = img;
                 rec.ok = true;
                 this.invalidate();
                 this.pumpLoads();
@@ -718,7 +736,7 @@ export class ItemMap {
 
     /* ── Easter egg ──────────────────────────────────────────────────── */
 
-    /* Only there sometimes: about 1 in 8 times the map is opened. */
+    /* Only there sometimes: about 1 in 25 times the map is opened. */
     hideSecret() {
         this.secret = Math.random() < SECRET_CHANCE ? { angle: Math.random() * Math.PI * 2, state: 'hiding' } : null;
         this.placeSecret();
@@ -729,7 +747,7 @@ export class ItemMap {
         const z = this.secret;
         if (!z || z.state === 'gone') return;
         const b = this.bounds;
-        const r = Math.max(b.w, b.h) * 1.5 + CELL * 45;
+        const r = Math.max(b.w, b.h) * 1.5 + CELL * 90;
         z.x = b.x + b.w / 2 + Math.cos(z.angle) * r;
         z.y = b.y + b.h / 2 + Math.sin(z.angle) * r;
     }
@@ -755,11 +773,22 @@ export class ItemMap {
         return Math.hypot(p.x - z.x, p.y - z.y) <= SECRET_SIZE / 2;
     }
 
-    /* Every frame. Returns true while the arrow or the "?" needs animating. */
+    /* Every frame. Returns true while the arrow or the Babadook needs animating. */
     updateSecret() {
         const z = this.secret;
         if (!z || z.state === 'gone') return false;
         return this.secretOnScreen() || this.farOut();
+    }
+
+    secretImage() {
+        if (!this._secretImg) {
+            const img = new Image();
+            img.decoding = 'async';
+            img.onload = () => { this._secretImg = this.rasterize(img, 256); this.invalidate(); };
+            img.src = SECRET_IMG;
+            this._secretImg = 'loading';
+        }
+        return this._secretImg === 'loading' ? null : this._secretImg;
     }
 
     async clickSecret() {
@@ -776,24 +805,26 @@ export class ItemMap {
         const s = this.cam.s;
         const p = this.toScreen(z.x, z.y);
         const r = Math.max(10, (SECRET_SIZE / 2) * s);
-        // The plain "?" is about half as wide as r; test against its real size,
-        // so if it's off screen the arrow shows instead.
-        const g = r * 0.5;
+        // Test against his real size, so if he's off screen the arrow shows instead.
+        const g = r * 0.8;
         const onScreen = p.x + g > 0 && p.x - g < this.w && p.y + g > 0 && p.y - g < this.h;
 
         if (onScreen) {
-            // Just a plain "?" floating in the dark.
+            // The Babadook, drifting in the dark.
+            const img = this.secretImage();
             const bob = Math.sin(now / 400) * r * 0.06;
             ctx.save();
-            ctx.fillStyle = '#ffd84d';
-            ctx.font = `900 ${r * 1.6}px ${font}`;
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('?', p.x, p.y + bob);
+            ctx.globalAlpha = 0.85 + Math.sin(now / 700) * 0.15;
+            ctx.globalCompositeOperation = 'screen'; // his black backdrop melts into the dark
+            if (img) this.drawContain(ctx, img, p.x - r, p.y - r + bob, r * 2, r * 2);
             ctx.restore();
             return;
         }
 
         if (!this.farOut()) return;
+        // The arrow only shows once he's within a couple of screens.
+        const near = Math.hypot(p.x - this.w / 2, p.y - this.h / 2) < Math.max(this.w, this.h) * 2.2;
+        if (!near) return;
         // An arrow on the screen edge pointing the way.
         const cx = this.w / 2, cy = this.h / 2;
         const a = Math.atan2(p.y - cy, p.x - cx);
@@ -815,6 +846,101 @@ export class ItemMap {
         ctx.restore();
     }
 
+
+    /* ── SVG titles: pack pictures and fonts inside ─────────────────────
+       The browser draws an SVG picture in a sealed box: no outside images,
+       no page fonts. So each <image> link becomes a data: URL, and every
+       site font the title names gets its @font-face copied in, with the
+       font file itself as a data: URL. Both are fetched once and shared. */
+
+    async inlineSvg(svg) {
+        try {
+            const [withImages, fontCss] = await Promise.all([this.inlineSvgImages(svg), this.fontCssFor(svg)]);
+            if (!fontCss) return withImages;
+            return withImages.replace(/<svg\b[^>]*>/i, (open) => `${open}<defs><style>${fontCss}</style></defs>`);
+        } catch (e) {
+            return svg;
+        }
+    }
+
+    async inlineSvgImages(svg) {
+        const re = /(\s(?:xlink:)?href\s*=\s*)(["'])(https?:\/\/[^"']+)\2/gi;
+        const urls = [...new Set([...svg.matchAll(re)].map((m) => m[3]))];
+        if (!urls.length) return svg;
+        const data = new Map();
+        await Promise.all(urls.map(async (u) => { const d = await this.dataUrl(u); if (d) data.set(u, d); }));
+        return svg.replace(re, (all, attr, q, u) => (data.has(u) ? `${attr}${q}${data.get(u)}${q}` : all));
+    }
+
+    dataUrl(url) {
+        ItemMap._dataUrls ||= new Map();
+        if (!ItemMap._dataUrls.has(url)) {
+            ItemMap._dataUrls.set(url, fetch(url, { mode: 'cors' })
+                .then((r) => (r.ok ? r.blob() : null))
+                .then((b) => b && new Promise((res) => {
+                    const fr = new FileReader();
+                    fr.onload = () => res(fr.result);
+                    fr.onerror = () => res(null);
+                    fr.readAsDataURL(b);
+                }))
+                .catch(() => null));
+        }
+        return ItemMap._dataUrls.get(url);
+    }
+
+    // Every @font-face on the page, by family name (lower case, no quotes).
+    fontFaces() {
+        if (ItemMap._faces) return ItemMap._faces;
+        const faces = new Map();
+        const walk = (rules) => {
+            for (const r of rules || []) {
+                if (r.styleSheet) { try { walk(r.styleSheet.cssRules); } catch (e) { /* other origin */ } }
+                else if (r.cssRules && !(r instanceof CSSFontFaceRule)) walk(r.cssRules);
+                if (r instanceof CSSFontFaceRule) {
+                    const fam = r.style.getPropertyValue('font-family').replace(/["']/g, '').trim().toLowerCase();
+                    if (!fam) continue;
+                    if (!faces.has(fam)) faces.set(fam, []);
+                    faces.get(fam).push(r);
+                }
+            }
+        };
+        for (const sheet of document.styleSheets) {
+            try { walk(sheet.cssRules); } catch (e) { /* other origin */ }
+        }
+        ItemMap._faces = faces;
+        return faces;
+    }
+
+    async fontCssFor(svg) {
+        const lower = svg.toLowerCase();
+        const faces = this.fontFaces();
+        const used = [...faces.keys()].filter((fam) => lower.includes(fam));
+        if (!used.length) return '';
+        ItemMap._faceCss ||= new Map();
+        const parts = await Promise.all(used.flatMap((fam) => faces.get(fam)
+            // Latin glyphs are all titles need; skip the other language slices.
+            .filter((r) => {
+                const range = r.style.getPropertyValue('unicode-range');
+                return !range || /U\+0000-00FF/i.test(range);
+            })
+            .map((r) => {
+                if (!ItemMap._faceCss.has(r)) {
+                    const src = r.style.getPropertyValue('src');
+                    const m = src.match(/url\((["']?)([^"')]+)\1\)/);
+                    ItemMap._faceCss.set(r, (async () => {
+                        if (!m) return '';
+                        const abs = new URL(m[2], r.parentStyleSheet?.href || location.href).href;
+                        const data = await this.dataUrl(abs);
+                        if (!data) return '';
+                        const weight = r.style.getPropertyValue('font-weight') || 'normal';
+                        const style = r.style.getPropertyValue('font-style') || 'normal';
+                        return `@font-face{font-family:'${r.style.getPropertyValue('font-family').replace(/["']/g, '').trim()}';font-weight:${weight};font-style:${style};src:url(${data});}`;
+                    })());
+                }
+                return ItemMap._faceCss.get(r);
+            })));
+        return parts.join('');
+    }
 
     rasterize(img, max = 192) {
         const iw = img.naturalWidth || 300, ih = img.naturalHeight || 150;
@@ -930,21 +1056,29 @@ export class ItemMap {
             const img = this.imageFor(n, a === 1 || px > 30);
             if (close) {
                 // A little card: category colour, picture, name, price.
+                // Titles skip the name: the picture already is the name.
+                const isTitle = n.cat === 'titles';
+                ctx.save();
                 ctx.fillStyle = rgb(CATEGORY_COLORS[n.cat]);
                 this.roundRect(ctx, n.x, n.y, TILE, TILE, 12);
                 ctx.fill();
-                if (img) this.drawContain(ctx, img, n.x + 10, n.y + 20, TILE - 20, TILE - 40);
-                else { ctx.fillStyle = rgb(n.color, 0.6); ctx.fillRect(n.x + 30, n.y + 34, TILE - 60, TILE - 68); }
+                ctx.clip(); // nothing spills past the card's edge
+                if (img) {
+                    if (isTitle) this.drawContain(ctx, img, n.x + 6, n.y + 8, TILE - 12, TILE - 28);
+                    else this.drawContain(ctx, img, n.x + 10, n.y + 20, TILE - 20, TILE - 40);
+                } else { ctx.fillStyle = rgb(n.color, 0.6); ctx.fillRect(n.x + 30, n.y + 34, TILE - 60, TILE - 68); }
                 ctx.fillStyle = '#fff';
                 ctx.strokeStyle = 'rgb(0 0 0 / .55)';
                 ctx.lineWidth = 2.4;
                 ctx.lineJoin = 'round';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.font = `800 10px ${font}`;
-                const name = this.fitText(ctx, n.item.name || '', TILE - 8);
-                ctx.strokeText(name, n.x + TILE / 2, n.y + 10);
-                ctx.fillText(name, n.x + TILE / 2, n.y + 10);
+                if (!isTitle) {
+                    ctx.font = `800 10px ${font}`;
+                    const name = this.fitText(ctx, n.item.name || '', TILE - 8);
+                    ctx.strokeText(name, n.x + TILE / 2, n.y + 10);
+                    ctx.fillText(name, n.x + TILE / 2, n.y + 10);
+                }
                 const p = this.priceText(n.item);
                 if (p) {
                     ctx.font = `700 9px ${font}`;
@@ -955,9 +1089,12 @@ export class ItemMap {
                     ctx.fillStyle = '#fff';
                     ctx.fillText(this.fitText(ctx, p, TILE - 16), n.x + TILE / 2, n.y + TILE - 9.5);
                 }
+                ctx.restore();
             } else {
-                if (img) this.drawContain(ctx, img, n.x, n.y, TILE, TILE);
-                else {
+                if (img) {
+                    if (n.cat === 'titles') this.drawContain(ctx, img, n.x + 4, n.y + 4, TILE - 8, TILE - 8);
+                    else this.drawContain(ctx, img, n.x, n.y, TILE, TILE);
+                } else {
                     ctx.fillStyle = rgb(n.color, 0.85);
                     this.roundRect(ctx, n.x + 8, n.y + 8, TILE - 16, TILE - 16, 14);
                     ctx.fill();
