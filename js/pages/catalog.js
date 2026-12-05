@@ -557,15 +557,40 @@
                     return;
                 }
 
-                // Extract colors for all items in batches, yielding to the event loop between batches
-                // so scrolling stays responsive. Awaits full completion so callers can sort afterward.
-                const batchSize = 20;
-                for (let index = 0; index < this.allItems.length; index += batchSize) {
-                    const batch = this.allItems.slice(index, index + batchSize);
+                // Item pictures have their colours worked out ahead of time
+                // (scripts/item-colors.py), so only titles and brand-new items
+                // are measured here. Those are remembered on this device.
+                const fileOf = (item) => /\/imgs\/items\/(?:t\/)?([A-Za-z0-9-]+\.webp)$/.exec(item.img || '')?.[1];
+                const cacheKey = (item) => `${item.name}|${(item.svg || item.img || '').length}`;
+                let known = {};
+                try {
+                    const res = await fetch('/imgs/items/colors.json');
+                    if (res.ok) known = await res.json();
+                } catch (e) { /* measured below instead */ }
+                let cache = {};
+                try { cache = JSON.parse(localStorage.getItem('emwiki-item-colors-v1') || '{}'); } catch (e) { cache = {}; }
+
+                const todo = [];
+                for (const item of this.allItems) {
+                    const precomputed = known[fileOf(item)] || cache[cacheKey(item)];
+                    if (precomputed) item.color = precomputed;
+                    else if (!item.color) todo.push(item);
+                }
+
+                if (todo.length > 60) Utils.showToast('Sorting by colour', 'Reading item colours, one moment…', 'info');
+
+                const batchSize = 40;
+                for (let index = 0; index < todo.length; index += batchSize) {
+                    const batch = todo.slice(index, index + batchSize);
                     await Promise.all(batch.map(item => this.getDominantColor(item)));
                     // Give the main thread a breather between batches.
                     await new Promise(resolve => setTimeout(resolve, 0));
                 }
+
+                for (const item of todo) {
+                    if (item.color && item.color.join() !== '128,128,128') cache[cacheKey(item)] = item.color;
+                }
+                try { localStorage.setItem('emwiki-item-colors-v1', JSON.stringify(cache)); } catch (e) { /* storage full or blocked */ }
 
                 this._colorsExtracted = true;
             }
@@ -1855,6 +1880,52 @@
                 return null;
             }
 
+            /* The colour a person would call this item's colour. Black outlines,
+               shadows and white highlights are ignored and the strongest common
+               hue wins. Items with hardly any colour come back grey (by
+               brightness) so they sort after the rainbow. Mirrored in
+               scripts/item-colors.py, which precomputes the item pictures. */
+            pickItemColor(data) {
+                const buckets = Array.from({ length: 24 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
+                let opaque = 0, colorful = 0, sum = 0;
+                for (let i = 0; i < data.length; i += 4) {
+                    if (data[i + 3] < 128) continue;
+                    const r = data[i], g = data[i + 1], b = data[i + 2];
+                    opaque++;
+                    sum += r + g + b;
+                    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                    const s = max ? (max - min) / max : 0, v = max / 255;
+                    if (s < 0.3 || v < 0.25) continue;
+                    colorful++;
+                    const w = s * v;
+                    const bucket = buckets[Math.floor(this.rgbToHue([r, g, b]) / 15) % 24];
+                    bucket.w += w; bucket.r += r * w; bucket.g += g * w; bucket.b += b * w;
+                }
+                if (!opaque) return null;
+                if (colorful >= Math.max(4, opaque * 0.08)) {
+                    // Neighbouring buckets count half, so a hue split across a boundary still wins.
+                    let best = 0, bestScore = -1;
+                    for (let k = 0; k < 24; k++) {
+                        const score = buckets[k].w + 0.5 * (buckets[(k + 23) % 24].w + buckets[(k + 1) % 24].w);
+                        if (score > bestScore) { bestScore = score; best = k; }
+                    }
+                    const top = buckets[best];
+                    return [top.r / top.w, top.g / top.w, top.b / top.w].map(Math.round);
+                }
+                const grey = Math.round(sum / (3 * opaque));
+                return [grey, grey, grey];
+            }
+
+            // Rainbow first (red, orange ... purple, pink), then greys from white to black.
+            colorSortKey(rgb) {
+                const [r, g, b] = rgb || [128, 128, 128];
+                const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                if (max - min < 30) return [1, -(r + g + b)];
+                let hue = this.rgbToHue([r, g, b]);
+                if (hue >= 345) hue -= 360; // deep pinks/reds wrap round to the start
+                return [0, hue];
+            }
+
             rgbToHue(rgb) {
                 if (!rgb || rgb.length !== 3) return 0;
                 const [r, g, b] = rgb.map(v => v / 255);
@@ -1930,35 +2001,7 @@
                             // Sample pixels (every 5th pixel for performance)
                             const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                             const data = imageData.data;
-                            const colorCounts = new Map();
-                            
-                            for (let i = 0; i < data.length; i += 20) { // Every 5th pixel (RGBA = 4 bytes)
-                                const r = data[i];
-                                const g = data[i + 1];
-                                const b = data[i + 2];
-                                const a = data[i + 3];
-                                
-                                // Skip transparent pixels
-                                if (a < 128) continue;
-                                
-                                // Quantize colors to reduce noise
-                                const qr = Math.floor(r / 32) * 32;
-                                const qg = Math.floor(g / 32) * 32;
-                                const qb = Math.floor(b / 32) * 32;
-                                const key = `${qr},${qg},${qb}`;
-                                
-                                colorCounts.set(key, (colorCounts.get(key) || 0) + 1);
-                            }
-                            
-                            // Find dominant color
-                            let maxCount = 0;
-                            let dominantColor = null;
-                            for (const [key, count] of colorCounts.entries()) {
-                                if (count > maxCount) {
-                                    maxCount = count;
-                                    dominantColor = key.split(',').map(Number);
-                                }
-                            }
+                            const dominantColor = this.pickItemColor(data);
                             
                             resolve(dominantColor);
                         } catch (e) {
@@ -2024,35 +2067,7 @@
                                 // Sample pixels to find dominant color
                                 const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
                                 const data = imageData.data;
-                                const colorCounts = new Map();
-                                
-                                for (let i = 0; i < data.length; i += 16) { // Sample every 4th pixel
-                                    const r = data[i];
-                                    const g = data[i + 1];
-                                    const b = data[i + 2];
-                                    const a = data[i + 3];
-                                    
-                                    // Skip transparent pixels
-                                    if (a < 128) continue;
-                                    
-                                    // Quantize colors to reduce noise
-                                    const qr = Math.floor(r / 32) * 32;
-                                    const qg = Math.floor(g / 32) * 32;
-                                    const qb = Math.floor(b / 32) * 32;
-                                    const key = `${qr},${qg},${qb}`;
-                                    
-                                    colorCounts.set(key, (colorCounts.get(key) || 0) + 1);
-                                }
-                                
-                                // Find dominant color
-                                let maxCount = 0;
-                                let dominantColor = null;
-                                for (const [key, count] of colorCounts.entries()) {
-                                    if (count > maxCount) {
-                                        maxCount = count;
-                                        dominantColor = key.split(',').map(Number);
-                                    }
-                                }
+                                const dominantColor = this.pickItemColor(data);
                                 
                                 // Cleanup
                                 URL.revokeObjectURL(url);
@@ -2382,20 +2397,14 @@
                         break;
                     }
 
-                    case 'color-asc':
-                        // Sort by color hue (rainbow order: red -> orange -> yellow -> green -> cyan -> blue -> purple -> pink)
+                    case 'color-asc': {
+                        const keys = new Map(this.filtered.map(item => [item, this.colorSortKey(item.color)]));
                         this.filtered.sort((a, b) => {
-                            // Ensure colors are extracted
-                            const colorA = a.color || [128, 128, 128];
-                            const colorB = b.color || [128, 128, 128];
-                            
-                            const hueA = this.rgbToHue(colorA);
-                            const hueB = this.rgbToHue(colorB);
-                            
-                            // Sort by hue (0-360)
-                            return hueA - hueB;
+                            const ka = keys.get(a), kb = keys.get(b);
+                            return (ka[0] - kb[0]) || (ka[1] - kb[1]) || a.name.localeCompare(b.name);
                         });
                         break;
+                    }
 
                     default:
                         // Categorical sort: gears first, deaths last

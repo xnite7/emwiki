@@ -24,6 +24,19 @@ import { openSurface } from '../components/surface.js';
 import { Menu } from './menu.js';
 import * as ValueTiers from './valueTiers.js';
 
+// Popups hide the page's scrollbar (see the "page behind a popup stays put"
+// rule in style.css). On PC that made everything jump sideways by the
+// scrollbar's width. Its width is measured here so the page can keep that
+// space while the scrollbar is hidden. Phones have no scrollbar: 0px.
+function measureScrollbar() {
+    const root = document.documentElement;
+    if (getComputedStyle(root).overflowY === 'hidden') return; // locked: keep the last value
+    root.style.setProperty('--scrollbar-w', `${Math.max(0, window.innerWidth - root.clientWidth)}px`);
+}
+measureScrollbar();
+window.addEventListener('load', measureScrollbar);
+window.addEventListener('resize', measureScrollbar);
+
 // Globals first, so everything that runs later (inline page modules, classic
 // page scripts, DOMContentLoaded handlers, onclick=) can resolve them.
 window.Utils = Utils;
