@@ -45,7 +45,14 @@
 	<!-- Preload critical CSS to prevent FOUC -->
 	<link rel="stylesheet" href="./css/style.css?v=3.2.2">
 
-	<link rel="stylesheet" href="/css/home.css?v=3.0.4">
+	<link rel="stylesheet" href="/css/home.css?v=3.0.5">
+	<!-- Hero backdrop season: set before first paint so the right picture loads straight away -->
+	<script>
+		(function () {
+			var m = new Date().getMonth();
+			document.documentElement.dataset.season = m === 11 ? 'christmas' : m === 9 ? 'halloween' : 'default';
+		})();
+	</script>
 
 </head>
 
@@ -192,6 +199,7 @@
 				<div class="patch-date">Last updated: Dec 4, 2026</div>
 				<ul class="patch-list">
 					<li class="patch-new">December Update</li>
+					<li>New Lobby Backdrop on the Home Page, with Christmas and Halloween Looks! 🏝️</li>
 					<li>See what's Happening on the Wiki, Live on the Home Page! 📡</li>
 					<li>Swipe through the Gallery on your Phone! 📱</li>
 					<li>Add Real Songs, Sounds and Animated Filters to your Gallery Posts! 🎵</li>

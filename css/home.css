@@ -999,3 +999,88 @@
 @media (prefers-reduced-motion: reduce) {
     .hot-choc.sipping { animation: none; }
 }
+
+
+/* ── Hero backdrop: the lobby behind the title and search, fading into the
+   page so everything below stays true black. The picture follows the season
+   (html[data-season], set in index.html before first paint). ── */
+:root {
+    --hero-backdrop: url('/imgs/backdrops/lobby.webp');
+}
+
+:root[data-season="christmas"] {
+    --hero-backdrop: url('/imgs/backdrops/lobby-christmas.webp');
+}
+
+:root[data-season="halloween"] {
+    --hero-backdrop: url('/imgs/backdrops/lobby-halloween.webp');
+}
+
+@media (max-width: 767.98px) {
+    :root {
+        --hero-backdrop: url('/imgs/backdrops/lobby-sm.webp');
+    }
+
+    :root[data-season="christmas"] {
+        --hero-backdrop: url('/imgs/backdrops/lobby-christmas-sm.webp');
+    }
+
+    :root[data-season="halloween"] {
+        --hero-backdrop: url('/imgs/backdrops/lobby-halloween-sm.webp');
+    }
+}
+
+.hero-section {
+    isolation: isolate;
+    border-bottom: 0;
+    background-color: var(--bg-0);
+    background-image: none;
+}
+
+.light-theme .hero-section {
+    background-image: none;
+}
+
+.hero-section::before,
+.hero-section::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.hero-section::before {
+    background: var(--hero-backdrop) center 38% / cover no-repeat;
+}
+
+/* Dark scrim for the text, then a fade into the page colour at the bottom */
+.hero-section::after {
+    background:
+        linear-gradient(to bottom, transparent 55%, var(--bg-0) 100%),
+        linear-gradient(to bottom, rgb(0 0 0 / .38), rgb(0 0 0 / .22) 60%, rgb(0 0 0 / .1));
+}
+
+.hero-section .hero-subtitle {
+    color: #fff;
+    text-shadow: 0 1px 3px rgb(0 0 0 / .75);
+}
+
+.hero-section .quick-stats .stat-card {
+    background: rgb(0 0 0 / .42);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+}
+
+.hero-section .quick-stats .stat-value,
+.hero-section .quick-stats .stat-label {
+    color: #fff;
+}
+
+@media (min-width: 768px) {
+    .hero-section {
+        padding-top: 64px;
+        padding-bottom: 72px;
+    }
+}
