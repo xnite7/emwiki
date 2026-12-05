@@ -157,6 +157,7 @@ class ItemModal {
                         
                         <div class="modal-stamps" aria-hidden="true"></div>
                         <div class="modal-ribbon" aria-hidden="true" hidden><span>NEW</span></div>
+                        <div class="modal-ribbon modal-ribbon--removed" aria-hidden="true" hidden><span>REMOVED</span></div>
                         <div class="modal-tags"></div>
                         
                         
@@ -251,7 +252,8 @@ class ItemModal {
             peek: document.querySelector('.modal-peek'),
             glare: document.querySelector('.modal-glare'),
             dim: document.querySelector('.modal-dim'),
-            ribbon: document.querySelector('.modal-ribbon'),
+            ribbon: document.querySelector('.modal-ribbon:not(.modal-ribbon--removed)'),
+            removedRibbon: document.querySelector('.modal-ribbon--removed'),
             actions: document.querySelector('.modal-actions'),
             quantity: document.getElementById('modal-quantity')
         };
@@ -844,7 +846,10 @@ class ItemModal {
             stamps.appendChild(el);
         };
         if (item.retired) stamp('Retired', 'retired');
-        if (item.removed) stamp('Removed', 'removed');
+        // Removed is a corner ribbon like New, top right (removed items have no price there).
+        this.elements.removedRibbon.hidden = !item.removed;
+        this.elements.frontContent?.classList.toggle('is-removed', !!item.removed);
+        this.elements.frontContent?.classList.toggle('no-price', !!item.removed && !String(item.price || '').trim());
         // Screen readers get the words; the stamp itself is decoration.
         const spoken = [item.retired && 'Retired', item.removed && 'Removed', item.new && 'New'].filter(Boolean);
 

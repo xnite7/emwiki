@@ -1885,3 +1885,42 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 .unflipping ~ .modal-chrome .modal-flip-btn {
     opacity: 0;
 }
+
+
+/* ── Removed: a corner ribbon like New, across the top-right corner ──
+   Removed items have no price, so the corner is free. Dark band, white
+   letters, a red cross. */
+.modal-ribbon--removed {
+    left: auto;
+    right: 0;
+    top: 0;
+    bottom: auto;
+    width: 136px;
+    height: 136px;
+    border-bottom-left-radius: 0;
+    border-top-right-radius: inherit;
+}
+
+.modal-ribbon--removed span {
+    left: auto;
+    right: -62px;
+    top: 30px;
+    bottom: auto;
+    width: 240px;
+    font-size: 17px;
+    background: linear-gradient(#2c2c31, #101013);
+    border-block: 3px solid #ff4b4b;
+    -webkit-text-stroke: 0;
+    text-shadow: 0 1px 2px rgb(0 0 0 / .6);
+}
+
+.modal-ribbon--removed span::before {
+    content: '✕';
+    margin-right: .4em;
+    color: #ff5a5a;
+}
+
+/* Nothing of the price pill may peek out under it. */
+.modal-front.no-price .modal-price {
+    visibility: hidden;
+}
