@@ -1,6 +1,7 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from '../core/utils.js';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from '../core/valueTiers.js';
+import { isStaffItem } from './item-card.js?v=5';
 
 // ==================== PRICE GRAPH ====================
 const PriceGraph = {
@@ -871,7 +872,7 @@ class ItemModal {
         const from = (item.from || '').toLowerCase();
         if (item.premium) tag('Roblox Plus', 'plus', '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13.855 2.56a4.382 4.382 0 014.29 0l8.71 4.908A4.17 4.17 0 0129 11.093v9.814a4.169 4.169 0 01-2.145 3.625l-8.71 4.907-.252.131a4.385 4.385 0 01-3.786 0l-.252-.13-2.837-1.6A2.001 2.001 0 0110 26.099V12a2 2 0 012-2h8a2 2 0 012 2v7a2 2 0 01-2 2h-4a1 1 0 010-2h4v-7h-8v14.098l2.837 1.598a2.382 2.382 0 002.326 0l8.711-4.908A2.168 2.168 0 0027 20.907v-9.814c0-.756-.414-1.48-1.126-1.882l-8.71-4.908a2.383 2.383 0 00-2.327 0L6.126 9.21A2.169 2.169 0 005 11.093v9.814c0 .757.414 1.48 1.126 1.882l.364.205a1.001 1.001 0 01-.981 1.743l-.364-.205A4.169 4.169 0 013 20.907v-9.814a4.16 4.16 0 011.901-3.478l.244-.147 8.71-4.907z"/></svg>');
         if (item.typicalgroup) tag('Typical Games group', 'group', '<img src="/imgs/tggroup.png" alt="">');
-        if (from.includes('unreleased') || from.includes('@zarabelle') || from.includes('@typicaltype')) {
+        if (isStaffItem(item)) {
             tag('Staff / Unreleased', 'staff', '<svg viewBox="0 0 36 36" aria-hidden="true"><path d="M31.25 7.4a44 44 0 0 1-6.62-2.35 45 45 0 0 1-6.08-3.21L18 1.5l-.54.35a45 45 0 0 1-6.08 3.21A44 44 0 0 1 4.75 7.4L4 7.59v8.34c0 13.39 13.53 18.4 13.66 18.45l.34.12.34-.12c.14 0 13.66-5.05 13.66-18.45V7.59Z"/></svg>');
         }
         if (!item.tradable) tag('Untradable', 'untradable', '<svg viewBox="-1 0 77 77" aria-hidden="true"><path fill="#fff" d="M14 22v11h26v4l27-10-27-9v4zm47 32V43H35v-4L8 49l27 9v-4z"/><path fill="#ff3b3b" d="M37.5 8.5c6.7 0 12.85 2.25 17.85 6L13.6 56.25c-3.75-5-6-11.15-6-17.85C7.6 21.95 21 8.55 37.5 8.5m0 59.75c-6.7 0-12.85-2.25-17.85-6L61.4 20.5c3.75 5 6 11.15 6 17.85C67.4 54.8 54 68.2 37.55 68.2m38.4-29.85c0-21.2-17.2-38.4-38.4-38.4s-38.4 17.2-38.4 38.4 17.2 38.4 38.4 38.4 38.4-17.2 38.4-38.4"/></svg>');
