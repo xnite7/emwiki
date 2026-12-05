@@ -14,7 +14,7 @@ import { Layout } from './layout.js?v=9';
 import { Utils } from './utils.js';
 import { BaseApp } from './base-app.js?v=19';
 import { PriceGraph, ItemModal } from '../components/item-modal.js?v=17';
-import { Auth } from './auth.js?v=3';
+import { Auth } from './auth.js?v=4';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
 import { PopoverManager } from './popover-manager.js';

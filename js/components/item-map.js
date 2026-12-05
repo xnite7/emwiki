@@ -32,6 +32,17 @@ const MAX_SCALE = 3;
 const FLY_MS = 1100;         // layout change
 const CAM_MS = 650;          // camera moves (fit, search, minimap, double-click)
 
+/* Easter egg: fly far enough off the map and an arrow on the screen edge
+   points at someone hiding out there. Each time the map opens it's one of
+   these people, doing one of these things. */
+const SECRET_PEOPLE = [
+    { id: '4399446295', name: 'xnite' },
+    { id: '867021758', name: 'Mason' },
+    { id: '792651524', name: 'Nooby_Dev' }
+];
+const SECRET_KINDS = ['spin', 'flee', 'badge', 'troll'];
+const SECRET_SIZE = CELL * 4;
+
 const LAYOUTS = [
     { id: 'islands', label: 'Islands', key: '1' },
     { id: 'rainbow', label: 'Rainbow', key: '2' },
@@ -202,6 +213,7 @@ export class ItemMap {
 
         this.applyLayout(this.layout, false);
         this.fit(false);
+        this.hideSecret();
         this.invalidate();
         this.el.focus({ preventScroll: true });
 
@@ -275,6 +287,7 @@ export class ItemMap {
         else this.layoutValue();
         this.prevBounds = this.bounds;
         this.computeBounds();
+        this.placeSecret();
 
         const now = performance.now();
         if (animate && !this.calm) {
@@ -530,7 +543,9 @@ export class ItemMap {
             this.invalidate();
             return;
         }
-        this.setHover(this.hitTest(e.offsetX, e.offsetY));
+        const onSecret = this.hitSecret(e.offsetX, e.offsetY);
+        this.setHover(onSecret ? null : this.hitTest(e.offsetX, e.offsetY));
+        if (onSecret) this.canvas.classList.add('pointing');
     }
 
     onUp(e) {
@@ -539,6 +554,7 @@ export class ItemMap {
         this.drag = null;
         this.canvas.classList.remove('grabbing');
         if (d.moved <= 6) {
+            if (this.hitSecret(e.offsetX, e.offsetY)) { this.clickSecret(); return; }
             const hit = this.hitTest(e.offsetX, e.offsetY);
             if (hit) this.openCard(hit);
             return;
@@ -684,6 +700,202 @@ export class ItemMap {
         }
     }
 
+    /* ── Easter egg ──────────────────────────────────────────────────── */
+
+    hideSecret() {
+        const person = SECRET_PEOPLE[Math.floor(Math.random() * SECRET_PEOPLE.length)];
+        const kind = SECRET_KINDS[Math.floor(Math.random() * SECRET_KINDS.length)];
+        this.secret = { person, kind, angle: Math.random() * Math.PI * 2, state: 'hiding', img: null, name: person.name };
+        this.placeSecret();
+        fetch(`/api/profile/${person.id}`)
+            .then(r => (r.ok ? r.json() : null))
+            .then(d => {
+                if (!d?.user || this.secret?.person !== person) return;
+                if (d.user.displayName) this.secret.name = d.user.displayName;
+                if (!d.user.avatarUrl) return;
+                const img = new Image();
+                img.onload = () => { if (this.secret?.person === person) { this.secret.img = img; this.invalidate(); } };
+                img.src = d.user.avatarUrl;
+            })
+            .catch(() => { /* no picture: drawn as a glowing "?" */ });
+    }
+
+    /* Well outside the map, in the same direction each time it's re-laid out. */
+    placeSecret() {
+        const z = this.secret;
+        if (!z || z.state === 'fleeing' || z.state === 'gone') return;
+        const b = this.bounds;
+        const r = Math.max(b.w, b.h) * 1.5 + CELL * 45;
+        z.x = b.x + b.w / 2 + Math.cos(z.angle) * r;
+        z.y = b.y + b.h / 2 + Math.sin(z.angle) * r;
+    }
+
+    secretOnScreen(margin = 0) {
+        const z = this.secret;
+        if (!z || z.state === 'gone') return false;
+        const p = this.toScreen(z.x, z.y), r = (SECRET_SIZE / 2) * this.cam.s;
+        return p.x + r > margin && p.x - r < this.w - margin && p.y + r > margin && p.y - r < this.h - margin;
+    }
+
+    /* The arrow only shows once you've flown clear of the map. */
+    farOut() {
+        const b = this.bounds, pad = CELL * 3;
+        const v0 = this.toWorld(0, 0), v1 = this.toWorld(this.w, this.h);
+        return v1.x < b.x - pad || v0.x > b.x + b.w + pad || v1.y < b.y - pad || v0.y > b.y + b.h + pad;
+    }
+
+    hitSecret(sx, sy) {
+        const z = this.secret;
+        if (!z || !['hiding', 'found'].includes(z.state)) return false;
+        const p = this.toWorld(sx, sy);
+        return Math.hypot(p.x - z.x, p.y - z.y) <= SECRET_SIZE / 2;
+    }
+
+    /* Every frame: a 'flee' one bolts as soon as it's properly on screen.
+       Returns true while something needs animating. */
+    updateSecret(now) {
+        const z = this.secret;
+        if (!z || z.state === 'gone') return false;
+        if (z.state === 'hiding' && this.secretOnScreen(Math.min(this.w, this.h) * 0.12)) {
+            z.state = 'found';
+            if (z.kind === 'flee') {
+                z.state = 'fleeing';
+                z.t0 = now;
+                const c = this.toWorld(this.w / 2, this.h / 2);
+                const d = Math.hypot(z.x - c.x, z.y - c.y) || 1;
+                z.from = { x: z.x, y: z.y };
+                z.dir = d > 1 ? { x: (z.x - c.x) / d, y: (z.y - c.y) / d } : { x: Math.cos(z.angle), y: Math.sin(z.angle) };
+            }
+        }
+        if (z.state === 'fleeing') {
+            const t = clamp((now - z.t0) / 650, 0, 1);
+            const travel = (this.w / this.cam.s) * 1.4 * t * t; // accelerates away
+            z.x = z.from.x + z.dir.x * travel;
+            z.y = z.from.y + z.dir.y * travel;
+            z.fade = 1 - t;
+            if (t >= 1) z.state = 'gone';
+            return true;
+        }
+        if (z.state === 'popping') {
+            const t = clamp((now - z.t0) / 500, 0, 1);
+            z.fade = 1 - t;
+            z.pop = 1 + t * 0.6;
+            if (t >= 1) z.state = 'gone';
+            return true;
+        }
+        // A spinning one keeps turning; the arrow pulses while it's showing.
+        return (z.kind === 'spin' && this.secretOnScreen()) || (this.farOut() && !this.secretOnScreen());
+    }
+
+    async clickSecret() {
+        const z = this.secret;
+        const U = window.Utils;
+        if (z.kind === 'spin' || z.kind === 'flee') {
+            z.spinBoost = performance.now();
+            this.invalidate();
+            U?.showToast?.(`👋 You found ${z.name}!`, 'Nice flying. Nothing else out here…', 'info');
+            return;
+        }
+        if (z.kind === 'badge') {
+            z.state = 'popping';
+            z.t0 = performance.now();
+            this.invalidate();
+            const token = localStorage.getItem('auth_token');
+            if (!token) {
+                U?.showToast?.(`🧭 You found ${z.name}!`, 'Sign in and find them again to get the Map Explorer badge on your profile.', 'info');
+                return;
+            }
+            try {
+                const r = await fetch('/api/profile/me/badges', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                    body: JSON.stringify({ badge: 'map-explorer' })
+                });
+                const d = r.ok ? await r.json() : null;
+                if (!d?.ok) throw new Error('claim failed');
+                U?.showToast?.(d.new ? '🧭 Badge unlocked: Map Explorer' : `🧭 You found ${z.name} again!`,
+                    d.new ? `You found ${z.name}. It now shows on your profile.` : 'You already have the Map Explorer badge.', 'success');
+            } catch (e) {
+                U?.showToast?.(`🧭 You found ${z.name}!`, "Couldn't save the badge right now. Try again later.", 'warning');
+            }
+            return;
+        }
+        // 'troll': the old scammer surprise, for whoever clicks it.
+        z.state = 'gone';
+        this.close();
+        const type = Math.floor(Math.random() * 3);
+        try { await window.Auth?.triggerJumpScare?.(type); } catch (e) { /* nothing to undo */ }
+        if (type === 0) setTimeout(() => document.getElementById('scammer-jumpscare')?.remove(), 2600);
+    }
+
+    drawSecret(ctx, now, font) {
+        const z = this.secret;
+        if (!z || z.state === 'gone') return;
+        const s = this.cam.s;
+        const p = this.toScreen(z.x, z.y);
+        const r = Math.max(10, (SECRET_SIZE / 2) * s) * (z.pop || 1);
+        const onScreen = p.x + r > 0 && p.x - r < this.w && p.y + r > 0 && p.y - r < this.h;
+
+        if (onScreen) {
+            const fast = z.spinBoost && now - z.spinBoost < 1500;
+            const angle = z.kind === 'spin' || fast ? now * (fast ? 0.02 : 0.0025) : 0;
+            ctx.save();
+            ctx.globalAlpha = z.fade ?? 1;
+            ctx.translate(p.x, p.y);
+            ctx.shadowColor = 'rgb(255 214 77 / .9)';
+            ctx.shadowBlur = 30;
+            ctx.fillStyle = '#ffd84d';
+            ctx.beginPath(); ctx.arc(0, 0, r + 4, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.rotate(angle);
+            ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+            ctx.fillStyle = '#1c1c24';
+            ctx.fillRect(-r, -r, r * 2, r * 2);
+            if (z.img) ctx.drawImage(z.img, -r, -r, r * 2, r * 2);
+            else {
+                ctx.fillStyle = '#ffd84d';
+                ctx.font = `900 ${r}px ${font}`;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('?', 0, 0);
+            }
+            ctx.restore();
+            if (z.state === 'found' && r > 18) {
+                ctx.save();
+                ctx.font = `900 ${clamp(r * 0.32, 13, 30)}px ${font}`;
+                ctx.textAlign = 'center';
+                ctx.lineWidth = 4; ctx.lineJoin = 'round';
+                ctx.strokeStyle = 'rgb(0 0 0 / .8)'; ctx.fillStyle = '#ffd84d';
+                const label = z.kind === 'spin' ? z.name : `${z.name} · click me!`;
+                ctx.strokeText(label, p.x, p.y + r + 30);
+                ctx.fillText(label, p.x, p.y + r + 30);
+                ctx.restore();
+            }
+            return;
+        }
+
+        if (!this.farOut()) return;
+        // An arrow on the screen edge pointing the way.
+        const cx = this.w / 2, cy = this.h / 2;
+        const a = Math.atan2(p.y - cy, p.x - cx);
+        const m = 46;
+        const k = Math.min(Math.abs((cx - m) / Math.cos(a)), Math.abs((cy - m) / Math.sin(a)));
+        const ax = cx + Math.cos(a) * k, ay = cy + Math.sin(a) * k;
+        const pulse = 1 + Math.sin(now / 220) * 0.12;
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(a);
+        ctx.scale(pulse, pulse);
+        ctx.shadowColor = 'rgb(255 214 77 / .9)';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#ffd84d';
+        ctx.beginPath();
+        ctx.moveTo(18, 0); ctx.lineTo(-12, -14); ctx.lineTo(-6, 0); ctx.lineTo(-12, 14);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+    }
+
+
     rasterize(img, max = 192) {
         const iw = img.naturalWidth || 300, ih = img.naturalHeight || 150;
         const k = max / Math.max(iw, ih);
@@ -744,6 +956,7 @@ export class ItemMap {
             if (done) this.flying = false; else moving = true;
         }
 
+        if (this.updateSecret(now)) moving = true;
         this.draw(now);
         this.drawMini();
         this.dirty = false;
@@ -933,6 +1146,8 @@ export class ItemMap {
             ctx.textBaseline = 'middle';
             ctx.fillText(text, x + 20, y + 13.5);
         }
+
+        this.drawSecret(ctx, now, font);
     }
 
     drawMini() {

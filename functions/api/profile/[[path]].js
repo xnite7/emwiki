@@ -36,6 +36,56 @@ async function robloxProfileBackground(userId) {
     }
 }
 
+// Cosmetic badges people can earn on the site (easter eggs). Only these ids
+// can be claimed.
+const CLAIMABLE_BADGES = new Set(['map-explorer']);
+
+async function readBadges(env, userId) {
+    try {
+        const row = await env.DBA.prepare(`
+            SELECT preference_value FROM user_preferences
+            WHERE user_id = ? AND preference_key = 'badges'
+        `).bind(userId).first();
+        const list = row?.preference_value ? JSON.parse(row.preference_value) : [];
+        return Array.isArray(list) ? list.filter(b => b && CLAIMABLE_BADGES.has(b.id)) : [];
+    } catch {
+        return [];
+    }
+}
+
+/* POST /api/profile/me/badges { badge } — the signed-in user earns a badge.
+   Earning one twice is fine; it just keeps the first date. */
+async function handleClaimBadge(request, env) {
+    const json = (body, status = 200) => new Response(JSON.stringify(body), {
+        status, headers: { 'Content-Type': 'application/json' }
+    });
+    const authHeader = request.headers.get('Authorization') || '';
+    if (!authHeader.startsWith('Bearer ')) return json({ error: 'Unauthorized' }, 401);
+    const session = await env.DBA.prepare(`
+        SELECT u.user_id FROM sessions s
+        JOIN users u ON s.user_id = u.user_id
+        WHERE s.token = ? AND s.expires_at > ?
+    `).bind(authHeader.substring(7), Date.now()).first();
+    if (!session) return json({ error: 'Invalid or expired session' }, 401);
+
+    let badge;
+    try { badge = (await request.json())?.badge; } catch { badge = null; }
+    if (!CLAIMABLE_BADGES.has(badge)) return json({ error: 'Unknown badge' }, 400);
+
+    const userId = session.user_id;
+    const badges = await readBadges(env, userId);
+    const already = badges.some(b => b.id === badge);
+    if (!already) badges.push({ id: badge, at: Date.now() });
+    await env.DBA.prepare(`
+        INSERT INTO user_preferences (user_id, preference_key, preference_value, updated_at)
+        VALUES (?, 'badges', ?, ?)
+        ON CONFLICT(user_id, preference_key) DO UPDATE SET
+            preference_value = excluded.preference_value,
+            updated_at = excluded.updated_at
+    `).bind(userId, JSON.stringify(badges), Date.now()).run();
+    return json({ ok: true, badges, new: !already });
+}
+
 async function handleGetProfile(request, env) {
     const url = new URL(request.url);
     const pathParts = url.pathname.split('/api/profile/').filter(Boolean);
@@ -254,6 +304,7 @@ async function handleGetProfile(request, env) {
     }
 
     const bannerUrl = await robloxProfileBackground(user.user_id);
+    const badges = await readBadges(env, actualUserId);
 
     return new Response(JSON.stringify({
         user: {
@@ -264,7 +315,8 @@ async function handleGetProfile(request, env) {
             roles: roles,
             createdAt: user.created_at,
             lastOnline: user.last_online,
-            bannerUrl
+            bannerUrl,
+            badges
         },
         stats: stats || {
             total_trades: 0,
@@ -479,7 +531,9 @@ export async function onRequest(context) {
         const pathParts = url.pathname.split('/api/profile/').filter(Boolean);
         const pathSegments = pathParts[0] ? pathParts[0].split('/') : [];
 
-        if (request.method === 'GET') {
+        if (request.method === 'POST' && pathSegments[0] === 'me' && pathSegments[1] === 'badges') {
+            response = await handleClaimBadge(request, env);
+        } else if (request.method === 'GET') {
             response = await handleGetProfile(request, env);
         } else if (request.method === 'POST' && pathSegments[1] === 'review') {
             response = await handlePostReview(request, env);

@@ -311,7 +311,7 @@ class Auth extends EventTarget {
             explosionSound.play();
             await new Promise(resolve => setTimeout(resolve, 100));
 
-            document.getElementById('epic-image').setAttribute('href', '/imgs/zuckmini.png');
+            document.getElementById('epic-image')?.setAttribute('href', '/imgs/zuckmini.png');
 
             const explosion = document.createElement('div');
             explosion.className = 'image-explosion';
@@ -454,14 +454,14 @@ class Auth extends EventTarget {
                 }
                 this._resolveSessionReady();
                 this.dispatchEvent(new Event("sessionReady"));
+                // Scammers keep the role (shown on their profile) but browse the
+                // site normally. The old jumpscare now lives on as an Item Map
+                // easter egg (triggerJumpScare).
                 if (this.isUserScammer()) {
                     if (!this.user.role) this.user.role = ['user'];
                     if (!this.user.role.includes('scammer')) {
                         this.user.role.push('scammer');
                     }
-                    document.body.addEventListener('touchend', () => {
-                        this.triggerJumpScare(0);
-                    }, { once: true });
                 }
 
                 this.updateUI();
