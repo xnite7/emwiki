@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-LJ02XLZ4KJ"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag() { dataLayer.push(arguments); }
+		gtag('js', new Date());
+		gtag('config', 'G-LJ02XLZ4KJ');
+	</script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>Minigames &amp; Maps - EM Wiki</title>
+	<meta name="description" content="Every Epic Minigames minigame and map: how to play, tips, map creators, songs and trivia.">
+	<meta property="og:title" content="Minigames & Maps - EM Wiki">
+	<meta property="og:image" content="https://emwiki.net/imgs/app.png">
+	<meta property="og:description" content="Every Epic Minigames minigame and map: how to play, tips, map creators, songs and trivia.">
+	<meta property="og:site_name" content="EM Wiki">
+	<meta name="author" content="@xnite">
+	<link rel="icon" href="/imgs/favicon.png" type="image/png">
+	<link rel="apple-touch-icon" href="/imgs/app.png">
+	<link rel="manifest" href="/site.webmanifest">
+	<meta name="theme-color" content="#121316">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<link rel="stylesheet" href="/css/style.css?v=3.3.10">
+	<link rel="stylesheet" href="/css/games.css?v=1">
+</head>
+
+<body data-active-nav="games">
+	<div id="site-header"></div>
+
+	<!-- All minigames -->
+	<div id="gw-index">
+		<section class="gw-hero">
+			<div class="gw-hero-wall" id="gw-wall" aria-hidden="true"></div>
+			<div class="gw-hero-inner">
+				<span class="gw-kicker">EM Wiki · Games</span>
+				<h1 class="gw-hero-title">Minigames &amp; Maps</h1>
+				<p class="gw-hero-sub" id="gw-hero-sub">Every minigame in Epic Minigames, with every map.</p>
+				<label class="gw-search">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+					<input type="search" id="gw-q" placeholder="Search minigames, maps or creators" autocomplete="off" aria-label="Search">
+				</label>
+			</div>
+		</section>
+
+		<div class="gw-bar" id="gw-bar">
+			<div class="gw-bar-inner">
+				<div class="gw-tabs" role="tablist" aria-label="View">
+					<button type="button" role="tab" class="gw-tab" data-view="games" aria-selected="true">Minigames</button>
+					<button type="button" role="tab" class="gw-tab" data-view="maps" aria-selected="false">Maps</button>
+				</div>
+				<div class="gw-chips" id="gw-types" aria-label="Type"></div>
+				<select class="gw-status" id="gw-status" aria-label="Show">
+					<option value="live">In the game now</option>
+					<option value="all">Everything</option>
+					<option value="seasonal">Seasonal &amp; event</option>
+					<option value="removed">Removed</option>
+				</select>
+				<button type="button" class="gw-new" id="gw-new" hidden>+ New page</button>
+			</div>
+		</div>
+
+		<main class="gw-wrap">
+			<p class="gw-count" id="gw-count" aria-live="polite">Loading…</p>
+			<div class="gw-grid" id="gw-grid"></div>
+			<p class="gw-credit">Starting content from the <a href="https://typical-games.fandom.com/wiki/Epic_Minigames" target="_blank" rel="noopener">Typical Games Wiki</a> (CC BY-SA), kept up to date by EM Wiki staff.</p>
+		</main>
+	</div>
+
+	<!-- One minigame -->
+	<article id="gw-page" class="gw-page" hidden></article>
+
+	<div id="site-footer"></div>
+
+	<script type="module" src="/js/core/bridge.js?v=32"></script>
+	<script type="module" src="/js/pages/games.js?v=1"></script>
+</body>
+
+</html>
