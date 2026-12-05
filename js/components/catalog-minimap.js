@@ -207,23 +207,33 @@ export class CatalogMinimap {
                 const tile = this.grid.children[target];
                 if (!tile) continue;
                 const rect = tile.getBoundingClientRect();
+                const delta = rect.top - window.innerHeight / 2 + rect.height / 2;
+                // Short hops glide; long jumps land at once (a smooth scroll
+                // across thousands of pixels just makes you wait).
+                const far = Math.abs(delta) > window.innerHeight * 2;
                 window.scrollTo({
-                    top: window.scrollY + rect.top - window.innerHeight / 2 + rect.height / 2,
-                    behavior: this.pendingIndex === null ? behavior : 'auto'
+                    top: window.scrollY + delta,
+                    behavior: this.pendingIndex === null && !far ? behavior : 'instant'
                 });
             }
         } finally {
             this.busy = false;
         }
+        // Landing next to the end of what's loaded may not count as a new
+        // scroll for infinite loading, so start the next batch here.
+        requestAnimationFrame(() => {
+            const c = this.catalog;
+            if (!c.loading && c.isSentinelNear?.() && this.grid.children.length < this.items.length) c.loadBatch();
+        });
     }
 
     async ensureLoaded(index) {
-        const c = this.catalog;
-        let guard = 200;
+        let guard = 120;
         while (this.grid.children.length <= index && guard-- > 0) {
             if (this.grid.children.length >= this.items.length) break;
-            if (!c.loading) c.loadBatch();
-            await new Promise(r => requestAnimationFrame(r));
+            // Build everything up to the target at once; if a normal batch is
+            // still rendering, wait a frame for it to finish first.
+            if (!this.catalog.fillTo(index + 1)) await new Promise(r => requestAnimationFrame(r));
         }
     }
 }
