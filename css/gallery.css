@@ -1621,3 +1621,22 @@ main {
         font-weight: 600;
     }
 }
+
+/* ── Role icon beside the poster's name (best role only) ── */
+.role-icon--sm {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    cursor: default;
+}
+
+.role-icon--sm svg { width: 11px; height: 11px; }
+
+.gslide-byline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+}
+
+.gslide-byline .gslide-user { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -661,21 +661,27 @@ class Gallery {
                 roles = Array.isArray(role) ? role : [role];
             }
         }
-        const highestRole = this.getHighestRole(roles);
-        const roleLabel = highestRole !== 'user' ? `<span class="profile-pill-role role-${highestRole}">${highestRole}</span>` : '';
+        if (!Array.isArray(roles)) roles = [roles];
+        // The best role as the small round icon from the profile menu.
+        const roleLabel = window.RoleIcons?.html(roles) || '';
         const avatar = avatarUrl || 'https://via.placeholder.com/48';
 
         return `
             <a href="/profile/${userId}" class="profile-pill profile-pill-link" onclick="event.stopPropagation();">
-                <img class="profile-pill-avatar" src="${avatar}" alt="${this.escapeHtml(username)}" onerror="this.src='https://via.placeholder.com/48'">
+                <img class="profile-pill-avatar" src="${avatar}" alt="" onerror="this.src='https://via.placeholder.com/48'">
                 <span class="profile-pill-name">${this.escapeHtml(username)}</span>
                 ${roleLabel}
             </a>
         `;
     }
 
+    // Shown name: the Roblox display name, falling back to the username.
+    static nameOf(item) {
+        return item.display_name || item.username || 'Someone';
+    }
+
     getHighestRole(roles) {
-        // Priority: admin > moderator/mod > vip > user
+        // Priority: admin > moderator/mod > vip > donator > user
         if (roles.includes('admin')) return 'admin';
         if (roles.includes('moderator')) return 'moderator';
         if (roles.includes('mod')) return 'mod';
@@ -702,12 +708,11 @@ class Gallery {
             : `<img class="gallery-item-media" data-src="${item.media_url}" alt="${safeTitle}" loading="lazy" decoding="async" oncontextmenu="return false;">`;
 
         const likesCount = item.likes_count || 0;
-        const profilePill = this.createProfilePill(item.username, item.avatar_url, item.role, item.user_id);
+        const profilePill = this.createProfilePill(Gallery.nameOf(item), item.avatar_url, item.role, item.user_id);
 
         const trackName = item.music ? window.GallerySound?.name(item.music) : null;
-        const tags = (item.effect && item.media_type !== 'video') || trackName
-            ? `<div class="gallery-item-tags">${item.effect && item.media_type !== 'video' ? '<span>Animated</span>' : ''}${trackName ? '<span>♪ Sound</span>' : ''}</div>`
-            : '';
+        // How old the post is sits top-left on the picture, with its tags.
+        const tags = `<div class="gallery-item-tags"><span class="gallery-item-age">${this.formatDate(item.created_at)}</span>${item.effect && item.media_type !== 'video' ? '<span>Animated</span>' : ''}${trackName ? '<span>♪ Sound</span>' : ''}</div>`;
 
         div.innerHTML = `
             ${tags}
@@ -715,7 +720,6 @@ class Gallery {
             <div class="gallery-item-info">
                 <h3 class="gallery-item-title">${this.escapeHtml(Gallery.caption(item))}</h3>
                 <p class="gallery-item-author">
-                    <span>${this.formatDate(item.created_at)}</span>
                     ${profilePill}
                     <span class="likes-display ${item.user_liked ? 'liked' : ''}">${likesCount}</span>
                 </p>
@@ -811,7 +815,7 @@ class Gallery {
         this.stopViewerSound();
         // Set info
         title.textContent = Gallery.caption(item);
-        const profilePill = this.createProfilePill(item.username, item.avatar_url, item.role, item.user_id);
+        const profilePill = this.createProfilePill(Gallery.nameOf(item), item.avatar_url, item.role, item.user_id);
         author.innerHTML = `${profilePill} <span style="color: var(--text-secondary); margin-left: 8px;"> ${this.formatDate(item.created_at)}</span>`;
         description.textContent = '';
         description.hidden = true;

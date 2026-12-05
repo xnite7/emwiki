@@ -12,7 +12,10 @@
    · scrolling carries the flakes with the page, near ones the most
    Each flake is a soft dot drawn once and stamped. */
 class SnowParticleSystem {
-	static SURFACES = '.info-card, .bulletin-board, .activity-strip, .hero-stats, .dock';
+	// Snow settles on Home's cards; on every other page it only lands on the dock.
+	static SURFACES = /^\/(index(\.html)?)?$/.test(location.pathname)
+		? '.info-card, .bulletin-board, .activity-strip, .hero-stats, .dock'
+		: '.dock';
 	static COLUMN = 4;      // width of one drift column, px
 	static DEEPEST = 10;    // tallest a drift gets, px
 
@@ -73,7 +76,10 @@ class SnowParticleSystem {
 		this.canvas.height = Math.round(this.h * ratio);
 		this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 		// About one flake per 15,000 px² of screen, between 30 and 110.
-		const want = Math.max(30, Math.min(110, Math.round(this.w * this.h / 15000)));
+		// Full snow on Home; a light dusting elsewhere, barely any where people browse a lot.
+		const path = location.pathname.replace(/\.html$/, '');
+		const amount = /^\/(index)?$/.test(path) ? 1 : /^\/(catalog|gallery)/.test(path) ? 0.15 : 0.4;
+		const want = Math.max(Math.round(30 * amount), Math.min(Math.round(110 * amount), Math.round(this.w * this.h / 15000 * amount)));
 		while (this.flakes.length < want) this.flakes.push(this.makeFlake(true));
 		this.flakes.length = want;
 		this.drifts.clear();              // widths changed: drifts start over

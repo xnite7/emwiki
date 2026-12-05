@@ -240,7 +240,7 @@ class GalleryFeed {
             <div class="gslide-paused" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
 
             <div class="gslide-rail">
-                <a class="gslide-avatar" href="/profile/${encodeURIComponent(item.user_id)}" aria-label="${esc(item.username)}'s profile">
+                <a class="gslide-avatar" href="/profile/${encodeURIComponent(item.user_id)}" aria-label="${esc(item.display_name || item.username)}'s profile">
                     <img src="${esc(avatar)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='/imgs/placeholder.png'">
                 </a>
                 <button type="button" class="gslide-btn gslide-like${item.user_liked ? ' liked' : ''}" data-action="like" aria-pressed="${item.user_liked ? 'true' : 'false'}" aria-label="Like">
@@ -261,7 +261,7 @@ class GalleryFeed {
             </div>
 
             <div class="gslide-info">
-                <a class="gslide-user" href="/profile/${encodeURIComponent(item.user_id)}">@${esc(item.username)}</a>
+                <span class="gslide-byline"><a class="gslide-user" href="/profile/${encodeURIComponent(item.user_id)}">${esc(item.display_name || item.username)}</a>${this.roleBadge(item.role)}</span>
                 <span class="gslide-when">${esc(this.gallery.formatDate(item.created_at))}</span>
                 <p class="gslide-desc gslide-caption">${esc(window.Gallery?.caption ? window.Gallery.caption(item) : (item.title || ''))}</p>
                 ${trackName ? `<div class="gslide-track"><span class="gslide-disc" aria-hidden="true"></span><span class="gslide-track-name"><span>♪ ${esc(trackName)}${window.GallerySound?.isSong(item.music) ? '' : ' · emwiki sounds'}</span></span></div>` : ''}
@@ -278,6 +278,12 @@ class GalleryFeed {
         this.observer.observe(slide);
         // The very first slide is active before the observer has had a say.
         if (!this.active && this.shown) this.activate(slide);
+    }
+
+    // The member's best role, as the site's role badge (nothing for plain users).
+    roleBadge(role) {
+        const icon = window.RoleIcons?.html(role) || '';
+        return icon ? ` ${icon}` : '';
     }
 
     compact(n) {

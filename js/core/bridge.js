@@ -10,7 +10,7 @@
    ========================================================================== */
 
 import './vendor.js';
-import { Layout } from './layout.js?v=12';
+import { Layout } from './layout.js?v=13';
 import { Utils } from './utils.js';
 import { BaseApp } from './base-app.js?v=19';
 import { PriceGraph, ItemModal } from '../components/item-modal.js?v=17';
@@ -23,7 +23,8 @@ import { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemNa
 import { openSurface } from '../components/surface.js';
 import { Menu } from './menu.js';
 import * as ValueTiers from './valueTiers.js';
-import { startSeasonal } from './seasonal.js?v=1';
+import './role-icons.js';
+import { startSeasonal } from './seasonal.js?v=3';
 
 // Popups hide the page's scrollbar (see the "page behind a popup stays put"
 // rule in style.css). On PC that made everything jump sideways by the

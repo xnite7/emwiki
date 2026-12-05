@@ -19,29 +19,29 @@ const DOCK_ICONS = {
 // ==================== LAYOUT (Header, Footer & Dock) ====================
 const Layout = {
   navItems: [
+    { href: '/games', label: 'Games', key: 'games' },
     { href: '/catalog', label: 'Catalog', key: 'catalog' },
     { href: '/trading', label: 'Trade', key: 'trading', new: true},
-    { href: '/games', label: 'Games', key: 'games' },
-    // Forum hidden for now (people used it for trades); the page still works by link.
-    // { href: '/forum', label: 'Forum', key: 'forum' },
-    { href: '/gallery', label: 'Gallery', key: 'gallery' },
     { href: '/gamenights', label: 'Gamenights', key: 'gamenights' },
-    { href: '/value-tiers', label: 'Values', key: 'value-tiers' },
+    { href: '/gallery', label: 'Gallery', key: 'gallery' },
     { href: '/scammers', label: 'Scammers', key: 'scammers' }
+    // Hidden for now, pages still work by link:
+    // { href: '/forum', label: 'Forum', key: 'forum' },
+    // { href: '/value-tiers', label: 'Values', key: 'value-tiers' },
   ],
 
   // The phone bar is one row of pill tabs you swipe sideways. Profile lives on
   // the account button and Discord in the footer, so neither is here.
   dockItems: [
     { href: '/', label: 'Home', key: 'home', icon: 'home' },
+    { href: '/games', label: 'Games', key: 'games', icon: 'games' },
     { href: '/catalog', label: 'Catalog', key: 'catalog', icon: 'catalog' },
     { href: '/trading', label: 'Trade', key: 'trading', icon: 'trading' },
-    { href: '/games', label: 'Games', key: 'games', icon: 'games' },
-    { href: '/gallery', label: 'Gallery', key: 'gallery', icon: 'gallery' },
-    // { href: '/forum', label: 'Forum', key: 'forum', icon: 'forum' },
     { href: '/gamenights', label: 'Gamenights', key: 'gamenights', icon: 'calendar' },
-    { href: '/value-tiers', label: 'Values', key: 'value-tiers', icon: 'tag' },
+    { href: '/gallery', label: 'Gallery', key: 'gallery', icon: 'gallery' },
     { href: '/scammers', label: 'Scammers', key: 'scammers', icon: 'shield' },
+    // { href: '/forum', label: 'Forum', key: 'forum', icon: 'forum' },
+    // { href: '/value-tiers', label: 'Values', key: 'value-tiers', icon: 'tag' },
   ],
 
   getActiveNav() {
