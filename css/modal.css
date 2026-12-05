@@ -1924,3 +1924,11 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 .modal-front.no-price .modal-price {
     visibility: hidden;
 }
+
+
+/* The sticky note's tape sticks up about 34px above the note. With no price
+   graph above it, it landed on the "Additional Info" heading, so the note
+   keeps that much clear space on top. */
+.modal-back .modal-lore-section {
+    margin-top: 26px;
+}
