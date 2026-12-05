@@ -27,7 +27,7 @@
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<link rel="stylesheet" href="/css/style.css?v=3.3.10">
-	<link rel="stylesheet" href="/css/fanart.css?v=1">
+	<link rel="stylesheet" href="/css/fanart.css?v=2">
 </head>
 
 <body data-active-nav="gallery">
@@ -84,7 +84,7 @@
 				<label>Artist <input type="text" name="artist" maxlength="60" placeholder="Their name or @" required></label>
 				<label>Artist link <small>(optional)</small> <input type="url" name="artist_link" maxlength="300" placeholder="https://"></label>
 			</div>
-			<label class="fa-drop" id="fa-drop">
+			<label class="fa-drop" id="fa-drop" tabindex="0" role="button" aria-label="Pick pictures to upload">
 				<input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
 				<span>Drop pictures here or <u>pick files</u></span>
 				<small>JPG, PNG, WebP or GIF, up to 15 MB each. All of them get this year, event and artist; you can change the artist per picture below.</small>
@@ -100,7 +100,7 @@
 	<div id="site-footer"></div>
 
 	<script type="module" src="/js/core/bridge.js?v=31"></script>
-	<script type="module" src="/js/pages/fanart.js?v=1"></script>
+	<script type="module" src="/js/pages/fanart.js?v=2"></script>
 </body>
 
 </html>

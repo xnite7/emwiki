@@ -102,6 +102,7 @@ function render() {
 const viewer = document.getElementById('fa-viewer');
 const vImg = viewer.querySelector('img');
 let current = -1;
+let lastFocus = null;
 
 function openViewer(i) {
     current = i;
@@ -119,6 +120,7 @@ function openViewer(i) {
     viewer.querySelector('.fa-prev').hidden = i <= 0;
     viewer.querySelector('.fa-next').hidden = i >= order.length - 1;
     if (viewer.hidden) {
+        lastFocus = document.activeElement;
         viewer.hidden = false;
         document.documentElement.classList.add('fa-viewing');
         viewer.querySelector('.fa-viewer-close').focus({ preventScroll: true });
@@ -129,6 +131,7 @@ function closeViewer() {
     viewer.hidden = true;
     vImg.removeAttribute('src');
     document.documentElement.classList.remove('fa-viewing');
+    lastFocus?.focus?.({ preventScroll: true });
 }
 
 viewer.addEventListener('click', (e) => { if (e.target === viewer) closeViewer(); });
@@ -138,6 +141,12 @@ viewer.querySelector('.fa-next').addEventListener('click', () => openViewer(curr
 document.addEventListener('keydown', (e) => {
     if (viewer.hidden) return;
     if (e.key === 'Escape') closeViewer();
+    if (e.key === 'Tab') {
+        const f = [...viewer.querySelectorAll('button, a[href]')].filter(el => !el.hidden && el.offsetParent !== null);
+        const i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();
+    }
     if (e.key === 'ArrowLeft' && current > 0) openViewer(current - 1);
     if (e.key === 'ArrowRight' && current < order.length - 1) openViewer(current + 1);
 });
@@ -196,7 +205,7 @@ function drawQueue() {
             <input type="text" data-i="${i}" data-k="title" maxlength="80" placeholder="Title (optional)" value="${esc(q.title)}">
             <input type="text" data-i="${i}" data-k="artist" maxlength="60" placeholder="Artist (if different)" value="${esc(q.artist)}">
             <span class="fa-q-state">${{ ready: '', sending: 'Uploading…', done: '✓ Added', error: '✕ ' + esc(q.error || 'Failed') }[q.state]}</span>
-            ${q.state === 'ready' || q.state === 'error' ? `<button type="button" data-remove="${i}" aria-label="Remove">✕</button>` : ''}
+            ${!busy && (q.state === 'ready' || q.state === 'error') ? `<button type="button" data-remove="${i}" aria-label="Remove">✕</button>` : ''}
         </li>`).join('');
     const ready = queue.filter(q => q.state === 'ready' || q.state === 'error').length;
     sendBtn.disabled = busy || !ready;
@@ -209,12 +218,15 @@ queueEl.addEventListener('input', (e) => {
 });
 queueEl.addEventListener('click', (e) => {
     const i = e.target.dataset.remove;
-    if (i === undefined) return;
+    if (i === undefined || busy) return; // the list can't change while it's uploading
     URL.revokeObjectURL(queue[i].preview);
     queue.splice(Number(i), 1);
     drawQueue();
 });
 fileInput.addEventListener('change', () => { addFiles(fileInput.files); fileInput.value = ''; });
+drop.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); }
+});
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
 ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', (e) => addFiles(e.dataTransfer.files));
@@ -237,6 +249,14 @@ sendBtn.addEventListener('click', async () => {
     busy = true;
     note.textContent = '';
     let added = 0;
+    // Read the shared fields once, so editing them mid-batch can't split it.
+    const shared = {
+        year: form.year.value,
+        event: form.event.value,
+        artist: form.artist.value,
+        link: form.artist_link.value
+    };
+    form.querySelectorAll('.fa-fields input').forEach(el => { el.disabled = true; });
     for (const q of queue) {
         if (q.state !== 'ready' && q.state !== 'error') continue;
         q.state = 'sending';
@@ -250,10 +270,10 @@ sendBtn.addEventListener('click', async () => {
                 fd.append('width', t.width);
                 fd.append('height', t.height);
             } catch { /* full picture is used as its own thumbnail */ }
-            fd.append('year', form.year.value);
-            fd.append('event', form.event.value);
-            fd.append('artist', q.artist.trim() || form.artist.value);
-            fd.append('artist_link', q.artist.trim() ? '' : form.artist_link.value);
+            fd.append('year', shared.year);
+            fd.append('event', shared.event);
+            fd.append('artist', q.artist.trim() || shared.artist);
+            fd.append('artist_link', q.artist.trim() ? '' : shared.link);
             fd.append('title', q.title);
             const res = await fetch('/api/fanart', { method: 'POST', headers: { Authorization: `Bearer ${token()}` }, body: fd });
             const data = await res.json().catch(() => ({}));
@@ -268,6 +288,7 @@ sendBtn.addEventListener('click', async () => {
         drawQueue();
     }
     busy = false;
+    form.querySelectorAll('.fa-fields input').forEach(el => { el.disabled = false; });
     drawQueue();
     if (added) {
         pieces.sort((a, b) => (b.year - a.year) || (b.createdAt - a.createdAt));

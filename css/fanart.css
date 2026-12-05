@@ -338,6 +338,8 @@ html.fa-viewing body { overflow: hidden; }
     cursor: pointer;
 }
 
+.fa-drop:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
 .fa-drop.over { border-color: var(--accent); background: rgb(255 255 255 / .04); }
 .fa-drop small { color: var(--text-secondary); }
 

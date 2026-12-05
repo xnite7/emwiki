@@ -111,17 +111,24 @@ async function upload(request, env) {
     await env.MY_BUCKET.put(PREFIX + name, file.stream(), { httpMetadata: { contentType: file.type }, ...meta });
 
     let thumbName = null;
-    if (thumb && typeof thumb !== 'string' && thumb.type === 'image/webp' && thumb.size <= THUMB_MAX_BYTES) {
-        thumbName = `${id}-t.webp`;
-        await env.MY_BUCKET.put(PREFIX + thumbName, thumb.stream(), { httpMetadata: { contentType: 'image/webp' }, ...meta });
-    }
+    let row;
+    try {
+        if (thumb && typeof thumb !== 'string' && thumb.type === 'image/webp' && thumb.size <= THUMB_MAX_BYTES) {
+            thumbName = `${id}-t.webp`;
+            await env.MY_BUCKET.put(PREFIX + thumbName, thumb.stream(), { httpMetadata: { contentType: 'image/webp' }, ...meta });
+        }
 
-    const row = await env.DBA.prepare(`
+        row = await env.DBA.prepare(`
         INSERT INTO fanart (file, thumb, title, artist, artist_link, event, year, width, height, uploaded_by, created_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         RETURNING *
     `).bind(name, thumbName, clean(form.get('title'), 80) || null, artist, cleanLink(form.get('artist_link')),
         event, year, width, height, String(user.user_id), Date.now()).first();
+    } catch (err) {
+        // Nothing gets listed, so don't leave the files behind either.
+        await env.MY_BUCKET.delete([PREFIX + name, ...(thumbName ? [PREFIX + thumbName] : [])]).catch(() => {});
+        throw err;
+    }
 
     return json({ piece: toPiece(row) }, 201);
 }
@@ -132,10 +139,10 @@ async function remove(request, env, id) {
     await ensureTable(env);
     const row = await env.DBA.prepare('SELECT * FROM fanart WHERE id = ?').bind(id).first();
     if (!row) return json({ error: 'Not found' }, 404);
+    // Files first: if that fails the piece stays listed and can be removed again.
+    if (!env.MY_BUCKET) return json({ error: 'Picture storage is not set up, so the files can’t be removed.' }, 503);
+    await env.MY_BUCKET.delete([PREFIX + row.file, ...(row.thumb ? [PREFIX + row.thumb] : [])]);
     await env.DBA.prepare('DELETE FROM fanart WHERE id = ?').bind(id).run();
-    if (env.MY_BUCKET) {
-        await env.MY_BUCKET.delete([PREFIX + row.file, ...(row.thumb ? [PREFIX + row.thumb] : [])]).catch(() => {});
-    }
     return json({ ok: true });
 }
 
