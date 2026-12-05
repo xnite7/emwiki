@@ -1,5 +1,7 @@
 // The site's real home. The Pages production hostname redirects here so
 // people (and their logins, which are per-domain) end up in one place.
+import { maybeSync } from "./api/_utils/gamenights.js";
+
 const CANONICAL_HOST = "emwiki.net";
 const PAGES_HOST = "emwikirr.pages.dev";
 
@@ -21,6 +23,13 @@ export async function onRequest(context) {
     if (isNavigation) {
       return Response.redirect(`https://${CANONICAL_HOST}${url.pathname}${url.search}`, 301);
     }
+  }
+
+  // Page visits keep the gamenight feed fresh (read at most once a minute),
+  // so alerts go out even when nobody has the Gamenights page open.
+  if (!url.pathname.startsWith("/api/") && context.request.method === "GET" &&
+      context.request.headers.get("sec-fetch-dest") === "document") {
+    context.waitUntil(maybeSync(context.env));
   }
 
   // Allow all /api/* through without rerouting

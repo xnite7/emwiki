@@ -12,13 +12,13 @@
 	</script>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-	<title>Gamenight Prizes - EM Wiki</title>
+	<title>Gamenights - EM Wiki</title>
 	<meta name="description"
-		content="Every Gamenight prize in Epic Minigames, month by month — see what was given out and when it came back." />
-	<meta property="og:title" content="Gamenight Prizes - EM Wiki">
+		content="Epic Minigames Gamenights: countdown to the next one, join live from the site, alerts, and every prize ever given out." />
+	<meta property="og:title" content="Gamenights - EM Wiki">
 	<meta property="og:image" content="https://emwiki.net/imgs/app.png">
 	<meta property="og:description"
-		content="Every Gamenight prize in Epic Minigames, month by month — see what was given out and when it came back.">
+		content="Epic Minigames Gamenights: countdown to the next one, join live from the site, alerts, and every prize ever given out.">
 	<meta property="og:site_name" content="EM Wiki">
 	<meta name="author" content="@xnite">
 	<link rel="icon" href="/imgs/favicon.png" type="image/png">
@@ -30,22 +30,68 @@
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<link rel="stylesheet" href="/css/style.css?v=3.3.10">
 	<link rel="stylesheet" href="/css/modal.css?v=3.0.12">
-	<link rel="stylesheet" href="/css/gamenights.css?v=4">
+	<link rel="stylesheet" href="/css/gamenights.css?v=6">
 </head>
 
 <body data-active-nav="gamenights">
 	<div id="site-header"></div>
 
-	<section class="hero-section gn-hero">
-		<div class="hero-content">
-			<div class="hero-title">
-				<h1 class="hero-epic">Gamenight Prizes</h1>
+	<section class="gn-stage" id="gn-stage" data-state="loading">
+		<div class="gn-stage-inner">
+			<span class="gn-pill" id="gn-pill">Gamenights</span>
+			<h1 class="gn-title" id="gn-title">Gamenight</h1>
+			<div class="gn-count" id="gn-count" hidden aria-live="off">
+				<div><b data-u="d">0</b><span>days</span></div>
+				<div><b data-u="h">00</b><span>hours</span></div>
+				<div><b data-u="m">00</b><span>min</span></div>
+				<div><b data-u="s">00</b><span>sec</span></div>
 			</div>
-			<p class="hero-subtitle">Every prize handed out at a Gamenight, newest first.</p>
+			<p class="gn-when" id="gn-when">Checking Discord…</p>
+			<div class="gn-meta" id="gn-meta"></div>
+			<button type="button" class="gn-poster" id="gn-poster" hidden aria-label="View poster"><img alt=""></button>
+			<a class="gn-join" id="gn-join" hidden target="_blank" rel="noopener noreferrer">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+				Join gamenight
+			</a>
+			<div class="gn-toggles">
+				<button type="button" class="gn-toggle" id="gn-alerts" role="switch" aria-checked="false">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+					<span>Alerts</span><i aria-hidden="true"></i>
+				</button>
+				<button type="button" class="gn-toggle" id="gn-autojoin" role="switch" aria-checked="false">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>
+					<span>Auto-join</span><i aria-hidden="true"></i>
+				</button>
+			</div>
+			<p class="gn-hint" id="gn-hint"></p>
+			<p class="gn-ways">Also works in game: code <b>GAMENIGHT</b> in the shop, or type <b>/gamenight</b> in chat.</p>
+			<div class="gn-admin" id="gn-admin" hidden>
+				<button type="button" id="gn-sync">Read Discord now</button>
+				<button type="button" id="gn-test">Send me a test alert</button>
+				<span id="gn-admin-note"></span>
+			</div>
 		</div>
 	</section>
 
 	<main class="gn-wrap">
+		<section class="gn-upcoming" id="gn-upcoming" hidden>
+			<h2 class="gn-section-title">Also coming up</h2>
+			<div class="gn-cards" id="gn-upcoming-list"></div>
+		</section>
+
+		<section class="gn-past" id="gn-past" hidden>
+			<h2 class="gn-section-title">Past gamenights</h2>
+			<div class="gn-cards gn-cards--past" id="gn-history"></div>
+		</section>
+
+		<div class="gn-viewer" id="gn-viewer" hidden role="dialog" aria-modal="true" aria-label="Gamenight pictures">
+			<button type="button" class="gn-viewer-close" aria-label="Close">✕</button>
+			<button type="button" class="gn-viewer-nav" data-d="-1" aria-label="Previous">‹</button>
+			<figure><img alt=""><figcaption></figcaption></figure>
+			<button type="button" class="gn-viewer-nav" data-d="1" aria-label="Next">›</button>
+		</div>
+
+		<h2 class="gn-section-title">Prizes</h2>
 		<p class="gn-summary" id="gn-summary" aria-live="polite">Loading Gamenights…</p>
 		<nav class="gn-years" id="gn-years" aria-label="Jump to a year"></nav>
 		<div id="gn-list"></div>
@@ -55,7 +101,8 @@
 
 	<script src="./js/main/masonry.pkgd.min.js"></script>
 	<script type="module" src="/js/core/bridge.js?v=32"></script>
-	<script type="module" src="/js/pages/gamenights.js?v=5"></script>
+	<script type="module" src="/js/pages/gamenights.js?v=6"></script>
+	<script type="module" src="/js/pages/gamenight-live.js?v=2"></script>
 </body>
 
 </html>
