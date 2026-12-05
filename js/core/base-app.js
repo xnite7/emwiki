@@ -1,7 +1,7 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=8';
-import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=3';
+import { ItemModal } from '../components/item-modal.js?v=9';
+import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=4';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
 // ==================== BASE APP CLASS ====================

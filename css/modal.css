@@ -73,7 +73,9 @@ body:has(.item-modal.active) {
 }
 
 .modal-container:has(.flipped) {
-    transform: rotateY(180deg);
+    /* Same three turns the hover tilt uses, so going between them eases
+       each angle instead of spinning the card. */
+    transform: rotateX(0deg) rotateY(0deg) rotateY(180deg);
 }
 
 /* The dark fade lives on the card itself, not on its two faces, so it stays
@@ -1728,35 +1730,48 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 }
 
 
-/* ── Creator name: big, up the card's left edge, half hanging off it ──
-   It sits behind everything on the card, so the description and details
-   keep their full width and simply cover it where they overlap. The left
-   edge is free (the heart and star live on the right). Size comes from
-   item-modal.js so long names still fit. */
-.modal-credits {
-    top: 50%;
-    right: auto;
-    left: 0;
+/* ── Creator name: a small italic "by NAME" line above the card, top left ── */
+.modal-credits-clip {
+    position: absolute;
+    inset: 0;
     z-index: 0;
-    max-height: 86%;
-    transform: translate(-46%, -50%) rotate(-180deg);
-    color: rgb(255 255 255 / .16);
-    opacity: 1;
-    font-family: var(--font-hero);
-    font-weight: 700;
-    letter-spacing: .02em;
-    -webkit-text-stroke: 1px rgb(255 255 255 / .1);
+    pointer-events: none;
 }
 
-.modal-front > :not(.modal-credits) {
+.modal-front > :not(.modal-credits-clip) {
     position: relative;
     z-index: 1;
 }
 
-/* The stamps, ribbon and tags are absolutely placed: keep them where they were. */
 .modal-front > .modal-stamps,
 .modal-front > .modal-ribbon {
     position: absolute;
+}
+
+.modal-credits {
+    writing-mode: horizontal-tb;
+    transform: none;
+    top: auto;
+    right: auto;
+    left: 4px;
+    bottom: calc(100% + 14px);
+    max-width: 80%;
+    max-height: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 1;
+    color: rgb(255 255 255 / .82);
+    font-size: 13px;
+    font-style: italic;
+    font-weight: 600;
+    line-height: 1.2;
+    text-shadow: 0 1px 2px rgb(0 0 0 / .5);
+}
+
+.modal-credits::before {
+    content: 'by ';
+    font-weight: 500;
+    opacity: .7;
 }
 
 /* ── Link button (Visit / Play / Open Link) ──
