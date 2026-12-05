@@ -1,7 +1,7 @@
 /* Catalog page app. Extracted from catalog.html's inline module.
    Globals (BaseApp, Utils, CountdownManager, auth) come from js/core/bridge.js. */
 import { CatalogMinimap } from '../components/catalog-minimap.js?v=4';
-import { ItemMap } from '../components/item-map.js?v=1';
+import { ItemMap } from '../components/item-map.js?v=2';
         class Catalog extends BaseApp {
             constructor() {
                 super();
@@ -542,7 +542,13 @@ import { ItemMap } from '../components/item-map.js?v=1';
                 }
             }
 
-            async extractAllColors() {
+            /* One run at a time: the Colour sort and the Item Map can both ask. */
+            extractAllColors() {
+                this._colorsRun ??= this.runColorExtraction().finally(() => { this._colorsRun = null; });
+                return this._colorsRun;
+            }
+
+            async runColorExtraction() {
                 // Runs at most once (deferred until the color sort is picked). Guard against a second
                 // call re-decoding every image.
                 if (this._colorsExtracted) return;
@@ -1836,7 +1842,7 @@ import { ItemMap } from '../components/item-map.js?v=1';
                 // Reset display
                 this.currentBatch = 0;
                 this.loading = false;
-                this.modal.displayed = [];
+                this.modal.resetPageList();
                 document.getElementById('catalog').innerHTML = '';
 
                 // Load first batch
@@ -2582,9 +2588,9 @@ import { ItemMap } from '../components/item-map.js?v=1';
                     this.currentBatch++;
                     this.loading = false;
 
-                    document.getElementById('showing').textContent = this.modal.displayed.length;
+                    document.getElementById('showing').textContent = this.modal.pageList.length;
 
-                    if (this.modal.displayed.length >= this.filtered.length) {
+                    if (this.modal.pageList.length >= this.filtered.length) {
                         document.getElementById('loadMore').textContent = 'All items loaded';
                         document.getElementById('loadMore').disabled = true;
                     } else {
@@ -2617,9 +2623,9 @@ import { ItemMap } from '../components/item-map.js?v=1';
                 for (const item of this.filtered.slice(have, want)) fragment.appendChild(this.createItemElement(item));
                 catalog.appendChild(fragment);
                 this.currentBatch = Math.ceil(want / this.batchSize);
-                document.getElementById('showing').textContent = this.modal.displayed.length;
+                document.getElementById('showing').textContent = this.modal.pageList.length;
                 const more = document.getElementById('loadMore');
-                const done = this.modal.displayed.length >= this.filtered.length;
+                const done = this.modal.pageList.length >= this.filtered.length;
                 more.textContent = done ? 'All items loaded' : 'Load More Items';
                 more.disabled = done;
                 return true;

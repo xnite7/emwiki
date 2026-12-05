@@ -1,6 +1,6 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=15';
+import { ItemModal } from '../components/item-modal.js?v=16';
 import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=5';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
@@ -496,7 +496,7 @@ class BaseApp {
     }
 
     createItemElement(item) {
-        this.modal.displayed.push(item);
+        this.modal.pageList.push(item);
         return renderItemCard(item, {
             wishlist: this.wishlist,
             favorites: this.favorites,

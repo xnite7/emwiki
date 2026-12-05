@@ -80,6 +80,8 @@ export class ItemMap {
         el.hidden = true;
         el.setAttribute('role', 'dialog');
         el.setAttribute('aria-label', 'Item map');
+        el.setAttribute('aria-modal', 'true');
+        el.tabIndex = -1;
         el.innerHTML = `
             <canvas class="item-map-canvas"></canvas>
             <div class="item-map-bar">
@@ -88,7 +90,7 @@ export class ItemMap {
                     ${LAYOUTS.map(l => `<button type="button" role="tab" data-layout="${l.id}">${l.label}</button>`).join('')}
                 </div>
                 <div class="item-map-search">
-                    <input type="text" placeholder="Search the map…" aria-label="Search the map" spellcheck="false">
+                    <input type="text" placeholder="Search the map…" aria-label="Search the map. Enter goes to the next match, Ctrl+Enter opens it." title="Enter: next match · Ctrl+Enter: open it" spellcheck="false">
                     <span class="item-map-hits"></span>
                 </div>
                 <button type="button" class="item-map-close" aria-label="Close map">✕</button>
@@ -110,6 +112,8 @@ export class ItemMap {
         el.querySelectorAll('[data-layout]').forEach(b => b.addEventListener('click', () => this.setLayout(b.dataset.layout)));
         this.searchInput.addEventListener('input', () => this.search(this.searchInput.value));
         this.searchInput.addEventListener('keydown', (e) => {
+            if (e.isComposing || e.keyCode === 229) return; // typing with an IME
+            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); this.openMatch(); return; }
             if (e.key === 'Enter') { e.preventDefault(); this.nextMatch(e.shiftKey ? -1 : 1); }
             if (e.key === 'Escape') { e.stopPropagation(); if (this.searchInput.value) { this.searchInput.value = ''; this.search(''); } else this.searchInput.blur(); }
         });
@@ -141,6 +145,7 @@ export class ItemMap {
         // the card's.
         this.onKey = (e) => {
             if (!this.isOpen || this.catalog.modal?.isOpen) return;
+            if (e.key === 'Tab') { this.trapTab(e); return; }
             if (e.target === this.searchInput) return;
             let handled = true;
             const l = LAYOUTS.find(x => x.key === e.key);
@@ -160,15 +165,30 @@ export class ItemMap {
 
     /* ── Open / close ────────────────────────────────────────────────── */
 
+    /* Tab stays inside the map while it's open. */
+    trapTab(e) {
+        const f = [...this.el.querySelectorAll('button, input')].filter(x => !x.disabled && x.offsetParent !== null);
+        if (!f.length) return;
+        const i = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+    }
+
+    get calm() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
     async open() {
         if (this.isOpen) return;
         this.isOpen = true;
+        this.returnFocus = document.activeElement;
         this.el.hidden = false;
         document.documentElement.classList.add('item-map-open');
         requestAnimationFrame(() => this.el.classList.add('show'));
         this.resize();
 
-        const list = (this.catalog.filtered?.length ? this.catalog.filtered : this.catalog.allItems) || [];
+        // The list the grid shows right now (an empty search stays empty).
+        const list = this.catalog.filtered ?? this.catalog.allItems ?? [];
         this.items = list.map(item => {
             const cat = CATEGORY_COLORS[item.category] ? item.category : 'gears';
             return { item, cat, x: 0, y: 0, fx: 0, fy: 0, tx: 0, ty: 0, delay: 0, color: item.color || CATEGORY_COLORS[cat] };
@@ -182,6 +202,7 @@ export class ItemMap {
         this.applyLayout(this.layout, false);
         this.fit(false);
         this.invalidate();
+        this.el.focus({ preventScroll: true });
 
         // Real item colours (the same ones the Colour sort uses). Islands are
         // tinted by them and Rainbow depends on them, so lay out again once
@@ -202,6 +223,7 @@ export class ItemMap {
         cancelAnimationFrame(this.raf);
         this.raf = 0;
         setTimeout(() => { if (!this.isOpen) this.el.hidden = true; }, 220);
+        this.returnFocus?.focus?.({ preventScroll: true });
     }
 
     resize() {
@@ -242,7 +264,7 @@ export class ItemMap {
         this.computeBounds();
 
         const now = performance.now();
-        if (animate) {
+        if (animate && !this.calm) {
             // Everything leaves from where it is now; a little stagger by
             // distance to travel makes the move read as a swarm, not a jump.
             for (const n of this.items) {
@@ -255,6 +277,7 @@ export class ItemMap {
         } else {
             for (const n of this.items) { n.x = n.fx = n.tx; n.y = n.fy = n.ty; }
             this.flying = false;
+            if (animate) this.fit(false);
         }
         if (this.query) this.search(this.query, false);
         this.invalidate();
@@ -410,6 +433,7 @@ export class ItemMap {
 
     flyCamera(x, y, s) {
         this.vel.x = this.vel.y = 0;
+        if (this.calm) { this.cam = { x, y, s }; this.camAnim = null; this.invalidate(); return; }
         this.camAnim = { from: { ...this.cam }, to: { x, y, s }, t0: performance.now() };
         this.invalidate();
     }
@@ -493,7 +517,7 @@ export class ItemMap {
         }
         // Glide on with the speed of the last few moves.
         const s = d.samples;
-        if (s.length >= 2) {
+        if (s.length >= 2 && !this.calm) {
             const span = Math.max(16, s[s.length - 1].t - s[0].t);
             const sx = s.reduce((a, b) => a + b.dx, 0), sy = s.reduce((a, b) => a + b.dy, 0);
             this.vel.x = (-sx / span) * 16 / this.cam.s;
@@ -574,6 +598,11 @@ export class ItemMap {
         this.matchIndex = i;
         this.hitsEl.textContent = `${i + 1} / ${this.matches.length}`;
         this.flyCamera(n.tx + TILE / 2, n.ty + TILE / 2, Math.max(this.cam.s, 1.1));
+    }
+
+    openMatch() {
+        const n = this.matches[this.matchIndex] || this.matches[0];
+        if (n) this.openCard(n);
     }
 
     nextMatch(dir) {
