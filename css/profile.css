@@ -1890,3 +1890,24 @@
         min-width: 0;
     }
 }
+
+/* Badges earned on the site (easter eggs), shown beside the roles. */
+.earned-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px 3px 7px;
+    border-radius: 999px;
+    font-size: var(--text-xs);
+    font-weight: 800;
+    letter-spacing: .02em;
+    color: #1a1a1a;
+    background: linear-gradient(135deg, #ffe680, #ffc93c);
+    box-shadow: 0 2px 10px rgb(255 201 60 / .35), inset 0 1px 0 rgb(255 255 255 / .6);
+    cursor: default;
+}
+
+.earned-badge svg {
+    width: 14px;
+    height: 14px;
+}

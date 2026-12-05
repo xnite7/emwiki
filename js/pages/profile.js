@@ -298,6 +298,24 @@
                 });
             }
 
+            // Earned badges (easter eggs), next to the roles.
+            const EARNED = {
+                'map-explorer': {
+                    label: 'Map Explorer',
+                    tip: 'Found someone hiding far out in the Item Map',
+                    icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="currentColor"/></svg>'
+                }
+            };
+            (user.badges || []).forEach(b => {
+                const def = EARNED[b.id];
+                if (!def) return;
+                const el = document.createElement('span');
+                el.className = `earned-badge earned-badge--${b.id}`;
+                el.title = def.tip;
+                el.innerHTML = `${def.icon}<span>${def.label}</span>`;
+                rolesContainer.appendChild(el);
+            });
+
             // Joined date
             const joinedDate = new Date(user.createdAt);
             document.getElementById('profile-joined').textContent = `Joined ${this.formatDate(joinedDate)}`;
