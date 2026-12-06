@@ -280,6 +280,17 @@ function drawPage() {
 
         ${listSection('tips', 'Tips', g.tips)}
         ${listSection('trivia', 'Trivia', g.trivia)}
+        ${!editing && page.updates?.length ? `<section class="gw-sec gw-updates">
+          <h2>Update history <span>${page.updates.length}</span></h2>
+          <ol class="gw-upd-list">
+            ${page.updates.map(u => `<li class="gw-upd">
+              <p class="gw-upd-when"><time datetime="${new Date(u.at).toISOString()}">${new Date(u.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}</time>${u.by ? ` · ${esc(u.by)}` : ''}</p>
+              <p class="gw-upd-text">${esc(u.text)}</p>
+              ${u.images?.length ? `<div class="gw-upd-pics">${u.images.map(im => `<a href="/api/wiki/update-img/${esc(im.id)}" target="_blank" rel="noopener"><img src="/api/wiki/update-img/${esc(im.id)}" alt="" loading="lazy" decoding="async" width="${im.w}" height="${im.h}"></a>`).join('')}</div>` : ''}
+            </li>`).join('')}
+          </ol>
+          <p class="gw-source">From announcements in the Typical Games Discord.</p>
+        </section>` : ''}
 
         <p class="gw-source">
           ${g.source ? `Based on <a href="${esc(g.source.url)}" target="_blank" rel="noopener">${txt(g.source.title)}</a> on the Typical Games Wiki (CC BY-SA).` : 'Written on EM Wiki.'}

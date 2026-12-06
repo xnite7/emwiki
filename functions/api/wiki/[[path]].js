@@ -13,7 +13,13 @@
 //   POST   /api/wiki/games/:slug/revert (admin) back to the imported page
 //   POST   /api/wiki/upload             (admin) picture → { ref }
 //   GET    /api/wiki/img/:ref           picture (imported ones are copied to R2 on first view)
+//   GET    /api/wiki/update-img/:id     picture from an update announcement (R2)
+//
+// Update history: Epic Minigames update posts from the Typical Games Discord
+// #announcements channel (2017 on), in _data/em-updates.json. A minigame's
+// page lists the posts that name it, with just the lines about it.
 import seed from '../_data/em-games.json';
+import updatesData from '../_data/em-updates.json';
 import { getRequestUser, isAdmin } from '../_utils/users.js';
 
 const json = (body, status = 200, headers = {}) =>
@@ -22,6 +28,21 @@ const json = (body, status = 200, headers = {}) =>
 const TYPES = ['Controller', 'Luck', 'Racing', 'Survival', 'Team', 'Versus'];
 const STATUSES = ['current', 'seasonal', 'event', 'removed'];
 const SEED = new Map(seed.games.map(g => [g.slug, g]));
+
+/* Update posts naming a minigame, newest first, trimmed to the lines about it. */
+function updatesFor(game) {
+  const name = String(game.name || '').replace(/&amp;/g, '&');
+  const nameRe = new RegExp(`\\b${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/-/g, '[- ]?')}\\b`, 'i');
+  return updatesData.updates
+    .filter(u => u.minigames.includes(game.slug))
+    .map(u => {
+      const lines = u.text.split('\n').map(l => l.trim()).filter(Boolean);
+      const about = lines.filter(l => nameRe.test(l));
+      const text = (about.length && about.length < lines.length ? about.join('\n') : u.text).slice(0, 600);
+      return { id: u.id, at: u.at, by: u.by, text, images: u.images.slice(0, 4) };
+    })
+    .reverse();
+}
 
 let tableReady = false;
 async function ensureTables(env) {
@@ -164,6 +185,14 @@ export async function onRequest({ request, env, params }) {
   const parts = Array.isArray(params.path) ? params.path : [params.path].filter(Boolean);
   const method = request.method;
   try {
+    if (parts[0] === 'update-img' && /^\d{15,21}-\d{1,2}$/.test(parts[1] || '') && method === 'GET') {
+      const obj = env.MY_BUCKET && await env.MY_BUCKET.get(`wiki/updates/${parts[1]}`);
+      if (!obj) return json({ error: 'Not found' }, 404);
+      return new Response(obj.body, { headers: {
+        'Content-Type': obj.httpMetadata?.contentType || 'image/webp',
+        'Cache-Control': 'public, max-age=31536000, immutable'
+      } });
+    }
     if (parts[0] === 'img' && parts[1] && method === 'GET') {
       return await serveImage(env, decodeURIComponent(parts.slice(1).join('/')));
     }
@@ -190,7 +219,7 @@ export async function onRequest({ request, env, params }) {
         }
         const { _edited, ...clean } = game;
         return json({
-          game: clean, canEdit,
+          game: clean, canEdit, updates: updatesFor(game),
           edited: row ? { at: row.updated_at, by: editedBy?.display_name || editedBy?.username || null } : null,
           fromSeed: SEED.has(slug)
         }, 200, { 'Cache-Control': 'no-store' });

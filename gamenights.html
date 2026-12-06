@@ -30,7 +30,7 @@
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<link rel="stylesheet" href="/css/style.css?v=3.3.12">
 	<link rel="stylesheet" href="/css/modal.css?v=3.0.14">
-	<link rel="stylesheet" href="/css/gamenights.css?v=7">
+	<link rel="stylesheet" href="/css/gamenights.css?v=8">
 </head>
 
 <body data-active-nav="gamenights">
@@ -81,7 +81,9 @@
 
 		<section class="gn-past" id="gn-past" hidden>
 			<h2 class="gn-section-title">Past gamenights</h2>
+			<nav class="gn-past-years" id="gn-past-years" aria-label="Past gamenights by year"></nav>
 			<div class="gn-cards gn-cards--past" id="gn-history"></div>
+			<button type="button" class="gn-more" id="gn-past-more" hidden>Show more</button>
 		</section>
 
 		<div class="gn-viewer" id="gn-viewer" hidden role="dialog" aria-modal="true" aria-label="Gamenight pictures">
@@ -100,9 +102,9 @@
 	<div id="site-footer"></div>
 
 	<script src="./js/main/masonry.pkgd.min.js"></script>
-	<script type="module" src="/js/core/bridge.js?v=40"></script>
+	<script type="module" src="/js/core/bridge.js?v=41"></script>
 	<script type="module" src="/js/pages/gamenights.js?v=6"></script>
-	<script type="module" src="/js/pages/gamenight-live.js?v=2"></script>
+	<script type="module" src="/js/pages/gamenight-live.js?v=3"></script>
 </body>
 
 </html>

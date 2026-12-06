@@ -1,0 +1,135 @@
+/* Who's behind EM (team.html, js/pages/team.js) */
+
+.tm-hero { padding-bottom: 22px; }
+
+.tm-sub {
+    max-width: 560px;
+    margin: 10px auto 0;
+    color: var(--text-secondary);
+    font-size: 16px;
+    text-align: center;
+}
+
+.tm-wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 8px 16px 20px;
+}
+
+.tm-loading {
+    color: var(--text-secondary);
+    text-align: center;
+}
+
+.tm-group { margin-bottom: 34px; }
+
+.tm-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.tm-note {
+    margin: 4px 0 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.tm-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.tm-card {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    border-radius: 16px;
+    background: var(--bg-1, rgba(255, 255, 255, 0.03));
+}
+
+.tm-avatar {
+    flex: none;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--bg-2, rgba(255, 255, 255, 0.06));
+}
+
+.tm-group--owner .tm-avatar { width: 84px; height: 84px; }
+
+.tm-body { min-width: 0; }
+
+.tm-name {
+    margin: 2px 0 0;
+    font-size: 17px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.tm-role {
+    margin: 2px 0 0;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.tm-line {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.tm-facts {
+    margin: 6px 0 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.tm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tm-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px 5px 5px;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
+    border-radius: 999px;
+    background: var(--bg-1, rgba(255, 255, 255, 0.03));
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.tm-chip img,
+.tm-chip i {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--bg-2, rgba(255, 255, 255, 0.08));
+}
+
+.tm-source {
+    max-width: 1100px;
+    margin: 0 auto 40px;
+    padding: 0 16px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+@media (max-width: 767.98px) {
+    .tm-grid { grid-template-columns: 1fr; }
+    .tm-avatar { width: 56px; height: 56px; }
+}
