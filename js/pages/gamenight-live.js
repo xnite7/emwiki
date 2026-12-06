@@ -3,7 +3,7 @@
 
 const $ = (id) => document.getElementById(id);
 const stage = $('gn-stage');
-const pill = $('gn-pill');
+const pill = $('gn-pill') || document.createElement('span'); // pill removed from the page
 const title = $('gn-title');
 const count = $('gn-count');
 const when = $('gn-when');

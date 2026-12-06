@@ -31,7 +31,7 @@
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<link rel="stylesheet" href="/css/style.css?v=3.3.15">
 	<link rel="stylesheet" href="/css/modal.css?v=3.0.14">
-	<link rel="stylesheet" href="/css/gamenights.css?v=20">
+	<link rel="stylesheet" href="/css/gamenights.css?v=21">
 </head>
 
 <body data-active-nav="gamenights">
@@ -39,7 +39,6 @@
 
 	<section class="gn-stage" id="gn-stage" data-state="loading">
 		<div class="gn-stage-inner">
-			<span class="gn-pill" id="gn-pill">Gamenights</span>
 			<h1 class="gn-title" id="gn-title">Gamenight</h1>
 			<div class="gn-count" id="gn-count" hidden aria-live="off">
 				<div><b data-u="d">0</b><span>days</span></div>
@@ -65,7 +64,7 @@
 				</button>
 			</div>
 			<p class="gn-hint" id="gn-hint"></p>
-			<p class="gn-ways">Also works in game: code <b>GAMENIGHT</b> in the shop, or type <b>/gamenight</b> in chat.</p>
+			<p class="gn-ways">Also works in game: code <b>GAMENIGHT</b> in the shop, or type <b>;gamenight</b> in chat.</p>
 			<ul class="gn-types" aria-label="Kinds of gamenight">
 				<li><b>Prizes</b> · play with staff and win items</li>
 				<li><b>Casual</b> · just for fun, no prizes</li>
@@ -81,12 +80,10 @@
 
 	<main class="gn-wrap">
 		<section class="gn-upcoming" id="gn-upcoming" hidden>
-			<h2 class="gn-section-title">Also coming up</h2>
 			<div class="gn-cards" id="gn-upcoming-list"></div>
 		</section>
 
 		<section class="gn-past" id="gn-past" hidden>
-			<h2 class="gn-section-title">Past gamenights &amp; prizes</h2>
 			<nav class="gn-past-years" id="gn-past-years" aria-label="Pick a year"></nav>
 			<div class="gn-past-list" id="gn-history"></div>
 		</section>
@@ -105,7 +102,7 @@
 	<script src="./js/main/masonry.pkgd.min.js"></script>
 	<script type="module" src="/js/core/bridge.js?v=43"></script>
 	<script type="module" src="/js/pages/gamenights.js?v=7"></script>
-	<script type="module" src="/js/pages/gamenight-live.js?v=9"></script>
+	<script type="module" src="/js/pages/gamenight-live.js?v=10"></script>
 </body>
 
 </html>
