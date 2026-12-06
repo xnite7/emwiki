@@ -1,6 +1,7 @@
 // The site's real home. The Pages production hostname redirects here so
 // people (and their logins, which are per-domain) end up in one place.
 import { maybeSync } from "./api/_utils/gamenights.js";
+import { gameEmbed } from "./api/_utils/game-embed.js";
 
 const CANONICAL_HOST = "emwiki.net";
 const PAGES_HOST = "emwikirr.pages.dev";
@@ -61,7 +62,11 @@ export async function onRequest(context) {
     let assetUrl = new URL("/games.html", url.origin);
     for (let i = 0; i < 5; i++) {
       const res = await context.env.ASSETS.fetch(assetUrl);
-      if (res.ok) return res;
+      if (res.ok) {
+        // Link previews get the game's own title, text and picture
+        const slug = url.pathname.split("/")[2];
+        return await gameEmbed(context.env, slug, url.origin, res).catch(() => res);
+      }
       const loc = res.headers.get("location");
       if (!loc || res.status < 301 || res.status > 308) break;
       assetUrl = new URL(loc, assetUrl);
