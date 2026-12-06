@@ -26,7 +26,6 @@ function card(p) {
     <div class="tm-body">
       <h3 class="tm-name">${esc(p.name)}</h3>
       ${p.role ? `<p class="tm-role">${esc(p.role)}</p>` : ''}
-      ${p.line ? `<p class="tm-line">${esc(p.line)}</p>` : ''}
       ${f.length ? `<p class="tm-facts">${f.map(esc).join(' · ')}</p>` : ''}
     </div>
   </article>`;
