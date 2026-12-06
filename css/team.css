@@ -181,3 +181,11 @@
 }
 
 .tm-group--owner .tm-grid { grid-template-columns: minmax(0, 560px); }
+
+/* No Roblox account known: a mystery figure in the same spot */
+.tm-rbx--unknown { right: 6px; bottom: -40px; opacity: 0.35; }
+
+.tm-rbx--unknown img {
+    width: auto;
+    height: var(--tm-rbx-h);
+}
