@@ -9,7 +9,7 @@ export async function onRequestPut({ request, env, params }) {
   const row = await env.DBA.prepare("SELECT value FROM app_settings WHERE key = 'import_key'").first().catch(() => null);
   const key = request.headers.get('X-Import-Key') || '';
   if (!row?.value || row.value.length < 32 || key !== row.value) return new Response('Forbidden', { status: 403 });
-  if (!PREFIX[kind] || !/^\d{15,21}(-\d{1,2})?$/.test(id || '')) return new Response('Bad path', { status: 400 });
+  if (!PREFIX[kind] || !/^\d{15,21}(-\d{1,2})?(-t)?$/.test(id || '')) return new Response('Bad path', { status: 400 });
   const body = await request.arrayBuffer();
   if (!body.byteLength || body.byteLength > 8e6) return new Response('Bad size', { status: 400 });
   await env.MY_BUCKET.put(PREFIX[kind] + id, body, { httpMetadata: { contentType: 'image/webp', cacheControl: 'public, max-age=31536000, immutable' } });

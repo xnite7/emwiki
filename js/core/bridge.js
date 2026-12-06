@@ -9,6 +9,21 @@
    references that global — tracked per page phase of the frontend revamp.
    ========================================================================== */
 
+/* First-load cover (style.css): lift it once the page has loaded, fonts are
+   in and the first data has had a moment to render; never wait past 3.5s. */
+(() => {
+    const root = document.documentElement;
+    if (root.classList.contains('em-ready')) return;
+    const loaded = document.readyState === 'complete'
+        ? Promise.resolve()
+        : new Promise(r => window.addEventListener('load', r, { once: true }));
+    const settled = Promise.all([loaded, document.fonts?.ready]).then(() => new Promise(r => setTimeout(r, 300)));
+    Promise.race([settled, new Promise(r => setTimeout(r, 3500))]).then(() => {
+        root.classList.add('em-ready');
+        try { sessionStorage.setItem('emLoaded', '1'); } catch { /* private mode */ }
+    });
+})();
+
 import './vendor.js';
 import { Layout } from './layout.js?v=15';
 import { Utils } from './utils.js';

@@ -412,7 +412,8 @@ body {
     background: linear-gradient(135deg, #2a1458, #160630);
 }
 
-.gn-card-img img { width: 100%; height: 100%; object-fit: cover; }
+.gn-card-img img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
+.gn-card-img img.is-in { opacity: 1; }
 .gn-card-img b { color: rgb(255 255 255 / .85); font-size: 40px; font-weight: 900; }
 
 .gn-card-img em {
@@ -635,12 +636,30 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 
 /* Wrapping grid instead of the homepage's sideways-scrolling row. */
 .gn-month .items-grid {
-    flex-wrap: wrap;
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 8px 6px;
     overflow: visible;
-    padding: 14px 4px 10px;
-    gap: 12px;
+    padding: 0;
 }
+
+.gn-month .items-grid .item {
+    width: auto;
+    height: auto;
+    min-width: 0;
+    min-height: 0;
+    max-width: none;
+    max-height: none;
+    aspect-ratio: 1;
+    margin: 0;
+}
+
+.gn-month .items-grid .item .item-name {
+    font-size: calc(11.5px * (0.42 + 0.58 * var(--name-fit, 1))) !important;
+}
+
+.gn-month .items-grid .item .item-price,
+.gn-month .items-grid .item .star-price { font-size: 10px; }
 
 .gn-empty {
     padding: 40px 16px;
@@ -845,15 +864,31 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 @keyframes gn-in-l { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
 @keyframes gn-in-r { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 
-/* One month: its gamenights, then the prizes handed out that month */
-.gn-month { margin-bottom: 26px; }
+/* Months flow into columns (3 across on PC) so short months don't leave
+   empty space beside them. Each month: its gamenights, then its prizes. */
+.gn-past-list { columns: 3 320px; column-gap: 18px; }
+
+.gn-month {
+    display: inline-block;
+    width: 100%;
+    margin: 0 0 18px;
+    padding: 14px;
+    border: 1px solid var(--border-color, rgb(255 255 255 / .1));
+    border-radius: 16px;
+    background: var(--bg-2, rgb(255 255 255 / .03));
+    break-inside: avoid;
+}
+
+.gn-month .gn-cards { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.gn-month .gn-card-body { padding: 8px 10px 10px; }
+.gn-past-list .gn-past-loading { column-span: all; }
 
 .gn-month-title {
     display: flex;
     align-items: baseline;
     gap: 10px;
     margin: 0 0 10px;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 800;
 }
 
@@ -864,6 +899,7 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 }
 
 .gn-month .gn-cards + .gn-month-prizes { margin-top: 12px; }
+.gn-month-prizes { margin-top: 2px; }
 
 .gn-past-loading {
     grid-column: 1 / -1;

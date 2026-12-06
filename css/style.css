@@ -24,6 +24,59 @@
 @import url("../css/menus.css?v=13");
 
 
+/* First-load cover: hides the page while it settles (fonts, data, layout)
+   on the first page of a visit. bridge.js adds .em-ready when it's done; the
+   delayed animation is a fallback so the cover can never get stuck. */
+html::after,
+body::after {
+    position: fixed;
+    z-index: 2147483646;
+    pointer-events: none;
+    transition: opacity .35s ease, visibility 0s linear .35s;
+}
+
+html:not(.em-ready)::after {
+    content: '';
+    inset: 0;
+    background: #000;
+    pointer-events: auto;
+    animation: em-cover-out .35s ease 6s forwards;
+}
+
+/* Ring of 8 dots, turning one dot at a time */
+html:not(.em-ready) body::after {
+    content: '';
+    top: 50%;
+    left: 50%;
+    z-index: 2147483647;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    box-shadow:
+        18.0px 0.0px 0 rgb(255 255 255 / 1.0),
+        12.7px 12.7px 0 rgb(255 255 255 / 0.89),
+        0.0px 18.0px 0 rgb(255 255 255 / 0.78),
+        -12.7px 12.7px 0 rgb(255 255 255 / 0.67),
+        -18.0px 0.0px 0 rgb(255 255 255 / 0.56),
+        -12.7px -12.7px 0 rgb(255 255 255 / 0.45),
+        -0.0px -18.0px 0 rgb(255 255 255 / 0.34),
+        12.7px -12.7px 0 rgb(255 255 255 / 0.23);
+    animation: em-spin .9s steps(8) infinite, em-cover-out .35s ease 6s forwards;
+}
+
+html.em-ready::after,
+html.em-ready body::after {
+    content: '';
+    opacity: 0;
+    visibility: hidden;
+}
+
+html.em-ready::after { inset: 0; background: #000; }
+
+@keyframes em-spin { to { transform: rotate(360deg); } }
+@keyframes em-cover-out { to { opacity: 0; visibility: hidden; } }
+
 /* Smooth scroll behavior */
 html {
     scroll-behavior: smooth;

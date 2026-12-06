@@ -189,7 +189,14 @@ function images(m) {
     const img = e.image || (e.type === 'image' ? e.thumbnail : null);
     if (img?.url) out.push({ url: img.proxy_url || img.url, width: img.width || null, height: img.height || null });
   }
-  return out.slice(0, 20);
+  // The same picture can come as an attachment and as an embed: keep one.
+  const seen = new Set();
+  return out.filter(p => {
+    const key = String(p.url).split('?')[0].split('/').pop();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 20);
 }
 
 /** Pull the gamenight facts out of one Discord message, or null.
