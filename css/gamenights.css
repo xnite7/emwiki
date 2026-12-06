@@ -227,6 +227,20 @@ body {
 
 .gn-ways b { color: rgb(255 255 255 / .85); }
 
+/* The kinds of gamenight, under the "also works in game" line */
+.gn-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+    color: rgb(255 255 255 / .6);
+    font-size: 13px;
+}
+
+.gn-types b { color: rgb(255 255 255 / .9); }
+
 .gn-admin {
     display: flex;
     flex-wrap: wrap;
@@ -332,11 +346,13 @@ body {
 
 .gn-hosts img,
 .gn-hosts i {
+    flex: none;
     width: 22px;
     height: 22px;
     margin-right: -10px;
     border: 2px solid #1a0d33;
-    border-radius: 50%;
+    border-radius: 30%;
+    object-fit: cover;
     background: #3a2d5a;
 }
 
@@ -403,6 +419,9 @@ body {
     position: absolute;
     right: 8px;
     bottom: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     padding: 3px 9px;
     border-radius: 999px;
     background: rgb(0 0 0 / .65);
@@ -419,8 +438,51 @@ body {
     padding: 10px 12px 12px;
 }
 
-.gn-card-body strong { font-size: 15px; }
-.gn-card-body small { color: var(--text-secondary); font-size: 12.5px; }
+.gn-card-img em svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+/* Casual / Prizes pill, top left of the picture */
+.gn-kind {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / .65);
+    color: #fff;
+    font-size: 11.5px;
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: .02em;
+}
+
+.gn-kind--prize { background: rgb(150 105 0 / .85); }
+.gn-kind--casual { background: rgb(40 110 160 / .85); }
+
+/* Date on the left, a themed title (#girlsnight…) on the right */
+.gn-card-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.gn-card-line strong {
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.gn-card-body small { color: var(--text-secondary); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.gn-card .gn-hosts { min-width: 0; }
+.gn-card .gn-hosts > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gn-card .gn-hosts { color: var(--text-secondary); font-size: 12px; }
 .gn-card .gn-hosts img, .gn-card .gn-hosts i { width: 18px; height: 18px; border-color: var(--bg-2, #1a1b20); }
 

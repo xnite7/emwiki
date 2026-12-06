@@ -92,20 +92,28 @@ const ago = (ms) => {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const gameName = (g) => state?.games?.[g] || null;
 
-function hostsHtml(ids = []) {
+/* "Hosted by" with Roblox names/pictures where known; at most `max` named,
+   the rest as "+N". */
+function hostsHtml(ids = [], max = 2) {
   const people = ids.map(id => state.users?.[id]).filter(Boolean);
   if (!people.length) return '';
-  const names = people.map(p => esc(p.name));
-  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0];
-  return `<span class="gn-hosts">${people.map(p => p.avatar
-    ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : '<i aria-hidden="true"></i>').join('')}Hosted by ${list}</span>`;
+  const shown = people.slice(0, max);
+  const extra = people.length - shown.length;
+  const names = shown.map(p => esc(p.name));
+  const list = extra ? `${names.join(', ')} +${extra}`
+    : names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0];
+  return `<span class="gn-hosts">${shown.map(p => p.avatar
+    ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : '<i aria-hidden="true"></i>').join('')}<span>Hosted by ${list}</span></span>`;
 }
+
+const CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+const themeOf = (ev) => (ev?.title?.startsWith('#') ? ev.title : null);
 
 function metaHtml(ev, game) {
   if (!ev && !game) return '';
   const g = gameName(ev?.game || game);
   const bits = [];
-  if (g) bits.push(`<span class="gn-chip gn-chip--${esc(ev?.game || game)}">🎮 ${esc(g)}</span>`);
+  if (g && (ev?.game || game) !== 'em') bits.push(`<span class="gn-chip gn-chip--${esc(ev?.game || game)}">🎮 ${esc(g)}</span>`);
   if (ev?.prizes === false) bits.push('<span class="gn-chip">No prizes · casual</span>');
   if (ev?.prizes === true) bits.push('<span class="gn-chip gn-chip--prize">🏆 Prizes</span>');
   const hosts = hostsHtml(ev?.hosts);
@@ -222,14 +230,17 @@ function drawHint() {
 
 function card(ev, upcoming) {
   const cover = ev.photos?.[0] || ev.poster;
-  const g = gameName(ev.game);
   const count = (ev.photos?.length || 0);
+  const theme = themeOf(ev);
+  const kind = ev.prizes === false ? '<i class="gn-kind gn-kind--casual">Casual</i>'
+    : ev.prizes === true ? '<i class="gn-kind gn-kind--prize">Prizes</i>' : '';
+  const when = upcoming ? `${fmtDay(ev.at)} · ${fmtTime(ev.at)}`
+    : new Date(ev.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
   return `<button type="button" class="gn-card" data-ev="${esc(ev.id)}" ${cover ? '' : 'data-nopic'}>
     <span class="gn-card-img">${cover ? `<img src="${esc(cover.src)}" alt="" loading="lazy" decoding="async">` : `<b>${new Date(ev.at).getDate()}</b>`}
-      ${count ? `<em>📸 ${count}</em>` : ''}</span>
+      ${kind}${count ? `<em>${CAMERA}${count}</em>` : ''}</span>
     <span class="gn-card-body">
-      <strong>${esc(ev.title?.startsWith('#') ? ev.title : g || 'Gamenight')}</strong>
-      <small>${upcoming ? `${fmtDay(ev.at)} · ${fmtTime(ev.at)}` : new Date(ev.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}${g && ev.title?.startsWith('#') ? ` · ${esc(g)}` : ''}${ev.prizes === false ? ' · casual' : ''}</small>
+      <span class="gn-card-line"><small>${when}</small>${theme ? `<strong>${esc(theme)}</strong>` : ''}</span>
       ${hostsHtml(ev.hosts)}
     </span>
   </button>`;
