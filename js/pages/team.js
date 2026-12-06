@@ -15,6 +15,7 @@ function facts(p) {
   if (p.hosted) bits.push(`${p.hosted} gamenight${p.hosted === 1 ? '' : 's'} hosted`);
   if (games.length && p.announcements > 3) bits.push(`${p.announcements} announcements`);
   if (p.years) bits.push(`Active ${years(p.years)}`);
+  if (p.item) bits.push(`Pet: ${p.item}`);
   return bits;
 }
 

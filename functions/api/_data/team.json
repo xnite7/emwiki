@@ -32,8 +32,8 @@
   },
   {
    "key": "games",
-   "title": "Game updates",
-   "note": "The people posting updates for each game.",
+   "title": "Developers",
+   "note": "Making and updating the games.",
    "people": [
     {
      "id": "181998151358480384",
@@ -76,45 +76,6 @@
      }
     },
     {
-     "id": "844574132082835537",
-     "name": "Arctic",
-     "role": "Epic Minigames",
-     "years": [
-      2021,
-      2024
-     ],
-     "hosted": 0,
-     "updates": {
-      "Epic Minigames": 3,
-      "The Crusher": 1
-     },
-     "announcements": 15,
-     "avatar": true,
-     "roblox": {
-      "id": 200646698,
-      "name": "Azarctic"
-     }
-    },
-    {
-     "id": "600011674753171456",
-     "name": "MagManiaIslander",
-     "role": "The Crusher",
-     "years": [
-      2024,
-      2025
-     ],
-     "hosted": 1,
-     "updates": {
-      "The Crusher": 16
-     },
-     "announcements": 25,
-     "avatar": true,
-     "roblox": {
-      "id": 1077510331,
-      "name": "MagManiaIslander"
-     }
-    },
-    {
      "id": "901973939981541406",
      "name": "cay",
      "role": "The Crusher",
@@ -131,26 +92,6 @@
      "roblox": {
       "id": 411681035,
       "name": "aIcaydes"
-     }
-    },
-    {
-     "id": "480832842050437131",
-     "name": "aexxie",
-     "role": "The Crusher",
-     "years": [
-      2021,
-      2022
-     ],
-     "hosted": 2,
-     "updates": {
-      "The Crusher": 6,
-      "Epic Minigames": 1
-     },
-     "announcements": 40,
-     "avatar": true,
-     "roblox": {
-      "id": 687254456,
-      "name": "aexxie"
      }
     },
     {
@@ -189,36 +130,6 @@
      "avatar": true
     },
     {
-     "id": "281972924598976513",
-     "name": "ouro",
-     "role": "Energy Assault",
-     "years": [
-      2022,
-      2024
-     ],
-     "hosted": 0,
-     "updates": {
-      "Energy Assault": 19
-     },
-     "announcements": 71,
-     "avatar": true
-    },
-    {
-     "id": "557740970989322240",
-     "name": "Tech",
-     "role": "Energy Assault",
-     "years": [
-      2022,
-      2025
-     ],
-     "hosted": 0,
-     "updates": {
-      "Energy Assault": 13
-     },
-     "announcements": 26,
-     "avatar": true
-    },
-    {
      "id": "367158227722305536",
      "name": "Shady",
      "role": "Sword Clash",
@@ -235,6 +146,23 @@
      "roblox": {
       "id": 212550361,
       "name": "ShamelessShady"
+     }
+    },
+    {
+     "id": "236822077703847937",
+     "name": "Valionic",
+     "role": "Developer",
+     "years": [
+      2018,
+      2018
+     ],
+     "hosted": 0,
+     "updates": {},
+     "announcements": 4,
+     "avatar": true,
+     "roblox": {
+      "id": 14503054,
+      "name": "3orzoi"
      }
     }
    ]
@@ -302,25 +230,6 @@
      }
     },
     {
-     "id": "257390376178941953",
-     "name": "crolie",
-     "role": "Gamenights & contests",
-     "years": [
-      2024,
-      2026
-     ],
-     "hosted": 2,
-     "updates": {
-      "Epic Minigames": 1
-     },
-     "announcements": 5,
-     "avatar": true,
-     "roblox": {
-      "id": 73768093,
-      "name": "Crolie"
-     }
-    },
-    {
      "id": "281259721825058826",
      "name": "Relinquished_Rose",
      "role": "Gamenights",
@@ -370,30 +279,13 @@
       "id": 1578003153,
       "name": "wha_tta"
      }
-    },
-    {
-     "id": "585908569908707363",
-     "name": "sayaka ✧˖°.",
-     "role": "Gamenights",
-     "years": [
-      2026,
-      2026
-     ],
-     "hosted": 1,
-     "updates": {},
-     "announcements": 0,
-     "avatar": true,
-     "roblox": {
-      "id": 1036596794,
-      "name": "dredear"
-     }
     }
    ]
   },
   {
    "key": "trial",
-   "title": "New trial moderators",
-   "note": "Welcomed in August 2026.",
+   "title": "Moderators",
+   "note": "Joined in August 2026.",
    "people": [
     {
      "id": "717895360164659211",
@@ -414,20 +306,6 @@
      }
     },
     {
-     "id": "585908569908707363",
-     "name": "sayaka ✧˖°.",
-     "avatar": true,
-     "roblox": {
-      "id": 1036596794,
-      "name": "dredear"
-     }
-    },
-    {
-     "id": null,
-     "name": "Chlocember",
-     "avatar": false
-    },
-    {
      "id": null,
      "name": "mb",
      "avatar": false,
@@ -446,16 +324,6 @@
      }
     },
     {
-     "id": null,
-     "name": "alex",
-     "avatar": false
-    },
-    {
-     "id": null,
-     "name": "seth",
-     "avatar": false
-    },
-    {
      "id": "1044396359308038184",
      "name": "Samuel",
      "avatar": true,
@@ -463,19 +331,55 @@
       "id": 1829913554,
       "name": "samuelfrigu"
      }
-    },
-    {
-     "id": null,
-     "name": "Furiously",
-     "avatar": false
     }
    ]
   },
   {
    "key": "earlier",
-   "title": "Earlier staff",
-   "note": "Posting in #announcements in the early days.",
+   "title": "Former staff",
+   "note": "No longer on the team, but still in the game with their own pet.",
    "people": [
+    {
+     "id": "844574132082835537",
+     "name": "Arctic",
+     "role": "Epic Minigames",
+     "years": [
+      2021,
+      2024
+     ],
+     "hosted": 0,
+     "updates": {
+      "Epic Minigames": 3,
+      "The Crusher": 1
+     },
+     "announcements": 15,
+     "avatar": true,
+     "roblox": {
+      "id": 200646698,
+      "name": "Azarctic"
+     },
+     "item": "Mini Arctic"
+    },
+    {
+     "id": "257390376178941953",
+     "name": "crolie",
+     "role": "Gamenights & contests",
+     "years": [
+      2024,
+      2026
+     ],
+     "hosted": 2,
+     "updates": {
+      "Epic Minigames": 1
+     },
+     "announcements": 5,
+     "avatar": true,
+     "roblox": {
+      "id": 73768093,
+      "name": "Crolie"
+     },
+     "item": "Mini Crolie"
+    },
     {
      "id": "186193173117272065",
      "name": "Zenkoina",
@@ -491,67 +395,8 @@
      "roblox": {
       "id": 30715003,
       "name": "Zenkoina"
-     }
-    },
-    {
-     "id": "236822077703847937",
-     "name": "Valionic",
-     "role": "Staff",
-     "years": [
-      2018,
-      2018
-     ],
-     "hosted": 0,
-     "updates": {},
-     "announcements": 4,
-     "avatar": true,
-     "roblox": {
-      "id": 14503054,
-      "name": "3orzoi"
-     }
-    },
-    {
-     "id": "143773377977384960",
-     "name": "Sir beirke",
-     "role": "Staff",
-     "years": [
-      2018,
-      2018
-     ],
-     "hosted": 0,
-     "updates": {},
-     "announcements": 2,
-     "avatar": true
-    },
-    {
-     "id": "275953791030001664",
-     "name": "Tamsicle",
-     "role": "Staff",
-     "years": [
-      2018,
-      2018
-     ],
-     "hosted": 0,
-     "updates": {},
-     "announcements": 1,
-     "avatar": true,
-     "roblox": {
-      "id": 130576147,
-      "name": "Tamsicle"
-     }
-    },
-    {
-     "id": "150635058477137921",
-     "name": "Neliz",
-     "role": "Staff",
-     "years": [
-      2017,
-      2017
-     ],
-     "hosted": 0,
-     "updates": {},
-     "announcements": 3,
-     "avatar": true
+     },
+     "item": "Zencoina"
     }
    ]
   }
