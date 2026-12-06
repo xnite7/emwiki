@@ -4,8 +4,16 @@ import seed from '../_data/em-games.json';
 import updatesData from '../_data/em-updates.json';
 
 const SEED = new Map(seed.games.map(g => [g.slug, g]));
-const plain = (html) => String(html || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&')
-  .replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+const plain = (html) => String(html || '').replace(/<[^>]*>/g, ' ')
+  .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+    if (e[0] === '#') {
+      const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+      return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ' ';
+    }
+    return NAMED[e.toLowerCase()] ?? m;
+  })
+  .replace(/\s+/g, ' ').trim();
 
 // A failed lookup throws, so a hidden page never gets a preview by mistake.
 async function findGame(env, slug) {

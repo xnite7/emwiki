@@ -64,8 +64,13 @@ export async function onRequest(context) {
       const res = await context.env.ASSETS.fetch(assetUrl);
       if (res.ok) {
         // Link previews get the game's own title, text and picture
+        // (only for preview bots, and never holding the page up more than 1.5s)
+        const ua = context.request.headers.get("user-agent") || "";
+        if (!/bot|crawler|spider|facebookexternalhit|slack|discord|whatsapp|telegram|embed/i.test(ua)) return res;
         const slug = url.pathname.split("/")[2];
-        return await gameEmbed(context.env, slug, url.origin, res).catch(() => res);
+        const timeout = new Promise((r) => setTimeout(() => r(null), 1500));
+        const out = await Promise.race([gameEmbed(context.env, slug, url.origin, res.clone()).catch(() => null), timeout]);
+        return out || res;
       }
       const loc = res.headers.get("location");
       if (!loc || res.status < 301 || res.status > 308) break;
