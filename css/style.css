@@ -272,6 +272,33 @@ img {
     display: inline-block;
 }
 
+/* Clean outline: the black stroke and glow sit on the text itself, and the
+   gradient is a copy laid on top (::after), so no colour leaks past the
+   stroke. bridge.js copies the text into data-text. */
+.hero-epic[data-text] {
+    --hero-fill: linear-gradient(360deg, #d9c766 10%, #74bd8e 100%);
+    position: relative;
+    background: none;
+    -webkit-text-fill-color: #000;
+    -webkit-text-stroke: 3px #000;
+    paint-order: stroke fill;
+    text-shadow: 0 0 10px #ffffff45;
+    filter: drop-shadow(0 0 16px #ffffff32) sepia(1);
+}
+
+.hero-epic[data-text]::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    background: var(--hero-fill);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-text-stroke: 0;
+    text-shadow: none;
+    pointer-events: none;
+}
+
 /* Add to your CSS file */
 [popover] {
     touch-action: manipulation;

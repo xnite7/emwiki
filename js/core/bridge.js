@@ -151,6 +151,10 @@ function initScript() {
     // Apply saved theme / price prefs on every page (BaseApp pages also do this;
     // it's idempotent). Fixes prefs not persisting on non-BaseApp pages.
     appSettings.applyOnLoad();
+    // Hero titles: copy the text for the clean-outline gradient layer (style.css)
+    document.querySelectorAll('.hero-epic').forEach(el => {
+        if (!el.children.length) el.dataset.text = el.textContent;
+    });
     // Seasonal logo (Christmas face/colours etc.) on every page, not just BaseApp ones
     try { BaseApp.prototype.loadTheme.call(null); } catch { /* logo stays default */ }
     // Fallback so the shared settings menu (catalog.*) works on pages that don't
