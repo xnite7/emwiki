@@ -21,7 +21,7 @@ function facts(p) {
 const rbxLink = (p) => `https://www.roblox.com/users/${encodeURIComponent(p.roblox.id)}/profile`;
 
 function rbx(p) {
-  if (!p.roblox?.head) return `<span class="tm-rbx tm-rbx--unknown" title="Roblox account unknown"><img src="/imgs/team-unknown.webp?v=2" alt="" loading="lazy" decoding="async"></span>`;
+  if (!p.roblox?.head) return `<span class="tm-rbx tm-rbx--unknown" title="Roblox account unknown"><img src="/imgs/team-unknown.webp?v=3" alt="" loading="lazy" decoding="async"></span>`;
   return `<a class="tm-rbx" href="${rbxLink(p)}" target="_blank" rel="noopener" title="${esc(p.roblox.name)} on Roblox">
     <img src="${esc(p.roblox.head)}" crossorigin="anonymous" alt="${esc(p.roblox.name)}'s Roblox avatar" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></a>`;
 }
