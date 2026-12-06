@@ -103,7 +103,7 @@ function hostsHtml(ids = [], max = 2) {
   const list = extra ? `${names.join(', ')} +${extra}`
     : names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0];
   return `<span class="gn-hosts">${shown.map(p => p.avatar
-    ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : '<i aria-hidden="true"></i>').join('')}<span>Hosted by ${list}</span></span>`;
+    ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" data-tip="${esc(p.name)}">` : `<i aria-hidden="true" data-tip="${esc(p.name)}"></i>`).join('')}<span>Hosted by ${list}</span></span>`;
 }
 
 const CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
@@ -228,12 +228,15 @@ function drawHint() {
   hint.hidden = !bits.length;
 }
 
-function card(ev, upcoming) {
+// monthPrizes: whether prizes were handed out that month (past cards only).
+// No tag yet → Prizes if the month had prizes, otherwise Casual.
+function card(ev, upcoming, monthPrizes = false) {
   const cover = ev.photos?.[0] || ev.poster;
   const count = (ev.photos?.length || 0);
   const theme = themeOf(ev);
-  const kind = ev.prizes === false ? '<i class="gn-kind gn-kind--casual">Casual</i>'
-    : ev.prizes === true ? '<i class="gn-kind gn-kind--prize">Prizes</i>' : '';
+  const prizes = ev.prizes ?? (upcoming ? null : monthPrizes);
+  const kind = prizes === false ? '<i class="gn-kind gn-kind--casual">Casual</i>'
+    : prizes === true ? '<i class="gn-kind gn-kind--prize">Prizes</i>' : '';
   const when = upcoming ? `${fmtDay(ev.at)} · ${fmtTime(ev.at)}`
     : new Date(ev.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
   return `<button type="button" class="gn-card" data-ev="${esc(ev.id)}" ${cover ? '' : 'data-nopic'}>
@@ -301,10 +304,10 @@ function renderYearBar() {
   const i = years.indexOf(pastYear);
   const bar = $('gn-past-years');
   bar.innerHTML = `
-    <button type="button" class="gn-yr-btn" data-step="1" aria-label="Older year" ${i >= years.length - 1 ? 'disabled' : ''}>
+    <button type="button" class="gn-yr-btn" data-step="-1" aria-label="Newer year" ${i <= 0 ? 'disabled' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
     <span class="gn-yr" aria-live="polite">${pastYear}</span>
-    <button type="button" class="gn-yr-btn" data-step="-1" aria-label="Newer year" ${i <= 0 ? 'disabled' : ''}>
+    <button type="button" class="gn-yr-btn" data-step="1" aria-label="Older year" ${i >= years.length - 1 ? 'disabled' : ''}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>`;
 }
 
@@ -320,7 +323,7 @@ function monthBlocks(year) {
   return [...months.values()].sort((a, b) => b.month - a.month);
 }
 
-// dir: 0 = no animation, 1 = going to an older year (slides left), -1 = newer
+// dir: 0 = no animation, 1 = older year (arrow on the right), -1 = newer
 function renderYear(dir) {
   drawnKey = `${pastYear}|${prizeMonths ? 1 : 0}|${allYears().join()}`;
   renderYearBar();
@@ -337,29 +340,30 @@ function renderYear(dir) {
       sec.className = 'gn-month';
       const n = b.items.length;
       sec.innerHTML = `<h3 class="gn-month-title">${MONTH_NAMES[b.month]}${n ? ` <span>${n} ${n === 1 ? 'prize' : 'prizes'}</span>` : ''}</h3>
-        ${b.events.length ? `<div class="gn-cards gn-cards--past">${b.events.map(e => card(e, false)).join('')}</div>` : ''}`;
+        <div class="gn-cards gn-cards--past">${b.events.map(e => card(e, false, n > 0)).join('')}</div>`;
+      // Prizes sit in the next free slot of the card grid (beside the cards).
       if (n && window.catalog?.createItemElement) {
         const grid = document.createElement('div');
-        grid.className = 'items-grid gn-month-prizes';
+        grid.className = 'gn-month-prizes';
         const seen = new Set();
         for (const item of b.items) {
           if (seen.has(item.name)) continue;
           seen.add(item.name);
           grid.appendChild(window.catalog.createItemElement(item));
         }
-        sec.appendChild(grid);
+        sec.querySelector('.gn-cards').appendChild(grid);
       }
       box.appendChild(sec);
     }
   };
   if (!dir || matchMedia('(prefers-reduced-motion: reduce)').matches) { fill(); return; }
   box.classList.remove('gn-in-l', 'gn-in-r');
-  box.classList.add(dir > 0 ? 'gn-out-r' : 'gn-out-l');
+  box.classList.add(dir > 0 ? 'gn-out-l' : 'gn-out-r');
   setTimeout(() => {
     box.classList.remove('gn-out-l', 'gn-out-r');
     fill();
     void box.offsetWidth;
-    box.classList.add(dir > 0 ? 'gn-in-l' : 'gn-in-r');
+    box.classList.add(dir > 0 ? 'gn-in-r' : 'gn-in-l');
   }, 180);
 }
 
@@ -370,11 +374,11 @@ async function stepYear(step) {
   pastYear = years[i];
   if (!pastByYear.has(pastYear)) {
     renderYearBar();
-    $('gn-history').classList.add(step > 0 ? 'gn-out-r' : 'gn-out-l');
+    $('gn-history').classList.add(step > 0 ? 'gn-out-l' : 'gn-out-r');
     await loadYear(pastYear);
     $('gn-history').classList.remove('gn-out-l', 'gn-out-r');
     renderYear(0);
-    $('gn-history').classList.add(step > 0 ? 'gn-in-l' : 'gn-in-r');
+    $('gn-history').classList.add(step > 0 ? 'gn-in-r' : 'gn-in-l');
     return;
   }
   renderYear(step);
@@ -392,6 +396,27 @@ document.addEventListener('click', (e) => {
   const pics = [...(ev?.photos || []), ...(ev?.poster ? [ev.poster] : [])];
   if (pics.length) openViewer(pics, 0, `${titleOf(ev)} · ${fmtDay(ev.at)}`);
 });
+
+/* Host picture tooltip (mouse only) */
+if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const tip = document.createElement('div');
+  tip.className = 'gn-tip';
+  tip.hidden = true;
+  document.body.appendChild(tip);
+  document.addEventListener('pointerover', (e) => {
+    const t = e.target.closest?.('.gn-hosts [data-tip]');
+    if (!t) { tip.hidden = true; return; }
+    tip.textContent = t.dataset.tip;
+    tip.hidden = false;
+    const r = t.getBoundingClientRect();
+    const w = tip.offsetWidth;
+    tip.style.left = `${Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2))}px`;
+    tip.style.top = `${r.top - tip.offsetHeight - 8}px`;
+  });
+  document.addEventListener('pointerout', (e) => {
+    if (e.target.closest?.('.gn-hosts [data-tip]')) tip.hidden = true;
+  });
+}
 
 /* ── Picture viewer ──────────────────────────────────────────────────── */
 
