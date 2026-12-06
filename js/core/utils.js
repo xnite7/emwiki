@@ -302,6 +302,7 @@ const Utils = {
             const response = await fetch(`/api/roblox-proxy?userId=${userId}`);
             if (response.ok) {
                 const data = await response.json();
+                if (data.unavailable) return null; // Roblox is down right now: try again next time
                 const cacheEntry = {
                     name: data.name || data.displayName || userId,
                     displayName: data.displayName || data.name || userId,
