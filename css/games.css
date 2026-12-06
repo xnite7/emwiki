@@ -331,6 +331,7 @@ body { min-height: 100vh; }
 .gw-page[hidden] { display: none; }
 
 .gw-head {
+    display: block;   /* the site-wide header rule makes it a centred flexbox */
     position: relative;
     overflow: hidden;
     isolation: isolate;
@@ -358,7 +359,8 @@ body { min-height: 100vh; }
     flex-direction: column;
     align-items: flex-start;
     gap: 10px;
-    max-width: 1100px;
+    width: 100%;
+    max-width: 1060px;   /* same text edge as .gw-body (1100px minus its 20px padding) */
     margin: 0 auto;
 }
 
@@ -690,7 +692,7 @@ body { min-height: 100vh; }
     .gw-card-body { padding: 8px 10px 10px; }
     .gw-card-body strong { font-size: 14px; }
     .gw-card-meta { font-size: 11.5px; }
-    .gw-head { padding: 22px 16px 26px; }
+    .gw-head { padding: 22px 14px 26px; }
     .gw-body { padding: 22px 14px 90px; }
     .gw-maps { grid-template-columns: 1fr; }
 }
