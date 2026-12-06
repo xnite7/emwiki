@@ -3752,6 +3752,9 @@ content: '';
     white-space: nowrap;
 }
 
+/* Long "other game" names wrap instead of spilling over the swap */
+.trade-row .trade-item-other { white-space: normal; }
+
 .trade-row .trade-open-offers {
     padding: 3px 10px;
     border-radius: 999px;
