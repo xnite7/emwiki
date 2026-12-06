@@ -367,7 +367,7 @@ body {
     overflow: hidden;
     background: none;
     box-shadow: 0 16px 40px rgb(0 0 0 / .45);
-    cursor: zoom-in;
+    cursor: pointer;
     transition: transform .2s ease;
 }
 
@@ -396,7 +396,7 @@ body {
     color: var(--text-primary);
     font: inherit;
     text-align: left;
-    cursor: zoom-in;
+    cursor: pointer;
     transition: transform .2s ease, border-color .2s ease;
 }
 

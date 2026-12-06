@@ -196,7 +196,7 @@ body { overflow-x: clip; }
     border-radius: 6px;
     overflow: hidden;
     background: var(--bg-2, #1b1c22);
-    cursor: zoom-in;
+    cursor: pointer;
 }
 
 .fa-tile--wide { grid-column: span 2; }
