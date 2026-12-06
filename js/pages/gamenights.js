@@ -1,6 +1,7 @@
-/* Gamenight Prizes page: every item whose "from" mentions a Gamenight, grouped
-   by the month it was handed out. Cards and the item window are the shared
-   catalog ones (BaseApp). */
+/* Gamenight prizes: every item whose "from" mentions a Gamenight, grouped by
+   the month it was handed out, handed to the past-gamenights list
+   (gamenight-live.js) which shows them under that month. Cards and the item
+   window are the shared catalog ones (BaseApp). */
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
@@ -65,17 +66,11 @@ if (typeof document !== 'undefined') {
         }
 
         async init() {
-            const summary = document.getElementById('gn-summary');
-            const list = document.getElementById('gn-list');
             try {
                 await this.loadData();
                 if (!this.allItems.length) throw new Error('No items came back');
             } catch (error) {
                 console.error('Gamenights: failed to load items', error);
-                summary.textContent = '';
-                list.innerHTML = `<div class="gn-empty">Couldn't load the Gamenight prizes.<br>
-                    <button class="btn btn-primary" type="button" id="gn-retry">Try again</button></div>`;
-                document.getElementById('gn-retry').addEventListener('click', () => location.reload());
                 return;
             }
 
@@ -86,7 +81,10 @@ if (typeof document !== 'undefined') {
                 console.warn('Gamenights: preferences unavailable', error);
             }
             const nights = groupByGamenight(this.allItems);
-            this.render(nights, summary, list);
+            // The past-gamenights list (gamenight-live.js) shows each month's
+            // prizes under that month's gamenights.
+            window.gnPrizes = nights.filter((n) => n.year !== null);
+            window.dispatchEvent(new CustomEvent('gn-prizes', { detail: window.gnPrizes }));
 
             // Prev/Next in the item window walks each prize once, in page order.
             // (createItemElement pushed one entry per card, repeats included.)
@@ -106,83 +104,6 @@ if (typeof document !== 'undefined') {
             }
         }
 
-        /* On PC the month cards are stacked the way trade cards are: each one
-           drops into the shortest column, so a short month never leaves a hole
-           beside a long one. Year headings span the full width. */
-        stackMonths(list) {
-            const wide = window.matchMedia('(min-width: 900px)');
-            const apply = () => {
-                this._stack?.destroy();
-                this._stack = null;
-                list.classList.toggle('is-stacked', wide.matches && !!window.Masonry);
-                if (!wide.matches || !window.Masonry || !list.querySelector('.gn-night')) return;
-                this._stack = new window.Masonry(list, {
-                    itemSelector: '.gn-year, .gn-night',
-                    columnWidth: '.gn-night',
-                    gutter: 18,
-                    percentPosition: true,
-                    transitionDuration: 0
-                });
-            };
-            apply();
-            if (!this._stackWatch) {
-                this._stackWatch = true;
-                wide.addEventListener('change', apply);
-                window.addEventListener('load', () => this._stack?.layout(), { once: true });
-            }
-        }
-
-        render(nights, summary, list) {
-            const dated = nights.filter((n) => n.year !== null);
-            const prizes = new Set(nights.flatMap((n) => n.items.map((i) => i.name)));
-
-            if (!nights.length) {
-                summary.textContent = '';
-                list.innerHTML = '<div class="gn-empty">No Gamenight prizes are listed yet.</div>';
-                return;
-            }
-            summary.textContent = `${prizes.size} prizes across ${dated.length} Gamenight months`;
-
-            const years = [...new Set(dated.map((n) => n.year))];
-            document.getElementById('gn-years').replaceChildren(...years.map((year) => {
-                const a = document.createElement('a');
-                a.href = `#gn-${year}`;
-                a.textContent = year;
-                return a;
-            }));
-
-            const frag = document.createDocumentFragment();
-            let currentYear;
-            for (const night of nights) {
-                if (night.year !== currentYear) {
-                    currentYear = night.year;
-                    const h2 = document.createElement('h2');
-                    h2.className = 'gn-year';
-                    h2.id = night.year === null ? 'gn-unknown' : `gn-${night.year}`;
-                    h2.textContent = night.year === null ? 'Date unknown' : night.year;
-                    frag.appendChild(h2);
-                }
-
-                const section = document.createElement('section');
-                section.className = 'gn-night';
-                const head = document.createElement('div');
-                head.className = 'gn-night-head';
-                const h3 = document.createElement('h3');
-                h3.textContent = night.year === null ? 'Unknown Gamenight' : MONTH_NAMES[night.month];
-                const count = document.createElement('span');
-                count.textContent = `${night.items.length} ${night.items.length === 1 ? 'prize' : 'prizes'}`;
-                head.append(h3, count);
-
-                const grid = document.createElement('div');
-                grid.className = 'items-grid';
-                for (const item of night.items) grid.appendChild(this.createItemElement(item));
-
-                section.append(head, grid);
-                frag.appendChild(section);
-            }
-            list.replaceChildren(frag);
-            this.stackMonths(list);
-        }
     }
 
     const start = () => { window.catalog = new Gamenights(); };

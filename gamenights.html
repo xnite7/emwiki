@@ -30,7 +30,7 @@
 	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 	<link rel="stylesheet" href="/css/style.css?v=3.3.12">
 	<link rel="stylesheet" href="/css/modal.css?v=3.0.14">
-	<link rel="stylesheet" href="/css/gamenights.css?v=8">
+	<link rel="stylesheet" href="/css/gamenights.css?v=10">
 </head>
 
 <body data-active-nav="gamenights">
@@ -65,6 +65,12 @@
 			</div>
 			<p class="gn-hint" id="gn-hint"></p>
 			<p class="gn-ways">Also works in game: code <b>GAMENIGHT</b> in the shop, or type <b>/gamenight</b> in chat.</p>
+			<ul class="gn-types" aria-label="Kinds of gamenight">
+				<li><b>Prizes</b> · play with staff and win items</li>
+				<li><b>Casual</b> · just for fun, no prizes</li>
+				<li><b>#Themed</b> · like #girlsnight, for a group</li>
+				<li><b>Collab</b> · with another Roblox community</li>
+			</ul>
 			<div class="gn-admin" id="gn-admin" hidden>
 				<button type="button" id="gn-sync">Read Discord now</button>
 				<button type="button" id="gn-test">Send me a test alert</button>
@@ -80,10 +86,9 @@
 		</section>
 
 		<section class="gn-past" id="gn-past" hidden>
-			<h2 class="gn-section-title">Past gamenights</h2>
-			<nav class="gn-past-years" id="gn-past-years" aria-label="Past gamenights by year"></nav>
-			<div class="gn-cards gn-cards--past" id="gn-history"></div>
-			<button type="button" class="gn-more" id="gn-past-more" hidden>Show more</button>
+			<h2 class="gn-section-title">Past gamenights &amp; prizes</h2>
+			<nav class="gn-past-years" id="gn-past-years" aria-label="Pick a year"></nav>
+			<div class="gn-past-list" id="gn-history"></div>
 		</section>
 
 		<div class="gn-viewer" id="gn-viewer" hidden role="dialog" aria-modal="true" aria-label="Gamenight pictures">
@@ -93,18 +98,14 @@
 			<button type="button" class="gn-viewer-nav" data-d="1" aria-label="Next">›</button>
 		</div>
 
-		<h2 class="gn-section-title">Prizes</h2>
-		<p class="gn-summary" id="gn-summary" aria-live="polite">Loading Gamenights…</p>
-		<nav class="gn-years" id="gn-years" aria-label="Jump to a year"></nav>
-		<div id="gn-list"></div>
 	</main>
 
 	<div id="site-footer"></div>
 
 	<script src="./js/main/masonry.pkgd.min.js"></script>
 	<script type="module" src="/js/core/bridge.js?v=41"></script>
-	<script type="module" src="/js/pages/gamenights.js?v=6"></script>
-	<script type="module" src="/js/pages/gamenight-live.js?v=3"></script>
+	<script type="module" src="/js/pages/gamenights.js?v=7"></script>
+	<script type="module" src="/js/pages/gamenight-live.js?v=5"></script>
 </body>
 
 </html>

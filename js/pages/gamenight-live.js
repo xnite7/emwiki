@@ -92,20 +92,28 @@ const ago = (ms) => {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const gameName = (g) => state?.games?.[g] || null;
 
-function hostsHtml(ids = []) {
+/* "Hosted by" with Roblox names/pictures where known; at most `max` named,
+   the rest as "+N". */
+function hostsHtml(ids = [], max = 2) {
   const people = ids.map(id => state.users?.[id]).filter(Boolean);
   if (!people.length) return '';
-  const names = people.map(p => esc(p.name));
-  const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0];
-  return `<span class="gn-hosts">${people.map(p => p.avatar
-    ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : '<i aria-hidden="true"></i>').join('')}Hosted by ${list}</span>`;
+  const shown = people.slice(0, max);
+  const extra = people.length - shown.length;
+  const names = shown.map(p => esc(p.name));
+  const list = extra ? `${names.join(', ')} +${extra}`
+    : names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0];
+  return `<span class="gn-hosts">${shown.map(p => p.avatar
+    ? `<img src="${esc(p.avatar)}" alt="" loading="lazy">` : '<i aria-hidden="true"></i>').join('')}<span>Hosted by ${list}</span></span>`;
 }
+
+const CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+const themeOf = (ev) => (ev?.title?.startsWith('#') ? ev.title : null);
 
 function metaHtml(ev, game) {
   if (!ev && !game) return '';
   const g = gameName(ev?.game || game);
   const bits = [];
-  if (g) bits.push(`<span class="gn-chip gn-chip--${esc(ev?.game || game)}">🎮 ${esc(g)}</span>`);
+  if (g && (ev?.game || game) !== 'em') bits.push(`<span class="gn-chip gn-chip--${esc(ev?.game || game)}">🎮 ${esc(g)}</span>`);
   if (ev?.prizes === false) bits.push('<span class="gn-chip">No prizes · casual</span>');
   if (ev?.prizes === true) bits.push('<span class="gn-chip gn-chip--prize">🏆 Prizes</span>');
   const hosts = hostsHtml(ev?.hosts);
@@ -178,7 +186,7 @@ function render() {
   autoBtn.setAttribute('aria-checked', String(store.get('gn_autojoin') === '1'));
   drawHint();
   drawUpcoming(state.upcoming || []);
-  drawPast(past);
+  drawPast();
 
   if (state.admin) {
     $('gn-admin').hidden = false;
@@ -222,14 +230,17 @@ function drawHint() {
 
 function card(ev, upcoming) {
   const cover = ev.photos?.[0] || ev.poster;
-  const g = gameName(ev.game);
   const count = (ev.photos?.length || 0);
+  const theme = themeOf(ev);
+  const kind = ev.prizes === false ? '<i class="gn-kind gn-kind--casual">Casual</i>'
+    : ev.prizes === true ? '<i class="gn-kind gn-kind--prize">Prizes</i>' : '';
+  const when = upcoming ? `${fmtDay(ev.at)} · ${fmtTime(ev.at)}`
+    : new Date(ev.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
   return `<button type="button" class="gn-card" data-ev="${esc(ev.id)}" ${cover ? '' : 'data-nopic'}>
     <span class="gn-card-img">${cover ? `<img src="${esc(cover.src)}" alt="" loading="lazy" decoding="async">` : `<b>${new Date(ev.at).getDate()}</b>`}
-      ${count ? `<em>📸 ${count}</em>` : ''}</span>
+      ${kind}${count ? `<em>${CAMERA}${count}</em>` : ''}</span>
     <span class="gn-card-body">
-      <strong>${esc(ev.title?.startsWith('#') ? ev.title : g || 'Gamenight')}</strong>
-      <small>${upcoming ? `${fmtDay(ev.at)} · ${fmtTime(ev.at)}` : new Date(ev.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}${g && ev.title?.startsWith('#') ? ` · ${esc(g)}` : ''}${ev.prizes === false ? ' · casual' : ''}</small>
+      <span class="gn-card-line"><small>${when}</small>${theme ? `<strong>${esc(theme)}</strong>` : ''}</span>
       ${hostsHtml(ev.hosts)}
     </span>
   </button>`;
@@ -240,56 +251,139 @@ function drawUpcoming(list) {
   $('gn-upcoming-list').innerHTML = list.map(e => card(e, true)).join('');
 }
 
-/* Past gamenights: a tab per year (back to 2021). The latest few come with
-   the page; other years load when picked. 24 shown, then "Show more". */
+/* Past gamenights, one year at a time: ‹ 2025 › to move between years.
+   Each month shows its gamenights and the prizes handed out that month
+   (prizes come from the catalog, see gamenights.js). */
 const pastByYear = new Map();
 let pastYear = null;
-let pastShown = 24;
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December'];
 
-function drawPast(list) {
-  const years = state.years?.length ? state.years : [];
-  $('gn-past').hidden = !list.length && !years.length;
-  pastByYear.set('recent', list);
-  if (pastYear === null) pastYear = 'recent';
-  const tabs = [{ key: 'recent', label: 'Latest' }, ...years.map(y => ({ key: y.year, label: `${y.year}`, n: y.count }))];
-  $('gn-past-years').innerHTML = years.length ? tabs.map(t => `<button type="button" data-year="${t.key}" aria-pressed="${String(t.key) === String(pastYear)}">${t.label}${t.n ? ` <span>${t.n}</span>` : ''}</button>`).join('') : '';
-  showPastList();
+// Prize months from gamenights.js: [{ year, month, items }]
+let prizeMonths = window.gnPrizes || null;
+window.addEventListener('gn-prizes', (e) => { prizeMonths = e.detail; drawPast(); });
+
+function allYears() {
+  const ys = new Set((state?.years || []).map(y => y.year));
+  for (const m of prizeMonths || []) if (m.year) ys.add(m.year);
+  return [...ys].sort((a, b) => b - a);
 }
 
-function showPastList() {
-  const list = pastByYear.get(pastYear);
+function drawPast() {
+  if (!state) return;
+  const years = allYears();
+  $('gn-past').hidden = !years.length;
+  if (!years.length) return;
+  if (pastYear === null || !years.includes(pastYear)) pastYear = years[0];
+  if (!pastByYear.has(pastYear)) { loadYear(pastYear); return; }
+  // State refreshes every so often; only rebuild when something changed.
+  const key = `${pastYear}|${prizeMonths ? 1 : 0}|${years.join()}`;
+  if (key === drawnKey) return;
+  renderYear(0);
+}
+let drawnKey = '';
+
+async function loadYear(year) {
+  renderYearBar();
+  if (!$('gn-history').children.length) $('gn-history').innerHTML = '<p class="gn-past-loading">Loading…</p>';
+  try {
+    const hasEvents = (state.years || []).some(y => y.year === year);
+    const data = hasEvents ? await (await fetch(`/api/gamenights/past?year=${year}`)).json() : { past: [] };
+    pastByYear.set(year, data.past || []);
+  } catch {
+    pastByYear.set(year, []);
+  }
+  if (year === pastYear) renderYear(0);
+}
+
+function renderYearBar() {
+  const years = allYears();
+  const i = years.indexOf(pastYear);
+  const bar = $('gn-past-years');
+  bar.innerHTML = `
+    <button type="button" class="gn-yr-btn" data-step="1" aria-label="Older year" ${i >= years.length - 1 ? 'disabled' : ''}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <span class="gn-yr" aria-live="polite">${pastYear}</span>
+    <button type="button" class="gn-yr-btn" data-step="-1" aria-label="Newer year" ${i <= 0 ? 'disabled' : ''}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>`;
+}
+
+function monthBlocks(year) {
+  const evs = pastByYear.get(year) || [];
+  const months = new Map();
+  const get = (m) => {
+    if (!months.has(m)) months.set(m, { month: m, events: [], items: [] });
+    return months.get(m);
+  };
+  for (const ev of evs) get(new Date(ev.at).getMonth()).events.push(ev);
+  for (const pm of prizeMonths || []) if (pm.year === year) get(pm.month).items.push(...pm.items);
+  return [...months.values()].sort((a, b) => b.month - a.month);
+}
+
+// dir: 0 = no animation, 1 = going to an older year (slides left), -1 = newer
+function renderYear(dir) {
+  drawnKey = `${pastYear}|${prizeMonths ? 1 : 0}|${allYears().join()}`;
+  renderYearBar();
   const box = $('gn-history');
-  if (!list) {
-    box.innerHTML = '<p class="gn-past-loading">Loading…</p>';
-    $('gn-past-more').hidden = true;
+  const fill = () => {
+    const blocks = monthBlocks(pastYear);
+    box.replaceChildren();
+    if (!blocks.length) {
+      box.innerHTML = '<p class="gn-past-loading">No gamenights that year.</p>';
+      return;
+    }
+    for (const b of blocks) {
+      const sec = document.createElement('section');
+      sec.className = 'gn-month';
+      const n = b.items.length;
+      sec.innerHTML = `<h3 class="gn-month-title">${MONTH_NAMES[b.month]}${n ? ` <span>${n} ${n === 1 ? 'prize' : 'prizes'}</span>` : ''}</h3>
+        ${b.events.length ? `<div class="gn-cards gn-cards--past">${b.events.map(e => card(e, false)).join('')}</div>` : ''}`;
+      if (n && window.catalog?.createItemElement) {
+        const grid = document.createElement('div');
+        grid.className = 'items-grid gn-month-prizes';
+        const seen = new Set();
+        for (const item of b.items) {
+          if (seen.has(item.name)) continue;
+          seen.add(item.name);
+          grid.appendChild(window.catalog.createItemElement(item));
+        }
+        sec.appendChild(grid);
+      }
+      box.appendChild(sec);
+    }
+  };
+  if (!dir || matchMedia('(prefers-reduced-motion: reduce)').matches) { fill(); return; }
+  box.classList.remove('gn-in-l', 'gn-in-r');
+  box.classList.add(dir > 0 ? 'gn-out-r' : 'gn-out-l');
+  setTimeout(() => {
+    box.classList.remove('gn-out-l', 'gn-out-r');
+    fill();
+    void box.offsetWidth;
+    box.classList.add(dir > 0 ? 'gn-in-l' : 'gn-in-r');
+  }, 180);
+}
+
+async function stepYear(step) {
+  const years = allYears();
+  const i = years.indexOf(pastYear) + step;
+  if (i < 0 || i >= years.length) return;
+  pastYear = years[i];
+  if (!pastByYear.has(pastYear)) {
+    renderYearBar();
+    $('gn-history').classList.add(step > 0 ? 'gn-out-r' : 'gn-out-l');
+    await loadYear(pastYear);
+    $('gn-history').classList.remove('gn-out-l', 'gn-out-r');
+    renderYear(0);
+    $('gn-history').classList.add(step > 0 ? 'gn-in-l' : 'gn-in-r');
     return;
   }
-  box.innerHTML = list.length ? list.slice(0, pastShown).map(e => card(e, false)).join('') : '<p class="gn-past-loading">No gamenights that year.</p>';
-  $('gn-past-more').hidden = list.length <= pastShown;
-}
-
-async function pickYear(key) {
-  pastYear = key === 'recent' ? 'recent' : Number(key);
-  pastShown = 24;
-  $('gn-past-years').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.year === String(key))));
-  showPastList();
-  if (!pastByYear.has(pastYear)) {
-    try {
-      const res = await fetch(`/api/gamenights/past?year=${pastYear}`);
-      const data = await res.json();
-      pastByYear.set(pastYear, data.past || []);
-    } catch {
-      pastByYear.set(pastYear, []);
-    }
-    if (String(pastYear) === String(key)) showPastList();
-  }
+  renderYear(step);
 }
 
 $('gn-past-years').addEventListener('click', (e) => {
-  const b = e.target.closest('button[data-year]');
-  if (b) pickYear(b.dataset.year);
+  const b = e.target.closest('button[data-step]');
+  if (b && !b.disabled) stepYear(Number(b.dataset.step));
 });
-$('gn-past-more').addEventListener('click', () => { pastShown += 24; showPastList(); });
 
 document.addEventListener('click', (e) => {
   const c = e.target.closest('.gn-card');

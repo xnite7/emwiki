@@ -14,6 +14,11 @@
 // going live each alert everyone who turned alerts on.
 
 import { createNotification } from '../notifications/[[path]].js';
+import team from '../_data/team.json';
+
+// Only Epic Minigames gamenights are shown (game 'em', or no game named).
+const EM_ONLY = "(game IS NULL OR game = 'em')";
+const isEm = (g) => !g || g === 'em';
 
 export const GN_CHANNEL = '1023682076060422194';
 const SYNC_EVERY_MS = 60 * 1000;
@@ -422,9 +427,9 @@ const pic = (m) => ({ src: `/api/gamenights/media/${m.id}`, w: m.width, h: m.hei
 async function eventsBetween(env, from, to, limit = 400) {
   const [events, recaps] = await Promise.all([
     env.DBA.prepare(`SELECT id, starts_at, game, title, hosts, prizes, message_id FROM gamenight_events
-      WHERE starts_at >= ? AND starts_at < ? ORDER BY starts_at DESC LIMIT ?`).bind(from, to, limit).all(),
+      WHERE starts_at >= ? AND starts_at < ? AND ${EM_ONLY} ORDER BY starts_at DESC LIMIT ?`).bind(from, to, limit).all(),
     env.DBA.prepare(`SELECT message_id, posted_at FROM gamenight_posts
-      WHERE kind = 'recap' AND posted_at >= ? AND posted_at < ? ORDER BY posted_at`).bind(from, to + 4 * 864e5).all()
+      WHERE kind = 'recap' AND ${EM_ONLY} AND posted_at >= ? AND posted_at < ? ORDER BY posted_at`).bind(from, to + 4 * 864e5).all()
   ]);
   const evRows = events.results || [];
   const recapRows = recaps.results || [];
@@ -452,6 +457,28 @@ async function eventsBetween(env, from, to, limit = 400) {
   return evs;
 }
 
+/* Hosts are shown by their Roblox name and picture when we know their
+   Roblox account (from the team list); otherwise their Discord ones. */
+const ROBLOX_BY_DISCORD = Object.fromEntries(team.groups.flatMap(g => g.people)
+  .filter(p => p.id && p.roblox?.id).map(p => [p.id, p.roblox]));
+
+async function withRoblox(users) {
+  const ids = [...new Set(Object.keys(users).map(id => ROBLOX_BY_DISCORD[id]?.id).filter(Boolean))];
+  const heads = {};
+  if (ids.length) {
+    try {
+      const res = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${ids.join(',')}&size=150x150&format=Png&isCircular=false`,
+        { cf: { cacheTtl: 3600, cacheEverything: true }, signal: AbortSignal.timeout(1500) });
+      if (res.ok) for (const t of (await res.json()).data || []) if (t.state === 'Completed') heads[t.targetId] = t.imageUrl;
+    } catch { /* slow or down: fall back to Discord pictures */ }
+  }
+  for (const [id, u] of Object.entries(users)) {
+    const r = ROBLOX_BY_DISCORD[id];
+    if (r) users[id] = { name: r.name, avatar: heads[r.id] || u.avatar, roblox: r.id };
+  }
+  return users;
+}
+
 /** Past gamenights of one year, newest first (for the page's year tabs). */
 export async function getPast(env, year) {
   await ensureTables(env);
@@ -469,9 +496,9 @@ export async function getState(env) {
     eventsBetween(env, now - 120 * 864e5, now + 120 * 864e5, 80),
     env.DBA.prepare('SELECT id, name, avatar FROM gamenight_users WHERE name IS NOT NULL').all(),
     env.DBA.prepare(`SELECT CAST(strftime('%Y', starts_at / 1000, 'unixepoch') AS INTEGER) AS y, COUNT(*) AS n
-      FROM gamenight_events WHERE starts_at <= ? GROUP BY y ORDER BY y DESC`).bind(now).all()
+      FROM gamenight_events WHERE starts_at <= ? AND ${EM_ONLY} GROUP BY y ORDER BY y DESC`).bind(now).all()
   ]);
-  const postRows = posts.results || [];
+  const postRows = (posts.results || []).filter(p => isEm(p.game));
 
   // Live: an invite in the last 3 hours, matched to its scheduled gamenight.
   const liveRow = postRows.find(p => now - p.posted_at < LIVE_FOR_MS);
@@ -498,7 +525,7 @@ export async function getState(env) {
     upcoming: upcoming.slice(1),
     past: past.slice(0, 24),
     years: (years.results || []).map(r => ({ year: r.y, count: r.n })),
-    users: Object.fromEntries((users.results || []).map(u => [u.id, { name: u.name, avatar: u.avatar }])),
+    users: await withRoblox(Object.fromEntries((users.results || []).map(u => [u.id, { name: u.name, avatar: u.avatar }]))),
     games: Object.fromEntries(Object.entries(GAMES).map(([k, g]) => [k, g.name])),
     lastSync: Number(await getSetting(env, 'gn_last_sync')) || null,
     syncError: (await getSetting(env, 'gn_error')) || null
@@ -516,7 +543,7 @@ async function sendNewAlerts(env) {
   ]);
   for (const row of lives.results || []) {
     const claimed = await env.DBA.prepare('UPDATE gamenight_posts SET alerted = 1 WHERE message_id = ? AND alerted = 0').bind(row.message_id).run();
-    if (!claimed.meta?.changes) continue;
+    if (!claimed.meta?.changes || !isEm(row.game)) continue;
     const game = GAMES[row.game]?.name;
     await sendGamenightAlerts(env, {
       title: '🎮 Gamenight is live!',
@@ -527,7 +554,7 @@ async function sendNewAlerts(env) {
   }
   for (const ev of events.results || []) {
     const claimed = await env.DBA.prepare('UPDATE gamenight_events SET alerted = 1 WHERE id = ? AND alerted = 0').bind(ev.id).run();
-    if (!claimed.meta?.changes) continue;
+    if (!claimed.meta?.changes || !isEm(ev.game)) continue;
     const game = GAMES[ev.game]?.name;
     await sendGamenightAlerts(env, {
       title: `📅 ${ev.title && ev.title.startsWith('#') ? `${ev.title} gamenight` : 'New gamenight'} announced`,
