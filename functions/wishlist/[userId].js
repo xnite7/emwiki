@@ -1,11 +1,14 @@
 /**
  * /wishlist/<userId> — a shareable wishlist link.
  *
- *  - Link-preview bots (Discord, etc.) get OpenGraph tags: the owner's wishlist
- *    card as a large image, plus a text list of the items read live from the
- *    database, so the text is always current even if the picture is older.
+ *  - Link-preview bots (Discord, etc.) get OpenGraph tags with a large picture
+ *    of the items: the owner's own share card when it's up to date with the
+ *    list, otherwise one drawn on the server (api/wishlist/image), plus a
+ *    text list of the items read live from the database.
  *  - People are sent to the wishlist on that user's profile.
  */
+import { loadWishlist, wishlistImage } from '../api/_utils/wishlist-image.js';
+
 const BOT_RE = /bot|crawler|spider|facebookexternalhit|slack|discord|whatsapp|telegram|embed/i;
 
 // Only ever hand out our own Cloudflare Images URLs as the embed picture.
@@ -26,24 +29,12 @@ export async function onRequest({ params, request, env }) {
   let user = null;
   let names = [];
   let card = null;
+  let listUpdated = 0;
   try {
     user = await env.DBA.prepare(
       'SELECT user_id, username, display_name, avatar_url FROM users WHERE user_id = ?'
     ).bind(userId).first();
-    if (user) {
-      // Older rows keep the id as text with a trailing ".0" (e.g. "2257394152.0").
-      const prefs = await env.DBA.prepare(
-        `SELECT preference_key, preference_value FROM user_preferences
-         WHERE user_id IN (?, ?) AND preference_key IN ('wishlist', 'wishlist_card')`
-      ).bind(userId, `${userId}.0`).all();
-      for (const row of prefs.results || []) {
-        try {
-          const value = JSON.parse(row.preference_value);
-          if (row.preference_key === 'wishlist' && Array.isArray(value)) names = value.filter((n) => typeof n === 'string');
-          if (row.preference_key === 'wishlist_card') card = value;
-        } catch { /* ignore unreadable preference */ }
-      }
-    }
+    if (user) ({ names, card, listUpdated } = await loadWishlist(env, userId));
   } catch (e) {
     console.error('Wishlist embed lookup failed:', e);
   }
@@ -62,11 +53,18 @@ export async function onRequest({ params, request, env }) {
     description = `${names.length} item${names.length === 1 ? '' : 's'}: ${listed}${rest > 0 ? `, and ${rest} more` : ''}`;
   }
 
-  const cardUrl = names.length ? trustedCardUrl(card?.url, env) : null;
-  // Through our own domain: Roblox labels its pictures "image/Png", which Discord won't show.
-  const avatar = `${url.origin}/api/wishlist/avatar/${userId}`;
-  // Version the picture by its save time so Discord doesn't show a cached old card.
-  const image = cardUrl ? `${cardUrl}${cardUrl.includes('?') ? '&' : '?'}v=${Number(card.updated_at) || 0}` : avatar;
+  // The owner's own card (their theme) when it was made after the list last
+  // changed; otherwise the picture drawn here, versioned by what it shows so
+  // Discord doesn't keep an old one.
+  let image;
+  const ownCard = names.length ? trustedCardUrl(card?.url, env) : null;
+  if (ownCard && (Number(card.updated_at) || 0) >= listUpdated) {
+    image = `${ownCard}${ownCard.includes('?') ? '&' : '?'}v=${Number(card.updated_at) || 0}`;
+  } else {
+    let hash = '0';
+    try { ({ hash } = await wishlistImage(env, url.origin, user, names)); } catch (e) { console.error('Wishlist picture hash failed:', e); }
+    image = `${url.origin}/api/wishlist/image/${userId}?v=${hash}`;
+  }
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -79,8 +77,9 @@ export async function onRequest({ params, request, env }) {
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${esc(`${url.origin}/wishlist/${userId}`)}">
 <meta property="og:image" content="${esc(image)}">
-${cardUrl ? '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : ''}
-<meta name="twitter:card" content="${cardUrl ? 'summary_large_image' : 'summary'}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${esc(image)}">
