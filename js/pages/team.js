@@ -69,6 +69,10 @@ function fitAvatar(img) {
     img.style.width = img.style.height = `${n * k}px`;
     img.style.marginRight = `${-(n - 1 - x1) * k}px`;
     img.style.marginBottom = `${-(n - 1 - y1) * k}px`;
+    // Wide avatars (wings, big accessories) sit off-centre, so push them
+    // 30% further right to keep the body in the usual spot.
+    const w = (x1 - x0 + 1) * k;
+    img.style.transform = (x1 - x0) / (y1 - y0) > 1.1 ? `translateX(${w * 0.3}px)` : '';
     box.classList.add('is-fit');
   } catch { box.classList.add('is-fit'); /* no CORS: show it unscaled */ }
 }

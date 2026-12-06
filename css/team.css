@@ -131,9 +131,9 @@
 /* Big Roblox avatar spilling off the card's right and bottom edges, clipped */
 .tm-rbx {
     position: absolute;
-    --tm-rbx-h: 230px;
+    --tm-rbx-h: 189px;
     right: -18px;
-    bottom: -70px;
+    bottom: -58px;
     display: flex;
     align-items: flex-end;
     justify-content: flex-end;
@@ -154,7 +154,7 @@
 
 .tm-rbx:not(.is-fit) img { visibility: hidden; }
 
-.tm-group--owner .tm-rbx { --tm-rbx-h: 280px; }
+.tm-group--owner .tm-rbx { --tm-rbx-h: 230px; }
 
 .tm-rbx-name {
     display: inline-block;
@@ -177,7 +177,7 @@
 }
 
 @media (max-width: 767.98px) {
-    .tm-rbx { --tm-rbx-h: 200px; }
+    .tm-rbx { --tm-rbx-h: 164px; }
 }
 
 .tm-group--owner .tm-grid { grid-template-columns: minmax(0, 560px); }
