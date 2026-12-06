@@ -139,14 +139,14 @@
 
 .tm-rbx img {
     display: block;
-    width: 64px;
-    height: 64px;
+    width: 96px;
+    height: 96px;
     border-radius: 14px;
-    object-fit: cover;
+    object-fit: contain;
     background: var(--bg-2, rgba(255, 255, 255, 0.06));
 }
 
-.tm-group--owner .tm-rbx img { width: 84px; height: 84px; }
+.tm-group--owner .tm-rbx img { width: 120px; height: 120px; }
 
 .tm-rbx-name {
     display: inline-block;
@@ -160,10 +160,14 @@
 
 .tm-chip .tm-chip-rbx {
     display: block;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    margin-block: -8px;
     border-radius: 8px;
     margin-left: 2px;
 }
 
 @media (max-width: 767.98px) {
-    .tm-rbx img { width: 56px; height: 56px; }
+    .tm-rbx img { width: 84px; height: 84px; }
 }
