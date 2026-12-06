@@ -354,6 +354,7 @@ body {
     border-radius: 30%;
     object-fit: cover;
     background: #3a2d5a;
+    pointer-events: auto;
 }
 
 .gn-hosts img:last-of-type,
@@ -367,7 +368,7 @@ body {
     overflow: hidden;
     background: none;
     box-shadow: 0 16px 40px rgb(0 0 0 / .45);
-    cursor: zoom-in;
+    cursor: pointer;
     transition: transform .2s ease;
 }
 
@@ -390,18 +391,19 @@ body {
     flex-direction: column;
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--border-color, rgb(255 255 255 / .1));
+    border: 0;
     border-radius: 14px;
     background: var(--bg-2, rgb(255 255 255 / .04));
     color: var(--text-primary);
     font: inherit;
     text-align: left;
-    cursor: zoom-in;
+    cursor: pointer;
     transition: transform .2s ease, border-color .2s ease;
 }
 
-.gn-card[data-nopic] { cursor: default; }
-.gn-card:hover { transform: translateY(-2px); border-color: rgb(160 120 255 / .5); }
+.gn-card[data-nopic] { cursor: default; opacity: .55; }
+.gn-card[data-nopic]:hover { transform: none; }
+.gn-card:hover { transform: translateY(-2px); }
 
 .gn-card-img {
     position: relative;
@@ -448,23 +450,29 @@ body {
     stroke-linejoin: round;
 }
 
-/* Casual / Prizes pill, top left of the picture */
+/* Gift icon, top left of the picture, when there were prizes */
 .gn-kind {
     position: absolute;
     top: 8px;
     left: 8px;
-    padding: 3px 9px;
-    border-radius: 999px;
-    background: rgb(0 0 0 / .65);
-    color: #fff;
-    font-size: 11.5px;
-    font-style: normal;
-    font-weight: 800;
-    letter-spacing: .02em;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgb(0 0 0 / .6);
+    color: #ffd45c;
 }
 
-.gn-kind--prize { background: rgb(150 105 0 / .85); }
-.gn-kind--casual { background: rgb(40 110 160 / .85); }
+.gn-kind svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 
 /* Date on the left, a themed title (#girlsnight…) on the right */
 .gn-card-line {
@@ -873,13 +881,13 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
     width: 100%;
     margin: 0 0 18px;
     padding: 14px;
-    border: 1px solid var(--border-color, rgb(255 255 255 / .1));
+    border: 0;
     border-radius: 16px;
     background: var(--bg-2, rgb(255 255 255 / .03));
     break-inside: avoid;
 }
 
-.gn-month .gn-cards { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.gn-month .gn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .gn-month .gn-card-body { padding: 8px 10px 10px; }
 .gn-past-list .gn-past-loading { column-span: all; }
 
@@ -898,8 +906,58 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
     font-weight: 600;
 }
 
-.gn-month .gn-cards + .gn-month-prizes { margin-top: 12px; }
-.gn-month-prizes { margin-top: 2px; }
+/* Prizes: just the item pictures, in the next free slot of the card grid */
+.gn-month-prizes {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 6px;
+}
+
+.gn-month-prizes .item {
+    width: 44px;
+    height: 44px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: none !important;
+    box-shadow: none;
+    cursor: pointer;
+    transition: transform .15s ease;
+}
+
+.gn-month-prizes .item > :not(img):not(svg) { display: none !important; }
+.gn-month-prizes .item img,
+.gn-month-prizes .item svg {
+    position: static;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    transform: none;
+    object-fit: contain;
+}
+.gn-month-prizes .item:hover { transform: scale(1.12); }
+
+/* Host name on hover (PC) */
+.gn-tip {
+    position: fixed;
+    z-index: 1000;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: #0d0d12;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 4px 14px rgb(0 0 0 / .5);
+}
+
+.gn-tip[hidden] { display: none; }
 
 .gn-past-loading {
     grid-column: 1 / -1;
@@ -921,3 +979,6 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 }
 
 .gn-more[hidden] { display: none; }
+
+/* After an even number of cards the prizes start a new row: use all of it */
+.gn-month .gn-card:nth-child(even) + .gn-month-prizes { grid-column: 1 / -1; }
