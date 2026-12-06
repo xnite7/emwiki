@@ -63,7 +63,8 @@
 
 .tm-group--owner .tm-avatar { width: 84px; height: 84px; }
 
-.tm-body { position: relative; z-index: 1; min-width: 0; flex: 1; padding-right: 64px; }
+.tm-body { position: relative; z-index: 1; min-width: 0; flex: 1; padding-right: 64px; pointer-events: none; }
+.tm-body a { pointer-events: auto; }
 
 .tm-name {
     margin: 2px 0 0;
@@ -137,11 +138,11 @@
     display: flex;
     align-items: flex-end;
     justify-content: flex-end;
-    opacity: 0.6;
-    transition: opacity 0.2s;
+    mask-image: linear-gradient(to bottom, #00000040, #000000a6, transparent);
+    transition: all 0.2s;
 }
 
-.tm-rbx:hover { opacity: 0.9; }
+.tm-rbx:hover { mask-size: 1% 100%; }
 
 .tm-rbx img {
     display: block;
@@ -182,3 +183,11 @@
 
 .tm-group--owner .tm-grid { grid-template-columns: minmax(0, 560px); }
 
+
+.tm-role-icon {
+    width: 20px;
+    height: 20px;
+    margin-left: 4px;
+    vertical-align: -4px;
+    object-fit: contain;
+}

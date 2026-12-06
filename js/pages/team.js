@@ -27,6 +27,13 @@ function rbx(p) {
     <img src="${esc(p.roblox.head)}" crossorigin="anonymous" alt="${esc(p.roblox.name)}'s Roblox avatar" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></a>`;
 }
 
+// Role in the person's colour, with their role icon after it
+function roleLine(p) {
+  const color = /^#[0-9a-f]{3,8}$/i.test(p.color || '') ? ` style="color:${p.color}"` : '';
+  const icon = p.icon ? ` <img class="tm-role-icon" src="${esc(p.icon)}" alt="" width="20" height="20">` : '';
+  return `<p class="tm-role"${color}>${esc(p.role)}${icon}</p>`;
+}
+
 function card(p) {
   const pic = p.avatar && p.id ? `/api/team/avatar/${esc(p.id)}` : '/imgs/placeholder.png';
   const f = facts(p);
@@ -35,7 +42,7 @@ function card(p) {
     <div class="tm-body">
       <h3 class="tm-name">${esc(p.name)}</h3>
       ${p.roblox ? `<a class="tm-rbx-name" href="${rbxLink(p)}" target="_blank" rel="noopener">@${esc(p.roblox.name)}</a>` : ''}
-      ${p.role ? `<p class="tm-role">${esc(p.role)}</p>` : ''}
+      ${p.role ? roleLine(p) : ''}
       ${f.length ? `<p class="tm-facts">${f.map(esc).join('<br>')}</p>` : ''}
     </div>
     ${rbx(p)}
