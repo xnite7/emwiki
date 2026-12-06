@@ -1307,13 +1307,24 @@ export async function onRequestGet(context) {
   // General roblox-proxy endpoint (for credits, item makers, etc.)
   // Must come AFTER thread-evidence check to avoid conflicts
   if (url.pathname.endsWith("/api/roblox-proxy") && userId && mode !== "thread-evidence") {
+    // Last good answer per user, kept a week: used when Roblox is down so
+    // pages get a name instead of an error.
+    const lastGood = new Request(`https://emwiki.net/__roblox-profile/${encodeURIComponent(userId)}`);
+    const jsonHeaders = { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*" };
     try {
       // Fetch Roblox data - DON'T write to scammer cache (writeToScammerCache = false)
-      const robloxData = await fetchRobloxProfile(userId, env, false);
-      
+      const robloxData = /^\d+$/.test(userId) ? await fetchRobloxProfile(userId, env, false) : null;
+
       if (!robloxData) {
-        throw new Error("Failed to fetch Roblox user data");
+        const stale = await caches.default.match(lastGood).catch(() => null);
+        if (stale) return new Response(stale.body, { headers: jsonHeaders });
+        // Roblox didn't answer and we have nothing saved: say so quietly.
+        return new Response(JSON.stringify({ name: null, displayName: null, avatar: null, unavailable: true }), { headers: jsonHeaders });
       }
+      context.waitUntil(caches.default.put(lastGood, new Response(JSON.stringify({
+        name: robloxData.name, displayName: robloxData.displayName, avatar: robloxData.avatar || null,
+        discordDisplayName: null, discordAvatar: null
+      }), { headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=604800" } })).catch(() => {}));
 
       // Fetch Discord data if discordId provided - DON'T write to scammer cache
       let discordData = null;
