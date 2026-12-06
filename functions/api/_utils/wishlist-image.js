@@ -21,7 +21,7 @@ import webpWasm from '../_lib/webp/codec/dec/webp_dec.wasm';
 const W = 1200;
 const H = 630;
 const MAX_TILES = 27;          // 9 × 3 at the smallest tile size
-const VERSION = 1;             // bump to redraw every stored picture
+const VERSION = 3;             // bump to redraw every stored picture
 const R2_PREFIX = 'wishcards/auto/';
 
 const CATEGORY_COLOR = {
@@ -261,7 +261,7 @@ async function renderPng(env, origin, user, total, items) {
       parts.push(`<rect x="${f(px0)}" y="${f(pillY)}" width="${f(pillW)}" height="${f(pillH)}" rx="${f(pillH / 2)}" fill="rgba(0,0,0,0.55)"/>`);
       const iconX = px0 + 7 * k;
       const iconY = pillY + (pillH - icon) / 2;
-      parts.push(`<path d="${ROBUX_PATH}" fill="#ffffff" transform="translate(${f(iconX)} ${f(iconY)}) scale(${f(icon / 16.6)})"/>`);
+      parts.push(`<path d="${ROBUX_PATH}" fill="#ffffff" fill-rule="evenodd" transform="translate(${f(iconX)} ${f(iconY)}) scale(${f(icon / 16.6)})"/>`);
       parts.push(text(label, iconX + icon + 4 * k, pillY + pillH / 2 + px * 0.36, { size: px, weight: 700, fill: '#ffffff' }));
     }
     parts.push('</g>');
@@ -298,6 +298,27 @@ async function renderPng(env, origin, user, total, items) {
    picture) so its text can use the fonts loaded here; a typeface we don't
    have falls back to Builder Sans. Ids get a prefix so two titles' gradients
    can't clash. */
+/* Animated titles (shimmering gradients) keep their colours in <animate>
+   tags: freeze each one on a frame partway through by copying that value onto
+   its parent, then drop the animations. */
+function stillFrame(svg) {
+  return svg.replace(/<(\w+)([^<>]*?)>((?:\s*<animate\b[^>]*\/>)+)/gi, (all, tag, attrs, anims) => {
+    let out = attrs;
+    for (const m of anims.matchAll(/<animate\b([^>]*)\/>/gi)) {
+      const name = /attributeName\s*=\s*"([^"]+)"/i.exec(m[1])?.[1];
+      const vals = /values\s*=\s*"([^"]+)"/i.exec(m[1])?.[1]?.split(';').map((v) => v.trim()).filter(Boolean);
+      if (!name || !vals?.length) continue;
+      // Colours: the strongest one (a shimmer is mostly see-through); anything else: a frame partway in.
+      const alpha = (c) => (/^#[0-9a-f]{8}$/i.test(c) ? parseInt(c.slice(7), 16) : /^#[0-9a-f]{4}$/i.test(c) ? parseInt(c[4] + c[4], 16) : 255);
+      const v = /color|fill|stroke/i.test(name)
+        ? vals.reduce((best, c) => (alpha(c) > alpha(best) ? c : best))
+        : vals[Math.min(1, vals.length - 1)];
+      out = out.replace(new RegExp(`\\s${name}\\s*=\\s*"[^"]*"`, 'i'), '') + ` ${name}="${v}"`;
+    }
+    return `<${tag}${out}>`;
+  }).replace(/<animate\b[^>]*\/>|<animate\b[\s\S]*?<\/animate>/gi, '');
+}
+
 function nestSvg(src, prefix, x, y, w, h) {
   const open = /<svg\b([^>]*)>/i.exec(src);
   const close = src.lastIndexOf('</svg>');
@@ -310,8 +331,7 @@ function nestSvg(src, prefix, x, y, w, h) {
       return vw && vh ? `0 0 ${vw} ${vh}` : null;
     })();
   if (!viewBox) return null;
-  let inner = src.slice(open.index + open[0].length, close)
-    .replace(/<animate[^>]*\/>|<animate[\s\S]*?<\/animate>/gi, '')      // stills only
+  let inner = stillFrame(src.slice(open.index + open[0].length, close))
     .replace(/\bid="([^"]+)"/g, (m, id) => `id="${prefix}${id}"`)
     .replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${prefix}${id})`)
     .replace(/href="#([^"]+)"/g, (m, id) => `href="#${prefix}${id}"`);
