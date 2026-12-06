@@ -92,9 +92,9 @@ const ago = (ms) => {
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const gameName = (g) => state?.games?.[g] || null;
 
-/* "Hosted by" with Roblox names/pictures where known; at most `max` named,
+/* Hosts with Roblox names/pictures where known; at most `max` named,
    the rest as "+N". */
-function hostsHtml(ids = [], max = 2) {
+function hostsHtml(ids = [], max = 2, label = '') {
   const people = ids.map(id => state.users?.[id]).filter(Boolean);
   if (!people.length) return '';
   const shown = people.slice(0, max);
@@ -103,7 +103,7 @@ function hostsHtml(ids = [], max = 2) {
   const list = extra ? `${names.join(', ')} +${extra}`
     : names.length > 1 ? `${names.slice(0, -1).join(', ')} & ${names.at(-1)}` : names[0];
   return `<span class="gn-hosts">${shown.map(p => p.avatar
-    ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" data-tip="${esc(p.name)}">` : `<i aria-hidden="true" data-tip="${esc(p.name)}"></i>`).join('')}<span>Hosted by ${list}</span></span>`;
+    ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" data-tip="${esc(p.name)}">` : `<i aria-hidden="true" data-tip="${esc(p.name)}"></i>`).join('')}<span>${label}${list}</span></span>`;
 }
 
 const CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
@@ -117,7 +117,7 @@ function metaHtml(ev, game) {
   if (g && (ev?.game || game) !== 'em') bits.push(`<span class="gn-chip gn-chip--${esc(ev?.game || game)}">🎮 ${esc(g)}</span>`);
   if (ev?.prizes === false) bits.push('<span class="gn-chip">No prizes · casual</span>');
   if (ev?.prizes === true) bits.push('<span class="gn-chip gn-chip--prize">🏆 Prizes</span>');
-  const hosts = hostsHtml(ev?.hosts);
+  const hosts = hostsHtml(ev?.hosts, 2, 'Hosted by ');
   return bits.join('') + hosts;
 }
 
@@ -349,7 +349,9 @@ function renderYear(dir) {
         for (const item of b.items) {
           if (seen.has(item.name)) continue;
           seen.add(item.name);
-          grid.appendChild(window.catalog.createItemElement(item));
+          const el = window.catalog.createItemElement(item);
+          el.dataset.tip = item.name;
+          grid.appendChild(el);
         }
         sec.querySelector('.gn-cards').appendChild(grid);
       }
@@ -397,14 +399,14 @@ document.addEventListener('click', (e) => {
   if (pics.length) openViewer(pics, 0, `${titleOf(ev)} · ${fmtDay(ev.at)}`);
 });
 
-/* Host picture tooltip (mouse only) */
+/* Name tooltip for host pictures and prizes (mouse only) */
 if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
   const tip = document.createElement('div');
   tip.className = 'gn-tip';
   tip.hidden = true;
   document.body.appendChild(tip);
   document.addEventListener('pointerover', (e) => {
-    const t = e.target.closest?.('.gn-hosts [data-tip]');
+    const t = e.target.closest?.('.gn-hosts [data-tip], .gn-month-prizes .item[data-tip]');
     if (!t) { tip.hidden = true; return; }
     tip.textContent = t.dataset.tip;
     tip.hidden = false;
@@ -414,7 +416,7 @@ if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     tip.style.top = `${r.top - tip.offsetHeight - 8}px`;
   });
   document.addEventListener('pointerout', (e) => {
-    if (e.target.closest?.('.gn-hosts [data-tip]')) tip.hidden = true;
+    if (e.target.closest?.('.gn-hosts [data-tip], .gn-month-prizes .item[data-tip]')) tip.hidden = true;
   });
 }
 
