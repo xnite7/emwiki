@@ -831,7 +831,7 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 
 .gn-yr {
     width: stretch;
-    font-size: 33px;
+    font-size: 30px;
     padding: 10px;
     font-family: 'Ubuntu';
     font-weight: 800;
