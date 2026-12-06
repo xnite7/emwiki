@@ -634,7 +634,7 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 }
 
 /* Wrapping grid instead of the homepage's sideways-scrolling row. */
-.gn-night .items-grid {
+.gn-month .items-grid {
     flex-wrap: wrap;
     justify-content: flex-start;
     overflow: visible;
@@ -665,7 +665,7 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
         padding: 12px 8px 4px;
     }
 
-    .gn-night .items-grid {
+    .gn-month .items-grid {
         justify-content: center;
         gap: 8px;
     }
@@ -720,7 +720,7 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
         font-size: 16px;
     }
 
-    .gn-wrap .gn-night .items-grid {
+    .gn-wrap .gn-month .items-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px 6px;
@@ -728,7 +728,7 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
         padding: 0;
     }
 
-    .gn-wrap .gn-night .items-grid .item {
+    .gn-wrap .gn-month .items-grid .item {
         width: auto;
         height: auto;
         min-width: 0;
@@ -739,12 +739,12 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
         margin: 0;
     }
 
-    .gn-wrap .gn-night .items-grid .item .item-name {
+    .gn-wrap .gn-month .items-grid .item .item-name {
         font-size: calc(12.5px * (0.42 + 0.58 * var(--name-fit, 1))) !important;
     }
 
-    .gn-wrap .gn-night .items-grid .item .item-price,
-    .gn-wrap .gn-night .items-grid .item .star-price {
+    .gn-wrap .gn-month .items-grid .item .item-price,
+    .gn-wrap .gn-month .items-grid .item .star-price {
         font-size: 10.5px;
     }
 }
@@ -792,39 +792,78 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 /* Past gamenights: a tab per year, same pills as the prize years below. */
 .gn-past-years {
     display: flex;
-    gap: 8px;
-    margin: 0 0 14px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin: 0 0 18px;
 }
 
-.gn-past-years::-webkit-scrollbar { display: none; }
 .gn-past-years:empty { display: none; }
 
-.gn-past-years button {
-    flex: none;
-    padding: 7px 16px;
-    border-radius: 999px;
+.gn-yr {
+    min-width: 4ch;
+    font-size: 30px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.gn-yr-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
     border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+    border-radius: 50%;
     background: var(--bg-2, rgba(255, 255, 255, 0.05));
     color: var(--text-primary);
-    font: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
     cursor: pointer;
+    transition: background .2s, opacity .2s;
 }
 
-.gn-past-years button span {
-    margin-left: 4px;
+.gn-yr-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.gn-yr-btn:disabled { opacity: .3; cursor: default; }
+
+.gn-yr-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Changing year: the list slides out one way and the new one in from the other */
+.gn-past-list { transition: opacity .18s ease, transform .18s ease; }
+.gn-past-list.gn-out-l { opacity: 0; transform: translateX(-40px); }
+.gn-past-list.gn-out-r { opacity: 0; transform: translateX(40px); }
+.gn-past-list.gn-in-l { animation: gn-in-l .26s ease both; }
+.gn-past-list.gn-in-r { animation: gn-in-r .26s ease both; }
+
+@keyframes gn-in-l { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@keyframes gn-in-r { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+
+/* One month: its gamenights, then the prizes handed out that month */
+.gn-month { margin-bottom: 26px; }
+
+.gn-month-title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 10px;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.gn-month-title span {
     color: var(--text-secondary);
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: 600;
 }
 
-.gn-past-years button[aria-pressed="true"] {
-    border-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 22%, transparent);
-}
+.gn-month .gn-cards + .gn-month-prizes { margin-top: 12px; }
 
 .gn-past-loading {
     grid-column: 1 / -1;
