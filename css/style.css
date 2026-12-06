@@ -12,7 +12,7 @@
 @import url("../css/fonts.css?v=5");
 @import url("../css/tokens.css?v=12") layer(tokens);
 @import url("../css/base.css?v=11") layer(base);
-@import url("../css/layout.css?v=25") layer(layout);
+@import url("../css/layout.css?v=26") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
 @import url("../css/components.css?v=17");
