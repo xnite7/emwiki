@@ -21,7 +21,7 @@ function facts(p) {
 const rbxLink = (p) => `https://www.roblox.com/users/${encodeURIComponent(p.roblox.id)}/profile`;
 
 function rbx(p) {
-  if (!p.roblox?.head) return `<span class="tm-rbx tm-rbx--unknown is-fit" title="Roblox account unknown"><img src="/imgs/team-unknown.svg" alt=""></span>`;
+  if (!p.roblox?.head) return `<span class="tm-rbx tm-rbx--unknown" title="Roblox account unknown"><img src="/imgs/team-unknown.webp" alt="" loading="lazy" decoding="async"></span>`;
   return `<a class="tm-rbx" href="${rbxLink(p)}" target="_blank" rel="noopener" title="${esc(p.roblox.name)} on Roblox">
     <img src="${esc(p.roblox.head)}" crossorigin="anonymous" alt="${esc(p.roblox.name)}'s Roblox avatar" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></a>`;
 }
@@ -89,7 +89,7 @@ async function load() {
         ? `<ul class="tm-chips">${g.people.map(chip).join('')}</ul>`
         : `<div class="tm-grid">${g.people.map(card).join('')}</div>`}
     </section>`).join('');
-    box.querySelectorAll('.tm-rbx:not(.tm-rbx--unknown) img').forEach(img => img.complete && img.naturalWidth ? fitAvatar(img) : img.addEventListener('load', () => fitAvatar(img), { once: true }));
+    box.querySelectorAll('.tm-rbx img').forEach(img => img.complete && img.naturalWidth ? fitAvatar(img) : img.addEventListener('load', () => fitAvatar(img), { once: true }));
     document.getElementById('tm-source').textContent = `From the ${data.source}.`;
   } catch (e) {
     console.error('Team failed to load:', e);
