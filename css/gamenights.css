@@ -392,8 +392,7 @@ body {
     padding: 0;
     overflow: hidden;
     border: 0;
-    border-radius: 14px;
-    background: var(--bg-2, rgb(255 255 255 / .04));
+    background: transparent;
     color: var(--text-primary);
     font: inherit;
     text-align: left;
@@ -420,24 +419,23 @@ body {
 
 .gn-card-img em {
     position: absolute;
-    right: 8px;
-    bottom: 8px;
+    right: 4px;
+    bottom: 4px;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 3px 9px;
+    gap: 4px;
+    padding: 2px 7px;
     border-radius: 999px;
-    background: rgb(0 0 0 / .65);
+    background: rgb(0 0 0 / 75%);
     color: #fff;
     font-size: 12px;
     font-style: normal;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .gn-card-body {
     display: flex;
     flex-direction: column;
-    gap: 4px;
     padding: 10px 12px 12px;
 }
 
@@ -450,18 +448,18 @@ body {
     stroke-linejoin: round;
 }
 
-/* Gift icon, top left of the picture, when there were prizes */
+/* Gift icon, bottom left of the picture, when there were prizes */
 .gn-kind {
     position: absolute;
-    top: 8px;
-    left: 8px;
+    bottom: 3px;
+    left: 3px;
     display: grid;
     place-items: center;
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
-    background: rgb(0 0 0 / .6);
-    color: #ffd45c;
+    background: rgb(0 0 0 / 75%);
+    color: #edb955;
 }
 
 .gn-kind svg {
@@ -489,7 +487,7 @@ body {
     white-space: nowrap;
 }
 
-.gn-card-body small { color: var(--text-secondary); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.gn-card-body small { color: var(--text-secondary); font-size: 11px; font-weight: 400; white-space: nowrap; }
 .gn-card .gn-hosts { min-width: 0; }
 .gn-card .gn-hosts > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gn-card .gn-hosts { color: var(--text-secondary); font-size: 12px; }
@@ -521,7 +519,7 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
     max-width: min(1200px, 100%);
 }
 
-.gn-viewer img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; border-radius: 10px; }
+.gn-viewer img { max-width: 100%; max-height: calc(100vh - 110px); object-fit: contain; border-radius: 0; }
 .gn-viewer figcaption { color: rgb(255 255 255 / .8); font-size: 14px; }
 
 .gn-viewer-close,
@@ -883,12 +881,11 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
     padding: 14px;
     border: 0;
     border-radius: 16px;
-    background: var(--bg-2, rgb(255 255 255 / .03));
     break-inside: avoid;
 }
 
 .gn-month .gn-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.gn-month .gn-card-body { padding: 8px 10px 10px; }
+.gn-month .gn-card-body { padding: 8px 0 10px; }
 .gn-past-list .gn-past-loading { column-span: all; }
 
 .gn-month-title {
@@ -926,7 +923,6 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
     background: none !important;
     box-shadow: none;
     cursor: pointer;
-    transition: transform .15s ease;
 }
 
 .gn-month-prizes .item {
@@ -935,7 +931,9 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 }
 
 .gn-month-prizes .item > :not(img):not(svg),
-.gn-month-prizes .item > svg:not(:first-of-type) { display: none !important; }
+.gn-month-prizes .item > svg:not(:first-of-type),
+.gn-month-prizes .item .wishlist-button,
+.gn-month-prizes .item .heart-button { display: none !important; }
 .gn-month-prizes .item img,
 .gn-month-prizes .item svg {
     position: static;
@@ -947,9 +945,14 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
     object-fit: contain;
 }
 
+.gn-month-prizes .item:hover {
+    transform: none;
+    filter: none;
+    box-shadow: none;
+}
+
 /* Title items are wide text: let them keep their shape, centred */
 .gn-month-prizes .item > svg { height: auto; max-height: 100%; }
-.gn-month-prizes .item:hover { transform: scale(1.12); }
 
 /* Host name on hover (PC) */
 .gn-tip {
