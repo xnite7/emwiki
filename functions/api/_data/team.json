@@ -1,0 +1,404 @@
+{
+ "source": "Typical Games Discord: #announcements (2017–2026) and #game-night-announcements (2021–2026)",
+ "groups": [
+  {
+   "key": "owner",
+   "title": "Owner",
+   "people": [
+    {
+     "id": "152924220387622913",
+     "name": "Typical",
+     "role": "Owner of Typical Games",
+     "years": [
+      2017,
+      2026
+     ],
+     "hosted": 23,
+     "updates": {
+      "Epic Minigames": 118,
+      "Energy Assault": 35,
+      "Silent Assassin": 30,
+      "The Crusher": 25,
+      "Sword Clash": 9
+     },
+     "announcements": 613,
+     "avatar": true,
+     "roblox": {
+      "id": 7568292,
+      "name": "TypicalType"
+     }
+    }
+   ]
+  },
+  {
+   "key": "games",
+   "title": "Developers",
+   "note": "Making and updating the games.",
+   "people": [
+    {
+     "id": "181998151358480384",
+     "name": "King Steel",
+     "role": "Epic Minigames",
+     "years": [
+      2018,
+      2026
+     ],
+     "hosted": 1,
+     "updates": {
+      "Epic Minigames": 10,
+      "Silent Assassin": 1
+     },
+     "announcements": 81,
+     "avatar": true,
+     "roblox": {
+      "id": 2996287,
+      "name": "TheSteelEagle"
+     }
+    },
+    {
+     "id": "1096528982289158295",
+     "name": "Nooby_Dev",
+     "role": "The Crusher & Epic Minigames",
+     "years": [
+      2024,
+      2026
+     ],
+     "hosted": 1,
+     "updates": {
+      "The Crusher": 19,
+      "Epic Minigames": 4
+     },
+     "announcements": 47,
+     "avatar": true,
+     "roblox": {
+      "id": 792651524,
+      "name": "Linkinthegamer"
+     }
+    },
+    {
+     "id": "901973939981541406",
+     "name": "cay",
+     "role": "The Crusher",
+     "years": [
+      2025,
+      2026
+     ],
+     "hosted": 0,
+     "updates": {
+      "The Crusher": 3
+     },
+     "announcements": 13,
+     "avatar": true,
+     "roblox": {
+      "id": 411681035,
+      "name": "aIcaydes"
+     }
+    },
+    {
+     "id": "456311257243451404",
+     "name": "PublicStaticVoidRy",
+     "role": "Silent Assassin",
+     "years": [
+      2021,
+      2026
+     ],
+     "hosted": 4,
+     "updates": {
+      "Silent Assassin": 36,
+      "Epic Minigames": 1
+     },
+     "announcements": 101,
+     "avatar": true,
+     "roblox": {
+      "id": 184496867,
+      "name": "PublicStaticVoidRy"
+     }
+    },
+    {
+     "id": "651556930602663946",
+     "name": "hyperkep",
+     "role": "Silent Assassin",
+     "years": [
+      2025,
+      2026
+     ],
+     "hosted": 0,
+     "updates": {
+      "Silent Assassin": 10
+     },
+     "announcements": 10,
+     "avatar": true
+    },
+    {
+     "id": "367158227722305536",
+     "name": "Shady",
+     "role": "Sword Clash",
+     "years": [
+      2021,
+      2026
+     ],
+     "hosted": 6,
+     "updates": {
+      "Sword Clash": 2
+     },
+     "announcements": 6,
+     "avatar": true,
+     "roblox": {
+      "id": 212550361,
+      "name": "ShamelessShady"
+     }
+    },
+    {
+     "id": "236822077703847937",
+     "name": "Valionic",
+     "role": "Developer",
+     "years": [
+      2018,
+      2018
+     ],
+     "hosted": 0,
+     "updates": {},
+     "announcements": 4,
+     "avatar": true,
+     "roblox": {
+      "id": 14503054,
+      "name": "3orzoi"
+     }
+    }
+   ]
+  },
+  {
+   "key": "community",
+   "title": "Gamenights & community",
+   "note": "Gamenight hosts, contests and the Discord.",
+   "people": [
+    {
+     "id": "330790844267233292",
+     "name": "Zara 🦋",
+     "role": "Gamenights, contests & community",
+     "years": [
+      2022,
+      2026
+     ],
+     "hosted": 56,
+     "updates": {
+      "Epic Minigames": 4,
+      "Silent Assassin": 1
+     },
+     "announcements": 95,
+     "avatar": true,
+     "roblox": {
+      "id": 1077148206,
+      "name": "zaraycle"
+     }
+    },
+    {
+     "id": "294478783035998210",
+     "name": "IlluminatedDawn",
+     "role": "Gamenights",
+     "years": [
+      2021,
+      2026
+     ],
+     "hosted": 52,
+     "updates": {
+      "The Crusher": 8,
+      "Epic Minigames": 1
+     },
+     "announcements": 28,
+     "avatar": true,
+     "roblox": {
+      "id": 38173842,
+      "name": "IlluminatedDawn"
+     }
+    },
+    {
+     "id": "613938602254270484",
+     "name": "🐱 Princess Twi_Sparks 🦄",
+     "role": "Gamenights",
+     "years": [
+      2022,
+      2026
+     ],
+     "hosted": 27,
+     "updates": {},
+     "announcements": 0,
+     "avatar": true,
+     "roblox": {
+      "id": 74080581,
+      "name": "Twi_Sparks"
+     }
+    },
+    {
+     "id": "281259721825058826",
+     "name": "Relinquished_Rose",
+     "role": "Gamenights",
+     "years": [
+      2021,
+      2026
+     ],
+     "hosted": 1,
+     "updates": {},
+     "announcements": 0,
+     "avatar": true,
+     "roblox": {
+      "id": 53264334,
+      "name": "Relinquished_Rose"
+     }
+    },
+    {
+     "id": "757674954161651803",
+     "name": "Feranxer",
+     "role": "Gamenights",
+     "years": [
+      2026,
+      2026
+     ],
+     "hosted": 2,
+     "updates": {},
+     "announcements": 0,
+     "avatar": true,
+     "roblox": {
+      "id": 850567295,
+      "name": "Feranxer"
+     }
+    },
+    {
+     "id": "717895360164659211",
+     "name": "whatta",
+     "role": "Gamenights",
+     "years": [
+      2026,
+      2026
+     ],
+     "hosted": 1,
+     "updates": {},
+     "announcements": 0,
+     "avatar": true,
+     "roblox": {
+      "id": 1578003153,
+      "name": "wha_tta"
+     }
+    }
+   ]
+  },
+  {
+   "key": "trial",
+   "title": "Moderators",
+   "note": "Joined in August 2026.",
+   "people": [
+    {
+     "id": "717895360164659211",
+     "name": "whatta",
+     "avatar": true,
+     "roblox": {
+      "id": 1578003153,
+      "name": "wha_tta"
+     }
+    },
+    {
+     "id": "757674954161651803",
+     "name": "Feranxer",
+     "avatar": true,
+     "roblox": {
+      "id": 850567295,
+      "name": "Feranxer"
+     }
+    },
+    {
+     "id": null,
+     "name": "mb",
+     "avatar": false,
+     "roblox": {
+      "id": 1068386386,
+      "name": "averageMB"
+     }
+    },
+    {
+     "id": "803437141421588540",
+     "name": "Hanae",
+     "avatar": true,
+     "roblox": {
+      "id": 1486131866,
+      "name": "risulz"
+     }
+    },
+    {
+     "id": "1044396359308038184",
+     "name": "Samuel",
+     "avatar": true,
+     "roblox": {
+      "id": 1829913554,
+      "name": "samuelfrigu"
+     }
+    }
+   ]
+  },
+  {
+   "key": "earlier",
+   "title": "Former staff",
+   "note": "No longer on the team, but still in the game with their own pet.",
+   "people": [
+    {
+     "id": "844574132082835537",
+     "name": "Arctic",
+     "role": "Epic Minigames",
+     "years": [
+      2021,
+      2024
+     ],
+     "hosted": 0,
+     "updates": {
+      "Epic Minigames": 3,
+      "The Crusher": 1
+     },
+     "announcements": 15,
+     "avatar": true,
+     "roblox": {
+      "id": 200646698,
+      "name": "Azarctic"
+     },
+     "item": "Mini Arctic"
+    },
+    {
+     "id": "257390376178941953",
+     "name": "crolie",
+     "role": "Gamenights & contests",
+     "years": [
+      2024,
+      2026
+     ],
+     "hosted": 2,
+     "updates": {
+      "Epic Minigames": 1
+     },
+     "announcements": 5,
+     "avatar": true,
+     "roblox": {
+      "id": 73768093,
+      "name": "Crolie"
+     },
+     "item": "Mini Crolie"
+    },
+    {
+     "id": "186193173117272065",
+     "name": "Zenkoina",
+     "role": "Moderator",
+     "years": [
+      2019,
+      2022
+     ],
+     "hosted": 0,
+     "updates": {},
+     "announcements": 1,
+     "avatar": true,
+     "roblox": {
+      "id": 30715003,
+      "name": "Zenkoina"
+     },
+     "item": "Zencoina"
+    }
+   ]
+  }
+ ]
+}

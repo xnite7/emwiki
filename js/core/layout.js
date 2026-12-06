@@ -139,6 +139,7 @@ const Layout = {
 				<a href="/trading">Trading</a>
 				<a href="/gallery">Gallery</a>
 				<a href="/players">Players</a>
+				<a href="/team">Who's behind EM</a>
 				<a href="https://discord.gg/WZwRgZuEyQ" target="_blank" rel="noopener noreferrer">Discord</a>
 			</div>
 			<div class="footer-section">

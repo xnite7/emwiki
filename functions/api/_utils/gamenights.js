@@ -22,9 +22,20 @@ const ALERT_IF_NEWER_THAN_MS = 30 * 60 * 1000;      // don't alert for old posts
 const MEDIA_PER_SYNC = 6;
 const USERS_PER_SYNC = 6;
 
+// Games gamenights have been held in. `match` finds the game in the text of
+// a post; `place` is its Roblox place id, read from server links.
 export const GAMES = {
-  em: { name: 'Epic Minigames', place: '277751860' },
-  crusher: { name: 'The Crusher', place: '191068294' }
+  em: { name: 'Epic Minigames', places: ['277751860'], match: /epic\s*minigames|<a?:epic:\d+>|\bEM\b/i },
+  crusher: { name: 'The Crusher', places: ['191068294'], match: /crushe?r\b|\bTC\b/i },
+  energy: { name: 'Energy Assault', places: ['6172932937'], match: /energy\s*assault/i },
+  swordclash: { name: 'Sword Clash', places: ['14694295200'], match: /sword\s*clash/i },
+  silent: { name: 'Silent Assassin', places: ['1382113806', '6304503379'], match: /silent\s*assassin/i },
+  crocs: { name: 'Crocs World', places: ['10906235788'], match: /crocs?\s*world|dev\s*duels/i },
+  bloxquest: { name: 'Blox Quest', places: ['25669867'], match: /blox\s*quest/i },
+  monster: { name: 'Monster Islands', places: ['10487699'], match: /monster\s*islands/i },
+  nds: { name: 'Natural Disaster Survival', places: ['189707'], match: /natural\s*disaster/i },
+  cartride: { name: 'Cart Ride Into TypicalType', places: ['7214386920'], match: /cart\s*ride/i },
+  ftf: { name: 'Flee the Facility', places: [], match: /flee\s*the\s*facility/i }
 };
 
 let tablesReady = false;
@@ -89,32 +100,77 @@ export async function ensureTables(env) {
 
 const LINK_RE = /https?:\/\/(?:www\.)?roblox\.com\/(?:share\?[^\s<>)\]]+|games\/\d+[^\s<>)\]]*)/i;
 const STAMP_RE = /<t:(\d{9,11})(?::[a-zA-Z])?>/g;
-const GN_RE = /game\s*-?\s*night/i;
-const RECAP_RE = /thanks? (?:you )?(?:for|4) (?:coming|joining)|spot yourselves|in the photos|photos below/i;
+const GN_RE = /game\s*-?\s*nights?/i;
+// "@Night Gamers" (a role ping), @everyone or @here.
+const PING_RE = /<@&\d+>|@everyone|@here/i;
+// "Thanks for coming!", "group photos", "spot yourselves in the photos"…
+const RECAP_RE = /(?:thanks?|thank you|ty|tysm)\s*(?:so much\s*|all\s*|everyone\s*|to everyone\s*|you all\s*|again\s*)*(?:for|4)\s*(?:coming|joining|attending|participating|showing up)|(?:thanks?|thank you) (?:to )?(?:everyone|all) who (?:came|joined|attended)|group (?:photo|pic|screenshot)s?|spot yourselves|in the photos|photos below/i;
+// "has started", "join now", ";gamenight", "it's time"…
+const START_RE = /has (?:officially )?(?:started|begun)|it'?s time|join now|starting now|is (?:now )?live|we(?:'re| are) live|;gamenight|started!|begin(?:ning)? now|use (?:this|the) link/i;
+const CANCEL_RE = /cancel+ed|postponed?|won'?t be (?:a|any) game\s*night|no game\s*night|delayed until|moved to/i;
 const USER_RE = /<@!?(\d{15,21})>/g;
+// "10pm UK time", "5:00 PM CST", "8pm GMT"
+const CLOCK_RE = /\b(\d{1,2})(?::(\d\d))?\s*(am|pm)\s*(uk|gmt|bst|est|edt|et|cst|cdt|cet|utc|pst|pdt)?\b/i;
+const TZ_HOURS = { est: -5, edt: -4, et: -5, cst: -6, cdt: -5, cet: 1, utc: 0, gmt: 0, pst: -8, pdt: -7 };
+const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 
 function gameIn(text) {
-  if (/crusher/i.test(text)) return 'crusher';
-  if (/epic\s*minigames|<a?:epic:\d+>/i.test(text) || /\bEM\b/.test(text)) return 'em';
-  return null;
+  const hits = Object.entries(GAMES).filter(([key, g]) => key !== 'em' && g.match.test(text));
+  if (hits.length === 1) return hits[0][0];
+  if (hits.length > 1) return null;               // several named (a vote): not known yet
+  return GAMES.em.match.test(text) ? 'em' : null;
 }
 
 function gameFromLink(link) {
   const place = /games\/(\d+)/.exec(link || '')?.[1];
-  return Object.entries(GAMES).find(([, g]) => g.place === place)?.[0] || null;
+  return Object.entries(GAMES).find(([, g]) => g.places.includes(place))?.[0] || null;
 }
 
 function titleFrom(text) {
   const tag = /(?:^|\s)#([a-z][\w-]{2,30})/i.exec(text)?.[1];
   if (tag) return `#${tag}`;
+  if (/collab/i.test(text)) return 'Collab gamenight';
+  if (/battle royale/i.test(text)) return 'Battle Royale';
   if (/casual/i.test(text)) return 'Casual gamenight';
   return null;
 }
 
 function prizesFrom(text) {
   if (/no prizes?|prizes? will not|without prizes/i.test(text)) return 0;
-  if (/prize/i.test(text)) return 1;
+  if (/prize|monthly item|giveaway|staff pet/i.test(text)) return 1;
   return null;
+}
+
+/* London wall-clock time → UTC ms (London is UTC or UTC+1). */
+function londonToUtc(y, mo, d, h, mi) {
+  const guess = Date.UTC(y, mo, d, h, mi);
+  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', hourCycle: 'h23' });
+  const londonHour = Number(fmt.format(new Date(guess)));
+  const shift = ((londonHour - new Date(guess).getUTCHours()) + 24) % 24;
+  return guess - shift * 3600e3;
+}
+
+/* Start times written in words: "tomorrow at 10pm UK time",
+   "Saturday at 5:00 PM CST", "tonight at 8pm GMT". */
+function spokenTimes(text, postedAt) {
+  const c = CLOCK_RE.exec(text);
+  if (!c) return [];
+  const hour = (Number(c[1]) % 12) + (c[3].toLowerCase() === 'pm' ? 12 : 0);
+  const min = Number(c[2] || 0);
+  const zone = (c[4] || 'uk').toLowerCase();
+  const london = new Date(new Date(postedAt).toLocaleString('en-US', { timeZone: 'Europe/London' }));
+  const low = text.toLowerCase();
+  let add;
+  if (/\btomorrow\b/.test(low)) add = 1;
+  else if (/\b(today|tonight)\b/.test(low)) add = 0;
+  else {
+    const day = WEEKDAYS.findIndex(w => new RegExp(`\\b${w}\\b`).test(low));
+    if (day < 0) return [];
+    add = (day - london.getDay() + 7) % 7;
+  }
+  const d = new Date(london.getFullYear(), london.getMonth(), london.getDate() + add);
+  if (zone === 'uk' || zone === 'bst') return [londonToUtc(d.getFullYear(), d.getMonth(), d.getDate(), hour, min)];
+  return [Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), hour, min) - TZ_HOURS[zone] * 3600e3];
 }
 
 function images(m) {
@@ -131,44 +187,66 @@ function images(m) {
   return out.slice(0, 20);
 }
 
-/** Pull the gamenight facts out of one Discord message, or null. */
+/** Pull the gamenight facts out of one Discord message, or null.
+    The kinds of post, as seen in the channel since 2021:
+    - announce: names a start time, as Discord timestamps or in words
+      ("tomorrow at 10pm UK time"). Each time is one gamenight.
+    - live: a Roblox server link or "it has started, join now", posted at
+      the start. Rejoin posts after a crash count too (same gamenight).
+    - recap: "thanks for coming", usually with the group photos.
+    - cancel: "postponed" / "cancelled" with the role ping. */
 export function parseMessage(m) {
   const text = [m.content || '', ...(m.embeds || []).flatMap(e => [e.title || '', e.description || ''])].join('\n');
-  const link = LINK_RE.exec(text)?.[0]?.replace(/[.,!*_~`]+$/, '') || null;
-  const stamps = [...text.matchAll(STAMP_RE)];
-  const isGN = GN_RE.test(text);
-  if (!isGN && !link) return null;
+  let link = LINK_RE.exec(text)?.[0]?.replace(/[.,!*_~`]+$/, '') || null;
+  if (!link) link = (m.embeds || []).map(e => e.url).find(u => /roblox\.com\/games\/\d+/.test(u || '')) || null;
   const posted_at = Date.parse(m.timestamp);
-  const wholeGame = gameIn(text);
+  const pinged = PING_RE.test(m.content || '');
+  const isGN = GN_RE.test(text);
+  const stampTimes = [...text.matchAll(STAMP_RE)].map(x => Number(x[1]) * 1000);
+  const ahead = stampTimes.some(t => t - posted_at > 3600e3);
+  const pics = images(m);
 
-  // Each timestamp is a gamenight; its details come from its own paragraph.
+  let kind = null;
+  if (RECAP_RE.test(m.content || '') && (pics.length || pinged || isGN)) kind = 'recap';
+  else if (link && ahead) kind = 'announce';
+  else if (link && (pinged || START_RE.test(text) || isGN)) kind = 'live';
+  else if (pinged && isGN && CANCEL_RE.test(text)) kind = 'cancel';
+  else if ((pinged || isGN) && (stampTimes.length || spokenTimes(text, posted_at).length)) kind = 'announce';
+  else if (pinged && START_RE.test(text)) kind = 'live';
+  if (!kind) return null;
+
+  const voting = /\bvote\b/i.test(text) && !link;
+  const wholeGame = voting ? null : (gameFromLink(link) || gameIn(text));
+  // A postponement can name the new time ("postponed until <t:…>").
+  const times = kind === 'announce' || kind === 'cancel'
+    ? (stampTimes.length ? [...new Set(stampTimes)] : spokenTimes(text, posted_at)).filter(t => kind === 'announce' || t > posted_at)
+    : [];
+
+  // Each time is a gamenight; its details come from its own paragraph.
   const blocks = text.split(/\n\s*\n/);
-  const events = [];
-  for (const s of stamps) {
-    const at = Number(s[1]) * 1000;
-    const block = blocks.find(b => b.includes(s[0])) || text;
-    const game = gameIn(block) || (stamps.length === 1 ? wholeGame : null) || wholeGame;
+  const events = times.map((at) => {
+    const block = blocks.find(b => b.includes(`<t:${at / 1000}`)) || text;
+    const game = voting ? null : (gameIn(block) || wholeGame);
     const hosts = [...new Set([...block.matchAll(USER_RE)].map(x => x[1]))];
-    events.push({
+    return {
       id: `${at}|${game || 'x'}`,
       starts_at: at,
       game,
       title: titleFrom(block) || titleFrom(text),
       hosts: hosts.length ? hosts : [...new Set([...text.matchAll(USER_RE)].map(x => x[1]))].slice(0, 6),
       prizes: prizesFrom(block) ?? prizesFrom(text)
-    });
-  }
+    };
+  });
 
-  const kind = link ? 'live' : RECAP_RE.test(text) ? 'recap' : events.length ? 'announce' : 'other';
   return {
     message_id: m.id,
     posted_at,
     kind,
     link,
-    game: gameFromLink(link) || wholeGame,
+    game: wholeGame,
     text: (m.content || text).slice(0, 2000),
     events,
-    images: images(m),
+    images: pics,
     users: [...new Set([...text.matchAll(USER_RE)].map(x => x[1]))]
   };
 }
@@ -195,6 +273,11 @@ async function storeParsed(env, rows, now) {
   const stmts = [];
   for (const r of rows) {
     const fresh = now - r.posted_at < ALERT_IF_NEWER_THAN_MS;
+    if (r.kind === 'cancel') {
+      // Called off: drop the gamenight that was coming up in the next day and a half.
+      stmts.push(env.DBA.prepare(`DELETE FROM gamenight_events WHERE starts_at BETWEEN ? AND ?
+        AND id NOT IN (${r.events.map(() => '?').join(',') || "''"})`).bind(r.posted_at, r.posted_at + 36 * 3600e3, ...r.events.map(e => e.id)));
+    }
     stmts.push(env.DBA.prepare(`
       INSERT INTO gamenight_posts (message_id, posted_at, kind, link, game, text, alerted) VALUES (?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(message_id) DO NOTHING
@@ -208,7 +291,7 @@ async function storeParsed(env, rows, now) {
           hosts = CASE WHEN excluded.hosts != '[]' THEN excluded.hosts ELSE gamenight_events.hosts END,
           prizes = COALESCE(excluded.prizes, gamenight_events.prizes)
       `).bind(e.id, e.starts_at, e.game, e.title, JSON.stringify(e.hosts), e.prizes, r.message_id,
-        (fresh && r.kind === 'announce' && e.starts_at > now) ? 0 : 1));
+        (fresh && (r.kind === 'announce' || r.kind === 'cancel') && e.starts_at > now) ? 0 : 1));
     }
     if (r.kind === 'announce' || r.kind === 'recap') {
       r.images.forEach((img, i) => stmts.push(env.DBA.prepare(`
@@ -332,39 +415,66 @@ export async function maybeSync(env, { force = false } = {}) {
 
 const parseHosts = (s) => { try { return JSON.parse(s || '[]'); } catch { return []; } };
 
-export async function getState(env) {
-  await ensureTables(env);
-  const now = Date.now();
-  const [posts, events, media, users] = await Promise.all([
-    env.DBA.prepare(`SELECT message_id, posted_at, kind, link, game, text FROM gamenight_posts
-      WHERE kind IN ('live', 'recap') ORDER BY posted_at DESC LIMIT 120`).all(),
-    env.DBA.prepare('SELECT id, starts_at, game, title, hosts, prizes, message_id FROM gamenight_events ORDER BY starts_at DESC LIMIT 150').all(),
-    env.DBA.prepare('SELECT id, message_id, kind, width, height, posted_at FROM gamenight_media WHERE r2_key IS NOT NULL ORDER BY posted_at DESC, id LIMIT 400').all(),
-    env.DBA.prepare('SELECT id, name, avatar FROM gamenight_users WHERE name IS NOT NULL').all()
-  ]);
-  const postRows = posts.results || [];
-  const pic = (m) => ({ src: `/api/gamenights/media/${m.id}`, w: m.width, h: m.height });
-  const mediaBy = new Map();
-  for (const m of media.results || []) {
-    if (!mediaBy.has(m.message_id)) mediaBy.set(m.message_id, []);
-    mediaBy.get(m.message_id).push(m);
-  }
+const pic = (m) => ({ src: `/api/gamenights/media/${m.id}`, w: m.width, h: m.height });
 
-  const evs = (events.results || []).map(e => ({
+/* Gamenights starting in [from, to), with poster, recap photos and hosts.
+   Recap photos go to the latest gamenight that started before the recap. */
+async function eventsBetween(env, from, to, limit = 400) {
+  const [events, recaps] = await Promise.all([
+    env.DBA.prepare(`SELECT id, starts_at, game, title, hosts, prizes, message_id FROM gamenight_events
+      WHERE starts_at >= ? AND starts_at < ? ORDER BY starts_at DESC LIMIT ?`).bind(from, to, limit).all(),
+    env.DBA.prepare(`SELECT message_id, posted_at FROM gamenight_posts
+      WHERE kind = 'recap' AND posted_at >= ? AND posted_at < ? ORDER BY posted_at`).bind(from, to + 4 * 864e5).all()
+  ]);
+  const evRows = events.results || [];
+  const recapRows = recaps.results || [];
+  const ids = [...new Set([...evRows.map(e => e.message_id), ...recapRows.map(r => r.message_id)])];
+  const mediaBy = new Map();
+  for (let i = 0; i < ids.length; i += 90) {
+    const chunk = ids.slice(i, i + 90);
+    const { results } = await env.DBA.prepare(`SELECT id, message_id, kind, width, height FROM gamenight_media
+      WHERE r2_key IS NOT NULL AND message_id IN (${chunk.map(() => '?').join(',')}) ORDER BY id`).bind(...chunk).all();
+    for (const m of results || []) {
+      if (!mediaBy.has(m.message_id)) mediaBy.set(m.message_id, []);
+      mediaBy.get(m.message_id).push(m);
+    }
+  }
+  const evs = evRows.map(e => ({
     id: e.id, at: e.starts_at, game: e.game, title: e.title, hosts: parseHosts(e.hosts),
     prizes: e.prizes === null ? null : !!e.prizes,
     poster: (mediaBy.get(e.message_id) || []).filter(m => m.kind === 'poster').map(pic)[0] || null,
     photos: []
   }));
-
-  // Recap photos go to the latest gamenight that started before the recap.
-  for (const r of postRows.filter(p => p.kind === 'recap')) {
+  for (const r of recapRows) {
     const ev = evs.find(e => e.at <= r.posted_at && r.posted_at - e.at < 4 * 864e5);
-    if (ev) ev.photos.push(...(mediaBy.get(r.message_id) || []).map(pic));
+    if (ev) ev.photos.push(...(mediaBy.get(r.message_id) || []).filter(m => m.kind === 'photo').map(pic));
   }
+  return evs;
+}
+
+/** Past gamenights of one year, newest first (for the page's year tabs). */
+export async function getPast(env, year) {
+  await ensureTables(env);
+  const from = Date.UTC(year, 0, 1);
+  const to = Math.min(Date.UTC(year + 1, 0, 1), Date.now());
+  return eventsBetween(env, from, to);
+}
+
+export async function getState(env) {
+  await ensureTables(env);
+  const now = Date.now();
+  const [posts, evs, users, years] = await Promise.all([
+    env.DBA.prepare(`SELECT message_id, posted_at, kind, link, game, text FROM gamenight_posts
+      WHERE kind = 'live' ORDER BY posted_at DESC LIMIT 30`).all(),
+    eventsBetween(env, now - 120 * 864e5, now + 120 * 864e5, 80),
+    env.DBA.prepare('SELECT id, name, avatar FROM gamenight_users WHERE name IS NOT NULL').all(),
+    env.DBA.prepare(`SELECT CAST(strftime('%Y', starts_at / 1000, 'unixepoch') AS INTEGER) AS y, COUNT(*) AS n
+      FROM gamenight_events WHERE starts_at <= ? GROUP BY y ORDER BY y DESC`).bind(now).all()
+  ]);
+  const postRows = posts.results || [];
 
   // Live: an invite in the last 3 hours, matched to its scheduled gamenight.
-  const liveRow = postRows.find(p => p.kind === 'live' && now - p.posted_at < LIVE_FOR_MS);
+  const liveRow = postRows.find(p => now - p.posted_at < LIVE_FOR_MS);
   let live = null;
   if (liveRow) {
     const ev = evs.filter(e => Math.abs(e.at - liveRow.posted_at) < 3 * 3600e3)
@@ -373,9 +483,9 @@ export async function getState(env) {
   }
 
   const upcoming = evs.filter(e => e.at > now - 15 * 60e3 && e.id !== live?.event?.id).sort((a, b) => a.at - b.at).slice(0, 6);
-  const past = evs.filter(e => e.at <= now && e.id !== live?.event?.id).slice(0, 40);
+  const past = evs.filter(e => e.at <= now && e.id !== live?.event?.id);
   // Invites with no announced time still count as past gamenights.
-  for (const p of postRows.filter(p => p.kind === 'live' && p.message_id !== liveRow?.message_id)) {
+  for (const p of postRows.filter(p => p.message_id !== liveRow?.message_id && now - p.posted_at < 120 * 864e5)) {
     if (!evs.some(e => Math.abs(e.at - p.posted_at) < 3 * 3600e3)) {
       past.push({ id: `live-${p.message_id}`, at: p.posted_at, game: p.game, title: null, hosts: [], prizes: null, poster: null, photos: [] });
     }
@@ -386,7 +496,8 @@ export async function getState(env) {
     live,
     next: upcoming[0] || null,
     upcoming: upcoming.slice(1),
-    past: past.slice(0, 40),
+    past: past.slice(0, 24),
+    years: (years.results || []).map(r => ({ year: r.y, count: r.n })),
     users: Object.fromEntries((users.results || []).map(u => [u.id, { name: u.name, avatar: u.avatar }])),
     games: Object.fromEntries(Object.entries(GAMES).map(([k, g]) => [k, g.name])),
     lastSync: Number(await getSetting(env, 'gn_last_sync')) || null,

@@ -726,3 +726,61 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
         margin: 6px 0 14px;
     }
 }
+
+/* Past gamenights: a tab per year, same pills as the prize years below. */
+.gn-past-years {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.gn-past-years::-webkit-scrollbar { display: none; }
+.gn-past-years:empty { display: none; }
+
+.gn-past-years button {
+    flex: none;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+    background: var(--bg-2, rgba(255, 255, 255, 0.05));
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.gn-past-years button span {
+    margin-left: 4px;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.gn-past-years button[aria-pressed="true"] {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.gn-past-loading {
+    grid-column: 1 / -1;
+    margin: 6px 0;
+    color: var(--text-secondary);
+}
+
+.gn-more {
+    display: block;
+    margin: 14px auto 0;
+    padding: 9px 22px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+    background: var(--bg-2, rgba(255, 255, 255, 0.05));
+    color: var(--text-primary);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.gn-more[hidden] { display: none; }

@@ -1,13 +1,14 @@
 // Gamenights API
 //   GET  /api/gamenights               → { live, next, upcoming, past, users, alerts, vapidKey }
 //   GET  /api/gamenights/media/:id     a poster or photo (copied from Discord to R2)
+//   GET  /api/gamenights/past?year=Y   that year's past gamenights
 //   POST /api/gamenights/alerts        { subscription? }  turn alerts on for this browser / account
 //   POST /api/gamenights/alerts/off    { endpoint? }      turn them off
 //   POST /api/gamenights/sync          (admin) read the Discord channel now
 //   POST /api/gamenights/test-alert    (admin) send yourself a test alert
 import { getRequestUser, isAdmin } from '../_utils/users.js';
 import { checkRateLimit } from '../_utils/rateLimit.js';
-import { ensureTables, maybeSync, getState, getVapid, sendWebPush } from '../_utils/gamenights.js';
+import { ensureTables, maybeSync, getState, getPast, getVapid, sendWebPush } from '../_utils/gamenights.js';
 import { createNotification } from '../notifications/[[path]].js';
 
 const json = (body, status = 200, extra = {}) =>
@@ -37,6 +38,14 @@ export async function onRequest({ request, env, params, waitUntil }) {
     }
 
     await ensureTables(env);
+
+    if (request.method === 'GET' && path === 'past') {
+      const year = Number(new URL(request.url).searchParams.get('year'));
+      if (!Number.isInteger(year) || year < 2015 || year > 2100) return json({ error: 'Bad year' }, 400);
+      const past = await getPast(env, year);
+      const done = year < new Date().getUTCFullYear();
+      return json({ year, past }, 200, { 'Cache-Control': `public, max-age=${done ? 86400 : 300}` });
+    }
 
     if (request.method === 'GET' && !path) {
       await maybeSync(env);

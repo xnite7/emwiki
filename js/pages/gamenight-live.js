@@ -240,15 +240,61 @@ function drawUpcoming(list) {
   $('gn-upcoming-list').innerHTML = list.map(e => card(e, true)).join('');
 }
 
+/* Past gamenights: a tab per year (back to 2021). The latest few come with
+   the page; other years load when picked. 24 shown, then "Show more". */
+const pastByYear = new Map();
+let pastYear = null;
+let pastShown = 24;
+
 function drawPast(list) {
-  $('gn-past').hidden = !list.length;
-  $('gn-history').innerHTML = list.slice(0, 24).map(e => card(e, false)).join('');
+  const years = state.years?.length ? state.years : [];
+  $('gn-past').hidden = !list.length && !years.length;
+  pastByYear.set('recent', list);
+  if (pastYear === null) pastYear = 'recent';
+  const tabs = [{ key: 'recent', label: 'Latest' }, ...years.map(y => ({ key: y.year, label: `${y.year}`, n: y.count }))];
+  $('gn-past-years').innerHTML = years.length ? tabs.map(t => `<button type="button" data-year="${t.key}" aria-pressed="${String(t.key) === String(pastYear)}">${t.label}${t.n ? ` <span>${t.n}</span>` : ''}</button>`).join('') : '';
+  showPastList();
 }
+
+function showPastList() {
+  const list = pastByYear.get(pastYear);
+  const box = $('gn-history');
+  if (!list) {
+    box.innerHTML = '<p class="gn-past-loading">Loading…</p>';
+    $('gn-past-more').hidden = true;
+    return;
+  }
+  box.innerHTML = list.length ? list.slice(0, pastShown).map(e => card(e, false)).join('') : '<p class="gn-past-loading">No gamenights that year.</p>';
+  $('gn-past-more').hidden = list.length <= pastShown;
+}
+
+async function pickYear(key) {
+  pastYear = key === 'recent' ? 'recent' : Number(key);
+  pastShown = 24;
+  $('gn-past-years').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.year === String(key))));
+  showPastList();
+  if (!pastByYear.has(pastYear)) {
+    try {
+      const res = await fetch(`/api/gamenights/past?year=${pastYear}`);
+      const data = await res.json();
+      pastByYear.set(pastYear, data.past || []);
+    } catch {
+      pastByYear.set(pastYear, []);
+    }
+    if (String(pastYear) === String(key)) showPastList();
+  }
+}
+
+$('gn-past-years').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-year]');
+  if (b) pickYear(b.dataset.year);
+});
+$('gn-past-more').addEventListener('click', () => { pastShown += 24; showPastList(); });
 
 document.addEventListener('click', (e) => {
   const c = e.target.closest('.gn-card');
   if (!c || !state) return;
-  const ev = [...(state.past || []), ...(state.upcoming || [])].find(x => x.id === c.dataset.ev);
+  const ev = [...(state.past || []), ...(state.upcoming || []), ...[...pastByYear.values()].flat()].find(x => x.id === c.dataset.ev);
   const pics = [...(ev?.photos || []), ...(ev?.poster ? [ev.poster] : [])];
   if (pics.length) openViewer(pics, 0, `${titleOf(ev)} · ${fmtDay(ev.at)}`);
 });

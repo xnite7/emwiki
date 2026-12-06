@@ -694,3 +694,49 @@ body { min-height: 100vh; }
     .gw-body { padding: 22px 14px 90px; }
     .gw-maps { grid-template-columns: 1fr; }
 }
+
+/* Update history: announcement posts that name this minigame. */
+.gw-upd-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.gw-upd {
+    padding: 12px 14px;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    border-radius: 14px;
+    background: var(--bg-2, rgba(255, 255, 255, 0.04));
+}
+
+.gw-upd-when {
+    margin: 0 0 4px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.gw-upd-text {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+}
+
+.gw-upd-pics {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    overflow-x: auto;
+}
+
+.gw-upd-pics img {
+    display: block;
+    width: auto;
+    height: 110px;
+    border-radius: 10px;
+    object-fit: cover;
+}
