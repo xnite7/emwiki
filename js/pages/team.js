@@ -18,13 +18,25 @@ function facts(p) {
   return bits;
 }
 
+const rbxLink = (p) => `https://www.roblox.com/users/${encodeURIComponent(p.roblox.id)}/profile`;
+
+function rbx(p) {
+  if (!p.roblox?.head) return '';
+  return `<a class="tm-rbx" href="${rbxLink(p)}" target="_blank" rel="noopener" title="${esc(p.roblox.name)} on Roblox">
+    <img src="${esc(p.roblox.head)}" alt="${esc(p.roblox.name)}'s Roblox avatar" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></a>`;
+}
+
 function card(p) {
   const pic = p.avatar && p.id ? `/api/team/avatar/${esc(p.id)}` : '/imgs/placeholder.png';
   const f = facts(p);
   return `<article class="tm-card">
-    <img class="tm-avatar" src="${pic}" alt="" loading="lazy" decoding="async" onerror="this.src='/imgs/placeholder.png'">
+    <div class="tm-pics">
+      <img class="tm-avatar" src="${pic}" alt="" loading="lazy" decoding="async" onerror="this.src='/imgs/placeholder.png'">
+      ${rbx(p)}
+    </div>
     <div class="tm-body">
       <h3 class="tm-name">${esc(p.name)}</h3>
+      ${p.roblox ? `<a class="tm-rbx-name" href="${rbxLink(p)}" target="_blank" rel="noopener">@${esc(p.roblox.name)}</a>` : ''}
       ${p.role ? `<p class="tm-role">${esc(p.role)}</p>` : ''}
       ${f.length ? `<p class="tm-facts">${f.map(esc).join(' · ')}</p>` : ''}
     </div>
@@ -33,7 +45,8 @@ function card(p) {
 
 function chip(p) {
   const pic = p.avatar && p.id ? `/api/team/avatar/${esc(p.id)}` : null;
-  return `<li class="tm-chip">${pic ? `<img src="${pic}" alt="" loading="lazy" onerror="this.remove()">` : '<i aria-hidden="true"></i>'}${esc(p.name)}</li>`;
+  const head = p.roblox?.head ? `<a href="${rbxLink(p)}" target="_blank" rel="noopener" title="${esc(p.roblox.name)} on Roblox"><img class="tm-chip-rbx" src="${esc(p.roblox.head)}" alt="" loading="lazy" onerror="this.remove()"></a>` : '';
+  return `<li class="tm-chip">${pic ? `<img src="${pic}" alt="" loading="lazy" onerror="this.remove()">` : '<i aria-hidden="true"></i>'}${esc(p.name)}${head}</li>`;
 }
 
 async function load() {

@@ -127,3 +127,43 @@
     .tm-grid { grid-template-columns: 1fr; }
     .tm-avatar { width: 56px; height: 56px; }
 }
+
+/* Discord picture with the Roblox headshot beside it */
+.tm-pics {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.tm-rbx img {
+    display: block;
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    object-fit: cover;
+    background: var(--bg-2, rgba(255, 255, 255, 0.06));
+}
+
+.tm-group--owner .tm-rbx img { width: 84px; height: 84px; }
+
+.tm-rbx-name {
+    display: inline-block;
+    margin-top: 1px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.tm-rbx-name:hover { text-decoration: underline; }
+
+.tm-chip .tm-chip-rbx {
+    display: block;
+    border-radius: 8px;
+    margin-left: 2px;
+}
+
+@media (max-width: 767.98px) {
+    .tm-rbx img { width: 56px; height: 56px; }
+}

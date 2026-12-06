@@ -22,7 +22,11 @@
       "Sword Clash": 9
      },
      "announcements": 613,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 7568292,
+      "name": "TypicalType"
+     }
     }
    ]
   },
@@ -45,7 +49,11 @@
       "Silent Assassin": 1
      },
      "announcements": 81,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 2996287,
+      "name": "TheSteelEagle"
+     }
     },
     {
      "id": "1096528982289158295",
@@ -61,7 +69,11 @@
       "Epic Minigames": 4
      },
      "announcements": 47,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 792651524,
+      "name": "Linkinthegamer"
+     }
     },
     {
      "id": "844574132082835537",
@@ -77,7 +89,11 @@
       "The Crusher": 1
      },
      "announcements": 15,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 200646698,
+      "name": "Azarctic"
+     }
     },
     {
      "id": "600011674753171456",
@@ -92,7 +108,11 @@
       "The Crusher": 16
      },
      "announcements": 25,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 1077510331,
+      "name": "MagManiaIslander"
+     }
     },
     {
      "id": "901973939981541406",
@@ -107,7 +127,11 @@
       "The Crusher": 3
      },
      "announcements": 13,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 411681035,
+      "name": "aIcaydes"
+     }
     },
     {
      "id": "480832842050437131",
@@ -123,7 +147,11 @@
       "Epic Minigames": 1
      },
      "announcements": 40,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 687254456,
+      "name": "aexxie"
+     }
     },
     {
      "id": "456311257243451404",
@@ -139,7 +167,11 @@
       "Epic Minigames": 1
      },
      "announcements": 101,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 184496867,
+      "name": "PublicStaticVoidRy"
+     }
     },
     {
      "id": "651556930602663946",
@@ -199,7 +231,11 @@
       "Sword Clash": 2
      },
      "announcements": 6,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 212550361,
+      "name": "ShamelessShady"
+     }
     }
    ]
   },
@@ -222,7 +258,11 @@
       "Silent Assassin": 1
      },
      "announcements": 95,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 1077148206,
+      "name": "zaraycle"
+     }
     },
     {
      "id": "294478783035998210",
@@ -238,7 +278,11 @@
       "Epic Minigames": 1
      },
      "announcements": 28,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 38173842,
+      "name": "IlluminatedDawn"
+     }
     },
     {
      "id": "613938602254270484",
@@ -251,7 +295,11 @@
      "hosted": 27,
      "updates": {},
      "announcements": 0,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 74080581,
+      "name": "Twi_Sparks"
+     }
     },
     {
      "id": "257390376178941953",
@@ -266,7 +314,11 @@
       "Epic Minigames": 1
      },
      "announcements": 5,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 73768093,
+      "name": "Crolie"
+     }
     },
     {
      "id": "281259721825058826",
@@ -279,7 +331,11 @@
      "hosted": 1,
      "updates": {},
      "announcements": 0,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 53264334,
+      "name": "Relinquished_Rose"
+     }
     },
     {
      "id": "757674954161651803",
@@ -292,7 +348,11 @@
      "hosted": 2,
      "updates": {},
      "announcements": 0,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 850567295,
+      "name": "Feranxer"
+     }
     },
     {
      "id": "717895360164659211",
@@ -305,7 +365,11 @@
      "hosted": 1,
      "updates": {},
      "announcements": 0,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 1578003153,
+      "name": "wha_tta"
+     }
     },
     {
      "id": "585908569908707363",
@@ -318,7 +382,11 @@
      "hosted": 1,
      "updates": {},
      "announcements": 0,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 1036596794,
+      "name": "dredear"
+     }
     }
    ]
   },
@@ -330,17 +398,29 @@
     {
      "id": "717895360164659211",
      "name": "whatta",
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 1578003153,
+      "name": "wha_tta"
+     }
     },
     {
      "id": "757674954161651803",
      "name": "Feranxer",
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 850567295,
+      "name": "Feranxer"
+     }
     },
     {
      "id": "585908569908707363",
      "name": "sayaka ✧˖°.",
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 1036596794,
+      "name": "dredear"
+     }
     },
     {
      "id": null,
@@ -350,12 +430,20 @@
     {
      "id": null,
      "name": "mb",
-     "avatar": false
+     "avatar": false,
+     "roblox": {
+      "id": 1068386386,
+      "name": "averageMB"
+     }
     },
     {
      "id": "803437141421588540",
      "name": "Hanae",
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 1486131866,
+      "name": "risulz"
+     }
     },
     {
      "id": null,
@@ -370,7 +458,11 @@
     {
      "id": "1044396359308038184",
      "name": "Samuel",
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 1829913554,
+      "name": "samuelfrigu"
+     }
     },
     {
      "id": null,
@@ -395,7 +487,11 @@
      "hosted": 0,
      "updates": {},
      "announcements": 1,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 30715003,
+      "name": "Zenkoina"
+     }
     },
     {
      "id": "236822077703847937",
@@ -408,7 +504,11 @@
      "hosted": 0,
      "updates": {},
      "announcements": 4,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 14503054,
+      "name": "3orzoi"
+     }
     },
     {
      "id": "143773377977384960",
@@ -434,7 +534,11 @@
      "hosted": 0,
      "updates": {},
      "announcements": 1,
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 130576147,
+      "name": "Tamsicle"
+     }
     },
     {
      "id": "150635058477137921",
