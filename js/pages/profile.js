@@ -31,6 +31,26 @@
             await this.loadProfile();
         }
 
+        /* PC two-column layout: give each section a row span matching its
+           height (4px rows + 18px gap), so sections stack tightly like the
+           trade cards instead of lining up in rows. Re-measured whenever a
+           section grows (trades, wishlist and pictures load in later). */
+        stackSections() {
+            const box = document.getElementById('profile-content');
+            if (!box || this._stackObserver) return;
+            const ROW = 4, GAP = 18;
+            const fit = (sec) => {
+                if (!matchMedia('(min-width: 1000px)').matches) return sec.style.removeProperty('--rows');
+                if (getComputedStyle(sec).display === 'none') return sec.style.setProperty('--rows', '0');
+                const h = sec.getBoundingClientRect().height;
+                sec.style.setProperty('--rows', String(Math.max(1, Math.ceil((h + GAP) / ROW))));
+            };
+            const sections = [...box.querySelectorAll(':scope > .back-to-directory, :scope > .profile-header, :scope > .profile-section')];
+            this._stackObserver = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+            sections.forEach((sec) => { fit(sec); this._stackObserver.observe(sec); });
+            addEventListener('resize', () => sections.forEach(fit), { passive: true });
+        }
+
         // No player in the URL: the Players page (search, filters, endless scroll).
         async showDirectoryView() {
             document.getElementById('loading-state').style.display = 'none';
@@ -73,6 +93,7 @@
             document.getElementById('loading-state').style.display = 'none';
             document.getElementById('error-state').style.display = 'none';
             document.getElementById('profile-content').style.display = 'block';
+            this.stackSections();
 
             const { user, stats, reviews, recentTrades, donationData, galleryPosts, wishlist } = this.profileData;
 

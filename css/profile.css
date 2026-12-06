@@ -1194,8 +1194,8 @@
 
 #profile-content .profile-avatar {
     display: block;
-    width: 84px;
-    height: 84px;
+    width: 111px;
+    height: 111px;
     border: 4px solid light-dark(#ffffff, #171a21);
     box-shadow: 0 6px 16px rgb(0 0 0 / .35);
 }
@@ -1344,6 +1344,7 @@
     padding: 0;
     border: 0;
     overflow: visible;
+    background: transparent;
 }
 
 #profile-content .wishlist-grid {
@@ -1457,6 +1458,18 @@
 
     #profile-content > .profile-header {
         justify-self: stretch;
+    }
+
+    /* Sections pack like the trade cards: each one spans as many 4px rows
+       as it is tall (set by profile.js), so a short section doesn't leave a
+       gap beside a long one. */
+    #profile-content.profile-container:not([style*="none"]) {
+        grid-auto-rows: 4px;
+    }
+
+    #profile-content > :is(.back-to-directory, .profile-header, .profile-section) {
+        margin-bottom: 0;
+        grid-row-end: span var(--rows, 60);
     }
 
     #profile-content > .profile-section {
