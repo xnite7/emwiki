@@ -21,7 +21,7 @@
     text-align: center;
 }
 
-.tm-group { margin-bottom: 34px; }
+.tm-group { margin-bottom: 52px; }
 
 .tm-title {
     margin: 0;
@@ -38,18 +38,15 @@
 .tm-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 12px;
-    margin-top: 14px;
+    gap: 22px 32px;
+    margin-top: 16px;
 }
 
 .tm-card {
     display: flex;
-    gap: 14px;
+    gap: 12px;
     align-items: flex-start;
-    padding: 14px;
-    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
-    border-radius: 16px;
-    background: var(--bg-1, rgba(255, 255, 255, 0.03));
+    padding: 6px 0;
 }
 
 .tm-avatar {
@@ -67,9 +64,9 @@
 
 .tm-name {
     margin: 2px 0 0;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 800;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 
 .tm-role {
@@ -137,8 +134,8 @@
 
 .tm-rbx img {
     display: block;
-    width: 96px;
-    height: 96px;
+    width: 84px;
+    height: 84px;
     object-fit: contain;
 }
 
