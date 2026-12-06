@@ -7,14 +7,13 @@ const SEED = new Map(seed.games.map(g => [g.slug, g]));
 const plain = (html) => String(html || '').replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&')
   .replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
 
+// A failed lookup throws, so a hidden page never gets a preview by mistake.
 async function findGame(env, slug) {
-  try {
-    const row = await env.DBA.prepare('SELECT data FROM wiki_games WHERE slug = ?').bind(slug).first();
-    if (row) {
-      const data = JSON.parse(row.data);
-      return data.deleted ? null : { ...data, slug };
-    }
-  } catch { /* table missing → imported copy */ }
+  const row = await env.DBA.prepare('SELECT data FROM wiki_games WHERE slug = ?').bind(slug).first();
+  if (row) {
+    const data = JSON.parse(row.data);
+    return data.deleted ? null : { ...data, slug };
+  }
   return SEED.get(slug) || null;
 }
 
