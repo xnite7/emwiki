@@ -15,7 +15,6 @@ function facts(p) {
   if (p.hosted) bits.push(`${p.hosted} gamenight${p.hosted === 1 ? '' : 's'} hosted`);
   if (games.length && p.announcements > 3) bits.push(`${p.announcements} announcements`);
   if (p.years) bits.push(`Active ${years(p.years)}`);
-  if (p.item) bits.push(`Pet: ${p.item}`);
   return bits;
 }
 
@@ -85,13 +84,11 @@ async function load() {
     const data = await res.json();
     box.innerHTML = data.groups.map(g => `<section class="tm-group tm-group--${esc(g.key)}">
       <h2 class="tm-title">${esc(g.title)}</h2>
-      ${g.note ? `<p class="tm-note">${esc(g.note)}</p>` : ''}
       ${g.key === 'trial'
         ? `<ul class="tm-chips">${g.people.map(chip).join('')}</ul>`
         : `<div class="tm-grid">${g.people.map(card).join('')}</div>`}
     </section>`).join('');
     box.querySelectorAll('.tm-rbx img').forEach(img => img.complete && img.naturalWidth ? fitAvatar(img) : img.addEventListener('load', () => fitAvatar(img), { once: true }));
-    document.getElementById('tm-source').textContent = `From the ${data.source}.`;
   } catch (e) {
     console.error('Team failed to load:', e);
     box.innerHTML = '<p class="tm-loading">Couldn’t load this page. Try again in a bit.</p>';
