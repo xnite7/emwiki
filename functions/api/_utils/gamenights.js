@@ -429,7 +429,7 @@ async function eventsBetween(env, from, to, limit = 400) {
     env.DBA.prepare(`SELECT id, starts_at, game, title, hosts, prizes, message_id FROM gamenight_events
       WHERE starts_at >= ? AND starts_at < ? AND ${EM_ONLY} ORDER BY starts_at DESC LIMIT ?`).bind(from, to, limit).all(),
     env.DBA.prepare(`SELECT message_id, posted_at FROM gamenight_posts
-      WHERE kind = 'recap' AND posted_at >= ? AND posted_at < ? ORDER BY posted_at`).bind(from, to + 4 * 864e5).all()
+      WHERE kind = 'recap' AND ${EM_ONLY} AND posted_at >= ? AND posted_at < ? ORDER BY posted_at`).bind(from, to + 4 * 864e5).all()
   ]);
   const evRows = events.results || [];
   const recapRows = recaps.results || [];
@@ -468,9 +468,9 @@ async function withRoblox(users) {
   if (ids.length) {
     try {
       const res = await fetch(`https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${ids.join(',')}&size=150x150&format=Png&isCircular=false`,
-        { cf: { cacheTtl: 3600, cacheEverything: true } });
+        { cf: { cacheTtl: 3600, cacheEverything: true }, signal: AbortSignal.timeout(1500) });
       if (res.ok) for (const t of (await res.json()).data || []) if (t.state === 'Completed') heads[t.targetId] = t.imageUrl;
-    } catch { /* fall back to Discord pictures */ }
+    } catch { /* slow or down: fall back to Discord pictures */ }
   }
   for (const [id, u] of Object.entries(users)) {
     const r = ROBLOX_BY_DISCORD[id];
