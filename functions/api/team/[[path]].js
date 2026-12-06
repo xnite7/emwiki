@@ -2,22 +2,51 @@
 // Built from the Typical Games Discord #announcements and
 // #game-night-announcements channels (_data/team.json).
 //   GET /api/team               → { groups: [{ title, note, people: [...] }] }
-//   GET /api/team/avatar/:id    their Discord picture (copied to R2)
+//   GET /api/team/avatar/:id    their Discord picture (kept in R2, re-fetched from
+//                               Discord every few days so changes show up)
 // People with a Roblox account get roblox.head (their full Roblox avatar).
 import team from '../_data/team.json';
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
 
-export async function onRequestGet({ params, env }) {
+const REFRESH_MS = 3 * 24 * 3600 * 1000;   // re-check Discord pictures every 3 days
+
+// Fetch someone's current Discord picture with the bot and store it in R2.
+async function refreshDiscordAvatar(env, id) {
+  if (!env.DISCORD_BOT_TOKEN || !env.MY_BUCKET) return null;
+  const u = await fetch(`https://discord.com/api/v10/users/${id}`, { headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` } });
+  if (!u.ok) return null;
+  const { avatar } = await u.json();
+  if (!avatar) return null;
+  const img = await fetch(`https://cdn.discordapp.com/avatars/${id}/${avatar}.webp?size=256`);
+  if (!img.ok) return null;
+  const body = await img.arrayBuffer();
+  await env.MY_BUCKET.put(`team/${id}`, body, {
+    httpMetadata: { contentType: 'image/webp' },
+    customMetadata: { fetched: String(Date.now()), hash: avatar }
+  });
+  return body;
+}
+
+export async function onRequestGet({ params, env, waitUntil }) {
   const parts = Array.isArray(params.path) ? params.path : [params.path].filter(Boolean);
   if (parts[0] === 'avatar') {
     const id = parts[1] || '';
-    const obj = /^\d{15,21}$/.test(id) && env.MY_BUCKET ? await env.MY_BUCKET.get(`team/${id}`) : null;
-    if (!obj) return Response.redirect('https://emwiki.net/imgs/placeholder.png', 302);
+    if (!/^\d{15,21}$/.test(id) || !team.groups.some(g => g.people.some(p => p.id === id))) {
+      return Response.redirect('https://emwiki.net/imgs/placeholder.png', 302);
+    }
+    const obj = env.MY_BUCKET ? await env.MY_BUCKET.get(`team/${id}`) : null;
+    const fetched = Number(obj?.customMetadata?.fetched || obj?.uploaded?.getTime() || 0);
+    if (!obj) {
+      const body = await refreshDiscordAvatar(env, id).catch(() => null);
+      if (!body) return Response.redirect('https://emwiki.net/imgs/placeholder.png', 302);
+      return new Response(body, { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400' } });
+    }
+    if (Date.now() - fetched > REFRESH_MS) waitUntil(refreshDiscordAvatar(env, id).catch(() => {}));
     return new Response(obj.body, { headers: {
       'Content-Type': obj.httpMetadata?.contentType || 'image/webp',
-      'Cache-Control': 'public, max-age=604800'
+      'Cache-Control': 'public, max-age=86400'
     } });
   }
   if (parts.length) return json({ error: 'Not found' }, 404);
