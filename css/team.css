@@ -43,9 +43,12 @@
 }
 
 .tm-card {
+    position: relative;
+    overflow: hidden;
     display: flex;
     gap: 12px;
     align-items: flex-start;
+    min-height: 120px;
     padding: 6px 0;
 }
 
@@ -53,14 +56,14 @@
     flex: none;
     width: 64px;
     height: 64px;
-    border-radius: 50%;
+    border-radius: 28%;
     object-fit: cover;
     background: var(--bg-2, rgba(255, 255, 255, 0.06));
 }
 
 .tm-group--owner .tm-avatar { width: 84px; height: 84px; }
 
-.tm-body { min-width: 0; flex: 1; }
+.tm-body { position: relative; z-index: 1; min-width: 0; flex: 1; padding-right: 64px; }
 
 .tm-name {
     margin: 2px 0 0;
@@ -107,7 +110,7 @@
 .tm-chip i {
     width: 28px;
     height: 28px;
-    border-radius: 50%;
+    border-radius: 28%;
     object-fit: cover;
     background: var(--bg-2, rgba(255, 255, 255, 0.08));
 }
@@ -125,21 +128,25 @@
     .tm-avatar { width: 56px; height: 56px; }
 }
 
-/* Full Roblox avatar on the right of the card */
+/* Big Roblox avatar spilling off the card's right and bottom edges, clipped */
 .tm-rbx {
-    flex: none;
-    margin: -6px -6px -6px auto;
-    align-self: center;
+    position: absolute;
+    right: -34px;
+    bottom: -46px;
+    opacity: 0.6;
+    transition: opacity 0.2s;
 }
+
+.tm-rbx:hover { opacity: 0.9; }
 
 .tm-rbx img {
     display: block;
-    width: 84px;
-    height: 84px;
+    width: 170px;
+    height: 170px;
     object-fit: contain;
 }
 
-.tm-group--owner .tm-rbx img { width: 120px; height: 120px; }
+.tm-group--owner .tm-rbx img { width: 210px; height: 210px; }
 
 .tm-rbx-name {
     display: inline-block;
@@ -162,7 +169,7 @@
 }
 
 @media (max-width: 767.98px) {
-    .tm-rbx img { width: 84px; height: 84px; }
+    .tm-rbx img { width: 150px; height: 150px; }
 }
 
 .tm-group--owner .tm-grid { grid-template-columns: minmax(0, 560px); }
