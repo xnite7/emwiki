@@ -237,7 +237,7 @@ function card(ev, upcoming) {
   const when = upcoming ? `${fmtDay(ev.at)} · ${fmtTime(ev.at)}`
     : new Date(ev.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
   return `<button type="button" class="gn-card" data-ev="${esc(ev.id)}" ${cover ? '' : 'data-nopic'}>
-    <span class="gn-card-img">${cover ? `<img src="${esc(cover.src)}" alt="" loading="lazy" decoding="async">` : `<b>${new Date(ev.at).getDate()}</b>`}
+    <span class="gn-card-img">${cover ? `<img src="${esc(cover.src)}?s=t" alt="" loading="lazy" decoding="async" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')">` : `<b>${new Date(ev.at).getDate()}</b>`}
       ${kind}${count ? `<em>${CAMERA}${count}</em>` : ''}</span>
     <span class="gn-card-body">
       <span class="gn-card-line"><small>${when}</small>${theme ? `<strong>${esc(theme)}</strong>` : ''}</span>

@@ -27,14 +27,23 @@ export async function onRequest({ request, env, params, waitUntil }) {
   const path = (Array.isArray(params.path) ? params.path.join('/') : params.path) || '';
   try {
     if (request.method === 'GET' && path.startsWith('media/')) {
+      // ?s=t → the small copy for cards (falls back to the full picture).
+      // Served from the edge cache after the first view, so pictures don't
+      // go back to R2 every time.
       const id = path.slice(6);
       if (!/^\d{15,21}-\d{1,2}$/.test(id) || !env.MY_BUCKET) return json({ error: 'Not found' }, 404);
-      const obj = await env.MY_BUCKET.get(`gamenights/${id}`);
+      const cache = caches.default;
+      const hit = await cache.match(request);
+      if (hit) return hit;
+      const small = new URL(request.url).searchParams.get('s') === 't';
+      const obj = (small && await env.MY_BUCKET.get(`gamenights/${id}-t`)) || await env.MY_BUCKET.get(`gamenights/${id}`);
       if (!obj) return json({ error: 'Not found' }, 404);
-      return new Response(obj.body, { headers: {
+      const res = new Response(obj.body, { headers: {
         'Content-Type': obj.httpMetadata?.contentType || 'image/png',
         'Cache-Control': 'public, max-age=31536000, immutable'
       } });
+      waitUntil(cache.put(request, res.clone()));
+      return res;
     }
 
     await ensureTables(env);
