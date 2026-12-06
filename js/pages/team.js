@@ -31,7 +31,10 @@ function rbx(p) {
 function roleLine(p) {
   const color = /^#[0-9a-f]{3,8}$/i.test(p.color || '') ? ` style="color:${p.color}"` : '';
   const icon = p.icon ? ` <img class="tm-role-icon" src="${esc(p.icon)}" alt="" width="20" height="20">` : '';
-  return `<p class="tm-role"${color}>${esc(p.role)}${icon}</p>`;
+  // A country flag at the end of the role goes after the icon
+  const m = p.role.match(/^(.*?)\s*((?:\p{Regional_Indicator}{2})+)$/u);
+  const [text, flag] = m ? [m[1], ` ${m[2]}`] : [p.role, ''];
+  return `<p class="tm-role"${color}>${esc(text)}${icon}${esc(flag)}</p>`;
 }
 
 function card(p) {

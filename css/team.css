@@ -139,6 +139,7 @@
     align-items: flex-end;
     justify-content: flex-end;
     mask-image: linear-gradient(to bottom, #00000040, #000000a6, transparent);
+    mask-size: 1% 83%;
     transition: all 0.2s;
 }
 
