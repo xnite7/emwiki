@@ -929,7 +929,13 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
     transition: transform .15s ease;
 }
 
-.gn-month-prizes .item > :not(img):not(svg) { display: none !important; }
+.gn-month-prizes .item {
+    display: grid !important;
+    place-items: center;
+}
+
+.gn-month-prizes .item > :not(img):not(svg),
+.gn-month-prizes .item > svg:not(:first-of-type) { display: none !important; }
 .gn-month-prizes .item img,
 .gn-month-prizes .item svg {
     position: static;
@@ -940,6 +946,9 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
     transform: none;
     object-fit: contain;
 }
+
+/* Title items are wide text: let them keep their shape, centred */
+.gn-month-prizes .item > svg { height: auto; max-height: 100%; }
 .gn-month-prizes .item:hover { transform: scale(1.12); }
 
 /* Host name on hover (PC) */

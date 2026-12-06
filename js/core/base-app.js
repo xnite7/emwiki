@@ -469,6 +469,10 @@ class BaseApp {
 
         }
 
+        // Logo already themed this page load (bridge.js does it on every page)
+        if (document.documentElement.dataset.logoSet) return;
+        document.documentElement.dataset.logoSet = '1';
+
         // Get the gradient stops by their IDs
         const grad1Stops = document.querySelectorAll('#eppp1 stop');
         const grad2Stops = document.querySelectorAll('#eppp2 stop');

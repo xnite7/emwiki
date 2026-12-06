@@ -27,7 +27,7 @@
 import './vendor.js';
 import { Layout } from './layout.js?v=15';
 import { Utils } from './utils.js';
-import { BaseApp } from './base-app.js?v=19';
+import { BaseApp } from './base-app.js?v=20';
 import { PriceGraph, ItemModal } from '../components/item-modal.js?v=18';
 import { Auth } from './auth.js?v=4';
 import { CountdownManager } from './countdown.js';
@@ -151,6 +151,8 @@ function initScript() {
     // Apply saved theme / price prefs on every page (BaseApp pages also do this;
     // it's idempotent). Fixes prefs not persisting on non-BaseApp pages.
     appSettings.applyOnLoad();
+    // Seasonal logo (Christmas face/colours etc.) on every page, not just BaseApp ones
+    try { BaseApp.prototype.loadTheme.call(null); } catch { /* logo stays default */ }
     // Fallback so the shared settings menu (catalog.*) works on pages that don't
     // have a BaseApp `catalog` (Trading). BaseApp pages overwrite this on load.
     if (!window.catalog) window.catalog = appSettings;
