@@ -154,7 +154,7 @@
 
 .tm-rbx:not(.is-fit) img { visibility: hidden; }
 
-.tm-group--owner .tm-rbx { --tm-rbx-h: 230px; }
+.tm-group--owner .tm-rbx { --tm-rbx-h: 230px; right: 40px; }
 
 .tm-rbx-name {
     display: inline-block;

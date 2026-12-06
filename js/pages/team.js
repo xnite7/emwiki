@@ -35,7 +35,7 @@ function card(p) {
       <h3 class="tm-name">${esc(p.name)}</h3>
       ${p.roblox ? `<a class="tm-rbx-name" href="${rbxLink(p)}" target="_blank" rel="noopener">@${esc(p.roblox.name)}</a>` : ''}
       ${p.role ? `<p class="tm-role">${esc(p.role)}</p>` : ''}
-      ${f.length ? `<p class="tm-facts">${f.map(esc).join(' · ')}</p>` : ''}
+      ${f.length ? `<p class="tm-facts">${f.map(esc).join('<br>')}</p>` : ''}
     </div>
     ${rbx(p)}
   </article>`;
