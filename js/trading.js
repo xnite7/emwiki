@@ -484,6 +484,8 @@ class TradingHub {
             const syncToggle = () => viewToggle.querySelectorAll('[data-view]').forEach(b =>
                 b.setAttribute('aria-pressed', String(b.dataset.view === this.viewMode)));
             syncToggle();
+            // Show the remembered layout straight away, before the first trades load.
+            document.getElementById('tradesFeed')?.classList.toggle('is-list', this.viewMode === 'list');
             viewToggle.addEventListener('click', (e) => {
                 const btn = e.target.closest('[data-view]');
                 if (!btn || btn.dataset.view === this.viewMode) return;

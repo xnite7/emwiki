@@ -3647,10 +3647,11 @@ content: '';
 
 /* ── Compact list view: one slim row per trade ── */
 #tradesFeed.trades-feed.is-list {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    /* Rows sit side by side when there's room (2 across on PC), one per line on phones. */
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
     align-items: stretch;
-    gap: 6px;
+    gap: 8px 10px;
     width: 100%;
     max-width: 1100px;
     margin-inline: auto;
@@ -3663,10 +3664,14 @@ content: '';
 
 .trade-row {
     display: grid;
-    grid-template-columns: minmax(150px, 190px) minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    /* Trader + likes on top, the swap underneath — fits two rows side by side. */
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+        "who who end"
+        "give swap want";
     align-items: center;
-    gap: 12px;
-    padding: 8px 10px 8px 12px;
+    gap: 8px 10px;
+    padding: 10px 12px;
     border: 1px solid var(--border-color);
     border-radius: 12px;
     background: var(--bg-item);
@@ -3724,8 +3729,9 @@ content: '';
     overflow: hidden;
 }
 
-.trade-row-side--give { justify-content: flex-end; }
-.trade-row-side--want { justify-content: flex-start; }
+.trade-row-side { flex-wrap: wrap; overflow: visible; }
+.trade-row-side--give { justify-content: flex-start; }
+.trade-row-side--want { justify-content: flex-end; }
 
 .trade-row .trade-item { padding: 0; }
 
@@ -3757,7 +3763,13 @@ content: '';
     background: color-mix(in srgb, var(--want, #fbbf24) 18%, transparent);
 }
 
+.trade-row-who { grid-area: who; }
+.trade-row-end { grid-area: end; justify-self: end; }
+.trade-row-side--give { grid-area: give; }
+.trade-row-side--want { grid-area: want; }
+
 .trade-row-swap {
+    grid-area: swap;
     display: grid;
     place-items: center;
     width: 26px;
@@ -3782,26 +3794,8 @@ content: '';
 
 /* Phones: trader + likes on top, the swap underneath */
 @media (max-width: 767.98px) {
-    .trade-row {
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-        grid-template-areas:
-            "who who end"
-            "give swap want";
-        row-gap: 8px;
-        column-gap: 8px;
-        padding: 10px;
-    }
-
-    .trade-row-who { grid-area: who; }
-    .trade-row-end { grid-area: end; justify-self: end; }
-    .trade-row-side--give { grid-area: give; }
-    .trade-row-swap { grid-area: swap; }
-    .trade-row-side--want { grid-area: want; }
-
+    .trade-row { column-gap: 8px; padding: 10px; }
     .trade-row-avatar { width: 28px; height: 28px; }
-    .trade-row-side { flex-wrap: wrap; overflow: visible; }
-    .trade-row-side--give { justify-content: flex-start; }
-    .trade-row-side--want { justify-content: flex-end; }
     .trade-row .trade-item-robux,
     .trade-row .trade-item-other { white-space: normal; }
 
