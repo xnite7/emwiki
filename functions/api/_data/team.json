@@ -38,7 +38,7 @@
     {
      "id": "181998151358480384",
      "name": "King Steel",
-     "role": "Epic Minigames",
+     "role": "Chief Creative Strategist & Developer",
      "years": [
       2018,
       2026
@@ -58,7 +58,7 @@
     {
      "id": "1096528982289158295",
      "name": "Nooby_Dev",
-     "role": "The Crusher & Epic Minigames",
+     "role": "Developer 🇨🇦",
      "years": [
       2024,
       2026
@@ -78,7 +78,7 @@
     {
      "id": "901973939981541406",
      "name": "cay",
-     "role": "The Crusher",
+     "role": "Developer",
      "years": [
       2025,
       2026
@@ -97,7 +97,7 @@
     {
      "id": "456311257243451404",
      "name": "PublicStaticVoidRy",
-     "role": "Silent Assassin",
+     "role": "CPO & Developer",
      "years": [
       2021,
       2026
@@ -112,40 +112,6 @@
      "roblox": {
       "id": 184496867,
       "name": "PublicStaticVoidRy"
-     }
-    },
-    {
-     "id": "651556930602663946",
-     "name": "hyperkep",
-     "role": "Silent Assassin",
-     "years": [
-      2025,
-      2026
-     ],
-     "hosted": 0,
-     "updates": {
-      "Silent Assassin": 10
-     },
-     "announcements": 10,
-     "avatar": true
-    },
-    {
-     "id": "367158227722305536",
-     "name": "Shady",
-     "role": "Sword Clash",
-     "years": [
-      2021,
-      2026
-     ],
-     "hosted": 6,
-     "updates": {
-      "Sword Clash": 2
-     },
-     "announcements": 6,
-     "avatar": true,
-     "roblox": {
-      "id": 212550361,
-      "name": "ShamelessShady"
      }
     },
     {
@@ -175,7 +141,7 @@
     {
      "id": "330790844267233292",
      "name": "Zara 🦋",
-     "role": "Gamenights, contests & community",
+     "role": "Community Manager",
      "years": [
       2022,
       2026
@@ -195,7 +161,7 @@
     {
      "id": "294478783035998210",
      "name": "IlluminatedDawn",
-     "role": "Gamenights",
+     "role": "Community Manager & Developer",
      "years": [
       2021,
       2026
@@ -215,7 +181,7 @@
     {
      "id": "613938602254270484",
      "name": "🐱 Princess Twi_Sparks 🦄",
-     "role": "Gamenights",
+     "role": "Moderator 🇸🇬",
      "years": [
       2022,
       2026
@@ -285,7 +251,6 @@
   {
    "key": "trial",
    "title": "Moderators",
-   "note": "Joined in August 2026.",
    "people": [
     {
      "id": "717895360164659211",
@@ -330,6 +295,24 @@
      "roblox": {
       "id": 1829913554,
       "name": "samuelfrigu"
+     }
+    },
+    {
+     "id": "367158227722305536",
+     "name": "Shady",
+     "years": [
+      2021,
+      2026
+     ],
+     "hosted": 6,
+     "updates": {
+      "Sword Clash": 2
+     },
+     "announcements": 6,
+     "avatar": true,
+     "roblox": {
+      "id": 212550361,
+      "name": "ShamelessShady"
      }
     }
    ]

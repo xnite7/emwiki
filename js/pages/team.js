@@ -12,6 +12,7 @@ function years([a, b] = []) {
 function facts(p) {
   const bits = [];
   const games = Object.entries(p.updates || {});
+  if (p.maps) bits.push(`${p.maps} map${p.maps === 1 ? '' : 's'} made`);
   if (p.hosted) bits.push(`${p.hosted} gamenight${p.hosted === 1 ? '' : 's'} hosted`);
   if (games.length && p.announcements > 3) bits.push(`${p.announcements} announcements`);
   if (p.years) bits.push(`Active ${years(p.years)}`);

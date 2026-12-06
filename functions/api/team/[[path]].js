@@ -6,6 +6,7 @@
 //                               Discord every few days so changes show up)
 // People with a Roblox account get roblox.head (their full Roblox avatar).
 import team from '../_data/team.json';
+import gamesSeed from '../_data/em-games.json';
 
 const json = (body, status = 200, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...headers } });
@@ -50,7 +51,13 @@ export async function onRequestGet({ params, env, waitUntil }) {
     } });
   }
   if (parts.length) return json({ error: 'Not found' }, 404);
-  return json(await withRobloxHeads(), 200, { 'Cache-Control': 'public, max-age=3600' });
+  const data = await withRobloxHeads();
+  const maps = await mapCounts(env);
+  for (const g of data.groups) for (const p of g.people) {
+    const n = p.roblox?.name && maps.get(p.roblox.name.toLowerCase());
+    if (n) p.maps = n;
+  }
+  return json(data, 200, { 'Cache-Control': 'public, max-age=3600' });
 }
 
 // Full Roblox avatars for everyone with a Roblox account, one batch call.
@@ -65,4 +72,24 @@ async function withRobloxHeads() {
   } catch (e) { console.error('team headshots:', e); }
   return { ...team, groups: team.groups.map(g => ({ ...g, people: g.people.map(p =>
     p.roblox?.id ? { ...p, roblox: { ...p.roblox, head: heads[p.roblox.id] || null } } : p) })) };
+}
+
+// How many maps each Roblox name made, from the Games wiki (edited copies in
+// D1 win over the imported list). "A & B" credits both.
+async function mapCounts(env) {
+  const games = new Map(gamesSeed.games.map(g => [g.slug, g]));
+  try {
+    const { results } = await env.DBA.prepare('SELECT slug, data FROM wiki_games').all();
+    for (const r of results || []) {
+      try { const d = JSON.parse(r.data); if (d.deleted) games.delete(r.slug); else games.set(r.slug, d); } catch { /* skip bad row */ }
+    }
+  } catch { /* no table yet: imported list only */ }
+  const counts = new Map();
+  for (const g of games.values()) for (const m of g.maps || []) {
+    for (const name of String(m.creator || '').split(/\s*(?:&amp;|&|,|\band\b)\s*/i)) {
+      const k = name.trim().toLowerCase();
+      if (k) counts.set(k, (counts.get(k) || 0) + 1);
+    }
+  }
+  return counts;
 }
