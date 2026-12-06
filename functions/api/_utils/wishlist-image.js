@@ -21,7 +21,7 @@ import webpWasm from '../_lib/webp/codec/dec/webp_dec.wasm';
 const W = 1200;
 const H = 630;
 const MAX_TILES = 27;          // 9 × 3 at the smallest tile size
-const VERSION = 2;             // bump to redraw every stored picture
+const VERSION = 3;             // bump to redraw every stored picture
 const R2_PREFIX = 'wishcards/auto/';
 
 const CATEGORY_COLOR = {
@@ -261,7 +261,7 @@ async function renderPng(env, origin, user, total, items) {
       parts.push(`<rect x="${f(px0)}" y="${f(pillY)}" width="${f(pillW)}" height="${f(pillH)}" rx="${f(pillH / 2)}" fill="rgba(0,0,0,0.55)"/>`);
       const iconX = px0 + 7 * k;
       const iconY = pillY + (pillH - icon) / 2;
-      parts.push(`<path d="${ROBUX_PATH}" fill="#ffffff" transform="translate(${f(iconX)} ${f(iconY)}) scale(${f(icon / 16.6)})"/>`);
+      parts.push(`<path d="${ROBUX_PATH}" fill="#ffffff" fill-rule="evenodd" transform="translate(${f(iconX)} ${f(iconY)}) scale(${f(icon / 16.6)})"/>`);
       parts.push(text(label, iconX + icon + 4 * k, pillY + pillH / 2 + px * 0.36, { size: px, weight: 700, fill: '#ffffff' }));
     }
     parts.push('</g>');
