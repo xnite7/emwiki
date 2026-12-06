@@ -63,7 +63,7 @@
 
 .tm-group--owner .tm-avatar { width: 84px; height: 84px; }
 
-.tm-body { min-width: 0; }
+.tm-body { min-width: 0; flex: 1; }
 
 .tm-name {
     margin: 2px 0 0;
@@ -128,22 +128,18 @@
     .tm-avatar { width: 56px; height: 56px; }
 }
 
-/* Discord picture with the Roblox headshot beside it */
-.tm-pics {
+/* Full Roblox avatar on the right of the card */
+.tm-rbx {
     flex: none;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
+    margin: -6px -6px -6px auto;
+    align-self: center;
 }
 
 .tm-rbx img {
     display: block;
     width: 96px;
     height: 96px;
-    border-radius: 14px;
     object-fit: contain;
-    background: var(--bg-2, rgba(255, 255, 255, 0.06));
 }
 
 .tm-group--owner .tm-rbx img { width: 120px; height: 120px; }
@@ -171,3 +167,5 @@
 @media (max-width: 767.98px) {
     .tm-rbx img { width: 84px; height: 84px; }
 }
+
+.tm-group--owner .tm-grid { grid-template-columns: minmax(0, 560px); }
