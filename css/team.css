@@ -98,8 +98,8 @@
 .tm-chip {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 14px 5px 5px;
+    gap: 1px;
+    padding: 9px 0 9px 5px;
     border: 1px solid var(--border-color, rgba(255, 255, 255, 0.12));
     border-radius: 999px;
     background: var(--bg-1, rgba(255, 255, 255, 0.03));
@@ -109,11 +109,10 @@
 
 .tm-chip img,
 .tm-chip i {
-    width: 28px;
     height: 28px;
-    border-radius: 28%;
+    padding-right: 6px;
+    border-radius: 50%;
     object-fit: cover;
-    background: var(--bg-2, rgba(255, 255, 255, 0.08));
 }
 
 .tm-source {

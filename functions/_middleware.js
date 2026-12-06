@@ -2,6 +2,7 @@
 // people (and their logins, which are per-domain) end up in one place.
 import { maybeSync } from "./api/_utils/gamenights.js";
 import { gameEmbed } from "./api/_utils/game-embed.js";
+import { gamenightEmbed } from "./api/_utils/gn-embed.js";
 
 const CANONICAL_HOST = "emwiki.net";
 const PAGES_HOST = "emwikirr.pages.dev";
@@ -55,6 +56,19 @@ export async function onRequest(context) {
     // Fallback: rewrite request (may return redirect; ASSETS preferred)
     const rewriteUrl = new URL("/forum.html", url.origin);
     return context.next(new Request(rewriteUrl, context.request));
+  }
+
+  // Gamenights link previews: live now / next gamenight with its poster
+  // (only for preview bots, and never holding the page up more than 2s)
+  if (/^\/gamenights(\.html)?\/?$/.test(url.pathname) && context.request.method === "GET") {
+    const ua = context.request.headers.get("user-agent") || "";
+    if (/bot|crawler|spider|facebookexternalhit|slack|discord|whatsapp|telegram|embed/i.test(ua)) {
+      const res = await context.next();
+      if (!res.ok || !(res.headers.get("content-type") || "").includes("text/html")) return res;
+      const timeout = new Promise((r) => setTimeout(() => r(null), 2000));
+      const out = await Promise.race([gamenightEmbed(context.env, url.origin, res.clone()).catch(() => null), timeout]);
+      return out || res;
+    }
   }
 
   // Games wiki pages: /games/avalanche → games.html (the page reads the slug from the path)

@@ -15,3 +15,14 @@ export async function onRequestPut({ request, env, params }) {
   await env.MY_BUCKET.put(PREFIX[kind] + id, body, { httpMetadata: { contentType: 'image/webp', cacheControl: 'public, max-age=31536000, immutable' } });
   return new Response('ok');
 }
+
+//   DELETE /api/import/<kind>/<id>   remove a picture (same key)
+export async function onRequestDelete({ request, env, params }) {
+  const [kind, id] = Array.isArray(params.path) ? params.path : [];
+  const row = await env.DBA.prepare("SELECT value FROM app_settings WHERE key = 'import_key'").first().catch(() => null);
+  const key = request.headers.get('X-Import-Key') || '';
+  if (!row?.value || row.value.length < 32 || key !== row.value) return new Response('Forbidden', { status: 403 });
+  if (!PREFIX[kind] || !/^\d{15,21}(-\d{1,2})?(-t)?$/.test(id || '')) return new Response('Bad path', { status: 400 });
+  await env.MY_BUCKET.delete(PREFIX[kind] + id);
+  return new Response('ok');
+}
