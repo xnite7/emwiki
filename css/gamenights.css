@@ -397,12 +397,9 @@ body {
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition: transform .2s ease, border-color .2s ease;
 }
 
 .gn-card[data-nopic] { cursor: default; opacity: .55; }
-.gn-card[data-nopic]:hover { transform: none; }
-.gn-card:hover { transform: translateY(-2px); }
 
 .gn-card-img {
     position: relative;
