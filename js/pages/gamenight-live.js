@@ -107,6 +107,7 @@ function hostsHtml(ids = [], max = 2) {
 }
 
 const CAMERA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></svg>';
+const GIFT = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v7.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V12M12 8v12.5M12 8S10.5 3.5 8 4c-2 .4-1.6 3.4 0 4M12 8s1.5-4.5 4-4c2 .4 1.6 3.4 0 4"/></svg>';
 const themeOf = (ev) => (ev?.title?.startsWith('#') ? ev.title : null);
 
 function metaHtml(ev, game) {
@@ -235,8 +236,7 @@ function card(ev, upcoming, monthPrizes = false) {
   const count = (ev.photos?.length || 0);
   const theme = themeOf(ev);
   const prizes = ev.prizes ?? (upcoming ? null : monthPrizes);
-  const kind = prizes === false ? '<i class="gn-kind gn-kind--casual">Casual</i>'
-    : prizes === true ? '<i class="gn-kind gn-kind--prize">Prizes</i>' : '';
+  const kind = prizes === true ? `<i class="gn-kind" title="Prizes" aria-label="Prizes">${GIFT}</i>` : '';
   const when = upcoming ? `${fmtDay(ev.at)} · ${fmtTime(ev.at)}`
     : new Date(ev.at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
   return `<button type="button" class="gn-card" data-ev="${esc(ev.id)}" ${cover ? '' : 'data-nopic'}>
