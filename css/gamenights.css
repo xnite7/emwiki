@@ -401,16 +401,22 @@ body {
 
 .gn-card[data-nopic] { cursor: default; opacity: .55; }
 
+/* No picture: dark gradient. With a picture, the white-to-dark gradient
+   multiplies over it so it fades darker towards the bottom. */
+span.gn-card-img:not(:has(> img)) {
+    background: linear-gradient(180deg, #23084f, #0b0218);
+}
+
 .gn-card-img {
     position: relative;
     display: grid;
     place-items: center;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: linear-gradient(135deg, #2a1458, #160630);
+    background: linear-gradient(180deg, #fff 50%, #0b0218);
 }
 
-.gn-card-img img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .25s ease; }
+.gn-card-img img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; opacity: 0; transition: opacity .25s ease; }
 .gn-card-img img.is-in { opacity: 1; }
 .gn-card-img b { color: rgb(255 255 255 / .85); font-size: 40px; font-weight: 900; }
 
@@ -554,7 +560,7 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 .gn-wrap {
     max-width: 1120px;
     margin: 0 auto;
-    padding: 20px 24px 80px;
+    padding: 0 24px 80px;
     background: var(--bg-1);
     box-shadow: 0 4px 20px var(--shadow-color);
     min-height: 50vh;
@@ -816,16 +822,19 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 18px;
-    margin: 0 0 18px;
+    gap: 17px;
+    margin: 0 -24px 22px;
+    background: black;
 }
 
 .gn-past-years:empty { display: none; }
 
 .gn-yr {
-    min-width: 4ch;
+    width: stretch;
     font-size: 30px;
-    font-weight: 900;
+    padding: 10px;
+    font-family: 'Ubuntu';
+    font-weight: 800;
     font-variant-numeric: tabular-nums;
     text-align: center;
 }
@@ -836,9 +845,8 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
     width: 40px;
     height: 40px;
     padding: 0;
-    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
-    border-radius: 50%;
-    background: var(--bg-2, rgba(255, 255, 255, 0.05));
+    border: 0;
+    background: transparent;
     color: var(--text-primary);
     cursor: pointer;
     transition: background .2s, opacity .2s;
@@ -991,3 +999,8 @@ html.gn-viewing, html.gn-viewing body { overflow: hidden; }
 
 /* After an even number of cards the prizes start a new row: use all of it */
 .gn-month .gn-card:nth-child(even) + .gn-month-prizes { grid-column: 1 / -1; }
+
+/* Phones: the year bar spans the narrower page padding */
+@media (max-width: 767.98px) {
+    .gn-past-years { margin: 0 -12px 18px; }
+}
