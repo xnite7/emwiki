@@ -26,7 +26,9 @@
      "roblox": {
       "id": 7568292,
       "name": "TypicalType"
-     }
+     },
+     "icon": "/imgs/roles/typical.png",
+     "color": "#8b5cb3"
     }
    ]
   },
@@ -53,7 +55,9 @@
      "roblox": {
       "id": 2996287,
       "name": "TheSteelEagle"
-     }
+     },
+     "icon": "/imgs/roles/steel.png",
+     "color": "#b5b426"
     },
     {
      "id": "1096528982289158295",
@@ -73,7 +77,9 @@
      "roblox": {
       "id": 792651524,
       "name": "Linkinthegamer"
-     }
+     },
+     "icon": "/imgs/roles/nooby.png",
+     "color": "#e36019"
     },
     {
      "id": "901973939981541406",
@@ -92,7 +98,9 @@
      "roblox": {
       "id": 411681035,
       "name": "aIcaydes"
-     }
+     },
+     "icon": "/imgs/roles/cay.png",
+     "color": "#323ea8"
     },
     {
      "id": "456311257243451404",
@@ -112,7 +120,9 @@
      "roblox": {
       "id": 184496867,
       "name": "PublicStaticVoidRy"
-     }
+     },
+     "icon": "/imgs/roles/ry.png",
+     "color": "#43c5c9"
     },
     {
      "id": "236822077703847937",
@@ -129,7 +139,31 @@
      "roblox": {
       "id": 14503054,
       "name": "3orzoi"
-     }
+     },
+     "icon": "/imgs/roles/valionic.png",
+     "color": "#56deea"
+    },
+    {
+     "id": "294478783035998210",
+     "name": "IlluminatedDawn",
+     "role": "Community Manager & Developer",
+     "years": [
+      2021,
+      2026
+     ],
+     "hosted": 52,
+     "updates": {
+      "The Crusher": 8,
+      "Epic Minigames": 1
+     },
+     "announcements": 28,
+     "avatar": true,
+     "roblox": {
+      "id": 38173842,
+      "name": "IlluminatedDawn"
+     },
+     "icon": "/imgs/roles/illuminateddawn.png",
+     "color": "#e44d2e"
     }
    ]
   },
@@ -156,27 +190,9 @@
      "roblox": {
       "id": 1077148206,
       "name": "zaraycle"
-     }
-    },
-    {
-     "id": "294478783035998210",
-     "name": "IlluminatedDawn",
-     "role": "Community Manager & Developer",
-     "years": [
-      2021,
-      2026
-     ],
-     "hosted": 52,
-     "updates": {
-      "The Crusher": 8,
-      "Epic Minigames": 1
      },
-     "announcements": 28,
-     "avatar": true,
-     "roblox": {
-      "id": 38173842,
-      "name": "IlluminatedDawn"
-     }
+     "icon": "/imgs/roles/zara.png",
+     "color": "#f52b88"
     },
     {
      "id": "613938602254270484",
@@ -193,12 +209,14 @@
      "roblox": {
       "id": 74080581,
       "name": "Twi_Sparks"
-     }
+     },
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "281259721825058826",
      "name": "Relinquished_Rose",
-     "role": "Gamenights",
+     "role": "Moderator",
      "years": [
       2021,
       2026
@@ -210,12 +228,14 @@
      "roblox": {
       "id": 53264334,
       "name": "Relinquished_Rose"
-     }
+     },
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "757674954161651803",
      "name": "Feranxer",
-     "role": "Gamenights",
+     "role": "Moderator",
      "years": [
       2026,
       2026
@@ -227,12 +247,14 @@
      "roblox": {
       "id": 850567295,
       "name": "Feranxer"
-     }
+     },
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "717895360164659211",
      "name": "whatta",
-     "role": "Gamenights",
+     "role": "Moderator",
      "years": [
       2026,
       2026
@@ -244,31 +266,9 @@
      "roblox": {
       "id": 1578003153,
       "name": "wha_tta"
-     }
-    }
-   ]
-  },
-  {
-   "key": "trial",
-   "title": "Moderators",
-   "people": [
-    {
-     "id": "717895360164659211",
-     "name": "whatta",
-     "avatar": true,
-     "roblox": {
-      "id": 1578003153,
-      "name": "wha_tta"
-     }
-    },
-    {
-     "id": "757674954161651803",
-     "name": "Feranxer",
-     "avatar": true,
-     "roblox": {
-      "id": 850567295,
-      "name": "Feranxer"
-     }
+     },
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": null,
@@ -277,7 +277,10 @@
      "roblox": {
       "id": 1068386386,
       "name": "averageMB"
-     }
+     },
+     "role": "Moderator",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "803437141421588540",
@@ -286,7 +289,10 @@
      "roblox": {
       "id": 1486131866,
       "name": "risulz"
-     }
+     },
+     "role": "Moderator",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "1044396359308038184",
@@ -295,7 +301,10 @@
      "roblox": {
       "id": 1829913554,
       "name": "samuelfrigu"
-     }
+     },
+     "role": "Moderator",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "367158227722305536",
@@ -313,7 +322,10 @@
      "roblox": {
       "id": 212550361,
       "name": "ShamelessShady"
-     }
+     },
+     "role": "Moderator",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     }
    ]
   },
