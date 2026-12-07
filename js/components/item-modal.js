@@ -1,7 +1,7 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from '../core/utils.js';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from '../core/valueTiers.js';
-import { isStaffItem } from './item-card.js?v=6';
+import { isStaffItem } from './item-card.js?v=7';
 
 // ==================== PRICE GRAPH ====================
 const PriceGraph = {

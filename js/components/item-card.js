@@ -14,11 +14,11 @@
 import { Utils } from '../core/utils.js';
 import { UNSTABLE_TOOLTIP } from '../core/valueTiers.js';
 
-// Wishlist ⭐ and heart ❤ button SVGs, parsed once and cloned per card
+// Save (bookmark +) and heart ❤ button SVGs, parsed once and cloned per card
 // (cloneNode) instead of re-parsing the same markup ~100×/batch.
 const _wishlistBtnTemplate = (() => {
     const t = document.createElement('template');
-    t.innerHTML = '<svg class="wishlist-button" stroke="#000" stroke-width="3" viewBox="-1 0 39 37" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wishlistact" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="yellow"/><stop offset="50%" stop-color="gold"/><stop offset="100%" stop-color="orange"/></linearGradient></defs><path d="M19.5 2.5c.466.226.843.596 1.073 1.054l3.977 7.898 8.874 1.276c1.294.186 2.19 1.368 2 2.64a2.3 2.3 0 0 1-.688 1.327l-6.416 6.157 1.507 8.687c.22 1.267-.647 2.47-1.936 2.685a2.4 2.4 0 0 1-1.499-.233l-7.942-4.093-7.942 4.093c-1.159.597-2.59.159-3.198-.98a2.3 2.3 0 0 1-.238-1.472l1.508-8.687-6.416-6.157a2.3 2.3 0 0 1-.04-3.29 2.4 2.4 0 0 1 1.352-.677l8.874-1.276 3.977-7.898c.58-1.152 2-1.624 3.173-1.054"/></svg>';
+    t.innerHTML = '<svg class="wishlist-button" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-7-4.4L5 21V4.5A1.5 1.5 0 0 1 6.5 3z" stroke="#000" stroke-width="2.2" stroke-linejoin="round" paint-order="stroke"/><path d="M12 7.3v6.4M8.8 10.5h6.4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/></svg>';
     return t.content.firstElementChild;
 })();
 

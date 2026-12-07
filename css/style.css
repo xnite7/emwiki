@@ -19,7 +19,7 @@
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
 @import url("../css/auth.css?v=14");
-@import url("../css/modal.css?v=35");
+@import url("../css/modal.css?v=36");
 @import url("../css/chests.css?v=10");
 @import url("../css/menus.css?v=13");
 
@@ -6261,3 +6261,35 @@ html.item-map-open body {
 .list-editor-actions .list-editor-save { background: #ffd21f; color: #1a1400; }
 .list-editor-actions .list-editor-delete { background: rgb(255 70 90 / .15); color: #ff5a6e; }
 .list-editor-actions button:disabled { opacity: .6; cursor: progress; }
+
+/* ── Save button on item cards: a bookmark with a +, shown on hover only.
+   It stays white even when the item is in a list (no gold fill), never
+   tilts, and phones (no hover) don't show it at all. ── */
+.wishlist-button,
+.wishlist-button.active {
+    fill: #fff;
+    opacity: 0;
+    animation: none;
+    transform: none;
+}
+.wishlist-button:hover,
+.wishlist-button.active:hover { transform: scale(1.12); }
+.wishlist-button:active { transform: scale(.85); }
+.item:hover .wishlist-button,
+.item:hover .wishlist-button.active { opacity: 1; }
+@media (hover: none) {
+    .wishlist-button,
+    .item:hover .wishlist-button,
+    .item:hover .wishlist-button.active { display: none; }
+}
+
+/* Your own lists in the save menu: a bookmark, outlined until the item is in it */
+.context-menu-item[data-action="list"] .context-menu-icon svg {
+    fill: none !important;
+    stroke: #fff;
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+.context-menu-item[data-action="list"].active .context-menu-icon svg {
+    fill: #fff !important;
+}
