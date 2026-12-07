@@ -21,6 +21,9 @@ const COVER = /^[a-z0-9]{6,16}-[a-z0-9]{4,12}$/;
 const COVER_URL = '/api/lists/cover/';
 const isUpload = (img) => typeof img === 'string' && img.startsWith(COVER_URL);
 
+// Ids come out of D1 as numbers that can read "123.0"; lists store them as text.
+const uidOf = (v) => String(v ?? '').replace(/\.0+$/, '');
+
 const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
 function shape(row, owner = null) {
@@ -70,7 +73,7 @@ export async function onRequest({ request, env, params }) {
     if (!/^[a-z0-9]{6,16}$/.test(id)) return json({ error: 'Not found' }, 404);
     const row = await env.DBA.prepare('SELECT * FROM user_lists WHERE id = ?').bind(id).first();
     if (!row) return json({ error: 'Not found' }, 404);
-    const mine = user && user.user_id === row.user_id;
+    const mine = !!user && uidOf(user.user_id) === uidOf(row.user_id);
 
     if (method === 'GET' && !sub) {
       if (!mine && !row.is_public) return json({ error: 'This list is private' }, 403);
@@ -151,8 +154,8 @@ export async function onRequest({ request, env, params }) {
   const who = new URL(request.url).searchParams.get('user');
   if (method === 'GET' && who) {
     if (!/^\d{1,20}$/.test(who)) return json({ lists: [] });
-    const { results } = await env.DBA.prepare('SELECT * FROM user_lists WHERE user_id = ? AND is_public = 1 ORDER BY created_at')
-      .bind(who).all();
+    const { results } = await env.DBA.prepare('SELECT * FROM user_lists WHERE user_id IN (?, ?) AND is_public = 1 ORDER BY created_at')
+      .bind(who, `${who}.0`).all();
     return json({ lists: (results || []).map(r => shape(r)) }, 200, { 'Cache-Control': 'public, max-age=60' });
   }
 
@@ -160,8 +163,9 @@ export async function onRequest({ request, env, params }) {
   if (!user) return json({ error: 'Sign in first' }, 401);
 
   if (method === 'GET') {
-    const { results } = await env.DBA.prepare('SELECT * FROM user_lists WHERE user_id = ? ORDER BY created_at')
-      .bind(user.user_id).all();
+    const uid = uidOf(user.user_id);
+    const { results } = await env.DBA.prepare('SELECT * FROM user_lists WHERE user_id IN (?, ?) ORDER BY created_at')
+      .bind(uid, `${uid}.0`).all();
     return json({ lists: (results || []).map(r => shape(r)) }, 200, { 'Cache-Control': 'private, no-store' });
   }
 
@@ -169,12 +173,13 @@ export async function onRequest({ request, env, params }) {
     const body = await request.json().catch(() => ({}));
     const name = clean(body.name, 40);
     if (!name) return json({ error: 'Give the list a name' }, 400);
-    const count = await env.DBA.prepare('SELECT COUNT(*) AS n FROM user_lists WHERE user_id = ?').bind(user.user_id).first();
+    const uid = uidOf(user.user_id);
+    const count = await env.DBA.prepare('SELECT COUNT(*) AS n FROM user_lists WHERE user_id IN (?, ?)').bind(uid, `${uid}.0`).first();
     if ((count?.n || 0) >= MAX_LISTS) return json({ error: `You can have up to ${MAX_LISTS} lists` }, 400);
     const now = Date.now();
     const items = Array.isArray(body.items) ? body.items.map(n => clean(n, 200)).filter(Boolean).slice(0, MAX_ITEMS) : [];
     const row = {
-      id: newId(), user_id: user.user_id, name, description: clean(body.description, 200),
+      id: newId(), user_id: uid, name, description: clean(body.description, 200),
       image: null, show_value: body.show_value === false ? 0 : 1,
       is_public: body.is_public ? 1 : 0, items: JSON.stringify([...new Set(items)]), created_at: now, updated_at: now,
     };
