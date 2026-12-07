@@ -29,7 +29,7 @@ import { Layout } from './layout.js?v=15';
 import { Utils } from './utils.js';
 import { BaseApp } from './base-app.js?v=23';
 import { PriceGraph, ItemModal } from '../components/item-modal.js?v=19';
-import { Auth } from './auth.js?v=4';
+import { Auth } from './auth.js?v=5';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
 import { PopoverManager } from './popover-manager.js';

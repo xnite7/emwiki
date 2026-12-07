@@ -12,13 +12,13 @@
 @import url("../css/fonts.css?v=5");
 @import url("../css/tokens.css?v=12") layer(tokens);
 @import url("../css/base.css?v=11") layer(base);
-@import url("../css/layout.css?v=26") layer(layout);
+@import url("../css/layout.css?v=27") layer(layout);
 /* components.css stays unlayered on purpose: it must beat legacy page CSS
    (also unlayered) via specificity until those files are migrated. */
 @import url("../css/components.css?v=17");
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
-@import url("../css/auth.css?v=13");
+@import url("../css/auth.css?v=14");
 @import url("../css/modal.css?v=35");
 @import url("../css/chests.css?v=10");
 @import url("../css/menus.css?v=13");
@@ -5197,9 +5197,12 @@ body {
 /* ── Phone header: the account button sits level with the logo, below the
       notch area rather than centred across it ── */
 @media (max-width: 767.98px) {
-    #auth-button,
-    #user-profile-btn {
+    #auth-button {
         top: calc(env(safe-area-inset-top, 0px) + 6px);
+    }
+
+    #user-profile-btn {
+        top: calc(env(safe-area-inset-top, 0px) + 2px);
     }
 }
 

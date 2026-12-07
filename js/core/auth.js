@@ -954,7 +954,6 @@ class Auth extends EventTarget {
         profileBtn.innerHTML = `
             <img src="${this.user.avatarUrl || 'https://www.roblox.com/headshot-thumbnail/image?userId=' + this.user.userId + '&width=150&height=150&format=png'}" alt="${this.user.username}">
             <span>${this.user.displayName}</span>
-            <div class="online-indicator"></div>
         `;
 
         const dropdown = document.getElementById('profile-dropdown');
