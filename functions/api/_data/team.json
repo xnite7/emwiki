@@ -165,38 +165,6 @@
      },
      "icon": "/imgs/roles/illuminateddawn.png",
      "color": "#e44d2e"
-    },
-    {
-     "id": "257390376178941953",
-     "name": "crolie",
-     "color": "#71e9a1",
-     "icon": "/imgs/roles/naina.png",
-     "role": "Head Moderator & Developer 🇸🇬",
-     "years": [
-      2017,
-      2026
-     ],
-     "spans": [
-      [
-       2017,
-       2018
-      ],
-      [
-       2023,
-       2026
-      ]
-     ],
-     "hosted": 2,
-     "updates": {
-      "Epic Minigames": 1
-     },
-     "announcements": 5,
-     "avatar": true,
-     "roblox": {
-      "id": 73768093,
-      "name": "Crolie"
-     },
-     "item": "Mini Crolie"
     }
    ]
   },
@@ -401,6 +369,39 @@
       "name": "Azarctic"
      },
      "item": "Mini Arctic"
+    },
+    {
+     "id": "257390376178941953",
+     "name": "crolie",
+     "color": "#71e9a1",
+     "icon": "/imgs/roles/naina.png",
+     "role": "Head Moderator & Developer 🇸🇬",
+     "years": [
+      2017,
+      2026
+     ],
+     "spans": [
+      [
+       2017,
+       2018
+      ],
+      [
+       2023,
+       2026
+      ]
+     ],
+     "hosted": 2,
+     "updates": {
+      "Epic Minigames": 1
+     },
+     "announcements": 5,
+     "avatar": true,
+     "roblox": {
+      "id": 73768093,
+      "name": "Crolie"
+     },
+     "item": "Mini Crolie",
+     "ended": true
     },
     {
      "id": "186193173117272065",
