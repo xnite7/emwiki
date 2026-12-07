@@ -274,7 +274,7 @@
     },
     {
      "id": null,
-     "name": "mb",
+     "name": "mbisbad",
      "avatar": false,
      "roblox": {
       "id": 1068386386,
@@ -339,7 +339,10 @@
     {
      "id": "844574132082835537",
      "name": "Arctic",
-     "role": "Epic Minigames 🇬🇧",
+     "ended": true,
+     "color": "#9b59d6",
+     "icon": "/imgs/roles/arctic.png",
+     "role": "Developer 🇬🇧",
      "years": [
       2021,
       2026
@@ -360,7 +363,10 @@
     {
      "id": "257390376178941953",
      "name": "crolie",
-     "role": "Gamenights & contests 🇸🇬",
+     "ended": true,
+     "color": "#3498db",
+     "icon": "/imgs/roles/moderator.png",
+     "role": "Moderator & Contests 🇸🇬",
      "years": [
       2017,
       2026
@@ -380,6 +386,9 @@
     {
      "id": "186193173117272065",
      "name": "Zenkoina",
+     "ended": true,
+     "color": "#3498db",
+     "icon": "/imgs/roles/moderator.png",
      "role": "Moderator 🇳🇴",
      "years": [
       2015,
@@ -397,6 +406,10 @@
     },
     {
      "name": "Mason",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "avatar": true,
+     "id": "629702583082287184",
      "role": "Moderator 🇺🇸",
      "years": [2025, 2026],
      "ended": true,
