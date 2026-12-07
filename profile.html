@@ -26,8 +26,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        <link rel="stylesheet" href="/css/style.css?v=3.3.19">
-    <link rel="stylesheet" href="/css/profile.css?v=3.0.2">
+        <link rel="stylesheet" href="/css/style.css?v=3.3.20">
+    <link rel="stylesheet" href="/css/profile.css?v=3.0.3">
     <link rel="stylesheet" href="/css/players.css?v=2">
     <style>
 		body {
@@ -80,7 +80,7 @@
         <!-- Players directory (/players, /profile): js/pages/players.js -->
         <div id="directory-view" class="pl-wrap" hidden>
             <p class="pl-count" id="pl-count" aria-live="polite"></p>
-            <div class="pl-grid" id="pl-grid"></div>
+            <div class="plist-grid" id="plist-grid"></div>
             <div class="pl-more" id="pl-more"></div>
         </div>
 
@@ -206,6 +206,14 @@
                 </div>
             </section>
 
+            <!-- Their public lists -->
+            <section class="profile-section" id="public-lists" hidden>
+                <div class="section-head">
+                    <h2 class="section-title">Lists</h2>
+                </div>
+                <div id="public-lists-grid" class="plist-grid"></div>
+            </section>
+
             <!-- Reviews -->
             <section class="profile-section">
                 <div class="reviews-section-header">
@@ -269,8 +277,8 @@
 
 <div id="site-footer"></div>
 
-    <script type="module" src="/js/core/bridge.js?v=45"></script>
-    <script type="module" src="/js/pages/profile.js?v=8"></script>
+    <script type="module" src="/js/core/bridge.js?v=46"></script>
+    <script type="module" src="/js/pages/profile.js?v=9"></script>
 </body>
 
 </html>

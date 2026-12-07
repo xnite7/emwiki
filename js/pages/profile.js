@@ -114,6 +114,7 @@
 
             // Render wishlist
             this.renderWishlist(wishlist || []);
+            this.renderPublicLists();
 
             // Render reviews
             this.renderReviews(reviews);
@@ -454,6 +455,38 @@
             if (location.hash === '#wishlist') {
                 document.getElementById('wishlist')?.scrollIntoView({ block: 'start' });
             }
+        }
+
+        // Lists they made public: a cover (their picture or the first 4
+        // items), name and count, each linking to /list/<id>.
+        async renderPublicLists() {
+            const sec = document.getElementById('public-lists');
+            const grid = document.getElementById('public-lists-grid');
+            if (!sec || !grid) return;
+            let lists = [];
+            try {
+                const r = await fetch(`${this.apiBase}/lists?user=${encodeURIComponent(this.userId)}`);
+                if (r.ok) lists = (await r.json()).lists || [];
+            } catch { /* section stays hidden */ }
+            if (!lists.length) { sec.hidden = true; return; }
+            const need = [...new Set(lists.filter(l => !l.image).flatMap(l => l.items.slice(0, 4)))];
+            const found = need.length ? await this.fetchItemsByNames(need) : [];
+            const img = new Map(found.map(i => [i.name, i.img]));
+            const esc = (t) => this.escapeHtml(String(t ?? ''));
+            grid.innerHTML = lists.map(l => {
+                let cover;
+                if (l.image) cover = `<span class="plist-cover"><img class="plist-own" src="${esc(l.image)}" alt="" loading="lazy"></span>`;
+                else {
+                    const cells = l.items.slice(0, 4).map(n => `<i>${img.get(n) ? `<img src="${esc(img.get(n))}" alt="" loading="lazy">` : ''}</i>`);
+                    while (cells.length < 4) cells.push('<i></i>');
+                    cover = `<span class="plist-cover plist-collage">${cells.join('')}</span>`;
+                }
+                const n = l.items.length;
+                return `<a class="plist-card" href="/list/${esc(l.id)}">${cover}
+                    <span class="plist-name">${esc(l.name)}</span>
+                    <span class="plist-sub">${n} item${n === 1 ? '' : 's'}</span></a>`;
+            }).join('');
+            sec.hidden = false;
         }
 
         async renderWishlist(wishlistItemNames) {

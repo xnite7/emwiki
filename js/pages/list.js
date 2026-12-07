@@ -29,13 +29,11 @@ async function start() {
   const { list, mine } = data;
   document.title = `${list.name} - EM Wiki`;
   const items = list.items.map(n => app.allItems.find(i => i.name === n)).filter(Boolean);
-  const coverItem = app.allItems.find(i => i.name === (list.image || list.items[0]));
-  const cover = coverItem?.img ? (Utils.getOptimizedImage(coverItem.img, { width: 160, height: 160, format: 'webp', fit: 'scale-down' }) || coverItem.img) : '';
   let total = 0;
   for (const it of items) if (it.price && it.price !== '0') total += app.parsePriceValue(it.price) || 0;
   const o = list.owner;
   head.innerHTML = `
-    ${cover ? `<img class="ul-cover" src="${esc(cover)}" alt="">` : '<span class="ul-cover ul-cover--empty" aria-hidden="true">📋</span>'}
+    ${app.listCoverHTML(list, 'ul-cover', 160)}
     <div class="ul-text">
       <h1>${esc(list.name)}</h1>
       ${list.description ? `<p class="ul-desc">${esc(list.description)}</p>` : ''}
@@ -50,7 +48,7 @@ async function start() {
   document.getElementById('ul-edit')?.addEventListener('click', async () => {
     await app.loadCustomLists();
     app.currentListMode = `list:${list.id}`;
-    app.openStats();
+    app.openStats({ view: 'list' });
   });
   if (!items.length) {
     grid.innerHTML = '<div class="empty list-empty"><div class="list-empty-icon" aria-hidden="true">📋</div><strong>Nothing here yet</strong></div>';

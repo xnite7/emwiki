@@ -131,61 +131,27 @@ class BaseApp {
             
             
             <div id="stats-dashboard" class="stats-dashboard">
-                <div class="stats-content">
-                    <div class="stats-header">
-                        <h1>My Lists</h1>
-                        <div class="stats-header-actions">
-                        <button type="button" class="close-btn list-edit-btn" onclick="catalog.toggleListEdit()" aria-pressed="false" aria-label="Remove items" title="Remove items"><svg class="list-share-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v5"/><path d="M14 11v5"/></svg><span class="list-edit-done">Done</span></button>
-                        <button type="button" class="close-btn list-share-btn" onclick="catalog.shareMyList()" aria-label="Share this list" title="Share this list"><svg class="list-share-icon" width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg></button>
-                        <btn class="close-btn" onclick="catalog.closeStats()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></btn>
+                <div class="stats-content ml" data-view="list">
+                    <aside class="ml-side">
+                        <div class="ml-side-head">
+                            <h1>My Lists</h1>
+                            <button type="button" class="ml-icon-btn ml-close" onclick="catalog.closeStats()" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                         </div>
-                    </div>
-                        <div class="list-tabs" data-mode="wishlist">
-                            <h3
-                                id="wishlist-tab" class="active" onclick="catalog.switchListMode('wishlist')">
-                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
-                                    style="width:26px;margin-bottom:-7px;">
-                                    <path
-                                        d="M14 10h-1V9c0-.6-.4-1-1-1s-1 .4-1 1v1h-1c-.6 0-1 .4-1 1s.4 1 1 1h1v1c0 .6.4 1 1 1s1-.4 1-1v-1h1c.6 0 1-.4 1-1s-.4-1-1-1" />
-                                    <path
-                                        d="M19 3H5c-.6 0-1 .4-1 1s.4 1 1 1v14.1c0 .7.4 1.4 1.1 1.8.3.2.6.2.9.2.4 0 .8-.1 1.1-.3l3.9-2.6 3.9 2.6c.6.4 1.4.5 2.1.1.7-.3 1.1-1 1.1-1.8V5c.6 0 1-.4 1-1s-.5-1-1.1-1m-2 16.1-3.9-2.6c-.3-.2-.7-.3-1.1-.3s-.8.1-1.1.3L7 19.1V5h10z" />
-                                </svg> Wishlist
-                            </h3>
-                            <h3
-                                id="favorites-tab" onclick="catalog.switchListMode('favorites')">
-                                <svg viewBox="0 0 16 16" style="width:21px;margin-bottom:-4px;"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <path fill-rule="evenodd"
-                                        d="M7.247 2.247A4.243 4.243 0 0 0 1.25 8.25L8 15l6.75-6.75a4.243 4.243 0 0 0-5.997-6.003L8 3zM8 12.172l5.336-5.336a2.243 2.243 0 1 0-3.172-3.172L8 5.828 5.836 3.664a2.243 2.243 0 1 0-3.172 3.172z" />
-                                </svg> Liked
-                            </h3>
-                        </div>
-                        <div class="my-lists-row" id="my-lists-row" aria-label="Your lists"></div>
-                        <div class="custom-list-head" id="custom-list-head" hidden></div>
-                    <div class="wishlist-section">
-
+                        <nav class="ml-nav" id="ml-nav" aria-label="Your lists"></nav>
+                    </aside>
+                    <section class="ml-main">
+                        <div class="ml-head" id="ml-head"></div>
                         <div id="wishlist-items" class="catalog-grid"></div>
-
-                        <div class="wishlist-total">
-                            <span class="list-total-label"><span id="list-mode-label">Wishlist</span> total</span>
-                            <svg class="list-total-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.6 18" aria-hidden="true">
-                                <path
-                                    d="M6.251 6.993v3.999h4.025V6.99Zm-.156-4.689c1.917-1.213 2.507-1.154 4.484.034l3.37 2.027c.648.43 1.255.949 1.157 2.077v4.444c.009 1.578-.127 2.032-1.065 2.656l-3.492 2.052c-2.118 1.195-2.219 1.353-4.55.001l-3.28-1.913c-.886-.562-1.373-1.115-1.315-2.45V6.733c-.025-1.63.458-1.874 1.242-2.405Zm.395 1.298c1.287-.804 1.855-1.088 3.612.034l2.777 1.641c.568.423.954.838.96 1.652v3.952c-.007.705-.271 1.405-.9 1.77l-2.813 1.684c-1.786.942-1.799 1.004-3.127.287l-3.22-1.835c-.658-.474-1.038-.651-1.006-2.009V7.131c.005-1.044.193-1.432.991-1.952ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z"
-                                    fill-rule="evenodd"></path>
-                            </svg><span id="wishlist-value"> 0</span>
-                            <button id="view-all-btn" class="view-all-button" onclick="catalog.viewAllInCatalog()">View All <svg fill="currentColor" width="14" height="14" viewBox="0 0 15 15" aria-hidden="true"><path d="M8.293 2.293a1 1 0 0 1 1.414 0l4.5 4.5a1 1 0 0 1 0 1.414l-4.5 4.5a1 1 0 0 1-1.414-1.414L11 8.5H1.5a1 1 0 0 1 0-2H11L8.293 3.707a1 1 0 0 1 0-1.414"/></svg></button>
+                        <div class="ml-foot">
+                            <span id="ml-count"></span>
+                            <button id="view-all-btn" class="ml-view-all" onclick="catalog.viewAllInCatalog()">View all in Catalog</button>
+                            <span class="ml-total"><svg class="list-total-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.6 18" aria-hidden="true"><path d="M6.251 6.993v3.999h4.025V6.99Zm-.156-4.689c1.917-1.213 2.507-1.154 4.484.034l3.37 2.027c.648.43 1.255.949 1.157 2.077v4.444c.009 1.578-.127 2.032-1.065 2.656l-3.492 2.052c-2.118 1.195-2.219 1.353-4.55.001l-3.28-1.913c-.886-.562-1.373-1.115-1.315-2.45V6.733c-.025-1.63.458-1.874 1.242-2.405Zm.395 1.298c1.287-.804 1.855-1.088 3.612.034l2.777 1.641c.568.423.954.838.96 1.652v3.952c-.007.705-.271 1.405-.9 1.77l-2.813 1.684c-1.786.942-1.799 1.004-3.127.287l-3.22-1.835c-.658-.474-1.038-.651-1.006-2.009V7.131c.005-1.044.193-1.432.991-1.952ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z" fill-rule="evenodd"></path></svg><span id="wishlist-value">0</span></span>
                         </div>
-
-                    </div>
-                    <div class="recent-section">
-                        <h3><svg stroke="#fff"
-                                viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" style="width:23px;margin-bottom:-6px;">
-                                <path d="M20.59 22 15 16.41V7h2v8.58l5 5.01z"></path>
-                                <path d="M16 2A13.94 13.94 0 0 0 6 6.23V2H4v8h8V8H7.08A12 12 0 1 1 4 16H2A14 14 0 1 0 16 2">
-                                </path>
-                            </svg> Recently Viewed</h3>
-                        <div id="recent-viewed-items" class="catalog-grid"></div>
-                    </div>
+                        <div class="recent-section">
+                            <h3>Recently viewed</h3>
+                            <div id="recent-viewed-items" class="catalog-grid"></div>
+                        </div>
+                    </section>
                 </div>
             </div>
             	<!-- Back to Top Button -->
@@ -286,8 +252,8 @@ class BaseApp {
         const token = localStorage.getItem('auth_token');
         const res = await fetch(`/api/lists${path}`, {
             method,
-            headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
-            body: body ? JSON.stringify(body) : undefined,
+            headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': body instanceof Blob ? body.type : 'application/json' } : {}) },
+            body: body ? (body instanceof Blob ? body : JSON.stringify(body)) : undefined,
         });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'Something went wrong');
@@ -1096,7 +1062,10 @@ class BaseApp {
         }
     }
 
-    async openStats() {
+    async openStats({ view } = {}) {
+        const panel = document.querySelector('.stats-content.ml');
+        // Phones start on the covers; PC opens straight onto a list.
+        if (panel) panel.dataset.view = view || (this.mlPhone() ? 'grid' : 'list');
         document.getElementById('stats-dashboard').classList.add('show');
         await this.updateStatsIfOpen();
         document.getElementById('profile-dropdown')?.hidePopover();
@@ -1107,22 +1076,23 @@ class BaseApp {
         this.toggleListEdit(false);
     }
 
-    /* The bin button in My Lists: remove buttons on the tiles only show while
-       it is on, so the lists aren't covered in red crosses the rest of the time. */
+    mlPhone() { return matchMedia('(max-width: 700px)').matches; }
+
+    /* The bin button: while it is on, a tap on an item removes it. */
     toggleListEdit(on) {
         const panel = document.querySelector('.stats-content');
-        const btn = document.querySelector('.list-edit-btn');
         if (!panel) return;
         const editing = typeof on === 'boolean' ? on : !panel.classList.contains('editing');
         panel.classList.toggle('editing', editing);
+        const btn = document.querySelector('.ml-bin');
         if (btn) {
             btn.setAttribute('aria-pressed', String(editing));
             btn.setAttribute('aria-label', editing ? 'Done removing' : 'Remove items');
+            btn.classList.toggle('on', editing);
         }
     }
 
-    /* Share button in My Lists: the same wishlist card + link the profile page
-       makes. It needs an account, since the link points at your profile. */
+    /* Share: Wishlist / Liked make the card + profile link; your own lists copy /list/<id>. */
     async shareMyList() {
         const user = window.Auth?.user;
         if (!user?.userId) {
@@ -1131,13 +1101,10 @@ class BaseApp {
         }
         const custom = this.currentCustomList();
         if (custom) return this.shareCustomList(custom);
-        const btn = document.querySelector('.list-share-btn');
+        const btn = document.querySelector('.ml-share');
         if (btn?.disabled) return;
         if (btn) btn.disabled = true;
         try {
-            // The loader follows whichever tab is showing: point it at the
-            // wishlist, since that is what gets shared.
-            // Shares whichever list is showing.
             const list = this.currentListMode === 'favorites' ? 'favorites' : 'wishlist';
             const names = list === 'favorites' ? this.favorites : this.wishlist;
             await this.ensureItemsLoaded();
@@ -1165,45 +1132,23 @@ class BaseApp {
         }
     }
 
-    async switchListMode(mode) {
+    async switchListMode(mode, { open = true } = {}) {
         this.currentListMode = mode;
-
-        // Update tab styling
-        const wishlistTab = document.getElementById('wishlist-tab');
-        const favoritesTab = document.getElementById('favorites-tab');
-        const listLabel = document.getElementById('list-mode-label');
-        const custom = this.currentCustomList();
-
-        if (custom) {
-            wishlistTab.classList.remove('active');
-            favoritesTab.classList.remove('active');
-            listLabel.textContent = custom.name;
-        } else if (mode === 'wishlist') {
-            favoritesTab.classList.remove('active');
-            wishlistTab.classList.add('active');
-            listLabel.textContent = 'Wishlist';
-        } else {
-            wishlistTab.classList.remove('active');
-            favoritesTab.classList.add('active');
-            listLabel.textContent = 'Liked';
-        }
-
-        // The pill slides across to the chosen tab (CSS reads data-mode), and the
-        // new list comes in from that side.
-        const tabs = document.querySelector('.list-tabs');
-        if (tabs) tabs.dataset.mode = custom ? 'custom' : mode;
-
+        this.toggleListEdit(false);
+        const panel = document.querySelector('.stats-content.ml');
+        if (panel && open) panel.dataset.view = 'list';
         await this.updateStatsIfOpen();
-
+        panel?.querySelector('.ml-main')?.scrollTo?.({ top: 0 });
+        if (panel && this.mlPhone()) panel.scrollTo({ top: 0 });
         const list = document.getElementById('wishlist-items');
         if (list) {
             list.classList.remove('list-in-left', 'list-in-right');
             void list.offsetWidth;
-            list.classList.add(mode === 'wishlist' ? 'list-in-left' : 'list-in-right');
+            list.classList.add('list-in-right');
         }
     }
 
-    /* ---------- My Lists: your own lists ---------- */
+    /* ---------- My Lists ---------- */
 
     modeItems() {
         if (this.currentListMode === 'wishlist') return this.wishlist;
@@ -1217,31 +1162,78 @@ class BaseApp {
         return this.customLists.find(l => l.id === id) || null;
     }
 
-    listCoverSrc(list, size = 80) {
-        const it = this.allItems.find(i => i.name === (list.image || list.items[0]));
-        if (!it?.img) return '';
-        return Utils.getOptimizedImage(it.img, { width: size, height: size, format: 'webp', fit: 'scale-down' }) || it.img;
+    mlEsc(t) {
+        return String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     }
 
-    /* Chips under the Wishlist / Liked pill: one per list, then "New list". */
+    /* A list's picture: the one they uploaded, or its first 4 items. */
+    listCoverHTML(list, cls = '', size = 120) {
+        const esc = (t) => this.mlEsc(t);
+        if (list.image) return `<span class="ml-cover ${cls}"><img class="ml-cover-own" src="${esc(list.image)}" alt="" loading="lazy"></span>`;
+        const cells = (list.items || []).slice(0, 4).map(n => {
+            const it = this.allItems.find(i => i.name === n);
+            const src = it?.img ? (Utils.getOptimizedImage(it.img, { width: size, height: size, format: 'webp', fit: 'scale-down' }) || it.img) : '';
+            return `<i>${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''}</i>`;
+        });
+        while (cells.length < 4) cells.push('<i></i>');
+        return `<span class="ml-cover ml-collage ${cls}">${cells.join('')}</span>`;
+    }
+
+    listTotal(names) {
+        let total = 0;
+        for (const n of names) {
+            const it = this.allItems.find(i => i.name === n);
+            if (it && it.price && it.price !== '0') total += this.parsePriceValue(it.price) || 0;
+        }
+        return total;
+    }
+
+    mlRobux(n) {
+        return `<span class="ml-rbx"><svg viewBox="0 0 16.6 18" aria-hidden="true"><use href="#ml-rbx"/></svg>${Number(n).toLocaleString()}</span>`;
+    }
+
+    /* The lists: Inventory (soon), Wishlist, Liked, yours, New list.
+       Rows down the side on PC, a grid of covers on phones. */
     renderListChips() {
-        const row = document.getElementById('my-lists-row');
-        if (!row) return;
-        const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const chips = this.customLists.map(l => {
-            const src = this.listCoverSrc(l, 48);
-            const on = this.currentListMode === `list:${l.id}`;
-            return `<button type="button" class="my-list-chip${on ? ' active' : ''}" data-list="${esc(l.id)}">
-                ${src ? `<img src="${esc(src)}" alt="">` : '<span class="my-list-chip-dot" aria-hidden="true">📋</span>'}
-                <span>${esc(l.name)}</span><small>${l.items.length}</small></button>`;
-        }).join('');
-        row.innerHTML = `${chips}<button type="button" class="my-list-chip my-list-new" data-new="1">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New list</span></button>`;
-        row.onclick = (e) => {
-            const chip = e.target.closest('.my-list-chip');
-            if (!chip) return;
-            if (chip.dataset.new) return this.newListFromPanel();
-            this.switchListMode(`list:${chip.dataset.list}`);
+        const nav = document.getElementById('ml-nav');
+        if (!nav) return;
+        const esc = (t) => this.mlEsc(t);
+        const n = (c) => `${c} item${c === 1 ? '' : 's'}`;
+        const cur = this.currentListMode;
+        const STAR = '<svg viewBox="0 0 24 24" class="ml-glyph ml-star" aria-hidden="true"><path d="M11.1 3.2a1 1 0 0 1 1.8 0l2.3 4.9 5.3.7a1 1 0 0 1 .6 1.7l-3.9 3.7 1 5.3a1 1 0 0 1-1.5 1.1L12 18l-4.7 2.6a1 1 0 0 1-1.5-1.1l1-5.3-3.9-3.7a1 1 0 0 1 .6-1.7l5.3-.7z"/></svg>';
+        const HEART = '<svg viewBox="0 0 24 24" class="ml-glyph ml-heart" aria-hidden="true"><path d="M12 4.5a6 6 0 0 0-8.2 8.7l6.8 6.8a2 2 0 0 0 2.8 0l6.8-6.8A6 6 0 0 0 12 4.5"/></svg>';
+        const BOX = '<svg viewBox="0 0 24 24" class="ml-box" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>';
+        const row = (mode, cover, name, sub, extra = '') => `
+            <button type="button" class="ml-row${cur === mode ? ' active' : ''}" data-mode="${esc(mode)}"${extra}>
+                ${cover}
+                <span class="ml-row-text"><span class="ml-row-name">${name}</span><span class="ml-row-sub">${sub}</span></span>
+            </button>`;
+        const defaults = [
+            ['wishlist', 'Wishlist', STAR, this.wishlist],
+            ['favorites', 'Liked', HEART, this.favorites],
+        ].map(([mode, name, glyph, names]) => row(mode,
+            `<span class="ml-tile">${glyph}</span>${this.listCoverHTML({ items: names }, 'ml-phone-only')}`,
+            `<span class="ml-phone-only">${glyph}</span>${name}`,
+            `${n(names.length)}<span class="ml-phone-only"> · ${this.mlRobux(this.listTotal(names))}</span>`));
+        const mine = this.customLists.map(l => row(`list:${l.id}`,
+            this.listCoverHTML(l),
+            `${esc(l.name)}${l.is_public ? '<span class="ml-dot" title="Public"></span>' : ''}`,
+            `${n(l.items.length)}${l.is_public ? '<span class="ml-pc-only ml-pub"> · Public</span>' : ''}${l.show_value ? `<span class="ml-phone-only"> · ${this.mlRobux(this.listTotal(l.items))}</span>` : ''}`));
+        nav.innerHTML = `
+            <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="ml-rbx" fill="currentColor" fill-rule="evenodd" d="M6.251 6.993v3.999h4.025V6.99Zm-.156-4.689c1.917-1.213 2.507-1.154 4.484.034l3.37 2.027c.648.43 1.255.949 1.157 2.077v4.444c.009 1.578-.127 2.032-1.065 2.656l-3.492 2.052c-2.118 1.195-2.219 1.353-4.55.001l-3.28-1.913c-.886-.562-1.373-1.115-1.315-2.45V6.733c-.025-1.63.458-1.874 1.242-2.405Zm.395 1.298c1.287-.804 1.855-1.088 3.612.034l2.777 1.641c.568.423.954.838.96 1.652v3.952c-.007.705-.271 1.405-.9 1.77l-2.813 1.684c-1.786.942-1.799 1.004-3.127.287l-3.22-1.835c-.658-.474-1.038-.651-1.006-2.009V7.131c.005-1.044.193-1.432.991-1.952ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z"/></defs></svg>
+            ${row('inventory', `<span class="ml-tile ml-tile-soon">${BOX}</span>`, 'Inventory <span class="ml-soon">SOON</span>', 'Your Roblox items', ' disabled aria-disabled="true"')}
+            <hr class="ml-sep">
+            ${defaults.join('')}
+            ${mine.join('')}
+            <button type="button" class="ml-row ml-new" data-new="1">
+                <span class="ml-tile ml-tile-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+                <span class="ml-row-text"><span class="ml-row-name">New list</span></span>
+            </button>`;
+        nav.onclick = (e) => {
+            const b = e.target.closest('.ml-row');
+            if (!b || b.disabled) return;
+            if (b.dataset.new) return this.newListFromPanel();
+            this.switchListMode(b.dataset.mode);
         };
     }
 
@@ -1254,50 +1246,85 @@ class BaseApp {
         if (made) this.switchListMode(`list:${made.id}`);
     }
 
-    /* Name, description, total and who can see it, above the items. */
-    renderCustomHead(list) {
-        const head = document.getElementById('custom-list-head');
+    /* Above the items: cover, name, description, who can see it, Share / bin / edit. */
+    renderCustomHead(custom) {
+        const head = document.getElementById('ml-head');
         if (!head) return;
-        head.hidden = !list;
-        if (!list) { head.innerHTML = ''; return; }
-        const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-        const src = this.listCoverSrc(list, 96);
+        const esc = (t) => this.mlEsc(t);
+        const mode = this.currentListMode;
+        const names = this.modeItems();
+        let cover, name, desc = '', status = '';
+        if (custom) {
+            cover = this.listCoverHTML(custom, 'ml-head-cover', 160);
+            name = esc(custom.name);
+            desc = custom.description ? `<p class="ml-desc">${esc(custom.description)}</p>` : '';
+            status = custom.is_public
+                ? '<span class="ml-status is-public">Public · on your account + shareable link</span>'
+                : '<span class="ml-status">Private · only you</span>';
+        } else {
+            cover = this.listCoverHTML({ items: names }, 'ml-head-cover', 160);
+            name = mode === 'favorites' ? 'Liked' : 'Wishlist';
+            status = mode === 'favorites'
+                ? '<span class="ml-status">Items you hearted</span>'
+                : '<span class="ml-status">Shows on your profile</span>';
+        }
         head.innerHTML = `
-            ${src ? `<img class="custom-list-cover" src="${esc(src)}" alt="">` : '<span class="custom-list-cover custom-list-cover--empty" aria-hidden="true">📋</span>'}
-            <div class="custom-list-text">
-                <strong>${esc(list.name)}</strong>
-                ${list.description ? `<p>${esc(list.description)}</p>` : ''}
-                <span class="custom-list-badge${list.is_public ? ' is-public' : ''}">${list.is_public ? 'Public' : 'Private'}</span>
-            </div>
-            <button type="button" class="custom-list-edit" aria-label="Edit list" title="Edit list">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>
-            </button>`;
-        head.querySelector('.custom-list-edit').onclick = () => this.editCustomList(list);
+            <button type="button" class="ml-icon-btn ml-back" aria-label="All lists"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            ${cover}
+            <div class="ml-head-text"><h2>${name}</h2>${desc}${status}</div>
+            <div class="ml-actions">
+                <button type="button" class="ml-share">Share</button>
+                <button type="button" class="ml-icon-btn ml-bin" aria-pressed="false" aria-label="Remove items" title="Remove items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+                ${custom ? '<button type="button" class="ml-icon-btn ml-more" aria-label="Edit list" title="Edit list"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>' : ''}
+                <button type="button" class="ml-icon-btn ml-close ml-pc-only" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+            </div>`;
+        head.querySelector('.ml-back').onclick = () => {
+            this.toggleListEdit(false);
+            document.querySelector('.stats-content.ml').dataset.view = 'grid';
+        };
+        head.querySelector('.ml-share').onclick = () => this.shareMyList();
+        head.querySelector('.ml-bin').onclick = () => this.toggleListEdit();
+        head.querySelector('.ml-close').onclick = () => this.closeStats();
+        head.querySelector('.ml-more')?.addEventListener('click', () => this.editCustomList(custom));
     }
 
-    /* Make or edit a list: name, image, description, total on/off, public/private. */
+    /* Shrinks a picked picture to a 512px square-ish WebP before it goes up. */
+    async shrinkCover(file) {
+        const bmp = await createImageBitmap(file);
+        const max = 512, k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        return await new Promise(r => c.toBlob(r, 'image/webp', 0.86));
+    }
+
+    /* Make or edit a list: name, description, picture, total on/off, public/private. */
     editCustomList(list) {
         return new Promise((resolve) => {
             document.querySelector('.list-editor-backdrop')?.remove();
-            const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-            const items = list ? list.items : [];
+            const esc = (t) => this.mlEsc(t);
             const wrap = document.createElement('div');
             wrap.className = 'list-editor-backdrop';
+            const collage = this.listCoverHTML({ items: list ? list.items : [] }, 'le-pic-art', 100);
             wrap.innerHTML = `
                 <form class="list-editor" role="dialog" aria-modal="true" aria-label="${list ? 'Edit list' : 'New list'}">
                     <h2>${list ? 'Edit list' : 'New list'}</h2>
-                    <label>Name<input name="name" maxlength="40" required value="${esc(list?.name)}" placeholder="e.g. Pets I want"></label>
-                    <label>Description <small>(optional)</small><textarea name="description" maxlength="200" rows="2" placeholder="What's this list for?">${esc(list?.description)}</textarea></label>
-                    ${items.length ? `<div class="list-editor-label">Image</div>
-                    <div class="list-editor-covers">${items.slice(0, 60).map(n => {
-                        const it = this.allItems.find(i => i.name === n);
-                        const src = it?.img ? (Utils.getOptimizedImage(it.img, { width: 60, height: 60, format: 'webp', fit: 'scale-down' }) || it.img) : '';
-                        if (!src) return '';
-                        const on = (list.image || items[0]) === n;
-                        return `<button type="button" class="list-editor-cover${on ? ' active' : ''}" data-name="${esc(n)}" title="${esc(n)}"><img src="${esc(src)}" alt="${esc(n)}"></button>`;
-                    }).join('')}</div>` : ''}
-                    <label class="list-editor-switch"><input type="checkbox" name="show_value" ${!list || list.show_value ? 'checked' : ''}> Show total value</label>
-                    <label class="list-editor-switch"><input type="checkbox" name="is_public" ${list?.is_public ? 'checked' : ''}> Public <small>(anyone with the link can see it)</small></label>
+                    <label class="le-field"><span>Name</span><input name="name" maxlength="40" required value="${esc(list?.name)}" placeholder="e.g. Pets I want" autocomplete="off"></label>
+                    <label class="le-field"><span>Description <small>(optional)</small></span><textarea name="description" maxlength="200" rows="2" placeholder="What's this list for?">${esc(list?.description)}</textarea></label>
+                    <div class="le-field"><span>Picture</span>
+                        <div class="le-pics">
+                            <button type="button" class="le-pic${list?.image ? '' : ' active'}" data-pic="items">${collage}<small>First 4 items</small></button>
+                            <button type="button" class="le-pic${list?.image ? ' active' : ''}" data-pic="own">
+                                <span class="le-pic-art le-pic-upload">${list?.image ? `<img src="${esc(list.image)}" alt="">` : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'}</span>
+                                <small>${list?.image ? 'Your picture' : 'Upload your own'}</small>
+                            </button>
+                            <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                        </div>
+                    </div>
+                    <label class="le-switch"><span class="le-switch-text"><strong>Show total value</strong></span>
+                        <input type="checkbox" name="show_value" ${!list || list.show_value ? 'checked' : ''}><i aria-hidden="true"></i></label>
+                    <label class="le-switch le-switch--public"><span class="le-switch-text"><strong>Public</strong><small>Shows on your account, and anyone with the link can see it. Off = only you.</small></span>
+                        <input type="checkbox" name="is_public" ${list?.is_public ? 'checked' : ''}><i aria-hidden="true"></i></label>
                     <div class="list-editor-actions">
                         ${list ? '<button type="button" class="list-editor-delete">Delete</button>' : ''}
                         <button type="button" class="list-editor-cancel">Cancel</button>
@@ -1306,14 +1333,30 @@ class BaseApp {
                 </form>`;
             document.body.appendChild(wrap);
             const form = wrap.querySelector('form');
-            form.querySelector('input[name="name"]').focus();
-            let image = list?.image || null;
-            form.querySelector('.list-editor-covers')?.addEventListener('click', (e) => {
-                const b = e.target.closest('.list-editor-cover');
-                if (!b) return;
-                form.querySelectorAll('.list-editor-cover').forEach(x => x.classList.toggle('active', x === b));
-                image = b.dataset.name;
-            });
+            if (!this.mlPhone()) form.querySelector('input[name="name"]').focus();
+            // undefined = leave the picture alone, null = back to the 4 items, Blob = new upload
+            let pic;
+            const fileIn = form.querySelector('input[type="file"]');
+            const ownBtn = form.querySelector('[data-pic="own"]');
+            const pick = (which) => form.querySelectorAll('.le-pic').forEach(b => b.classList.toggle('active', b.dataset.pic === which));
+            form.querySelector('[data-pic="items"]').onclick = () => { pick('items'); pic = null; };
+            ownBtn.onclick = () => {
+                if (pic instanceof Blob || (pic === undefined && list?.image)) { pick('own'); if (pic === null) pic = undefined; }
+                fileIn.click();
+            };
+            fileIn.onchange = async () => {
+                const f = fileIn.files?.[0];
+                if (!f) return;
+                try {
+                    const blob = await this.shrinkCover(f);
+                    if (!blob) throw new Error();
+                    pic = blob;
+                    ownBtn.querySelector('.le-pic-art').innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="">`;
+                    ownBtn.querySelector('small').textContent = 'Your picture';
+                    pick('own');
+                } catch { Utils.showToast?.("Couldn't use that picture", 'Try a PNG, JPG or WebP.', 'error'); }
+                fileIn.value = '';
+            };
             const done = (val) => { wrap.remove(); document.removeEventListener('keydown', onKey); resolve(val); };
             const onKey = (e) => { if (e.key === 'Escape') done(null); };
             document.addEventListener('keydown', onKey);
@@ -1327,7 +1370,8 @@ class BaseApp {
                     this.customLists = this.customLists.filter(l => l.id !== list.id);
                     names.forEach(n => this.updateCatalogItemButtons(n));
                     done(null);
-                    this.switchListMode('wishlist');
+                    this.switchListMode('wishlist', { open: !this.mlPhone() });
+                    if (this.mlPhone()) document.querySelector('.stats-content.ml').dataset.view = 'grid';
                 } catch (err) { Utils.showToast?.('Not deleted', err.message, 'error'); }
             });
             form.addEventListener('submit', async (e) => {
@@ -1339,20 +1383,21 @@ class BaseApp {
                     show_value: fd.get('show_value') === 'on',
                     is_public: fd.get('is_public') === 'on',
                 };
-                if (list) body.image = image;
                 const save = form.querySelector('.list-editor-save');
                 save.disabled = true;
                 try {
-                    if (list) {
-                        const { list: saved } = await this.listsApi(`/${list.id}`, { method: 'PATCH', body });
-                        Object.assign(list, saved);
-                        done(list);
-                        this.switchListMode(`list:${list.id}`);
-                    } else {
-                        const { list: made } = await this.listsApi('', { method: 'POST', body });
-                        this.customLists.push(made);
-                        done(made);
+                    let saved;
+                    if (list) ({ list: saved } = await this.listsApi(`/${list.id}`, { method: 'PATCH', body }));
+                    else {
+                        ({ list: saved } = await this.listsApi('', { method: 'POST', body }));
+                        this.customLists.push(saved);
                     }
+                    if (pic instanceof Blob) ({ list: saved } = await this.listsApi(`/${saved.id}/cover`, { method: 'PUT', body: pic }));
+                    else if (pic === null && list?.image) ({ list: saved } = await this.listsApi(`/${saved.id}/cover`, { method: 'DELETE' }));
+                    const target = this.customLists.find(l => l.id === saved.id);
+                    Object.assign(target, saved);
+                    done(target);
+                    if (list) this.switchListMode(`list:${target.id}`);
                 } catch (err) {
                     save.disabled = false;
                     Utils.showToast?.('Not saved', err.message, 'error');
@@ -1363,7 +1408,7 @@ class BaseApp {
 
     async shareCustomList(list) {
         if (!list.is_public) {
-            Utils.showToast?.('This list is private', 'Turn on "Public" in Edit to share it.', 'info');
+            Utils.showToast?.('This list is private', 'Turn on "Public" to share it.', 'info');
             return this.editCustomList(list);
         }
         const url = `${location.origin}/list/${list.id}`;
@@ -1393,23 +1438,19 @@ class BaseApp {
         const itemsToShow = this.modeItems();
         const custom = this.currentCustomList();
         if (this.currentListMode.startsWith('list:') && !custom) { this.switchListMode('wishlist'); return; }
-        this.renderListChips();
-        this.renderCustomHead(custom);
-        
-        // Check if we need to load items
+        // Covers and totals need the item list, so it loads first.
         const allItemsSet = new Set(this.allItems.map(i => i.name));
-        const missingItems = itemsToShow.filter(name => !allItemsSet.has(name));
-        
-        if (missingItems.length > 0) {
-            // Show loading state while fetching items
-            wishlistDiv.innerHTML = '<div style="text-align: center; padding: 20px; color: var(--text-secondary);">Loading items...</div>';
+        const everyList = [this.wishlist, this.favorites, ...this.customLists.map(l => l.items)].flat();
+        if (everyList.some(name => !allItemsSet.has(name))) {
+            wishlistDiv.innerHTML = '<div class="ml-loading">Loading items…</div>';
             await this.ensureItemsLoaded();
             if (run !== this._statsRun) return;
         }
+        this.renderListChips();
+        this.renderCustomHead(custom);
 
         // Update wishlist or favorites based on mode
         wishlistDiv.innerHTML = '';
-        document.getElementById('wishlist-value').style.gridTemplateColumns = '';
         let totalValue = 0;
 
         itemsToShow.forEach(itemName => {
@@ -1469,30 +1510,27 @@ class BaseApp {
             }
         });
 
-        // Show empty state if no items
         if (itemsToShow.length === 0) {
             const isWish = this.currentListMode === 'wishlist';
-            const icon = custom ? '📋' : isWish ? '⭐' : '❤️';
             const head = custom ? 'This list is empty' : `Your ${isWish ? 'wishlist' : 'liked items'} is empty`;
             const tip = custom || isWish
-                ? 'Tap the star on any item (or long-press / right-click it) to pick a list.'
+                ? 'Tap the star on any item, or long-press / right-click it, to pick a list.'
                 : 'Tap the heart on any item to keep the ones you like here.';
             wishlistDiv.innerHTML = `<div class="empty list-empty">
-                <div class="list-empty-icon" aria-hidden="true">${icon}</div>
                 <strong>${head}</strong>
                 <span>${tip}</span>
                 <a class="list-empty-cta" href="/catalog">Browse the Catalog</a>
             </div>`;
-            document.getElementById('wishlist-value').style.gridTemplateColumns = 'unset';
-
         }
 
         document.getElementById('wishlist-value').textContent = totalValue.toLocaleString();
-        // Your own lists can hide their total; View All is for Wishlist / Liked.
-        const totalRow = document.querySelector('.wishlist-total');
-        if (totalRow) {
-            totalRow.classList.toggle('no-value', !!custom && !custom.show_value);
-            totalRow.classList.toggle('is-custom', !!custom);
+        const count = document.getElementById('ml-count');
+        if (count) count.textContent = `${itemsToShow.length} item${itemsToShow.length === 1 ? '' : 's'}`;
+        const foot = document.querySelector('.ml-foot');
+        if (foot) {
+            // Your own lists can hide their total; View all is for Wishlist / Liked.
+            foot.classList.toggle('no-value', !!custom && !custom.show_value);
+            foot.classList.toggle('is-custom', !!custom);
         }
 
         // Update recently viewed
