@@ -71,7 +71,7 @@ transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
 .hero-epic[data-text] {
     --hero-fill: linear-gradient(360deg, #630606 10%, #e92703 100%);
-    filter: drop-shadow(0 0 16px #ffffff32); /* no sepia: keeps the red */
+    filter: drop-shadow(0 0 21px #63060663);
 }
 
 .catalog-grid {
