@@ -461,6 +461,8 @@
     {
      "id": "366063543260282890",
      "name": "bby",
+     "role": "Manages the scammers list Discord",
+     "years": [2024, 2026],
      "avatar": true,
      "roblox": {
       "id": 111942595,
@@ -470,6 +472,8 @@
     {
      "id": "329038766435991564",
      "name": "JJK83",
+     "role": "Bug reporter & tester",
+     "years": [2023, 2026],
      "avatar": true,
      "roblox": {
       "id": 46181506,
@@ -479,6 +483,8 @@
     {
      "id": "1310351280870260818",
      "name": "Enchanter",
+     "role": "Manages EM Wiki values",
+     "years": [2026, 2026],
      "avatar": true,
      "roblox": {
       "id": 495275821,
@@ -488,6 +494,7 @@
     {
      "id": "858786814339710998",
      "name": "vow",
+     "role": "Managed values until 2026",
      "avatar": true,
      "roblox": {
       "id": 2505822414,
