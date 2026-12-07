@@ -200,6 +200,7 @@
      "name": "naina ༉‧₊˚✧",
      "avatar": true,
      "role": "Head Moderator 🇮🇳",
+     "years": [2026, 2026],
      "icon": "/imgs/roles/naina.png",
      "color": "#71e9a1",
      "roblox": {
@@ -229,6 +230,7 @@
     {
      "id": "281259721825058826",
      "name": "Relinquished_Rose",
+     "rbxShift": 45,
      "badge": "/imgs/badges/mcr.webp",
      "role": "Moderator 🏴󠁧󠁢󠁳󠁣󠁴󠁿",
      "years": [
@@ -438,6 +440,65 @@
      "roblox": {
       "id": 867021758,
       "name": "Kypsus"
+     }
+    }
+   ]
+  },
+  {
+   "key": "players",
+   "title": "Community",
+   "people": [
+    {
+     "id": "258929988097540097",
+     "name": "xnite",
+     "role": "Made EM Wiki",
+     "avatar": true,
+     "roblox": {
+      "id": 4399446295,
+      "name": "xnite77"
+     }
+    },
+    {
+     "id": "366063543260282890",
+     "name": "bby",
+     "role": "Manages the scammers list Discord",
+     "years": [2024, 2026],
+     "avatar": true,
+     "roblox": {
+      "id": 111942595,
+      "name": "pIeadedguiIt"
+     }
+    },
+    {
+     "id": "329038766435991564",
+     "name": "JJK83",
+     "role": "Bug reporter & tester",
+     "years": [2023, 2026],
+     "avatar": true,
+     "roblox": {
+      "id": 46181506,
+      "name": "JJK83"
+     }
+    },
+    {
+     "id": "1310351280870260818",
+     "name": "Enchanter",
+     "role": "Manages EM Wiki values",
+     "years": [2026, 2026],
+     "avatar": true,
+     "roblox": {
+      "id": 495275821,
+      "name": "Enchnter"
+     }
+    },
+    {
+     "id": "858786814339710998",
+     "name": "vow",
+     "role": "Managed values until 2026",
+     "avatar": true,
+     "roblox": {
+      "id": 2505822414,
+      "name": "angelthieved"
      }
     }
    ]
