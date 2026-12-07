@@ -165,6 +165,38 @@
      },
      "icon": "/imgs/roles/illuminateddawn.png",
      "color": "#e44d2e"
+    },
+    {
+     "id": "257390376178941953",
+     "name": "crolie",
+     "color": "#71e9a1",
+     "icon": "/imgs/roles/naina.png",
+     "role": "Head Moderator & Developer 🇸🇬",
+     "years": [
+      2017,
+      2026
+     ],
+     "spans": [
+      [
+       2017,
+       2018
+      ],
+      [
+       2023,
+       2026
+      ]
+     ],
+     "hosted": 2,
+     "updates": {
+      "Epic Minigames": 1
+     },
+     "announcements": 5,
+     "avatar": true,
+     "roblox": {
+      "id": 73768093,
+      "name": "Crolie"
+     },
+     "item": "Mini Crolie"
     }
    ]
   },
@@ -194,6 +226,16 @@
      },
      "icon": "/imgs/roles/zara.png",
      "color": "#f52b88"
+    },
+    {
+     "name": "nainacore",
+     "role": "Head Moderator 🇮🇳",
+     "icon": "/imgs/roles/naina.png",
+     "color": "#71e9a1",
+     "roblox": {
+      "id": 3044534428,
+      "name": "macpoiret"
+     }
     },
     {
      "id": "613938602254270484",
@@ -359,29 +401,6 @@
       "name": "Azarctic"
      },
      "item": "Mini Arctic"
-    },
-    {
-     "id": "257390376178941953",
-     "name": "crolie",
-     "ended": true,
-     "color": "#3498db",
-     "icon": "/imgs/roles/moderator.png",
-     "role": "Moderator & Contests 🇸🇬",
-     "years": [
-      2017,
-      2026
-     ], "spans": [[2017,2018],[2023,2026]],
-     "hosted": 2,
-     "updates": {
-      "Epic Minigames": 1
-     },
-     "announcements": 5,
-     "avatar": true,
-     "roblox": {
-      "id": 73768093,
-      "name": "Crolie"
-     },
-     "item": "Mini Crolie"
     },
     {
      "id": "186193173117272065",
