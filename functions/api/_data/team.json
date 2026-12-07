@@ -63,6 +63,7 @@
      "id": "1096528982289158295",
      "name": "Nooby_Dev",
      "role": "Developer 🇨🇦",
+     "maps": 15,
      "years": [
       2024,
       2026
@@ -392,6 +393,16 @@
       "name": "Zenkoina"
      },
      "item": "Zencoina"
+    },
+    {
+     "name": "Mason",
+     "role": "Moderator",
+     "years": [2025, 2026],
+     "ended": true,
+     "roblox": {
+      "id": 867021758,
+      "name": "Kypsus"
+     }
     }
    ]
   }

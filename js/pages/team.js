@@ -4,9 +4,10 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const box = document.getElementById('tm-groups');
 
-function years([a, b] = []) {
+function years([a, b] = [], ended = false) {
   if (!a) return '';
-  return a === b ? `${a}` : `${a}–${b === new Date().getFullYear() ? 'now' : b}`;
+  // "now" only for people still on staff ("ended": left this year)
+  return a === b ? `${a}` : `${a}–${b === new Date().getFullYear() && !ended ? 'now' : b}`;
 }
 
 function facts(p) {
@@ -16,8 +17,8 @@ function facts(p) {
   if (p.hosted) bits.push(`${p.hosted} gamenight${p.hosted === 1 ? '' : 's'} announced`);
   if (games.length && p.announcements > 3) bits.push(`${p.announcements} announcements`);
   // spans: separate stints, e.g. [[2017, 2018], [2023, 2026]]
-  if (p.spans?.length) bits.push(`Active ${p.spans.map(years).join(', ')}`);
-  else if (p.years) bits.push(`Active ${years(p.years)}`);
+  if (p.spans?.length) bits.push(`Active ${p.spans.map(s => years(s, p.ended)).join(', ')}`);
+  else if (p.years) bits.push(`Active ${years(p.years, p.ended)}`);
   return bits;
 }
 
