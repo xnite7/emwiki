@@ -1,7 +1,7 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=19';
-import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=6';
+import { ItemModal } from '../components/item-modal.js?v=20';
+import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=7';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
 // ==================== BASE APP CLASS ====================
@@ -648,6 +648,7 @@ class BaseApp {
         const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.528a6 6 0 0 0-8.243 8.715l6.829 6.828a2 2 0 0 0 2.828 0l6.829-6.828A6 6 0 0 0 12 4.528"/></svg>';
         const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.1 3.2a1 1 0 0 1 1.8 0l2.3 4.9 5.3.7a1 1 0 0 1 .6 1.7l-3.9 3.7 1 5.3a1 1 0 0 1-1.5 1.1L12 18l-4.7 2.6a1 1 0 0 1-1.5-1.1l1-5.3-3.9-3.7a1 1 0 0 1 .6-1.7l5.3-.7z"/></svg>';
         const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+        const bookmark = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-7-4.4L5 21V4.5A1.5 1.5 0 0 1 6.5 3z"/></svg>';
         const check = '<svg class="context-menu-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
         const backdrop = document.createElement('div');
@@ -675,11 +676,6 @@ class BaseApp {
             parent.appendChild(button);
             return button;
         };
-        const cover = (l) => {
-            const it = this.allItems.find(i => i.name === (l.image || l.items[0]));
-            const src = it?.img ? (Utils.getOptimizedImage(it.img, { width: 60, height: 60, format: 'webp', fit: 'scale-down' }) || it.img) : '';
-            return src ? `<img src="${src}" alt="" loading="lazy">` : star;
-        };
         row('favorite', this.favorites.includes(item.name), heart, 'Liked');
         const lists = document.createElement('div');
         lists.className = 'context-menu-lists';
@@ -688,8 +684,7 @@ class BaseApp {
             lists.replaceChildren();
             row('wishlist', this.wishlist.includes(item.name), star, 'Wishlist', {}, lists);
             for (const l of this.customLists) {
-                const b = row('list', l.items.includes(item.name), cover(l), l.name, { list: l.id }, lists);
-                b.querySelector('.context-menu-icon').classList.add('has-cover');
+                row('list', l.items.includes(item.name), bookmark, l.name, { list: l.id }, lists);
             }
         };
         addRows();
@@ -1520,7 +1515,7 @@ class BaseApp {
             const isWish = this.currentListMode === 'wishlist';
             const head = custom ? 'This list is empty' : `Your ${isWish ? 'wishlist' : 'liked items'} is empty`;
             const tip = custom || isWish
-                ? 'Tap the star on any item, or long-press / right-click it, to pick a list.'
+                ? 'Tap the save button on any item, or long-press / right-click it, to pick a list.'
                 : 'Tap the heart on any item to keep the ones you like here.';
             wishlistDiv.innerHTML = `<div class="empty list-empty">
                 <strong>${head}</strong>
