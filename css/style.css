@@ -283,18 +283,20 @@ img {
     -webkit-text-stroke: 3px #000;
     paint-order: stroke fill;
     text-shadow: 0 0 10px #ffffff45;
-    filter: drop-shadow(0 0 16px #ffffff32) sepia(1);
+    filter: drop-shadow(0 0 16px #ffffff32);
+    /* room for the font's last letter, which hangs past its box */
+    padding: 0 .14em;
+    margin: 0 -.14em;
 }
 
 .hero-epic[data-text]::after {
     content: attr(data-text);
     position: absolute;
     inset: 0;
+    padding: inherit;
     background: var(--hero-fill);
-    -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    -webkit-text-stroke: 0;
     text-shadow: none;
     pointer-events: none;
 }
