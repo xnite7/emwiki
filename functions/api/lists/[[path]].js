@@ -1,0 +1,137 @@
+// Custom item lists (besides Liked and Wishlist, which live in preferences).
+//   GET    /api/lists              your lists (signed in)
+//   POST   /api/lists              { name, description?, image?, show_value?, is_public? }
+//   GET    /api/lists/:id          one list: yours, or anyone's public list
+//   PATCH  /api/lists/:id          change name / description / image / show_value / is_public
+//   DELETE /api/lists/:id
+//   POST   /api/lists/:id/items    { item: 'Name', on: true | false }
+import { getRequestUser } from '../_utils/users.js';
+
+const MAX_LISTS = 50;
+const MAX_ITEMS = 500;
+
+const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
+  status, headers: { 'Content-Type': 'application/json', ...extra },
+});
+
+const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+function shape(row, owner = null) {
+  let items = [];
+  try { items = JSON.parse(row.items); } catch { /* corrupt: empty */ }
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    image: row.image || null,
+    show_value: !!row.show_value,
+    is_public: !!row.is_public,
+    items: Array.isArray(items) ? items : [],
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    ...(owner ? { owner } : {}),
+  };
+}
+
+function newId() {
+  const b = crypto.getRandomValues(new Uint8Array(8));
+  return [...b].map(x => x.toString(36).padStart(2, '0')).join('').slice(0, 12);
+}
+
+export async function onRequest({ request, env, params }) {
+  const parts = Array.isArray(params.path) ? params.path : [];
+  const [id, sub] = parts;
+  const method = request.method;
+  const user = await getRequestUser(request, env);
+
+  // ---- one list ----
+  if (id) {
+    if (!/^[a-z0-9]{6,16}$/.test(id)) return json({ error: 'Not found' }, 404);
+    const row = await env.DBA.prepare('SELECT * FROM user_lists WHERE id = ?').bind(id).first();
+    if (!row) return json({ error: 'Not found' }, 404);
+    const mine = user && user.user_id === row.user_id;
+
+    if (method === 'GET' && !sub) {
+      if (!mine && !row.is_public) return json({ error: 'This list is private' }, 403);
+      const o = await env.DBA.prepare('SELECT user_id, username, display_name, avatar_url FROM users WHERE user_id = ?')
+        .bind(row.user_id).first().catch(() => null);
+      const owner = o ? { userId: o.user_id, username: o.username, displayName: o.display_name, avatarUrl: o.avatar_url } : null;
+      return json({ list: shape(row, owner), mine: !!mine }, 200, { 'Cache-Control': 'private, no-store' });
+    }
+    if (!mine) return json({ error: user ? 'Not your list' : 'Sign in first' }, user ? 403 : 401);
+
+    if (method === 'DELETE' && !sub) {
+      await env.DBA.prepare('DELETE FROM user_lists WHERE id = ?').bind(id).run();
+      return json({ success: true });
+    }
+
+    const body = await request.json().catch(() => ({}));
+    const now = Date.now();
+
+    if (method === 'PATCH' && !sub) {
+      const sets = [], vals = [];
+      if ('name' in body) {
+        const name = clean(body.name, 40);
+        if (!name) return json({ error: 'Give the list a name' }, 400);
+        sets.push('name = ?'); vals.push(name);
+      }
+      if ('description' in body) { sets.push('description = ?'); vals.push(clean(body.description, 200)); }
+      if ('image' in body) { sets.push('image = ?'); vals.push(body.image ? clean(body.image, 200) : null); }
+      if ('show_value' in body) { sets.push('show_value = ?'); vals.push(body.show_value ? 1 : 0); }
+      if ('is_public' in body) { sets.push('is_public = ?'); vals.push(body.is_public ? 1 : 0); }
+      if (!sets.length) return json({ error: 'Nothing to change' }, 400);
+      await env.DBA.prepare(`UPDATE user_lists SET ${sets.join(', ')}, updated_at = ? WHERE id = ?`)
+        .bind(...vals, now, id).run();
+      const updated = await env.DBA.prepare('SELECT * FROM user_lists WHERE id = ?').bind(id).first();
+      return json({ list: shape(updated) });
+    }
+
+    if (method === 'POST' && sub === 'items') {
+      const item = clean(body.item, 200);
+      if (!item || typeof body.on !== 'boolean') return json({ error: 'Invalid item' }, 400);
+      let items = shape(row).items.filter(n => typeof n === 'string');
+      const has = items.includes(item);
+      if (body.on && !has) {
+        if (items.length >= MAX_ITEMS) return json({ error: `A list can hold ${MAX_ITEMS} items` }, 400);
+        items.push(item);
+      } else if (!body.on && has) {
+        items = items.filter(n => n !== item);
+      }
+      // The cover follows the first item until one is picked; a removed cover falls back too.
+      const image = row.image && items.includes(row.image) ? row.image : null;
+      await env.DBA.prepare('UPDATE user_lists SET items = ?, image = ?, updated_at = ? WHERE id = ?')
+        .bind(JSON.stringify(items), image, now, id).run();
+      return json({ list: shape({ ...row, items: JSON.stringify(items), image, updated_at: now }) });
+    }
+    return json({ error: 'Not found' }, 404);
+  }
+
+  // ---- your lists ----
+  if (!user) return json({ error: 'Sign in first' }, 401);
+
+  if (method === 'GET') {
+    const { results } = await env.DBA.prepare('SELECT * FROM user_lists WHERE user_id = ? ORDER BY created_at')
+      .bind(user.user_id).all();
+    return json({ lists: (results || []).map(r => shape(r)) }, 200, { 'Cache-Control': 'private, no-store' });
+  }
+
+  if (method === 'POST') {
+    const body = await request.json().catch(() => ({}));
+    const name = clean(body.name, 40);
+    if (!name) return json({ error: 'Give the list a name' }, 400);
+    const count = await env.DBA.prepare('SELECT COUNT(*) AS n FROM user_lists WHERE user_id = ?').bind(user.user_id).first();
+    if ((count?.n || 0) >= MAX_LISTS) return json({ error: `You can have up to ${MAX_LISTS} lists` }, 400);
+    const now = Date.now();
+    const items = Array.isArray(body.items) ? body.items.map(n => clean(n, 200)).filter(Boolean).slice(0, MAX_ITEMS) : [];
+    const row = {
+      id: newId(), user_id: user.user_id, name, description: clean(body.description, 200),
+      image: body.image ? clean(body.image, 200) : null, show_value: body.show_value === false ? 0 : 1,
+      is_public: body.is_public ? 1 : 0, items: JSON.stringify([...new Set(items)]), created_at: now, updated_at: now,
+    };
+    await env.DBA.prepare(`INSERT INTO user_lists (id, user_id, name, description, image, show_value, is_public, items, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .bind(row.id, row.user_id, row.name, row.description, row.image, row.show_value, row.is_public, row.items, now, now).run();
+    return json({ list: shape(row) }, 201);
+  }
+  return json({ error: 'Method not allowed' }, 405);
+}

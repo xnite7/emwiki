@@ -27,14 +27,14 @@
 import './vendor.js';
 import { Layout } from './layout.js?v=15';
 import { Utils } from './utils.js';
-import { BaseApp } from './base-app.js?v=20';
-import { PriceGraph, ItemModal } from '../components/item-modal.js?v=18';
+import { BaseApp } from './base-app.js?v=21';
+import { PriceGraph, ItemModal } from '../components/item-modal.js?v=19';
 import { Auth } from './auth.js?v=4';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
 import { PopoverManager } from './popover-manager.js';
 import { api, ApiError } from './api.js';
-import { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemName } from '../components/item-card.js?v=5';
+import { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemName } from '../components/item-card.js?v=6';
 import { openSurface } from '../components/surface.js';
 import { Menu } from './menu.js';
 import * as ValueTiers from './valueTiers.js';

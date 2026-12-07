@@ -3,6 +3,7 @@
 import { maybeSync } from "./api/_utils/gamenights.js";
 import { gameEmbed } from "./api/_utils/game-embed.js";
 import { gamenightEmbed } from "./api/_utils/gn-embed.js";
+import { listEmbed } from "./api/_utils/list-embed.js";
 
 const CANONICAL_HOST = "emwiki.net";
 const PAGES_HOST = "emwikirr.pages.dev";
@@ -84,6 +85,26 @@ export async function onRequest(context) {
         const slug = url.pathname.split("/")[2];
         const timeout = new Promise((r) => setTimeout(() => r(null), 1500));
         const out = await Promise.race([gameEmbed(context.env, slug, url.origin, res.clone()).catch(() => null), timeout]);
+        return out || res;
+      }
+      const loc = res.headers.get("location");
+      if (!loc || res.status < 301 || res.status > 308) break;
+      assetUrl = new URL(loc, assetUrl);
+    }
+  }
+
+  // Your own lists: /list/<id> → list.html (the page reads the id from the path).
+  // Link previews show a public list's name, who made it and its image.
+  if (/^\/list\/[a-z0-9]{6,16}\/?$/.test(url.pathname) && context.env.ASSETS) {
+    let assetUrl = new URL("/list.html", url.origin);
+    for (let i = 0; i < 5; i++) {
+      const res = await context.env.ASSETS.fetch(assetUrl);
+      if (res.ok) {
+        const ua = context.request.headers.get("user-agent") || "";
+        if (!/bot|crawler|spider|facebookexternalhit|slack|discord|whatsapp|telegram|embed/i.test(ua)) return res;
+        const id = url.pathname.split("/")[2];
+        const timeout = new Promise((r) => setTimeout(() => r(null), 1500));
+        const out = await Promise.race([listEmbed(context.env, id, url.origin, res.clone()).catch(() => null), timeout]);
         return out || res;
       }
       const loc = res.headers.get("location");

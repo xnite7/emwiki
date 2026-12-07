@@ -154,7 +154,7 @@ export function renderItemCard(item, ctx = {}) {
     // Wishlist + heart buttons: clone the shared templates (cheap).
     const wishlistBtn = _wishlistBtnTemplate.cloneNode(true);
     if (wishlist.includes(item.name)) wishlistBtn.classList.add('active');
-    wishlistBtn.title = 'Add to Wishlist';
+    wishlistBtn.title = 'Save to a list';
     div.appendChild(wishlistBtn);
 
     const heart = _heartBtnTemplate.cloneNode(true);

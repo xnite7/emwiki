@@ -1,7 +1,7 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from '../core/utils.js';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from '../core/valueTiers.js';
-import { isStaffItem } from './item-card.js?v=5';
+import { isStaffItem } from './item-card.js?v=6';
 
 // ==================== PRICE GRAPH ====================
 const PriceGraph = {
@@ -205,7 +205,7 @@ class ItemModal {
                         <span class="modal-action-count modal-favorite-count">0</span>
                     </div>
                     <div class="modal-action-wrapper">
-                        <button class="modal-action-btn modal-wishlist-btn" title="Add to Wishlist">
+                        <button class="modal-action-btn modal-wishlist-btn" title="Save to a list">
                         </button>
                     </div>
                 </div>
@@ -298,12 +298,12 @@ class ItemModal {
         });
 
         // Wishlist and Favorite buttons
+        // Save ⭐: pick which lists (Wishlist or your own) the item goes in
         this.elements.wishlistBtn.addEventListener('click', () => {
             if (this.currentItem) {
-                this.catalog.toggleWishlist(this.currentItem.name);
-                this.updateActionButtons();
+                const r = this.elements.wishlistBtn.getBoundingClientRect();
+                this.catalog.showContextMenu(r.left + r.width / 2, r.top + r.height / 2, this.currentItem);
                 this.popButton(this.elements.wishlistBtn);
-                Utils.haptic();
             }
         });
 
@@ -1624,13 +1624,13 @@ class ItemModal {
         const item = this.currentItem;
 
         const isFavorite = this.catalog.favorites.includes(this.currentItem.name);
-        const isWishlisted = this.catalog.wishlist.includes(this.currentItem.name);
+        const isWishlisted = this.catalog.isSaved ? this.catalog.isSaved(this.currentItem.name) : this.catalog.wishlist.includes(this.currentItem.name);
 
         this.elements.favoriteBtn.classList.toggle('active', isFavorite);
         this.elements.favoriteBtn.title = isFavorite ? 'Remove from Favorites' : 'Add to Favorites';
         // Update wishlist button
         this.elements.wishlistBtn.classList.toggle('active', isWishlisted);
-        this.elements.wishlistBtn.title = isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist';
+        this.elements.wishlistBtn.title = 'Save to a list';
 
     
         // Fetch and update favorite count
