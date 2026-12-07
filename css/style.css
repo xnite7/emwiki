@@ -5965,6 +5965,7 @@ html.item-map-open body {
     flex-direction: column;
     padding: 20px 22px 16px;
     overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-width: thin;
 }
 
