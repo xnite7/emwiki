@@ -375,7 +375,7 @@
     {
      "id": "585908569908707363",
      "name": "sayaka ✧˖°.",
-     "role": "Moderator",
+     "role": "Moderator 🇺🇸",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db",
      "avatar": true
@@ -383,7 +383,7 @@
     {
      "id": "78310845624352768",
      "name": "ms. mie",
-     "role": "Moderator",
+     "role": "Moderator 🇺🇸",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db",
      "avatar": true
@@ -494,7 +494,7 @@
     {
      "id": "164870428219670528",
      "name": "batp0ny",
-     "role": "Moderator",
+     "role": "Moderator 🇺🇸",
      "years": [
       2018,
       2024
@@ -520,7 +520,8 @@
      "roblox": {
       "id": 197102605,
       "name": "penelopepbutters"
-     }
+     },
+     "role": "🇺🇸"
     },
     {
      "id": "712852359453343804",
@@ -545,7 +546,7 @@
     {
      "id": "366063543260282890",
      "name": "bby",
-     "role": "EM scammers list",
+     "role": "EM scammers list 🇺🇸",
      "years": [
       2024,
       2026
@@ -560,7 +561,7 @@
     {
      "id": "329038766435991564",
      "name": "JJK83",
-     "role": "Bug reporter & tester",
+     "role": "Bug reporter & tester 🇺🇸",
      "years": [
       2023,
       2026
@@ -574,7 +575,7 @@
     {
      "id": "1310351280870260818",
      "name": "Enchanter",
-     "role": "Manages EM Wiki values",
+     "role": "Manages EM Wiki values 🇬🇧",
      "years": [
       2026,
       2026
@@ -603,7 +604,7 @@
     {
      "id": "258929988097540097",
      "name": "xnite",
-     "role": "Made EM Wiki",
+     "role": "Made EM Wiki 🇦🇪",
      "avatar": true,
      "roblox": {
       "id": 4399446295,
