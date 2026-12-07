@@ -128,7 +128,7 @@
     {
      "id": "236822077703847937",
      "name": "Valionic",
-     "role": "Developer",
+     "role": "Developer 🇬🇧",
      "years": [
       2018,
       2026
@@ -217,11 +217,11 @@
     {
      "id": "281259721825058826",
      "name": "Relinquished_Rose",
-     "role": "Moderator",
+     "role": "Moderator 🏴󠁧󠁢󠁳󠁣󠁴󠁿",
      "years": [
       2021,
       2026
-     ],
+     ], "spans": [[2021, 2022], [2026, 2026]],
      "hosted": 1,
      "updates": {},
      "announcements": 0,
@@ -279,7 +279,7 @@
       "id": 1068386386,
       "name": "averageMB"
      },
-     "role": "Moderator",
+     "role": "Moderator 🇵🇭",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db"
     },
@@ -291,7 +291,7 @@
       "id": 1486131866,
       "name": "risulz"
      },
-     "role": "Moderator",
+     "role": "Moderator 🇳🇱",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db"
     },
@@ -327,16 +327,6 @@
      "role": "Moderator 🇺🇸",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db"
-    },
-    {
-     "name": "Chlocember",
-     "role": "🇬🇧",
-     "years": [2021, 2026],
-     "spans": [[2021, 2022], [2026, 2026]],
-     "roblox": {
-      "id": 2214852625,
-      "name": "cladele26"
-     }
     }
    ]
   },
@@ -389,7 +379,7 @@
     {
      "id": "186193173117272065",
      "name": "Zenkoina",
-     "role": "Moderator",
+     "role": "Moderator 🇳🇴",
      "years": [
       2015,
       2026
@@ -406,7 +396,7 @@
     },
     {
      "name": "Mason",
-     "role": "Moderator",
+     "role": "Moderator 🇺🇸",
      "years": [2025, 2026],
      "ended": true,
      "roblox": {

@@ -7,7 +7,9 @@ const box = document.getElementById('tm-groups');
 function years([a, b] = [], ended = false) {
   if (!a) return '';
   // "now" only for people still on staff ("ended": left this year)
-  return a === b ? `${a}` : `${a}–${b === new Date().getFullYear() && !ended ? 'now' : b}`;
+  const now = b === new Date().getFullYear() && !ended;
+  if (a === b) return now ? `${a}–now` : `${a}`;
+  return `${a}–${now ? 'now' : b}`;
 }
 
 function facts(p) {
@@ -35,7 +37,8 @@ function roleLine(p) {
   const color = /^#[0-9a-f]{3,8}$/i.test(p.color || '') ? ` style="color:${p.color}"` : '';
   const icon = p.icon ? ` <img class="tm-role-icon" src="${esc(p.icon)}" alt="" width="20" height="20">` : '';
   // A country flag at the end of the role goes after the icon
-  const m = p.role.match(/^(.*?)\s*((?:\p{Regional_Indicator}{2})+)$/u);
+  // two-letter flags (🇬🇧) and tag flags like Scotland's 🏴󠁧󠁢󠁳󠁣󠁴󠁿
+  const m = p.role.match(/^(.*?)\s*((?:\p{Regional_Indicator}{2}|\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F})+)$/u);
   const [text, flag] = m ? [m[1], ` ${m[2]}`] : [p.role, ''];
   return `<p class="tm-role"${color}>${esc(text)}${icon}${esc(flag)}</p>`;
 }
