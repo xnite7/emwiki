@@ -202,3 +202,5 @@
     margin-left: 3px;
     opacity: .85;
 }
+
+.tm-role-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; }

@@ -20,6 +20,7 @@ function facts(p) {
   if (p.spans?.length) bits.push(`${p.spans.map(s => years(s, p.ended)).join(', ')}`);
   else if (p.years) bits.push(years(p.years, p.ended));
   else if (p.yearsText) bits.push(p.yearsText); // dates nobody knows, e.g. "?–?"
+  if (p.note) bits.push(p.note); // an extra line under the dates
   return bits;
 }
 
@@ -44,7 +45,11 @@ function roleLine(p) {
   // two-letter flags (🇬🇧) and tag flags like Scotland's 🏴󠁧󠁢󠁳󠁣󠁴󠁿
   const m = p.role.match(/^(.*?)\s*((?:\p{Regional_Indicator}{2}|\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F})+)$/u);
   const [text, flag] = m ? [m[1], ` ${m[2]}`] : [p.role, ''];
-  return `<p class="tm-role"${color}>${esc(text)}${icon}${esc(flag)}</p>`;
+  // roleLink: the role text opens a page (e.g. the scammers list Discord)
+  const label = /^https:\/\//.test(p.roleLink || '')
+    ? `<a class="tm-role-link" href="${esc(p.roleLink)}" target="_blank" rel="noopener">${esc(text)}</a>`
+    : esc(text);
+  return `<p class="tm-role"${color}>${label}${icon}${esc(flag)}</p>`;
 }
 
 function card(p) {
