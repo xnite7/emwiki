@@ -165,6 +165,22 @@
      },
      "icon": "/imgs/roles/illuminateddawn.png",
      "color": "#e44d2e"
+    },
+    {
+     "id": "525533599286427658",
+     "name": "vliec",
+     "role": "Developer 🇺🇸",
+     "years": [
+      2025,
+      2026
+     ],
+     "icon": "/imgs/roles/vliec.png",
+     "color": "#c0c0c0",
+     "avatar": true,
+     "roblox": {
+      "id": 21473630,
+      "name": "vliec"
+     }
     }
    ]
   },
@@ -440,6 +456,51 @@
      "roblox": {
       "id": 867021758,
       "name": "Kypsus"
+     }
+    },
+    {
+     "id": "164870428219670528",
+     "name": "batp0ny",
+     "role": "Moderator",
+     "years": [
+      2018,
+      2024
+     ],
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "avatar": true,
+     "ended": true,
+     "roblox": {
+      "id": 5855681,
+      "name": "batp0ny"
+     }
+    },
+    {
+     "id": "473309479417544716",
+     "name": "penelope p butters",
+     "years": [
+      2021,
+      2024
+     ],
+     "ended": true,
+     "avatar": true,
+     "roblox": {
+      "id": 197102605,
+      "name": "penelopepbutters"
+     }
+    },
+    {
+     "id": "712852359453343804",
+     "name": "Cole",
+     "role": "Moderator 🇨🇦",
+     "yearsText": "?–?",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "avatar": true,
+     "ended": true,
+     "roblox": {
+      "id": 338264673,
+      "name": "zliec"
      }
     }
    ]

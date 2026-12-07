@@ -19,6 +19,7 @@ function facts(p) {
   // spans: separate stints, e.g. [[2017, 2018], [2023, 2026]]
   if (p.spans?.length) bits.push(`${p.spans.map(s => years(s, p.ended)).join(', ')}`);
   else if (p.years) bits.push(years(p.years, p.ended));
+  else if (p.yearsText) bits.push(p.yearsText); // dates nobody knows, e.g. "?–?"
   return bits;
 }
 
