@@ -6114,7 +6114,7 @@ html.item-map-open body {
     .ml-head-text h2 { font-size: 26px; }
     .ml-actions { order: 1; flex: 1 1 calc(100% - 60px); justify-content: flex-end; }
 
-    .stats-content.ml #wishlist-items { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .stats-content.ml #wishlist-items { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 }
 
 /* ---- make / edit a list ---- */
