@@ -9,8 +9,9 @@ export async function listEmbed(env, id, origin, res) {
   if (!row || !row.is_public) return res;
   let items = [];
   try { items = JSON.parse(row.items); } catch { /* empty */ }
-  const coverName = row.image || items[0];
-  const cover = coverName
+  const uploaded = typeof row.image === 'string' && row.image.startsWith('/api/lists/cover/');
+  const coverName = uploaded ? null : items[0];
+  const cover = uploaded ? { img: row.image } : coverName
     ? await env.DBA.prepare('SELECT img FROM items WHERE name = ?').bind(coverName).first().catch(() => null)
     : null;
   const who = row.display_name || row.username;

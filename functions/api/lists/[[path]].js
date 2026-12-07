@@ -5,6 +5,9 @@
 //   PATCH  /api/lists/:id          change name / description / image / show_value / is_public
 //   DELETE /api/lists/:id
 //   POST   /api/lists/:id/items    { item: 'Name', on: true | false }
+//   PUT    /api/lists/:id/cover    your own picture (webp/png/jpeg, up to 1 MB); DELETE puts the 4-item collage back
+//   GET    /api/lists/cover/:key   the picture
+//   GET    /api/lists?user=<id>    someone's public lists (for their profile)
 import { getRequestUser } from '../_utils/users.js';
 
 const MAX_LISTS = 50;
@@ -13,6 +16,10 @@ const MAX_ITEMS = 500;
 const json = (body, status = 200, extra = {}) => new Response(JSON.stringify(body), {
   status, headers: { 'Content-Type': 'application/json', ...extra },
 });
+
+const COVER = /^[a-z0-9]{6,16}-[a-z0-9]{4,12}$/;
+const COVER_URL = '/api/lists/cover/';
+const isUpload = (img) => typeof img === 'string' && img.startsWith(COVER_URL);
 
 const clean = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 
@@ -23,7 +30,8 @@ function shape(row, owner = null) {
     id: row.id,
     name: row.name,
     description: row.description,
-    image: row.image || null,
+    // Only an uploaded picture counts; otherwise the cover is the first 4 items.
+    image: isUpload(row.image) ? row.image : null,
     show_value: !!row.show_value,
     is_public: !!row.is_public,
     items: Array.isArray(items) ? items : [],
@@ -42,6 +50,19 @@ export async function onRequest({ request, env, params }) {
   const parts = Array.isArray(params.path) ? params.path : [];
   const [id, sub] = parts;
   const method = request.method;
+
+  if (id === 'cover' && method === 'GET') {
+    if (!COVER.test(sub || '') || !env.MY_BUCKET) return new Response('Not found', { status: 404 });
+    const obj = await env.MY_BUCKET.get(`lists/${sub}`, { onlyIf: request.headers });
+    if (!obj) return new Response('Not found', { status: 404 });
+    const headers = new Headers();
+    obj.writeHttpMetadata(headers);
+    headers.set('etag', obj.httpEtag);
+    headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    return new Response(obj.body || null, { status: obj.body ? 200 : 304, headers });
+  }
+
   const user = await getRequestUser(request, env);
 
   // ---- one list ----
@@ -60,6 +81,29 @@ export async function onRequest({ request, env, params }) {
     }
     if (!mine) return json({ error: user ? 'Not your list' : 'Sign in first' }, user ? 403 : 401);
 
+    if (sub === 'cover' && (method === 'PUT' || method === 'DELETE')) {
+      if (!env.MY_BUCKET) return json({ error: 'Picture storage is not set up' }, 503);
+      let image = null;
+      if (method === 'PUT') {
+        const type = (request.headers.get('Content-Type') || '').split(';')[0].trim();
+        if (!['image/webp', 'image/png', 'image/jpeg'].includes(type)) return json({ error: 'Use a PNG, JPG or WebP picture' }, 400);
+        const buf = await request.arrayBuffer();
+        if (!buf.byteLength) return json({ error: 'No picture' }, 400);
+        if (buf.byteLength > 1024 * 1024) return json({ error: 'Picture is too big (1 MB max)' }, 400);
+        const key = `${id}-${Date.now().toString(36)}`;
+        await env.MY_BUCKET.put(`lists/${key}`, buf, { httpMetadata: { contentType: type } });
+        image = COVER_URL + key;
+      }
+      if (isUpload(row.image)) await env.MY_BUCKET.delete(`lists/${row.image.slice(COVER_URL.length)}`).catch(() => {});
+      const now = Date.now();
+      await env.DBA.prepare('UPDATE user_lists SET image = ?, updated_at = ? WHERE id = ?').bind(image, now, id).run();
+      return json({ list: shape({ ...row, image, updated_at: now }) });
+    }
+
+    if (method === 'DELETE' && !sub) {
+      if (isUpload(row.image) && env.MY_BUCKET) await env.MY_BUCKET.delete(`lists/${row.image.slice(COVER_URL.length)}`).catch(() => {});
+    }
+
     if (method === 'DELETE' && !sub) {
       await env.DBA.prepare('DELETE FROM user_lists WHERE id = ?').bind(id).run();
       return json({ success: true });
@@ -76,7 +120,6 @@ export async function onRequest({ request, env, params }) {
         sets.push('name = ?'); vals.push(name);
       }
       if ('description' in body) { sets.push('description = ?'); vals.push(clean(body.description, 200)); }
-      if ('image' in body) { sets.push('image = ?'); vals.push(body.image ? clean(body.image, 200) : null); }
       if ('show_value' in body) { sets.push('show_value = ?'); vals.push(body.show_value ? 1 : 0); }
       if ('is_public' in body) { sets.push('is_public = ?'); vals.push(body.is_public ? 1 : 0); }
       if (!sets.length) return json({ error: 'Nothing to change' }, 400);
@@ -97,13 +140,20 @@ export async function onRequest({ request, env, params }) {
       } else if (!body.on && has) {
         items = items.filter(n => n !== item);
       }
-      // The cover follows the first item until one is picked; a removed cover falls back too.
-      const image = row.image && items.includes(row.image) ? row.image : null;
-      await env.DBA.prepare('UPDATE user_lists SET items = ?, image = ?, updated_at = ? WHERE id = ?')
-        .bind(JSON.stringify(items), image, now, id).run();
-      return json({ list: shape({ ...row, items: JSON.stringify(items), image, updated_at: now }) });
+      await env.DBA.prepare('UPDATE user_lists SET items = ?, updated_at = ? WHERE id = ?')
+        .bind(JSON.stringify(items), now, id).run();
+      return json({ list: shape({ ...row, items: JSON.stringify(items), updated_at: now }) });
     }
     return json({ error: 'Not found' }, 404);
+  }
+
+  // ---- someone's public lists (their profile page) ----
+  const who = new URL(request.url).searchParams.get('user');
+  if (method === 'GET' && who) {
+    if (!/^\d{1,20}$/.test(who)) return json({ lists: [] });
+    const { results } = await env.DBA.prepare('SELECT * FROM user_lists WHERE user_id = ? AND is_public = 1 ORDER BY created_at')
+      .bind(who).all();
+    return json({ lists: (results || []).map(r => shape(r)) }, 200, { 'Cache-Control': 'public, max-age=60' });
   }
 
   // ---- your lists ----
@@ -125,7 +175,7 @@ export async function onRequest({ request, env, params }) {
     const items = Array.isArray(body.items) ? body.items.map(n => clean(n, 200)).filter(Boolean).slice(0, MAX_ITEMS) : [];
     const row = {
       id: newId(), user_id: user.user_id, name, description: clean(body.description, 200),
-      image: body.image ? clean(body.image, 200) : null, show_value: body.show_value === false ? 0 : 1,
+      image: null, show_value: body.show_value === false ? 0 : 1,
       is_public: body.is_public ? 1 : 0, items: JSON.stringify([...new Set(items)]), created_at: now, updated_at: now,
     };
     await env.DBA.prepare(`INSERT INTO user_lists (id, user_id, name, description, image, show_value, is_public, items, created_at, updated_at)
