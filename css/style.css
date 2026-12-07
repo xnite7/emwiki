@@ -5965,6 +5965,7 @@ html.item-map-open body {
     flex-direction: column;
     padding: 20px 22px 16px;
     overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-width: thin;
 }
 
@@ -6113,7 +6114,7 @@ html.item-map-open body {
     .ml-head-text h2 { font-size: 26px; }
     .ml-actions { order: 1; flex: 1 1 calc(100% - 60px); justify-content: flex-end; }
 
-    .stats-content.ml #wishlist-items { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .stats-content.ml #wishlist-items { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 }
 
 /* ---- make / edit a list ---- */
@@ -6164,23 +6165,48 @@ html.item-map-open body {
 .le-field input[type="file"] { display: none; }
 .le-field input:focus-visible, .le-field textarea:focus-visible { outline: 2px solid #ffd21f; }
 
-.le-pics { display: flex; gap: 12px; }
-.le-pic { all: unset; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.le-pic small { font-size: 12px; font-weight: 600; color: light-dark(#6b6f7c, #8b8d98); }
-.le-pic.active small { color: inherit; }
-.le-pic .le-pic-art { width: 78px; border-radius: 10px; outline: 2px solid transparent; outline-offset: 3px; }
-.le-pic.active .le-pic-art { outline-color: #ffd21f; }
-.le-pic-upload {
-    box-sizing: border-box;
-    height: 78px;
-    border: 2px dashed light-dark(#c9ccd6, #3a3c48);
-    display: grid; place-items: center;
-    overflow: hidden;
-    color: light-dark(#6b6f7c, #8b8d98);
+.le-top { display: flex; align-items: flex-end; gap: 14px; }
+.le-name { flex: 1; min-width: 0; }
+
+.le-pic { position: relative; flex: none; }
+.le-pic input[type="file"] { display: none; }
+.le-pic-btn { all: unset; cursor: pointer; display: block; position: relative; border-radius: 14px; overflow: hidden; }
+.le-pic-btn:focus-visible { outline: 2px solid #ffd21f; outline-offset: 2px; }
+.le-pic-art { display: block; width: 76px; height: 76px; }
+.le-pic-art .ml-cover { width: 100%; height: 100%; border-radius: 0; }
+.le-own { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--ml-tile); }
+.le-pic-pen {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgb(0 0 0 / .45);
+    color: #fff;
+    opacity: 0;
+    transition: opacity .15s;
 }
-.le-pic-upload:has(img) { border: 0; }
-.le-pic-upload img { width: 100%; height: 100%; object-fit: cover; }
-.le-pic-upload svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.le-pic-pen svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.le-pic-btn:hover .le-pic-pen,
+.le-pic-btn:focus-visible .le-pic-pen { opacity: 1; }
+@media (hover: none) { .le-pic-pen { opacity: 1; background: rgb(0 0 0 / .28); } }
+
+.le-pic-reset {
+    all: unset;
+    cursor: pointer;
+    position: absolute;
+    top: -7px;
+    right: -7px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: light-dark(#fff, #2c2e38);
+    box-shadow: 0 1px 4px rgb(0 0 0 / .4);
+    display: none;
+    place-items: center;
+    color: inherit;
+}
+.le-pic.has-own .le-pic-reset { display: grid; }
+.le-pic-reset svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
 
 .le-switch {
     display: flex;

@@ -1305,22 +1305,22 @@ class BaseApp {
             const esc = (t) => this.mlEsc(t);
             const wrap = document.createElement('div');
             wrap.className = 'list-editor-backdrop';
-            const collage = this.listCoverHTML({ items: list ? list.items : [] }, 'le-pic-art', 100);
+            const collage = this.listCoverHTML({ items: list ? list.items : [] }, '', 100);
             wrap.innerHTML = `
                 <form class="list-editor" role="dialog" aria-modal="true" aria-label="${list ? 'Edit list' : 'New list'}">
                     <h2>${list ? 'Edit list' : 'New list'}</h2>
-                    <label class="le-field"><span>Name</span><input name="name" maxlength="40" required value="${esc(list?.name)}" placeholder="e.g. Pets I want" autocomplete="off"></label>
-                    <label class="le-field"><span>Description <small>(optional)</small></span><textarea name="description" maxlength="200" rows="2" placeholder="What's this list for?">${esc(list?.description)}</textarea></label>
-                    <div class="le-field"><span>Picture</span>
-                        <div class="le-pics">
-                            <button type="button" class="le-pic${list?.image ? '' : ' active'}" data-pic="items">${collage}<small>First 4 items</small></button>
-                            <button type="button" class="le-pic${list?.image ? ' active' : ''}" data-pic="own">
-                                <span class="le-pic-art le-pic-upload">${list?.image ? `<img src="${esc(list.image)}" alt="">` : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>'}</span>
-                                <small>${list?.image ? 'Your picture' : 'Upload your own'}</small>
+                    <div class="le-top">
+                        <div class="le-pic${list?.image ? ' has-own' : ''}">
+                            <button type="button" class="le-pic-btn" aria-label="Change picture">
+                                <span class="le-pic-art">${list?.image ? `<img class="le-own" src="${esc(list.image)}" alt="">` : collage}</span>
+                                <span class="le-pic-pen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg></span>
                             </button>
+                            <button type="button" class="le-pic-reset" aria-label="Use the first 4 items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                             <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
                         </div>
+                        <label class="le-field le-name"><span>Name</span><input name="name" maxlength="40" required value="${esc(list?.name)}" placeholder="e.g. Pets I want" autocomplete="off"></label>
                     </div>
+                    <label class="le-field"><span>Description <small>(optional)</small></span><textarea name="description" maxlength="200" rows="2" placeholder="What's this list for?">${esc(list?.description)}</textarea></label>
                     <label class="le-switch"><span class="le-switch-text"><strong>Show total value</strong></span>
                         <input type="checkbox" name="show_value" ${!list || list.show_value ? 'checked' : ''}><i aria-hidden="true"></i></label>
                     <label class="le-switch le-switch--public"><span class="le-switch-text"><strong>Public</strong><small>Shows on your account, and anyone with the link can see it. Off = only you.</small></span>
@@ -1336,13 +1336,14 @@ class BaseApp {
             if (!this.mlPhone()) form.querySelector('input[name="name"]').focus();
             // undefined = leave the picture alone, null = back to the 4 items, Blob = new upload
             let pic;
-            const fileIn = form.querySelector('input[type="file"]');
-            const ownBtn = form.querySelector('[data-pic="own"]');
-            const pick = (which) => form.querySelectorAll('.le-pic').forEach(b => b.classList.toggle('active', b.dataset.pic === which));
-            form.querySelector('[data-pic="items"]').onclick = () => { pick('items'); pic = null; };
-            ownBtn.onclick = () => {
-                if (pic instanceof Blob || (pic === undefined && list?.image)) { pick('own'); if (pic === null) pic = undefined; }
-                fileIn.click();
+            const picBox = form.querySelector('.le-pic');
+            const art = picBox.querySelector('.le-pic-art');
+            const fileIn = picBox.querySelector('input[type="file"]');
+            picBox.querySelector('.le-pic-btn').onclick = () => fileIn.click();
+            picBox.querySelector('.le-pic-reset').onclick = () => {
+                pic = null;
+                art.innerHTML = collage;
+                picBox.classList.remove('has-own');
             };
             fileIn.onchange = async () => {
                 const f = fileIn.files?.[0];
@@ -1351,9 +1352,8 @@ class BaseApp {
                     const blob = await this.shrinkCover(f);
                     if (!blob) throw new Error();
                     pic = blob;
-                    ownBtn.querySelector('.le-pic-art').innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="">`;
-                    ownBtn.querySelector('small').textContent = 'Your picture';
-                    pick('own');
+                    art.innerHTML = `<img class="le-own" src="${URL.createObjectURL(blob)}" alt="">`;
+                    picBox.classList.add('has-own');
                 } catch { Utils.showToast?.("Couldn't use that picture", 'Try a PNG, JPG or WebP.', 'error'); }
                 fileIn.value = '';
             };
