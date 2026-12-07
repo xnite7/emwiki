@@ -193,3 +193,12 @@
     vertical-align: -4px;
     object-fit: contain;
 }
+
+/* A tiny fan badge after someone's name */
+.tm-badge {
+    width: 14px;
+    height: 14px;
+    vertical-align: -1px;
+    margin-left: 3px;
+    opacity: .85;
+}
