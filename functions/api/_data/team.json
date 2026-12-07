@@ -196,6 +196,18 @@
      "color": "#f52b88"
     },
     {
+     "id": "695294767382397040",
+     "name": "naina ༉‧₊˚✧",
+     "avatar": true,
+     "role": "Head Moderator 🇮🇳",
+     "icon": "/imgs/roles/naina.png",
+     "color": "#71e9a1",
+     "roblox": {
+      "id": 3044534428,
+      "name": "macpoiret"
+     }
+    },
+    {
      "id": "613938602254270484",
      "name": "🐱 Princess Twi_Sparks 🦄",
      "role": "Moderator 🇸🇬",
@@ -274,7 +286,7 @@
     },
     {
      "id": null,
-     "name": "mb",
+     "name": "mbisbad",
      "avatar": false,
      "roblox": {
       "id": 1068386386,
@@ -339,7 +351,10 @@
     {
      "id": "844574132082835537",
      "name": "Arctic",
-     "role": "Epic Minigames 🇬🇧",
+     "ended": true,
+     "color": "#9b59d6",
+     "icon": "/imgs/roles/arctic.png",
+     "role": "Developer 🇬🇧",
      "years": [
       2021,
       2026
@@ -360,11 +375,23 @@
     {
      "id": "257390376178941953",
      "name": "crolie",
-     "role": "Gamenights & contests 🇸🇬",
+     "color": "#71e9a1",
+     "icon": "/imgs/roles/naina.png",
+     "role": "Head Moderator & Developer 🇸🇬",
      "years": [
       2017,
       2026
-     ], "spans": [[2017,2018],[2023,2026]],
+     ],
+     "spans": [
+      [
+       2017,
+       2018
+      ],
+      [
+       2023,
+       2026
+      ]
+     ],
      "hosted": 2,
      "updates": {
       "Epic Minigames": 1
@@ -375,11 +402,15 @@
       "id": 73768093,
       "name": "Crolie"
      },
-     "item": "Mini Crolie"
+     "item": "Mini Crolie",
+     "ended": true
     },
     {
      "id": "186193173117272065",
      "name": "Zenkoina",
+     "ended": true,
+     "color": "#3498db",
+     "icon": "/imgs/roles/moderator.png",
      "role": "Moderator 🇳🇴",
      "years": [
       2015,
@@ -397,6 +428,10 @@
     },
     {
      "name": "Mason",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "avatar": true,
+     "id": "629702583082287184",
      "role": "Moderator 🇺🇸",
      "years": [2025, 2026],
      "ended": true,
