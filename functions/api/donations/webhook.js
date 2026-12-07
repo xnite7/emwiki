@@ -45,6 +45,14 @@ async function processGameWebhookTransactions(kv, transactions) {
       
       // Validate
       if (!userId || price <= 0) continue;
+
+      // Roblox re-sends a receipt until the game confirms it, so the same
+      // purchase can arrive twice: count each purchaseId once.
+      if (tx.purchaseId) {
+        const seenKey = `receipt:${String(tx.purchaseId).slice(0, 80)}`;
+        if (await kv.get(seenKey)) continue;
+        await kv.put(seenKey, '1', { expirationTtl: 60 * 60 * 24 * 90 });
+      }
     }
     // Check if it's the full Roblox API format
     else if (tx.transactionType === 'Sale' && tx.currency?.type === 'Robux') {
