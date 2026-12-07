@@ -340,7 +340,7 @@
      "role": "Epic Minigames",
      "years": [
       2021,
-      2024
+      2026
      ],
      "hosted": 0,
      "updates": {
@@ -360,9 +360,9 @@
      "name": "crolie",
      "role": "Gamenights & contests",
      "years": [
-      2024,
+      2017,
       2026
-     ],
+     ], "spans": [[2017,2018],[2023,2026]],
      "hosted": 2,
      "updates": {
       "Epic Minigames": 1
@@ -381,7 +381,7 @@
      "role": "Moderator",
      "years": [
       2015,
-      2022
+      2026
      ],
      "hosted": 0,
      "updates": {},
