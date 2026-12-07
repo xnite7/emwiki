@@ -24,7 +24,10 @@ function facts(p) {
   return bits;
 }
 
-const rbxLink = (p) => `https://www.roblox.com/users/${encodeURIComponent(p.roblox.id)}/profile`;
+// Zenkoina's profile says QcXgW9w4wQd (dQw4w9WgXcQ backwards), so his link plays along.
+const rbxLink = (p) => p.name === 'Zenkoina'
+  ? 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+  : `https://www.roblox.com/users/${encodeURIComponent(p.roblox.id)}/profile`;
 
 function rbx(p) {
   if (!p.roblox?.head) return `<span class="tm-rbx tm-rbx--unknown" title="Roblox account unknown"><img src="/imgs/team-unknown.webp?v=3" alt="" loading="lazy" decoding="async"></span>`;
