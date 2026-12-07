@@ -4,22 +4,30 @@
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const box = document.getElementById('tm-groups');
 
-function years([a, b] = []) {
+function years([a, b] = [], ended = false) {
   if (!a) return '';
-  return a === b ? `${a}` : `${a}–${b === new Date().getFullYear() ? 'now' : b}`;
+  // "now" only for people still on staff ("ended": left this year)
+  const now = b === new Date().getFullYear() && !ended;
+  if (a === b) return now ? `${a}–now` : `${a}`;
+  return `${a}–${now ? 'now' : b}`;
 }
 
 function facts(p) {
   const bits = [];
   const games = Object.entries(p.updates || {});
   if (p.maps) bits.push(`${p.maps} map${p.maps === 1 ? '' : 's'} made`);
-  if (p.hosted) bits.push(`${p.hosted} gamenight${p.hosted === 1 ? '' : 's'} hosted`);
+  if (p.hosted) bits.push(`${p.hosted} gamenight${p.hosted === 1 ? '' : 's'} announced`);
   if (games.length && p.announcements > 3) bits.push(`${p.announcements} announcements`);
-  if (p.years) bits.push(`Active ${years(p.years)}`);
+  // spans: separate stints, e.g. [[2017, 2018], [2023, 2026]]
+  if (p.spans?.length) bits.push(`Active ${p.spans.map(s => years(s, p.ended)).join(', ')}`);
+  else if (p.years) bits.push(`Active ${years(p.years, p.ended)}`);
   return bits;
 }
 
-const rbxLink = (p) => `https://www.roblox.com/users/${encodeURIComponent(p.roblox.id)}/profile`;
+// Zenkoina's profile says QcXgW9w4wQd (dQw4w9WgXcQ backwards), so his link plays along.
+const rbxLink = (p) => p.name === 'Zenkoina'
+  ? 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'
+  : `https://www.roblox.com/users/${encodeURIComponent(p.roblox.id)}/profile`;
 
 function rbx(p) {
   if (!p.roblox?.head) return `<span class="tm-rbx tm-rbx--unknown" title="Roblox account unknown"><img src="/imgs/team-unknown.webp?v=3" alt="" loading="lazy" decoding="async"></span>`;
@@ -32,7 +40,8 @@ function roleLine(p) {
   const color = /^#[0-9a-f]{3,8}$/i.test(p.color || '') ? ` style="color:${p.color}"` : '';
   const icon = p.icon ? ` <img class="tm-role-icon" src="${esc(p.icon)}" alt="" width="20" height="20">` : '';
   // A country flag at the end of the role goes after the icon
-  const m = p.role.match(/^(.*?)\s*((?:\p{Regional_Indicator}{2})+)$/u);
+  // two-letter flags (🇬🇧) and tag flags like Scotland's 🏴󠁧󠁢󠁳󠁣󠁴󠁿
+  const m = p.role.match(/^(.*?)\s*((?:\p{Regional_Indicator}{2}|\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F})+)$/u);
   const [text, flag] = m ? [m[1], ` ${m[2]}`] : [p.role, ''];
   return `<p class="tm-role"${color}>${esc(text)}${icon}${esc(flag)}</p>`;
 }
@@ -43,7 +52,7 @@ function card(p) {
   return `<article class="tm-card">
     <img class="tm-avatar" src="${pic}" alt="" loading="lazy" decoding="async" onerror="this.src='/imgs/placeholder.png'">
     <div class="tm-body">
-      <h3 class="tm-name">${esc(p.name)}</h3>
+      <h3 class="tm-name">${esc(p.name)}${p.badge ? ` <img class="tm-badge" src="${esc(p.badge)}" alt="" width="14" height="14">` : ''}</h3>
       ${p.roblox ? `<a class="tm-rbx-name" href="${rbxLink(p)}" target="_blank" rel="noopener">@${esc(p.roblox.name)}</a>` : ''}
       ${p.role ? roleLine(p) : ''}
       ${f.length ? `<p class="tm-facts">${f.map(esc).join('<br>')}</p>` : ''}

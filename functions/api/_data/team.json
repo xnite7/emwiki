@@ -8,9 +8,9 @@
     {
      "id": "152924220387622913",
      "name": "Typical",
-     "role": "Owner of Typical Games",
+     "role": "Owner of Typical Games 🇬🇧",
      "years": [
-      2017,
+      2015,
       2026
      ],
      "hosted": 23,
@@ -40,7 +40,7 @@
     {
      "id": "181998151358480384",
      "name": "King Steel",
-     "role": "Chief Creative Strategist & Developer",
+     "role": "Chief Creative Strategist & Developer 🇦🇺",
      "years": [
       2018,
       2026
@@ -63,6 +63,7 @@
      "id": "1096528982289158295",
      "name": "Nooby_Dev",
      "role": "Developer 🇨🇦",
+     "maps": 15,
      "years": [
       2024,
       2026
@@ -84,7 +85,7 @@
     {
      "id": "901973939981541406",
      "name": "cay",
-     "role": "Developer",
+     "role": "Developer 🇧🇸",
      "years": [
       2025,
       2026
@@ -105,7 +106,7 @@
     {
      "id": "456311257243451404",
      "name": "PublicStaticVoidRy",
-     "role": "CPO & Developer",
+     "role": "CPO & Developer 🇺🇸",
      "years": [
       2021,
       2026
@@ -127,10 +128,10 @@
     {
      "id": "236822077703847937",
      "name": "Valionic",
-     "role": "Developer",
+     "role": "Developer 🇬🇧",
      "years": [
       2018,
-      2018
+      2026
      ],
      "hosted": 0,
      "updates": {},
@@ -146,7 +147,7 @@
     {
      "id": "294478783035998210",
      "name": "IlluminatedDawn",
-     "role": "Community Manager & Developer",
+     "role": "Community Manager & Developer 🇱🇹",
      "years": [
       2021,
       2026
@@ -175,7 +176,7 @@
     {
      "id": "330790844267233292",
      "name": "Zara 🦋",
-     "role": "Community Manager",
+     "role": "Community Manager 🇺🇸",
      "years": [
       2022,
       2026
@@ -216,11 +217,12 @@
     {
      "id": "281259721825058826",
      "name": "Relinquished_Rose",
-     "role": "Moderator",
+     "badge": "/imgs/badges/mcr.webp",
+     "role": "Moderator 🏴󠁧󠁢󠁳󠁣󠁴󠁿",
      "years": [
       2021,
       2026
-     ],
+     ], "spans": [[2021, 2022], [2026, 2026]],
      "hosted": 1,
      "updates": {},
      "announcements": 0,
@@ -235,7 +237,7 @@
     {
      "id": "757674954161651803",
      "name": "Feranxer",
-     "role": "Moderator",
+     "role": "Moderator 🇨🇴",
      "years": [
       2026,
       2026
@@ -254,7 +256,7 @@
     {
      "id": "717895360164659211",
      "name": "whatta",
-     "role": "Moderator",
+     "role": "Moderator 🇺🇸",
      "years": [
       2026,
       2026
@@ -278,7 +280,7 @@
       "id": 1068386386,
       "name": "averageMB"
      },
-     "role": "Moderator",
+     "role": "Moderator 🇵🇭",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db"
     },
@@ -290,7 +292,7 @@
       "id": 1486131866,
       "name": "risulz"
      },
-     "role": "Moderator",
+     "role": "Moderator 🇳🇱",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db"
     },
@@ -302,7 +304,7 @@
       "id": 1829913554,
       "name": "samuelfrigu"
      },
-     "role": "Moderator",
+     "role": "Moderator 🇧🇷",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db"
     },
@@ -310,7 +312,7 @@
      "id": "367158227722305536",
      "name": "Shady",
      "years": [
-      2021,
+      2020,
       2026
      ],
      "hosted": 6,
@@ -323,7 +325,7 @@
       "id": 212550361,
       "name": "ShamelessShady"
      },
-     "role": "Moderator",
+     "role": "Moderator 🇺🇸",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db"
     }
@@ -337,10 +339,10 @@
     {
      "id": "844574132082835537",
      "name": "Arctic",
-     "role": "Epic Minigames",
+     "role": "Epic Minigames 🇬🇧",
      "years": [
       2021,
-      2024
+      2026
      ],
      "hosted": 0,
      "updates": {
@@ -358,11 +360,11 @@
     {
      "id": "257390376178941953",
      "name": "crolie",
-     "role": "Gamenights & contests",
+     "role": "Gamenights & contests 🇸🇬",
      "years": [
-      2024,
+      2017,
       2026
-     ],
+     ], "spans": [[2017,2018],[2023,2026]],
      "hosted": 2,
      "updates": {
       "Epic Minigames": 1
@@ -378,10 +380,10 @@
     {
      "id": "186193173117272065",
      "name": "Zenkoina",
-     "role": "Moderator",
+     "role": "Moderator 🇳🇴",
      "years": [
-      2019,
-      2022
+      2015,
+      2026
      ],
      "hosted": 0,
      "updates": {},
@@ -392,6 +394,16 @@
       "name": "Zenkoina"
      },
      "item": "Zencoina"
+    },
+    {
+     "name": "Mason",
+     "role": "Moderator 🇺🇸",
+     "years": [2025, 2026],
+     "ended": true,
+     "roblox": {
+      "id": 867021758,
+      "name": "Kypsus"
+     }
     }
    ]
   }

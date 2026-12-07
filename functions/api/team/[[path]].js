@@ -55,7 +55,7 @@ export async function onRequestGet({ params, env, waitUntil }) {
   const maps = await mapCounts(env);
   for (const g of data.groups) for (const p of g.people) {
     const n = p.roblox?.name && maps.get(p.roblox.name.toLowerCase());
-    if (n) p.maps = n;
+    if (n && !p.maps) p.maps = n; // a number staff gave us wins
   }
   return json(data, 200, { 'Cache-Control': 'public, max-age=3600' });
 }
