@@ -13,11 +13,9 @@ function years([a, b] = [], ended = false) {
 }
 
 function facts(p) {
-  const bits = [];
   const games = Object.entries(p.updates || {});
   if (p.maps) bits.push(`${p.maps} map${p.maps === 1 ? '' : 's'} made`);
   if (p.hosted) bits.push(`${p.hosted} gamenight${p.hosted === 1 ? '' : 's'} announced`);
-  if (games.length && p.announcements > 3) bits.push(`${p.announcements} announcements`);
   // spans: separate stints, e.g. [[2017, 2018], [2023, 2026]]
   if (p.spans?.length) bits.push(`${p.spans.map(s => years(s, p.ended)).join(', ')}`);
   else if (p.years) bits.push(years(p.years, p.ended));
@@ -31,7 +29,9 @@ const rbxLink = (p) => p.name === 'Zenkoina'
 
 function rbx(p) {
   if (!p.roblox?.head) return `<span class="tm-rbx tm-rbx--unknown" title="Roblox account unknown"><img src="/imgs/team-unknown.webp?v=3" alt="" loading="lazy" decoding="async"></span>`;
-  return `<a class="tm-rbx" href="${rbxLink(p)}" target="_blank" rel="noopener" title="${esc(p.roblox.name)} on Roblox">
+  // rbxShift: push a wide avatar (wings etc.) further right, off the text
+  const shift = Number.isFinite(p.rbxShift) ? ` style="right:${-18 - p.rbxShift}px"` : '';
+  return `<a class="tm-rbx"${shift} href="${rbxLink(p)}" target="_blank" rel="noopener" title="${esc(p.roblox.name)} on Roblox">
     <img src="${esc(p.roblox.head)}" crossorigin="anonymous" alt="${esc(p.roblox.name)}'s Roblox avatar" loading="lazy" decoding="async" onerror="this.parentNode.remove()"></a>`;
 }
 
