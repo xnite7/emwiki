@@ -1392,8 +1392,14 @@ class BaseApp {
                         ({ list: saved } = await this.listsApi('', { method: 'POST', body }));
                         this.customLists.push(saved);
                     }
-                    if (pic instanceof Blob) ({ list: saved } = await this.listsApi(`/${saved.id}/cover`, { method: 'PUT', body: pic }));
-                    else if (pic === null && list?.image) ({ list: saved } = await this.listsApi(`/${saved.id}/cover`, { method: 'DELETE' }));
+                    // The list is saved by now; a picture that fails doesn't undo it
+                    // (or the next tap would make a second list).
+                    try {
+                        if (pic instanceof Blob) ({ list: saved } = await this.listsApi(`/${saved.id}/cover`, { method: 'PUT', body: pic }));
+                        else if (pic === null && list?.image) ({ list: saved } = await this.listsApi(`/${saved.id}/cover`, { method: 'DELETE' }));
+                    } catch (err) {
+                        Utils.showToast?.('Picture not saved', err.message, 'error');
+                    }
                     const target = this.customLists.find(l => l.id === saved.id);
                     Object.assign(target, saved);
                     done(target);
