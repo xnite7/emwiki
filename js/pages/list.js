@@ -42,7 +42,7 @@ async function start() {
       <div class="ul-meta">
         ${o ? `<a class="ul-owner" href="/profile/${esc(o.userId)}">${o.avatarUrl ? `<img src="${esc(o.avatarUrl)}" alt="">` : ''}${esc(o.displayName || o.username)}</a>` : ''}
         <span>${list.items.length} item${list.items.length === 1 ? '' : 's'}</span>
-        ${list.show_value ? `<span class="ul-total">Total ${total.toLocaleString()}</span>` : ''}
+        ${list.show_value ? `<span class="ul-total">${total.toLocaleString()}</span>` : ''}
         ${mine ? `<span class="custom-list-badge${list.is_public ? ' is-public' : ''}">${list.is_public ? 'Public' : 'Private · only you'}</span>` : ''}
       </div>
     </div>
