@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<script>try{sessionStorage.getItem('emLoaded')&&document.documentElement.classList.add('em-ready')}catch(e){}</script>
+	<!-- Google tag (gtag.js) -->
+	<script async src="https://www.googletagmanager.com/gtag/js?id=G-LJ02XLZ4KJ"></script>
+	<script>
+		window.dataLayer = window.dataLayer || [];
+		function gtag() { dataLayer.push(arguments); }
+		gtag('js', new Date());
+		gtag('config', 'G-LJ02XLZ4KJ');
+	</script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+	<title>List - EM Wiki</title>
+	<meta name="description" content="A list of Epic Minigames items on EM Wiki.">
+	<meta property="og:title" content="List - EM Wiki">
+	<meta property="og:image" content="https://emwiki.net/imgs/app.png">
+	<meta property="og:description" content="A list of Epic Minigames items on EM Wiki.">
+	<meta property="og:site_name" content="EM Wiki">
+	<meta name="author" content="@xnite">
+	<link rel="icon" href="/imgs/favicon.png" type="image/png">
+	<link rel="apple-touch-icon" href="/imgs/app.png">
+	<link rel="manifest" href="/site.webmanifest">
+	<meta name="theme-color" content="#121316">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+	<link rel="stylesheet" href="/css/style.css?v=3.3.18">
+	<link rel="stylesheet" href="/css/modal.css?v=3.0.14">
+	<link rel="stylesheet" href="/css/list.css?v=1">
+</head>
+
+<body>
+	<div id="site-header"></div>
+
+	<main class="ul-wrap" id="ul-page" aria-busy="true">
+		<div class="ul-head" id="ul-head"><p class="ul-loading">Loading…</p></div>
+		<div class="catalog-grid ul-grid" id="ul-grid"></div>
+	</main>
+
+	<div id="site-footer"></div>
+
+	<script type="module" src="/js/core/bridge.js?v=45"></script>
+	<script type="module" src="/js/pages/list.js?v=1"></script>
+</body>
+
+</html>

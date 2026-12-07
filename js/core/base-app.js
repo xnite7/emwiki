@@ -1,7 +1,7 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=17';
-import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=5';
+import { ItemModal } from '../components/item-modal.js?v=19';
+import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=6';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
 // ==================== BASE APP CLASS ====================
@@ -24,6 +24,8 @@ class BaseApp {
         this.taxMode = 'nt';
         this.favorites = [];
         this.wishlist = [];
+        // Your own lists (signed in), from /api/lists
+        this.customLists = [];
         this.recentlyViewed = [];
 
         this.modal = new ItemModal(this);
@@ -155,9 +157,11 @@ class BaseApp {
                                     xmlns="http://www.w3.org/2000/svg">
                                     <path fill-rule="evenodd"
                                         d="M7.247 2.247A4.243 4.243 0 0 0 1.25 8.25L8 15l6.75-6.75a4.243 4.243 0 0 0-5.997-6.003L8 3zM8 12.172l5.336-5.336a2.243 2.243 0 1 0-3.172-3.172L8 5.828 5.836 3.664a2.243 2.243 0 1 0-3.172 3.172z" />
-                                </svg> Favorites
+                                </svg> Liked
                             </h3>
                         </div>
+                        <div class="my-lists-row" id="my-lists-row" aria-label="Your lists"></div>
+                        <div class="custom-list-head" id="custom-list-head" hidden></div>
                     <div class="wishlist-section">
 
                         <div id="wishlist-items" class="catalog-grid"></div>
@@ -270,8 +274,85 @@ class BaseApp {
         // failed and fell back to the default, saving would overwrite the
         // user's real choice.
         await this.selectTax(this.taxMode, { persist: false });
+        // Your own lists load alongside; cards light up when they arrive.
+        this.loadCustomLists();
         // Don't await here - let it update async in background
         this.updateStatsIfOpen();
+    }
+
+    /* ---------- Your own lists ---------- */
+
+    async listsApi(path = '', { method = 'GET', body } = {}) {
+        const token = localStorage.getItem('auth_token');
+        const res = await fetch(`/api/lists${path}`, {
+            method,
+            headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) },
+            body: body ? JSON.stringify(body) : undefined,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Something went wrong');
+        return data;
+    }
+
+    async loadCustomLists() {
+        if (!this.isLoggedIn) { this.customLists = []; return; }
+        try {
+            const { lists } = await this.listsApi();
+            const before = this.savedNames();
+            this.customLists = lists || [];
+            const after = this.savedNames();
+            for (const n of new Set([...before, ...after])) {
+                if (before.has(n) !== after.has(n)) this.updateCatalogItemButtons(n);
+            }
+            this.renderListChips?.();
+        } catch { /* lists stay empty; the rest of the page works */ }
+    }
+
+    /* Everything saved somewhere: the Wishlist plus your own lists. The save
+       button on a card lights up for any of them. */
+    savedNames() {
+        const set = new Set(this.wishlist);
+        for (const l of this.customLists) for (const n of l.items) set.add(n);
+        return set;
+    }
+
+    isSaved(name) {
+        return this.wishlist.includes(name) || this.customLists.some(l => l.items.includes(name));
+    }
+
+    async toggleCustomList(listId, name) {
+        const list = this.customLists.find(l => l.id === listId);
+        if (!list) return;
+        const on = !list.items.includes(name);
+        const before = list.items.slice();
+        list.items = on ? [...list.items, name] : list.items.filter(n => n !== name);
+        this.updateCatalogItemButtons(name);
+        try {
+            const { list: saved } = await this.listsApi(`/${listId}/items`, { method: 'POST', body: { item: name, on } });
+            Object.assign(list, saved);
+        } catch (e) {
+            list.items = before;
+            Utils.showToast?.('Not saved', e.message || "Couldn't update the list.", 'error');
+        }
+        this.updateCatalogItemButtons(name);
+        this.updateStatsIfOpen();
+    }
+
+    async createCustomList(name, firstItem) {
+        if (!this.isLoggedIn) {
+            Utils.showToast?.('Sign in first', 'Sign in with Roblox to make your own lists.', 'info');
+            return null;
+        }
+        try {
+            const { list } = await this.listsApi('', { method: 'POST', body: { name, items: firstItem ? [firstItem] : [] } });
+            this.customLists.push(list);
+            if (firstItem) this.updateCatalogItemButtons(firstItem);
+            this.renderListChips?.();
+            return list;
+        } catch (e) {
+            Utils.showToast?.('Not made', e.message || "Couldn't make the list.", 'error');
+            return null;
+        }
     }
 
     async loadData() {
@@ -322,8 +403,8 @@ class BaseApp {
      * Only fetches if we have wishlist/favorites items that aren't in allItems.
      */
     async ensureItemsLoaded() {
-        const itemsToShow = this.currentListMode === 'wishlist' ? this.wishlist : this.favorites;
-        
+        const itemsToShow = this.modeItems();
+
         // Check if all needed items are already loaded
         const allItemsSet = new Set(this.allItems.map(i => i.name));
         const missingItems = itemsToShow.filter(name => !allItemsSet.has(name));
@@ -502,7 +583,7 @@ class BaseApp {
     createItemElement(item) {
         this.modal.pageList.push(item);
         return renderItemCard(item, {
-            wishlist: this.wishlist,
+            wishlist: this.customLists.length ? [...this.savedNames()] : this.wishlist,
             favorites: this.favorites,
             convertPrice: (p) => this.convertPrice(p),
             priceTooltip: (p) => this.priceTooltip(p),
@@ -519,9 +600,11 @@ class BaseApp {
             if (!card || !card._item) return;
             const item = card._item;
 
-            // Wishlist ⭐ button
-            if (e.target.closest('.wishlist-button')) {
-                this.toggleWishlist(item.name);
+            // Save ⭐ button: pick which lists the item goes in
+            const saveBtn = e.target.closest('.wishlist-button');
+            if (saveBtn) {
+                const r = saveBtn.getBoundingClientRect();
+                this.showContextMenu(r.left + r.width / 2, r.top + r.height / 2, item);
                 return;
             }
 
@@ -580,6 +663,15 @@ class BaseApp {
 
         document.addEventListener('touchend', endPress);
         document.addEventListener('touchcancel', endPress);
+
+        // Right-click a card on PC: the same menu.
+        document.addEventListener('contextmenu', (e) => {
+            const card = e.target.closest('.item');
+            if (!card || !card._item || e.pointerType === 'touch') return;
+            if (matchMedia('(pointer: coarse)').matches) return; // phones use long-press
+            e.preventDefault();
+            this.showContextMenu(e.clientX, e.clientY, card._item);
+        });
     }
 
     /* Long-press menu for a tile: a small sheet that grows out of the spot that
@@ -587,10 +679,10 @@ class BaseApp {
     showContextMenu(x, y, item) {
         document.querySelector('.item-menu-backdrop')?.remove();
 
-        const isFavorite = this.favorites.includes(item.name);
-        const isWishlisted = this.wishlist.includes(item.name);
         const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.528a6 6 0 0 0-8.243 8.715l6.829 6.828a2 2 0 0 0 2.828 0l6.829-6.828A6 6 0 0 0 12 4.528"/></svg>';
         const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.1 3.2a1 1 0 0 1 1.8 0l2.3 4.9 5.3.7a1 1 0 0 1 .6 1.7l-3.9 3.7 1 5.3a1 1 0 0 1-1.5 1.1L12 18l-4.7 2.6a1 1 0 0 1-1.5-1.1l1-5.3-3.9-3.7a1 1 0 0 1 .6-1.7l5.3-.7z"/></svg>';
+        const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>';
+        const check = '<svg class="context-menu-check" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
         const backdrop = document.createElement('div');
         backdrop.className = 'item-menu-backdrop';
@@ -604,18 +696,43 @@ class BaseApp {
         title.textContent = item.name;
         menu.appendChild(title);
 
-        const row = (action, on, icon, label) => {
+        const row = (action, on, icon, label, extra = {}, parent = menu) => {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = `context-menu-item${on ? ' active' : ''}`;
             button.dataset.action = action;
-            button.setAttribute('role', 'menuitem');
-            button.innerHTML = `<span class="context-menu-icon">${icon}</span><span></span>`;
-            button.lastElementChild.textContent = label;
-            menu.appendChild(button);
+            Object.assign(button.dataset, extra);
+            button.setAttribute('role', 'menuitemcheckbox');
+            button.setAttribute('aria-checked', String(!!on));
+            button.innerHTML = `<span class="context-menu-icon">${icon}</span><span class="context-menu-label"></span>${check}`;
+            button.querySelector('.context-menu-label').textContent = label;
+            parent.appendChild(button);
+            return button;
         };
-        row('favorite', isFavorite, heart, isFavorite ? 'Remove from Favorites' : 'Add to Favorites');
-        row('wishlist', isWishlisted, star, isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist');
+        const cover = (l) => {
+            const it = this.allItems.find(i => i.name === (l.image || l.items[0]));
+            const src = it?.img ? (Utils.getOptimizedImage(it.img, { width: 60, height: 60, format: 'webp', fit: 'scale-down' }) || it.img) : '';
+            return src ? `<img src="${src}" alt="" loading="lazy">` : star;
+        };
+        row('favorite', this.favorites.includes(item.name), heart, 'Liked');
+        const lists = document.createElement('div');
+        lists.className = 'context-menu-lists';
+        menu.appendChild(lists);
+        const addRows = () => {
+            lists.replaceChildren();
+            row('wishlist', this.wishlist.includes(item.name), star, 'Wishlist', {}, lists);
+            for (const l of this.customLists) {
+                const b = row('list', l.items.includes(item.name), cover(l), l.name, { list: l.id }, lists);
+                b.querySelector('.context-menu-icon').classList.add('has-cover');
+            }
+        };
+        addRows();
+        const newBtn = document.createElement('button');
+        newBtn.type = 'button';
+        newBtn.className = 'context-menu-item context-menu-new';
+        newBtn.dataset.action = 'new';
+        newBtn.innerHTML = `<span class="context-menu-icon">${plus}</span><span class="context-menu-label">New list</span>`;
+        menu.appendChild(newBtn);
 
         backdrop.appendChild(menu);
         document.body.appendChild(backdrop);
@@ -645,14 +762,47 @@ class BaseApp {
         const onKey = (e) => { if (e.key === 'Escape') close(); };
         document.addEventListener('keydown', onKey);
 
-        menu.addEventListener('click', (e) => {
+        // Ticks flip in place, so one item can go in several lists; tap
+        // outside (or Escape) when done.
+        const flip = (button) => {
+            const on = !button.classList.contains('active');
+            button.classList.toggle('active', on);
+            button.setAttribute('aria-checked', String(on));
+        };
+        menu.addEventListener('click', async (e) => {
             const button = e.target.closest('.context-menu-item');
-            // One choice per menu: a second tap during the fade-out would undo the first.
             if (!button || closing) return;
-            if (button.dataset.action === 'favorite') this.toggleFavorite(item.name);
-            else this.toggleWishlist(item.name);
+            const action = button.dataset.action;
             Utils.haptic();
-            close();
+            if (action === 'favorite') { flip(button); this.toggleFavorite(item.name); return; }
+            if (action === 'wishlist') { flip(button); this.toggleWishlist(item.name); return; }
+            if (action === 'list') { flip(button); this.toggleCustomList(button.dataset.list, item.name); return; }
+            if (action === 'new') {
+                if (!this.isLoggedIn) {
+                    Utils.showToast?.('Sign in first', 'Sign in with Roblox to make your own lists.', 'info');
+                    return;
+                }
+                // The button turns into a name box; Enter makes the list with this item in it.
+                const form = document.createElement('form');
+                form.className = 'context-menu-newform';
+                form.innerHTML = '<input type="text" maxlength="40" placeholder="List name" aria-label="New list name" required><button type="submit">Add</button>';
+                button.replaceWith(form);
+                const input = form.querySelector('input');
+                input.focus();
+                form.addEventListener('submit', async (ev) => {
+                    ev.preventDefault();
+                    const name = input.value.trim();
+                    if (!name) return;
+                    form.querySelector('button').disabled = true;
+                    const made = await this.createCustomList(name, item.name);
+                    if (made) {
+                        addRows();
+                        form.replaceWith(newBtn);
+                    } else {
+                        form.querySelector('button').disabled = false;
+                    }
+                });
+            }
         });
 
         // The finger that opened the menu is still down. Only a fresh press on
@@ -816,7 +966,7 @@ class BaseApp {
                 // Update wishlist button
                 const wishlistBtn = itemEl.querySelector('.wishlist-button');
                 if (wishlistBtn) {
-                    const isWishlisted = this.wishlist.includes(itemName);
+                    const isWishlisted = this.isSaved(itemName);
                     if (isWishlisted) {
                         wishlistBtn.classList.add('active');
                     } else {
@@ -979,6 +1129,8 @@ class BaseApp {
             Utils.showToast('Sign in to share', 'Sign in with Roblox to share your lists.', 'info');
             return;
         }
+        const custom = this.currentCustomList();
+        if (custom) return this.shareCustomList(custom);
         const btn = document.querySelector('.list-share-btn');
         if (btn?.disabled) return;
         if (btn) btn.disabled = true;
@@ -1020,21 +1172,26 @@ class BaseApp {
         const wishlistTab = document.getElementById('wishlist-tab');
         const favoritesTab = document.getElementById('favorites-tab');
         const listLabel = document.getElementById('list-mode-label');
+        const custom = this.currentCustomList();
 
-        if (mode === 'wishlist') {
+        if (custom) {
+            wishlistTab.classList.remove('active');
+            favoritesTab.classList.remove('active');
+            listLabel.textContent = custom.name;
+        } else if (mode === 'wishlist') {
             favoritesTab.classList.remove('active');
             wishlistTab.classList.add('active');
             listLabel.textContent = 'Wishlist';
         } else {
             wishlistTab.classList.remove('active');
             favoritesTab.classList.add('active');
-            listLabel.textContent = 'Favorites';
+            listLabel.textContent = 'Liked';
         }
 
         // The pill slides across to the chosen tab (CSS reads data-mode), and the
         // new list comes in from that side.
         const tabs = document.querySelector('.list-tabs');
-        if (tabs) tabs.dataset.mode = mode;
+        if (tabs) tabs.dataset.mode = custom ? 'custom' : mode;
 
         await this.updateStatsIfOpen();
 
@@ -1044,6 +1201,180 @@ class BaseApp {
             void list.offsetWidth;
             list.classList.add(mode === 'wishlist' ? 'list-in-left' : 'list-in-right');
         }
+    }
+
+    /* ---------- My Lists: your own lists ---------- */
+
+    modeItems() {
+        if (this.currentListMode === 'wishlist') return this.wishlist;
+        if (this.currentListMode === 'favorites') return this.favorites;
+        return this.currentCustomList()?.items || [];
+    }
+
+    currentCustomList() {
+        if (!this.currentListMode.startsWith('list:')) return null;
+        const id = this.currentListMode.slice(5);
+        return this.customLists.find(l => l.id === id) || null;
+    }
+
+    listCoverSrc(list, size = 80) {
+        const it = this.allItems.find(i => i.name === (list.image || list.items[0]));
+        if (!it?.img) return '';
+        return Utils.getOptimizedImage(it.img, { width: size, height: size, format: 'webp', fit: 'scale-down' }) || it.img;
+    }
+
+    /* Chips under the Wishlist / Liked pill: one per list, then "New list". */
+    renderListChips() {
+        const row = document.getElementById('my-lists-row');
+        if (!row) return;
+        const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const chips = this.customLists.map(l => {
+            const src = this.listCoverSrc(l, 48);
+            const on = this.currentListMode === `list:${l.id}`;
+            return `<button type="button" class="my-list-chip${on ? ' active' : ''}" data-list="${esc(l.id)}">
+                ${src ? `<img src="${esc(src)}" alt="">` : '<span class="my-list-chip-dot" aria-hidden="true">📋</span>'}
+                <span>${esc(l.name)}</span><small>${l.items.length}</small></button>`;
+        }).join('');
+        row.innerHTML = `${chips}<button type="button" class="my-list-chip my-list-new" data-new="1">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New list</span></button>`;
+        row.onclick = (e) => {
+            const chip = e.target.closest('.my-list-chip');
+            if (!chip) return;
+            if (chip.dataset.new) return this.newListFromPanel();
+            this.switchListMode(`list:${chip.dataset.list}`);
+        };
+    }
+
+    async newListFromPanel() {
+        if (!this.isLoggedIn) {
+            Utils.showToast?.('Sign in first', 'Sign in with Roblox to make your own lists.', 'info');
+            return;
+        }
+        const made = await this.editCustomList(null);
+        if (made) this.switchListMode(`list:${made.id}`);
+    }
+
+    /* Name, description, total and who can see it, above the items. */
+    renderCustomHead(list) {
+        const head = document.getElementById('custom-list-head');
+        if (!head) return;
+        head.hidden = !list;
+        if (!list) { head.innerHTML = ''; return; }
+        const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+        const src = this.listCoverSrc(list, 96);
+        head.innerHTML = `
+            ${src ? `<img class="custom-list-cover" src="${esc(src)}" alt="">` : '<span class="custom-list-cover custom-list-cover--empty" aria-hidden="true">📋</span>'}
+            <div class="custom-list-text">
+                <strong>${esc(list.name)}</strong>
+                ${list.description ? `<p>${esc(list.description)}</p>` : ''}
+                <span class="custom-list-badge${list.is_public ? ' is-public' : ''}">${list.is_public ? 'Public' : 'Private'}</span>
+            </div>
+            <button type="button" class="custom-list-edit" aria-label="Edit list" title="Edit list">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>
+            </button>`;
+        head.querySelector('.custom-list-edit').onclick = () => this.editCustomList(list);
+    }
+
+    /* Make or edit a list: name, image, description, total on/off, public/private. */
+    editCustomList(list) {
+        return new Promise((resolve) => {
+            document.querySelector('.list-editor-backdrop')?.remove();
+            const esc = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+            const items = list ? list.items : [];
+            const wrap = document.createElement('div');
+            wrap.className = 'list-editor-backdrop';
+            wrap.innerHTML = `
+                <form class="list-editor" role="dialog" aria-modal="true" aria-label="${list ? 'Edit list' : 'New list'}">
+                    <h2>${list ? 'Edit list' : 'New list'}</h2>
+                    <label>Name<input name="name" maxlength="40" required value="${esc(list?.name)}" placeholder="e.g. Pets I want"></label>
+                    <label>Description <small>(optional)</small><textarea name="description" maxlength="200" rows="2" placeholder="What's this list for?">${esc(list?.description)}</textarea></label>
+                    ${items.length ? `<div class="list-editor-label">Image</div>
+                    <div class="list-editor-covers">${items.slice(0, 60).map(n => {
+                        const it = this.allItems.find(i => i.name === n);
+                        const src = it?.img ? (Utils.getOptimizedImage(it.img, { width: 60, height: 60, format: 'webp', fit: 'scale-down' }) || it.img) : '';
+                        if (!src) return '';
+                        const on = (list.image || items[0]) === n;
+                        return `<button type="button" class="list-editor-cover${on ? ' active' : ''}" data-name="${esc(n)}" title="${esc(n)}"><img src="${esc(src)}" alt="${esc(n)}"></button>`;
+                    }).join('')}</div>` : ''}
+                    <label class="list-editor-switch"><input type="checkbox" name="show_value" ${!list || list.show_value ? 'checked' : ''}> Show total value</label>
+                    <label class="list-editor-switch"><input type="checkbox" name="is_public" ${list?.is_public ? 'checked' : ''}> Public <small>(anyone with the link can see it)</small></label>
+                    <div class="list-editor-actions">
+                        ${list ? '<button type="button" class="list-editor-delete">Delete</button>' : ''}
+                        <button type="button" class="list-editor-cancel">Cancel</button>
+                        <button type="submit" class="list-editor-save">${list ? 'Save' : 'Make list'}</button>
+                    </div>
+                </form>`;
+            document.body.appendChild(wrap);
+            const form = wrap.querySelector('form');
+            form.querySelector('input[name="name"]').focus();
+            let image = list?.image || null;
+            form.querySelector('.list-editor-covers')?.addEventListener('click', (e) => {
+                const b = e.target.closest('.list-editor-cover');
+                if (!b) return;
+                form.querySelectorAll('.list-editor-cover').forEach(x => x.classList.toggle('active', x === b));
+                image = b.dataset.name;
+            });
+            const done = (val) => { wrap.remove(); document.removeEventListener('keydown', onKey); resolve(val); };
+            const onKey = (e) => { if (e.key === 'Escape') done(null); };
+            document.addEventListener('keydown', onKey);
+            wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) done(null); });
+            form.querySelector('.list-editor-cancel').onclick = () => done(null);
+            form.querySelector('.list-editor-delete')?.addEventListener('click', async () => {
+                if (!confirm(`Delete "${list.name}"? This can't be undone.`)) return;
+                try {
+                    await this.listsApi(`/${list.id}`, { method: 'DELETE' });
+                    const names = list.items.slice();
+                    this.customLists = this.customLists.filter(l => l.id !== list.id);
+                    names.forEach(n => this.updateCatalogItemButtons(n));
+                    done(null);
+                    this.switchListMode('wishlist');
+                } catch (err) { Utils.showToast?.('Not deleted', err.message, 'error'); }
+            });
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const fd = new FormData(form);
+                const body = {
+                    name: String(fd.get('name') || '').trim(),
+                    description: String(fd.get('description') || '').trim(),
+                    show_value: fd.get('show_value') === 'on',
+                    is_public: fd.get('is_public') === 'on',
+                };
+                if (list) body.image = image;
+                const save = form.querySelector('.list-editor-save');
+                save.disabled = true;
+                try {
+                    if (list) {
+                        const { list: saved } = await this.listsApi(`/${list.id}`, { method: 'PATCH', body });
+                        Object.assign(list, saved);
+                        done(list);
+                        this.switchListMode(`list:${list.id}`);
+                    } else {
+                        const { list: made } = await this.listsApi('', { method: 'POST', body });
+                        this.customLists.push(made);
+                        done(made);
+                    }
+                } catch (err) {
+                    save.disabled = false;
+                    Utils.showToast?.('Not saved', err.message, 'error');
+                }
+            });
+        });
+    }
+
+    async shareCustomList(list) {
+        if (!list.is_public) {
+            Utils.showToast?.('This list is private', 'Turn on "Public" in Edit to share it.', 'info');
+            return this.editCustomList(list);
+        }
+        const url = `${location.origin}/list/${list.id}`;
+        try {
+            if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+                await navigator.share({ title: list.name, url });
+            } else {
+                await navigator.clipboard.writeText(url);
+                Utils.showToast?.('Link copied', url, 'success');
+            }
+        } catch { /* share sheet closed */ }
     }
 
     viewAllInCatalog() {
@@ -1059,7 +1390,11 @@ class BaseApp {
         // this function. Only the newest run may draw, or the first one would
         // finish later and put the wrong list under the tab.
         const run = this._statsRun = (this._statsRun || 0) + 1;
-        const itemsToShow = this.currentListMode === 'wishlist' ? this.wishlist : this.favorites;
+        const itemsToShow = this.modeItems();
+        const custom = this.currentCustomList();
+        if (this.currentListMode.startsWith('list:') && !custom) { this.switchListMode('wishlist'); return; }
+        this.renderListChips();
+        this.renderCustomHead(custom);
         
         // Check if we need to load items
         const allItemsSet = new Set(this.allItems.map(i => i.name));
@@ -1106,19 +1441,19 @@ class BaseApp {
                 div.insertAdjacentHTML('beforeend', this.itemPriceHTML(item));
 
                 div.querySelector('.remove-wishlist').setAttribute('aria-label', `Remove ${item.name}`);
+                const removeFromList = () => {
+                    if (custom) this.toggleCustomList(custom.id, item.name);
+                    else if (this.currentListMode === 'wishlist') this.toggleWishlist(item.name);
+                    else this.toggleFavorite(item.name);
+                };
                 div.querySelector('.remove-wishlist').onclick = (e) => {
                     e.stopPropagation();
-                    if (this.currentListMode === 'wishlist') {
-                        this.toggleWishlist(item.name);
-                    } else {
-                        this.toggleFavorite(item.name);
-                    }
+                    removeFromList();
                 };
                 div.onclick = () => {
                     // While the bin is on, a tap anywhere on the item removes it.
                     if (div.closest('.stats-content.editing')) {
-                        if (this.currentListMode === 'wishlist') this.toggleWishlist(item.name);
-                        else this.toggleFavorite(item.name);
+                        removeFromList();
                         return;
                     }
                     // Swiping stays inside this list (it used to jump to the
@@ -1136,12 +1471,16 @@ class BaseApp {
 
         // Show empty state if no items
         if (itemsToShow.length === 0) {
-            const listType = this.currentListMode === 'wishlist' ? 'wishlist' : 'favorites';
-            const isWish = listType === 'wishlist';
+            const isWish = this.currentListMode === 'wishlist';
+            const icon = custom ? '📋' : isWish ? '⭐' : '❤️';
+            const head = custom ? 'This list is empty' : `Your ${isWish ? 'wishlist' : 'liked items'} is empty`;
+            const tip = custom || isWish
+                ? 'Tap the star on any item (or long-press / right-click it) to pick a list.'
+                : 'Tap the heart on any item to keep the ones you like here.';
             wishlistDiv.innerHTML = `<div class="empty list-empty">
-                <div class="list-empty-icon" aria-hidden="true">${isWish ? '⭐' : '❤️'}</div>
-                <strong>Your ${listType} is empty</strong>
-                <span>${isWish ? 'Tap the star on any item to save what you want.' : 'Tap the heart on any item to keep your favorites here.'}</span>
+                <div class="list-empty-icon" aria-hidden="true">${icon}</div>
+                <strong>${head}</strong>
+                <span>${tip}</span>
                 <a class="list-empty-cta" href="/catalog">Browse the Catalog</a>
             </div>`;
             document.getElementById('wishlist-value').style.gridTemplateColumns = 'unset';
@@ -1149,6 +1488,12 @@ class BaseApp {
         }
 
         document.getElementById('wishlist-value').textContent = totalValue.toLocaleString();
+        // Your own lists can hide their total; View All is for Wishlist / Liked.
+        const totalRow = document.querySelector('.wishlist-total');
+        if (totalRow) {
+            totalRow.classList.toggle('no-value', !!custom && !custom.show_value);
+            totalRow.classList.toggle('is-custom', !!custom);
+        }
 
         // Update recently viewed
         const recentDiv = document.getElementById('recent-viewed-items');
