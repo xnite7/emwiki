@@ -358,6 +358,22 @@
      "role": "Moderator 🇺🇸",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db"
+    },
+    {
+     "id": "585908569908707363",
+     "name": "sayaka ✧˖°.",
+     "role": "Moderator",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "avatar": true
+    },
+    {
+     "id": "78310845624352768",
+     "name": "ms. mie",
+     "role": "Moderator",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "avatar": true
     }
    ]
   },
