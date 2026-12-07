@@ -13,7 +13,7 @@ function years([a, b] = [], ended = false) {
 }
 
 function facts(p) {
-  const games = Object.entries(p.updates || {});
+  const bits = [];
   if (p.maps) bits.push(`${p.maps} map${p.maps === 1 ? '' : 's'} made`);
   if (p.hosted) bits.push(`${p.hosted} gamenight${p.hosted === 1 ? '' : 's'} announced`);
   // spans: separate stints, e.g. [[2017, 2018], [2023, 2026]]
