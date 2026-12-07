@@ -567,6 +567,10 @@ svg:hover #cloud {
         bottom: auto;
         margin-block: 0;
     }
+
+    #user-profile-btn {
+        top: 8px;
+    }
 }
 
 /* ── Christmas lights along the top of the header ──
