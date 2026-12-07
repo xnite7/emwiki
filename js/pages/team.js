@@ -58,7 +58,7 @@ function card(p) {
   return `<article class="tm-card">
     <img class="tm-avatar" src="${pic}" alt="" loading="lazy" decoding="async" onerror="this.src='/imgs/placeholder.png'">
     <div class="tm-body">
-      <h3 class="tm-name">${esc(p.name)}${p.badge ? ` <img class="tm-badge" src="${esc(p.badge)}" alt="" width="14" height="14">` : ''}</h3>
+      <h3 class="tm-name"${/^linear-gradient\([#0-9a-f,%\s.deg]+\)$/i.test(p.nameFill || '') ? ` style="--tm-name-fill:${p.nameFill}" data-fill` : ''}>${esc(p.name)}${p.badge ? ` <img class="tm-badge" src="${esc(p.badge)}" alt="" width="14" height="14">` : ''}</h3>
       ${p.roblox ? `<a class="tm-rbx-name" href="${rbxLink(p)}" target="_blank" rel="noopener">@${esc(p.roblox.name)}</a>` : ''}
       ${p.role ? roleLine(p) : ''}
       ${f.length ? `<p class="tm-facts">${f.map(esc).join('<br>')}</p>` : ''}
