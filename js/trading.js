@@ -2096,17 +2096,12 @@ class TradingHub {
                 <div class="detail-exchange">
                     <div class="detail-side offering">
                         <div class="detail-side-label">Offering</div>
-                        <div class="detail-items">
-                            ${trade.offering_items.map(i => this.renderDetailItem(i)).join('')}
-                        </div>
+                        <div class="detail-items detail-items--cards" data-fill="offering"></div>
                     </div>
                     <div class="detail-side seeking">
                         <div class="detail-side-label">Looking For</div>
-                        <div class="detail-items">
-                            ${trade.seeking_items && trade.seeking_items.length > 0
-                                ? trade.seeking_items.map(i => this.renderDetailItem(i)).join('')
-                                : '<span class="trade-open-offers">Open to offers</span>'
-                            }
+                        <div class="detail-items detail-items--cards" data-fill="seeking">
+                            ${trade.seeking_items && trade.seeking_items.length > 0 ? '' : '<span class="trade-open-offers">Open to offers</span>'}
                         </div>
                     </div>
                 </div>
@@ -2118,7 +2113,6 @@ class TradingHub {
                         Share
                     </button>
                 </div>
-                <div class="detail-reviews" id="detailReviews"></div>
             </div>
             ${this.currentUser && trade.user_id !== this.currentUser.userId ? `
             <div class="detail-actions">
@@ -2142,8 +2136,34 @@ class TradingHub {
 
         modal.classList.add('active');
 
-        // Load trader reputation asynchronously
-        this.loadTraderReviews(trade.user_id);
+        // Items as full catalog cards (picture, name, price, badges).
+        body.querySelector('[data-fill="offering"]')?.append(...this.catalogCards(trade.offering_items));
+        body.querySelector('[data-fill="seeking"]')?.append(...this.catalogCards(trade.seeking_items || []));
+    }
+
+    // Catalog-style cards for a trade's items, with a ×N tag for quantities.
+    catalogCards(list) {
+        return (list || []).map((ti) => {
+            const name = ti.item_name || ti.name;
+            const full = this.itemsByName?.get(String(name).toLowerCase());
+            let card;
+            if (full && window.ItemCard?.renderItemCard) {
+                card = window.ItemCard.renderItemCard(full, { category: full.category });
+            } else {
+                card = document.createElement('div');
+                card.innerHTML = this.renderDetailItem(ti);
+                card = card.firstElementChild || card;
+            }
+            card.classList.add('detail-card');
+            const qty = Number(ti.quantity) || 1;
+            if (qty > 1) {
+                const tag = document.createElement('span');
+                tag.className = 'detail-card-qty';
+                tag.textContent = `×${qty}`;
+                card.appendChild(tag);
+            }
+            return card;
+        });
     }
 
     renderDetailItem(item) {
