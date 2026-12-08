@@ -323,7 +323,7 @@
      "color": "#3498db"
     },
     {
-     "id": null,
+     "id": "746241951526944829",
      "name": "mbisbad",
      "avatar": false,
      "roblox": {
@@ -357,6 +357,14 @@
      "role": "Moderator 🇧🇷",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db"
+    },
+    {
+     "id": "738816512814612651",
+     "name": "Aztrals",
+     "roblox": {
+      "id": 161392207,
+      "name": "AztraIs"
+     }
     },
     {
      "id": "367158227722305536",
