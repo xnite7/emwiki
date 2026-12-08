@@ -8,7 +8,10 @@
 //   PUT    /api/lists/:id/cover    your own picture (webp/png/jpeg, up to 1 MB); DELETE puts the 4-item collage back
 //   GET    /api/lists/cover/:key   the picture
 //   GET    /api/lists?user=<id>    someone's public lists (for their profile)
+//   GET    /api/lists/:id/image    a public list's link-preview picture (PNG)
+//   GET    /api/lists/liked/:userId  someone's Liked items, once they've shared them
 import { getRequestUser } from '../_utils/users.js';
+import { loadWishlist, wishlistImage } from '../_utils/wishlist-image.js';
 
 const MAX_LISTS = 50;
 const MAX_ITEMS = 500;
@@ -68,6 +71,24 @@ export async function onRequest({ request, env, params }) {
 
   const user = await getRequestUser(request, env);
 
+  // ---- someone's Liked items (public once they've used Share on Liked) ----
+  if (id === 'liked' && method === 'GET') {
+    const uid = String(sub || '');
+    if (!/^\d{1,20}$/.test(uid)) return json({ error: 'Not found' }, 404);
+    const { names, card } = await loadWishlist(env, uid, 'favorites');
+    const mine = !!user && uidOf(user.user_id) === uid;
+    if (!mine && !card) return json({ error: 'These liked items are private' }, 403);
+    const o = await env.DBA.prepare('SELECT user_id, username, display_name, avatar_url FROM users WHERE user_id = ?')
+      .bind(uid).first().catch(() => null);
+    if (!o) return json({ error: 'Not found' }, 404);
+    const owner = { userId: o.user_id, username: o.username, displayName: o.display_name, avatarUrl: o.avatar_url };
+    return json({
+      list: { id: `liked-${uid}`, name: `${o.display_name || o.username}'s liked items`, description: '', image: null,
+        show_value: true, is_public: true, items: names, owner },
+      mine: false,
+    }, 200, { 'Cache-Control': 'private, no-store' });
+  }
+
   // ---- one list ----
   if (id) {
     if (!/^[a-z0-9]{6,16}$/.test(id)) return json({ error: 'Not found' }, 404);
@@ -81,6 +102,21 @@ export async function onRequest({ request, env, params }) {
         .bind(row.user_id).first().catch(() => null);
       const owner = o ? { userId: o.user_id, username: o.username, displayName: o.display_name, avatarUrl: o.avatar_url } : null;
       return json({ list: shape(row, owner), mine: !!mine }, 200, { 'Cache-Control': 'private, no-store' });
+    }
+    if (method === 'GET' && sub === 'image') {
+      if (!row.is_public) return new Response('Not found', { status: 404 });
+      try {
+        const o = await env.DBA.prepare('SELECT user_id, username, display_name, avatar_url FROM users WHERE user_id = ?')
+          .bind(row.user_id).first();
+        let names = [];
+        try { names = JSON.parse(row.items); } catch { /* empty */ }
+        const { png } = await wishlistImage(env, new URL(request.url).origin, o || { user_id: row.user_id }, Array.isArray(names) ? names : [],
+          { draw: true, heading: row.name, key: `list-${row.id}` });
+        return new Response(png, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=3600' } });
+      } catch (e) {
+        console.error('List picture failed:', e);
+        return new Response('Not found', { status: 404 });
+      }
     }
     if (!mine) return json({ error: user ? 'Not your list' : 'Sign in first' }, user ? 403 : 401);
 

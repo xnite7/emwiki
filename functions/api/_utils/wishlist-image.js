@@ -4,7 +4,7 @@
  * functions/wishlist/[userId].js puts it in the embed, so every wishlist link
  * shows the actual items, not just an avatar — even if the owner never pressed
  * Share. It is the same look as the owner's own share card (js/components/
- * wishlist-card.js, "Midnight" theme): header with avatar and name, then the
+ * wishlist-card.js, "Default" theme): header with avatar and name, then the
  * items as coloured tiles with their value.
  *
  * How: an SVG is put together here and turned into a PNG by resvg (vendored
@@ -21,13 +21,15 @@ import webpWasm from '../_lib/webp/codec/dec/webp_dec.wasm';
 const W = 1200;
 const H = 630;
 const MAX_TILES = 27;          // 9 × 3 at the smallest tile size
-const VERSION = 3;             // bump to redraw every stored picture
+const VERSION = 4;             // bump to redraw every stored picture
 const R2_PREFIX = 'wishcards/auto/';
 
 const CATEGORY_COLOR = {
   gears: '#5bfe6a', deaths: '#ff7a5e', effects: '#ffb135', titles: '#c960fe', pets: '#377afa',
 };
-const LOOK = { bg: '#000000', text: '#e9ecf1', sub: '#9aa3b2', brand: '#24ff5a', faint: '#667080', more: '#17181a', moreLine: '#2c313a' };
+// "Default" look (js/components/wishlist-card.js THEMES.slate): flat tiles with
+// the category as a band along the top.
+const LOOK = { bg: ['#14171d', '#1c212b'], text: '#e9ecf1', sub: '#9aa3b2', brand: '#6ea8ea', faint: '#667080', tile: '#252b36', more: '#252b36', moreLine: '#3a4250' };
 const ROBUX_PATH = 'M6.251 6.993v3.999h4.025V6.99Zm-.156-4.689c1.917-1.213 2.507-1.154 4.484.034l3.37 2.027c.648.43 1.255.949 1.157 2.077v4.444c.009 1.578-.127 2.032-1.065 2.656l-3.492 2.052c-2.118 1.195-2.219 1.353-4.55.001l-3.28-1.913c-.886-.562-1.373-1.115-1.315-2.45V6.733c-.025-1.63.458-1.874 1.242-2.405Zm.395 1.298c1.287-.804 1.855-1.088 3.612.034l2.777 1.641c.568.423.954.838.96 1.652v3.952c-.007.705-.271 1.405-.9 1.77l-2.813 1.684c-1.786.942-1.799 1.004-3.127.287l-3.22-1.835c-.658-.474-1.038-.651-1.006-2.009V7.131c.005-1.044.193-1.432.991-1.952ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z';
 
 const FONT_FILES = ['/fonts/SF-Slapstick-Comic.ttf', '/fonts/BuilderSans-Bold-700.ttf', '/fonts/BuilderSans-Medium-500.ttf'];
@@ -56,24 +58,25 @@ async function fonts(env, origin) {
 
 /* ── Data ───────────────────────────────────────────────────────────────── */
 
-/** The wishlist names in the owner's order, plus when the list last changed. */
-export async function loadWishlist(env, userId) {
+/** Wishlist / favorites names in the owner's order, when the list last
+ *  changed, and the owner's own uploaded card (`<key>_card`). */
+export async function loadWishlist(env, userId, key = 'wishlist') {
   // Older rows keep the id as text with a trailing ".0" (e.g. "2257394152.0").
   const { results = [] } = await env.DBA.prepare(
     `SELECT preference_key, preference_value, updated_at FROM user_preferences
-     WHERE user_id IN (?, ?) AND preference_key IN ('wishlist', 'wishlist_card')`
-  ).bind(userId, `${userId}.0`).all();
+     WHERE user_id IN (?, ?) AND preference_key IN (?, ?)`
+  ).bind(userId, `${userId}.0`, key, `${key}_card`).all();
   let names = [];
   let listUpdated = 0;
   let card = null;
   for (const row of results) {
     try {
       const value = JSON.parse(row.preference_value);
-      if (row.preference_key === 'wishlist' && Array.isArray(value)) {
+      if (row.preference_key === key && Array.isArray(value)) {
         names = value.filter((n) => typeof n === 'string');
         listUpdated = Number(row.updated_at) || 0;
       }
-      if (row.preference_key === 'wishlist_card') card = value;
+      if (row.preference_key === `${key}_card`) card = value;
     } catch { /* unreadable preference */ }
   }
   return { names, listUpdated, card };
@@ -91,9 +94,30 @@ async function loadItems(env, names) {
   return wanted.map((n) => byName.get(n) || { name: n, category: '', img: null, svg: null, price: null });
 }
 
+/** "14 items · Total value: 63 600" for link previews (value of every item,
+ *  not just the ones on the picture). showValue=false leaves the value off. */
+export async function listSummary(env, names, { showValue = true } = {}) {
+  const n = names.length;
+  const head = `${n} item${n === 1 ? '' : 's'}`;
+  if (!n || !showValue) return head;
+  let total = 0;
+  try {
+    for (let i = 0; i < names.length; i += 90) {
+      const chunk = names.slice(i, i + 90);
+      const { results = [] } = await env.DBA.prepare(
+        `SELECT name, price FROM items WHERE name IN (${chunk.map(() => '?').join(',')})`
+      ).bind(...chunk).all();
+      const price = new Map(results.map((r) => [r.name, r.price]));
+      for (const name of chunk) total += numericPrice(price.get(name));
+    }
+  } catch { return head; }
+  const value = Math.round(total).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  return `${head} · Total value: ${value}`;
+}
+
 /** Short fingerprint of what the picture shows, so it's only redrawn on change. */
-async function fingerprint(user, names, items) {
-  const text = JSON.stringify([VERSION, user.display_name, user.avatar_url, names.length, items.map((i) => [i.name, i.price, i.img])]);
+async function fingerprint(user, names, items, heading) {
+  const text = JSON.stringify([VERSION, heading, user.display_name, user.avatar_url, names.length, items.map((i) => [i.name, i.price, i.img])]);
   const hash = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(text));
   return [...new Uint8Array(hash)].slice(0, 6).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
@@ -103,18 +127,20 @@ async function fingerprint(user, names, items) {
  * works out the hash (for the embed's image URL); with draw=true it returns
  * the PNG, from R2 when it's already been drawn for this exact list.
  */
-export async function wishlistImage(env, origin, user, names, { draw = false } = {}) {
+export async function wishlistImage(env, origin, user, names, { draw = false, heading = null, key = null } = {}) {
+  const name = user.display_name || user.username || 'Someone';
+  heading ||= `${name}'s wishlist`;
   const items = await loadItems(env, names);
-  const hash = await fingerprint(user, names, items);
+  const hash = await fingerprint(user, names, items, heading);
   if (!draw) return { hash };
 
-  const key = `${R2_PREFIX}${user.user_id}.png`;
+  key = `${R2_PREFIX}${key || user.user_id}.png`;
   const stored = await env.MY_BUCKET?.get(key);
   if (stored && stored.customMetadata?.hash === hash) {
     return { hash, png: new Uint8Array(await stored.arrayBuffer()) };
   }
 
-  const png = await renderPng(env, origin, user, names.length, items);
+  const png = await renderPng(env, origin, user, names.length, items, heading);
   await env.MY_BUCKET?.put(key, png, {
     httpMetadata: { contentType: 'image/png' },
     customMetadata: { hash },
@@ -158,9 +184,22 @@ async function toDataUrl(env, origin, url) {
   }
 }
 
+/* Some titles' art is a picture on another site (<image href="https://…png">).
+   resvg can't fetch, so each one is put inside the SVG as a data: URL. */
+async function inlineSvgImages(env, origin, svg) {
+  // Old links to emwiki.com (expired) live on this site now.
+  svg = svg.replace(/https?:\/\/(?:www\.)?emwiki\.com\//gi, `${origin}/`);
+  const urls = [...new Set([...svg.matchAll(/<image\b[^>]*?\bhref\s*=\s*"(https?:[^"]+)"/gi)].map((m) => m[1]))];
+  for (const u of urls.slice(0, 4)) {
+    const data = await toDataUrl(env, origin, u);
+    svg = data ? svg.split(`"${u}"`).join(`"${data}"`) : svg;
+  }
+  return svg;
+}
+
 /* ── Drawing ────────────────────────────────────────────────────────────── */
 
-async function renderPng(env, origin, user, total, items) {
+async function renderPng(env, origin, user, total, items, heading) {
   await engines();
   const fontBuffers = await fonts(env, origin);
 
@@ -175,21 +214,20 @@ async function renderPng(env, origin, user, total, items) {
     avatarUrl ? toDataUrl(env, origin, avatarUrl) : null,
     ...shown.map((it, i) => (it.img && it.img !== 'None'
       ? toDataUrl(env, origin, it.img)
-      : Promise.resolve(it.svg ? { svg: it.svg, id: i } : null))),
+      : (it.svg ? inlineSvgImages(env, origin, it.svg).then((svg) => ({ svg, id: i })) : Promise.resolve(null)))),
   ]);
 
   const pad = 44;
   const avatarSize = 76;
   const parts = [];
-  parts.push(`<rect width="${W}" height="${H}" fill="${LOOK.bg}"/>`);
+  parts.push(`<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">${LOOK.bg.map((c, i) => `<stop offset="${i / Math.max(1, LOOK.bg.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`);
+  parts.push(`<rect width="${W}" height="${H}" fill="url(#bg)"/>`);
 
   // Header: avatar, "Name's wishlist", count and rough worth; wordmark on the right.
   parts.push(`<clipPath id="av"><rect x="${pad}" y="${pad}" width="${avatarSize}" height="${avatarSize}" rx="18"/></clipPath>`);
-  parts.push(`<rect x="${pad}" y="${pad}" width="${avatarSize}" height="${avatarSize}" rx="18" fill="#17181a"/>`);
+  parts.push(`<rect x="${pad}" y="${pad}" width="${avatarSize}" height="${avatarSize}" rx="18" fill="${LOOK.more}"/>`);
   if (avatar) parts.push(`<image href="${avatar}" x="${pad}" y="${pad}" width="${avatarSize}" height="${avatarSize}" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>`);
 
-  const name = user.display_name || user.username || 'Someone';
-  const heading = `${name}'s wishlist`;
   const titleX = pad + avatarSize + 20;
   const titleMax = W - titleX - pad - 190;
   const titlePx = fitPx(heading, titleMax, 44, 26, 0.56);
@@ -232,7 +270,8 @@ async function renderPng(env, origin, user, total, items) {
 
     parts.push(`<clipPath id="t${i}"><rect x="${f(x)}" y="${f(y)}" width="${f(size)}" height="${f(size)}" rx="${f(radius)}"/></clipPath>`);
     parts.push(`<g clip-path="url(#t${i})">`);
-    parts.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(size)}" height="${f(size)}" fill="${color}"/>`);
+    parts.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(size)}" height="${f(size)}" fill="${LOOK.tile === 'category' ? color : LOOK.tile}"/>`);
+    if (LOOK.tile !== 'category') parts.push(`<rect x="${f(x)}" y="${f(y)}" width="${f(size)}" height="${f(Math.max(4, 6 * k))}" fill="${color}"/>`);
 
     if (isTitle) {
       // A title's own art is the picture: no name over it.

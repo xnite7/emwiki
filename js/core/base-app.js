@@ -1109,7 +1109,7 @@ class BaseApp {
             const names = list === 'favorites' ? this.favorites : this.wishlist;
             await this.ensureItemsLoaded();
             const items = names.map(name => this.allItems.find(i => i.name === name)).filter(Boolean);
-            const { shareWishlist } = await import('/js/components/wishlist-card.js?v=2');
+            const { shareWishlist } = await import('/js/components/wishlist-card.js?v=4');
             await shareWishlist({
                 user: {
                     userId: user.userId,
@@ -1174,10 +1174,21 @@ class BaseApp {
         const cells = (list.items || []).slice(0, 4).map(n => {
             const it = this.allItems.find(i => i.name === n);
             const src = it?.img ? (Utils.getOptimizedImage(it.img, { width: size, height: size, format: 'webp', fit: 'scale-down' }) || it.img) : '';
-            return `<i${it ? ` title="${esc(it.name)}"` : ''}>${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''}</i>`;
+            // Titles have no picture, just their own art (an SVG).
+            // Its gradients etc. get their own ids, or a second copy of the same
+            // title on the page would point at the first one's and draw black.
+            const art = src ? `<img src="${esc(src)}" alt="" loading="lazy">` : (it?.svg && /^\s*<svg[\s>]/i.test(it.svg) ? this.uniqueSvgIds(it.svg) : '');
+            return `<i${it ? ` title="${esc(it.name)}"` : ''}>${art}</i>`;
         });
         while (cells.length < 4) cells.push('<i></i>');
         return `<span class="ml-cover ml-collage ${cls}">${cells.join('')}</span>`;
+    }
+
+    uniqueSvgIds(svg) {
+        const p = `c${(this._svgIdN = (this._svgIdN || 0) + 1)}-`;
+        return svg.replace(/\bid="([^"]+)"/g, (m, id) => `id="${p}${id}"`)
+            .replace(/url\(#([^)]+)\)/g, (m, id) => `url(#${p}${id})`)
+            .replace(/href="#([^"]+)"/g, (m, id) => `href="#${p}${id}"`);
     }
 
     listTotal(names) {
@@ -1484,7 +1495,7 @@ class BaseApp {
                     Utils.protectImage(img);
                     div.appendChild(img);
                 } else if (item.svg) {
-                    div.insertAdjacentHTML('beforeend', item.svg);
+                    div.insertAdjacentHTML('beforeend', this.uniqueSvgIds(item.svg));
                 }
 
                 div.insertAdjacentHTML('beforeend', this.itemPriceHTML(item));
@@ -1567,7 +1578,7 @@ class BaseApp {
                     Utils.protectImage(img);
                     div.appendChild(img);
                 } else if (item.svg) {
-                    div.insertAdjacentHTML('beforeend', item.svg);
+                    div.insertAdjacentHTML('beforeend', this.uniqueSvgIds(item.svg));
                 }
 
                 div.insertAdjacentHTML('beforeend', this.itemPriceHTML(item));

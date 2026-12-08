@@ -6329,3 +6329,10 @@ html.item-map-open body {
 @media (hover: hover) and (pointer: fine) {
     .stats-content.ml .ml-bin { display: none; }
 }
+
+/* Title art (an SVG) in the 4-item covers */
+.ml-collage i > svg { width: 86%; height: auto; max-height: 80%; display: block; }
+/* Recently viewed: picture / title art in the middle of the tile */
+.stats-content.ml #recent-viewed-items .item { justify-content: center; align-items: center; }
+.stats-content.ml #recent-viewed-items .item > svg:first-of-type { margin: auto; width: 88%; height: auto; }
+.stats-content.ml #recent-viewed-items .item > img { margin: auto; }
