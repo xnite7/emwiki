@@ -385,7 +385,8 @@
      },
      "role": "Moderator 🇺🇸",
      "icon": "/imgs/roles/moderator.png",
-     "color": "#3498db"
+     "color": "#3498db",
+     "maps": 15
     },
     {
      "id": "585908569908707363",
