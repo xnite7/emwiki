@@ -5942,7 +5942,7 @@ html.item-map-open body {
 .ml-glyph { width: 18px; height: 18px; }
 .ml-star { fill: var(--ml-gold) !important; }
 .ml-heart { fill: #ff4d6a !important; }
-.ml-bag { display: block; width: 21px; height: 21px; background: #9aa0ff; -webkit-mask: url(/imgs/XwkWVJJ.png) center / contain no-repeat; mask: url(/imgs/XwkWVJJ.png) center / contain no-repeat; }
+.ml-bag { display: block; width: 32px; height: 32px; background: #8c92ff; mask: url(/imgs/XwkWVJJ.png) center / contain no-repeat; }
 .ml-cover-empty { display: grid; place-items: center; color: var(--ml-muted); }
 .ml-cover-empty svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ml-tile-new svg, .ml-icon-btn svg { stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -6073,7 +6073,13 @@ html.item-map-open body {
 
 .stats-content.ml .recent-section { margin-top: auto; padding: 16px 10px 0; flex: none; }
 .stats-content.ml .recent-section h3 { margin: 0 0 10px; font-size: 14px; color: var(--ml-muted); font-weight: 700; }
-.stats-content.ml #recent-viewed-items { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.stats-content.ml #recent-viewed-items { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+/* PC: the tiles are small, so just the picture (no name or price) */
+@media (min-width: 701px) {
+    .stats-content.ml #recent-viewed-items .item-name,
+    .stats-content.ml #recent-viewed-items .item-price,
+    .stats-content.ml #recent-viewed-items .price { display: none !important; }
+}
 .stats-content.ml #recent-viewed-items .item-name { font-size: 8.5px !important; }
 
 /* bin on: a tap removes */
