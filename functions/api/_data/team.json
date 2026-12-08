@@ -146,9 +146,9 @@
     {
      "id": "294478783035998210",
      "name": "IlluminatedDawn",
-     "role": "Community Manager & Developer 🇱🇹",
+     "role": "Developer & Community Manager 🇱🇹",
      "years": [
-      2021,
+      2017,
       2026
      ],
      "hosted": 52,
@@ -279,11 +279,13 @@
     {
      "id": "710681138020089898",
      "name": "Chlocember",
-     "role": "🇬🇧",
+     "role": "Moderator 🇬🇧",
      "roblox": {
       "id": 2214852625,
       "name": "cladele26"
-     }
+     },
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "757674954161651803",
@@ -365,7 +367,10 @@
      "roblox": {
       "id": 161392207,
       "name": "AztraIs"
-     }
+     },
+     "role": "Moderator 🇺🇸",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "367158227722305536",
@@ -407,6 +412,36 @@
      "roblox": {
       "id": 16007595,
       "name": "lslamorada"
+     }
+    },
+    {
+     "id": "707190156251365457",
+     "name": "Enzo",
+     "role": "Moderator 🇻🇳",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "years": [
+      2026,
+      2026
+     ],
+     "roblox": {
+      "id": 2257394152,
+      "name": "Espretion"
+     }
+    },
+    {
+     "id": "145596270726217728",
+     "name": "vansh",
+     "role": "Moderator 🇩🇿",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "years": [
+      2025,
+      2026
+     ],
+     "roblox": {
+      "id": 1950331405,
+      "name": "superstarvansh"
      }
     }
    ]
@@ -571,6 +606,38 @@
       2026
      ],
      "ended": true
+    },
+    {
+     "id": "440617414271434762",
+     "name": "Gozux",
+     "role": "Moderator 🇪🇸",
+     "years": [
+      2024,
+      2026
+     ],
+     "ended": true,
+     "roblox": {
+      "id": 705781954,
+      "name": "Gozux"
+     },
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
+    },
+    {
+     "id": "325769184560807947",
+     "name": "Sora",
+     "role": "Moderator 🇰🇭",
+     "years": [
+      2023,
+      2026
+     ],
+     "ended": true,
+     "roblox": {
+      "id": 54055073,
+      "name": "XepherZone"
+     },
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     }
    ]
   },

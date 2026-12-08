@@ -57,7 +57,7 @@ export async function onRequestGet({ params, env, waitUntil }) {
     const n = p.roblox?.name && maps.get(p.roblox.name.toLowerCase());
     if (n && !p.maps) p.maps = n; // a number staff gave us wins
   }
-  return json(data, 200, { 'Cache-Control': 'public, max-age=3600' });
+  return json(data, 200, { 'Cache-Control': 'public, max-age=600' });
 }
 
 // Full Roblox avatars for everyone with a Roblox account, one batch call.
@@ -66,8 +66,9 @@ async function withRobloxHeads() {
   const ids = [...new Set(people.map(p => p.roblox.id))];
   let heads = {};
   try {
-    const res = await fetch(`https://thumbnails.roblox.com/v1/users/avatar?userIds=${ids.join(',')}&size=420x420&format=Png&isCircular=false`,
-      { cf: { cacheTtl: 3600, cacheEverything: true } });
+    // Kept 10 minutes, so a new Roblox avatar shows up soon after it's made.
+    const res = await fetch(`https://thumbnails.roblox.com/v1/users/avatar?userIds=${ids.join(',')}&size=420x420&format=Png&isCircular=false&r=2`,
+      { cf: { cacheTtl: 600, cacheEverything: true } });
     if (res.ok) for (const t of (await res.json()).data || []) if (t.state === 'Completed') heads[t.targetId] = t.imageUrl;
   } catch (e) { console.error('team headshots:', e); }
   return { ...team, groups: team.groups.map(g => ({ ...g, people: g.people.map(p =>
