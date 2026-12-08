@@ -56,7 +56,7 @@ function roleLine(p) {
 }
 
 function card(p) {
-  const pic = p.avatar && p.id ? `/api/team/avatar/${esc(p.id)}` : '/imgs/placeholder.png';
+  const pic = p.id ? `/api/team/avatar/${esc(p.id)}` : '/imgs/placeholder.png';
   const f = facts(p);
   return `<article class="tm-card${p.wide ? ' tm-card--wide' : ''}">
     <img class="tm-avatar" src="${pic}" alt="" loading="lazy" decoding="async" onerror="this.src='/imgs/placeholder.png'">
@@ -71,7 +71,7 @@ function card(p) {
 }
 
 function chip(p) {
-  const pic = p.avatar && p.id ? `/api/team/avatar/${esc(p.id)}` : null;
+  const pic = p.id ? `/api/team/avatar/${esc(p.id)}` : null;
   const head = p.roblox?.head ? `<a href="${rbxLink(p)}" target="_blank" rel="noopener" title="${esc(p.roblox.name)} on Roblox"><img class="tm-chip-rbx" src="${esc(p.roblox.head)}" alt="" loading="lazy" onerror="this.remove()"></a>` : '';
   return `<li class="tm-chip">${pic ? `<img src="${pic}" alt="" loading="lazy" onerror="this.remove()">` : '<i aria-hidden="true"></i>'}${esc(p.name)}${head}</li>`;
 }
