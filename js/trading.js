@@ -1285,9 +1285,7 @@ class TradingHub {
                         <span>${timeAgo}</span>
                     </div>
                 </div>
-                ${trade.status === 'active'
-                    ? '<span class="trade-live-dot" title="Active" aria-label="Active"></span>'
-                    : `<span class="trade-status-badge ${trade.status}">${trade.status}</span>`}
+                ${trade.status === 'active' ? '' : `<span class="trade-status-badge ${trade.status}">${trade.status}</span>`}
             </div>
 
             <div class="trade-exchange">
@@ -1815,7 +1813,7 @@ class TradingHub {
                     this.activeMyTab = 'inbox';
                     this.renderMyTrades();
                 });
-                card.querySelector('.trade-card-top')?.insertBefore(chip, card.querySelector('.trade-live-dot, .trade-status-badge'));
+                card.querySelector('.trade-card-top')?.insertBefore(chip, card.querySelector('.trade-status-badge'));
             }
             // Owners can cancel their own active listings.
             if (trade.status === 'active') {
@@ -2091,24 +2089,19 @@ class TradingHub {
                         <div class="detail-trader-stats">${stars} · ${trade.user?.total_trades || 0} trades</div>
                     </div>
                 </a>
-                ${trade.status === 'active' ? '<span class="trade-live-dot" title="Active" aria-label="Active"></span>' : `<span class="trade-status-badge ${trade.status}">${trade.status}</span>`}
+                ${trade.status === 'active' ? '' : `<span class="trade-status-badge ${trade.status}">${trade.status}</span>`}
             </div>
             <div class="detail-body">
                 ${trade.description ? `<div class="detail-description">${this.esc(trade.description)}</div>` : ''}
                 <div class="detail-exchange">
                     <div class="detail-side offering">
                         <div class="detail-side-label">Offering</div>
-                        <div class="detail-items">
-                            ${trade.offering_items.map(i => this.renderDetailItem(i)).join('')}
-                        </div>
+                        <div class="detail-items detail-items--cards" data-fill="offering"></div>
                     </div>
                     <div class="detail-side seeking">
                         <div class="detail-side-label">Looking For</div>
-                        <div class="detail-items">
-                            ${trade.seeking_items && trade.seeking_items.length > 0
-                                ? trade.seeking_items.map(i => this.renderDetailItem(i)).join('')
-                                : '<span class="trade-open-offers">Open to offers</span>'
-                            }
+                        <div class="detail-items detail-items--cards" data-fill="seeking">
+                            ${trade.seeking_items && trade.seeking_items.length > 0 ? '' : '<span class="trade-open-offers">Open to offers</span>'}
                         </div>
                     </div>
                 </div>
@@ -2120,7 +2113,6 @@ class TradingHub {
                         Share
                     </button>
                 </div>
-                <div class="detail-reviews" id="detailReviews"></div>
             </div>
             ${this.currentUser && trade.user_id !== this.currentUser.userId ? `
             <div class="detail-actions">
@@ -2144,8 +2136,34 @@ class TradingHub {
 
         modal.classList.add('active');
 
-        // Load trader reputation asynchronously
-        this.loadTraderReviews(trade.user_id);
+        // Items as full catalog cards (picture, name, price, badges).
+        body.querySelector('[data-fill="offering"]')?.append(...this.catalogCards(trade.offering_items));
+        body.querySelector('[data-fill="seeking"]')?.append(...this.catalogCards(trade.seeking_items || []));
+    }
+
+    // Catalog-style cards for a trade's items, with a ×N tag for quantities.
+    catalogCards(list) {
+        return (list || []).map((ti) => {
+            const name = ti.item_name || ti.name;
+            const full = this.itemsByName?.get(String(name).toLowerCase());
+            let card;
+            if (full && window.ItemCard?.renderItemCard) {
+                card = window.ItemCard.renderItemCard(full, { category: full.category });
+            } else {
+                card = document.createElement('div');
+                card.innerHTML = this.renderDetailItem(ti);
+                card = card.firstElementChild || card;
+            }
+            card.classList.add('detail-card');
+            const qty = Number(ti.quantity) || 1;
+            if (qty > 1) {
+                const tag = document.createElement('span');
+                tag.className = 'detail-card-qty';
+                tag.textContent = `×${qty}`;
+                card.appendChild(tag);
+            }
+            return card;
+        });
     }
 
     renderDetailItem(item) {
@@ -2719,16 +2737,24 @@ class TradingHub {
         list.innerHTML = '';
         this.conversations.forEach(conv => {
             const el = document.createElement('button');
-            el.className = 'conversation-item';
+            const hasUnread = conv.unread_count > 0;
+            el.className = `conversation-item${hasUnread ? ' is-unread' : ''}`;
             const name = conv.other_user?.username || 'Unknown';
-            const unread = conv.unread_count > 0 ? `<span class="conv-unread">${conv.unread_count}</span>` : '';
+            // Last message with who sent it: "You: yes" / "mason: Nah".
+            const who = conv.last_from_me ? 'You' : name;
+            const sub = conv.last_message
+                ? `<span class="conv-who">${this.esc(who)}:</span> ${this.esc(conv.last_message)}`
+                : this.esc(conv.listing_title || 'Direct message');
             el.innerHTML = `
                 <img class="conv-avatar" src="${conv.other_user?.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(name)}" onerror="this.src='./imgs/placeholder.png'">
                 <div class="conv-info">
-                    <div class="conv-name">${this.esc(name)} ${unread}</div>
-                    <div class="conv-sub">${this.esc(conv.listing_title || 'Direct message')}</div>
+                    <div class="conv-name" data-uid="${this.esc(String(conv.other_user?.user_id || ''))}">${this.esc(name)}</div>
+                    <div class="conv-sub">${sub}</div>
                 </div>
-                <div class="conv-time">${this.getTimeAgo(conv.last_message_at)}</div>
+                <div class="conv-end">
+                    <div class="conv-time">${this.getTimeAgo(conv.last_message_at)}</div>
+                    ${hasUnread ? `<span class="conv-unread" aria-label="${conv.unread_count} unread">${conv.unread_count > 9 ? '9+' : conv.unread_count}</span>` : ''}
+                </div>
             `;
             el.addEventListener('click', () => {
                 this.activeThread = {
@@ -2773,7 +2799,7 @@ class TradingHub {
             header.dataset.userId = String(this.activeThread.userId);
             header.innerHTML = `
                 <span class="thread-header-name">${this.esc(this.activeThread.name)}</span>
-                <button class="thread-header-block btn-danger" type="button" title="Block this user">Block</button>
+                <button class="thread-header-block btn-icon-plain" type="button" title="Block ${this.esc(this.activeThread.name)}" aria-label="Block ${this.esc(this.activeThread.name)}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></button>
             `;
             header.querySelector('.thread-header-block')?.addEventListener('click', () => {
                 this.blockUser(this.activeThread.userId, this.activeThread.name);

@@ -5958,7 +5958,7 @@ html.item-map-open body {
     background: var(--ml-tile, light-dark(#e9ebf0, #22242d));
 }
 
-.ml-collage { background: var(--ml-bg, light-dark(#ffffff, #15161b)); display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.ml-collage { background: #6b6b6b; display: grid; border: 2px solid #6b6b6b; grid-template-columns: 1fr 1fr; gap: 2px; }
 .ml-collage i { background: var(--ml-active, light-dark(#e3e6ee, #262833)); display: grid; place-items: center; min-width: 0; min-height: 0; }
 .ml-collage img { width: 74%; height: 74%; object-fit: contain; }
 .ml-cover-own { width: 100%; height: 100%; object-fit: cover; display: block; }
