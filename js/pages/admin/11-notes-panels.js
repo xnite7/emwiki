@@ -583,7 +583,7 @@
             },
 
             async deleteNote(id) {
-                if (!confirm('Remove this note from the homepage bulletin?')) return;
+                if (!(await window.emAsk({ title: 'Remove this note?', message: 'It comes off the homepage bulletin.', ok: 'Remove', danger: true }))) return;
 
                 try {
                     const res = await fetch(`/api/bulletin/${id}`, {

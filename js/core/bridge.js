@@ -25,11 +25,12 @@
 })();
 
 import './vendor.js';
+import './ask.js?v=1'; // window.emAsk: the site's confirm / prompt dialog
 import { Layout } from './layout.js?v=17';
 import { Utils } from './utils.js';
-import { BaseApp } from './base-app.js?v=28';
+import { BaseApp } from './base-app.js?v=29';
 import { PriceGraph, ItemModal } from '../components/item-modal.js?v=20';
-import { Auth } from './auth.js?v=5';
+import { Auth } from './auth.js?v=6';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
 import { PopoverManager } from './popover-manager.js';

@@ -831,9 +831,9 @@ class TradingHub {
         this.renderCalculator();
     }
 
-    resetCalculator() {
+    async resetCalculator() {
         const hasItems = this.calcState.your.length > 0 || this.calcState.their.length > 0;
-        if (hasItems && !confirm('Clear this trade and start over?')) return;
+        if (hasItems && !(await window.emAsk({ title: 'Clear this trade?', message: 'Start over with an empty trade.', ok: 'Clear', danger: true }))) return;
 
         this.calcState = { your: [], their: [] };
         this.createMeta = { description: '', theme: 'default' };
@@ -1390,7 +1390,7 @@ class TradingHub {
     // Moderator action: remove any listing outright.
     async modDeleteListing(listingId) {
         if (!this.isModerator()) return;
-        if (!confirm('Remove this listing as a moderator? This permanently deletes it and its offers.')) return;
+        if (!(await window.emAsk({ title: 'Remove this listing?', message: 'As a moderator: this permanently deletes it and its offers.', ok: 'Remove', danger: true }))) return;
         try {
             const response = await fetch(`${this.apiBase}/listings/${listingId}`, {
                 method: 'DELETE',
@@ -1417,7 +1417,7 @@ class TradingHub {
             this.showToast('Please sign in first', 'warning');
             return;
         }
-        if (!confirm(`Block ${name || 'this user'}? They will no longer be able to send you offers or messages.`)) return;
+        if (!(await window.emAsk({ title: `Block ${name || 'this user'}?`, message: 'They will no longer be able to send you offers or messages.', ok: 'Block', danger: true }))) return;
         try {
             const response = await fetch(`${this.apiBase}/blocks`, {
                 method: 'POST',
@@ -1457,7 +1457,7 @@ class TradingHub {
     // Moderator action: ban a player from the trading system.
     async banUser(userId, name) {
         if (!this.isModerator()) return;
-        const reason = prompt(`Ban ${name || 'this player'} from trading? Optionally enter a reason:`, '');
+        const reason = await window.emAsk({ title: `Ban ${name || 'this player'} from trading?`, message: 'Reason (optional):', input: { placeholder: 'Reason' }, ok: 'Ban', danger: true });
         if (reason === null) return; // cancelled
         try {
             const response = await fetch(`${this.apiBase}/admin/ban`, {
@@ -1815,7 +1815,7 @@ class TradingHub {
 
     async respondToOffer(offerId, action) {
         const labels = { accept: 'accept this offer? This completes the trade.', reject: 'reject this offer?', cancel: 'cancel this offer?' };
-        if (!confirm(`Are you sure you want to ${labels[action]}`)) return;
+        if (!(await window.emAsk({ title: `${action[0].toUpperCase()}${action.slice(1)} offer?`, message: `Are you sure you want to ${labels[action]}`, ok: `${action[0].toUpperCase()}${action.slice(1)}`, danger: action !== 'accept' }))) return;
 
         try {
             const response = await fetch(`${this.apiBase}/offers/${offerId}/${action}`, {
@@ -1837,7 +1837,7 @@ class TradingHub {
     }
 
     async cancelListing(listingId) {
-        if (!confirm('Cancel this listing? It will no longer accept offers.')) return;
+        if (!(await window.emAsk({ title: 'Cancel this listing?', message: 'It will no longer accept offers.', ok: 'Cancel listing', cancel: 'Keep it', danger: true }))) return;
         try {
             const response = await fetch(`${this.apiBase}/listings/${listingId}`, {
                 method: 'DELETE',
@@ -3018,7 +3018,7 @@ class TradingHub {
         if (window.Utils && window.Utils.showToast) {
             window.Utils.showToast('Trading', message, type);
         } else {
-            alert(message);
+            console.log(message);
         }
     }
 }

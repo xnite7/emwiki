@@ -446,7 +446,7 @@ $('gw-page').addEventListener('click', async (e) => {
   const delmap = e.target.closest('[data-delmap]')?.dataset.delmap;
   if (delmap !== undefined) {
     readDraft();
-    if (!confirm(`Remove the map "${unesc(draft.maps[delmap].name)}"?`)) return;
+    if (!(await window.emAsk({ title: `Remove the map "${unesc(draft.maps[delmap].name)}"?`, ok: 'Remove', danger: true }))) return;
     draft.maps.splice(Number(delmap), 1);
     drawPage();
     return;
@@ -481,7 +481,7 @@ $('gw-page').addEventListener('click', async (e) => {
     drawPage();
     toast('Saved', 'The page is updated for everyone.', 'success');
   } else if (act === 'revert') {
-    if (!confirm('Throw away every edit made on the site and go back to the imported page?')) return;
+    if (!(await window.emAsk({ title: 'Undo site edits?', message: 'Throw away every edit made on the site and go back to the imported page?', ok: 'Undo edits', danger: true }))) return;
     const res = await fetch(`/api/wiki/games/${page.game.slug}/revert`, { method: 'POST', headers: authHeaders() });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { toast('Couldn\'t undo', data.error || 'Try again.', 'error'); return; }
@@ -490,7 +490,7 @@ $('gw-page').addEventListener('click', async (e) => {
     games = [];
     drawPage();
   } else if (act === 'delete') {
-    if (!confirm(`Delete the "${unesc(page.game.name)}" page? Admins can bring imported pages back with "Undo site edits" later.`)) return;
+    if (!(await window.emAsk({ title: `Delete the "${unesc(page.game.name)}" page?`, message: 'Admins can bring imported pages back with "Undo site edits" later.', ok: 'Delete', danger: true }))) return;
     const res = await fetch(`/api/wiki/games/${page.game.slug}`, { method: 'DELETE', headers: authHeaders() });
     if (!res.ok) { toast('Couldn\'t delete', 'Try again.', 'error'); return; }
     games = [];
@@ -553,7 +553,7 @@ $('gw-page').addEventListener('keydown', (e) => {
 });
 
 async function newPage() {
-  const name = prompt('Name of the new minigame');
+  const name = await window.emAsk({ title: 'New minigame', input: { placeholder: 'Name of the new minigame' }, ok: 'Create' });
   if (!name?.trim()) return;
   const res = await fetch('/api/wiki/games', {
     method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),

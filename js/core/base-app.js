@@ -1364,7 +1364,7 @@ class BaseApp {
             wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) done(null); });
             form.querySelector('.list-editor-cancel').onclick = () => done(null);
             form.querySelector('.list-editor-delete')?.addEventListener('click', async () => {
-                if (!confirm(`Delete "${list.name}"? This can't be undone.`)) return;
+                if (!(await window.emAsk({ title: `Delete "${list.name}"?`, message: "This can't be undone.", ok: 'Delete', danger: true }))) return;
                 try {
                     await this.listsApi(`/${list.id}`, { method: 'DELETE' });
                     const names = list.items.slice();

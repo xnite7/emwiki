@@ -497,7 +497,7 @@ class Auth extends EventTarget {
             });
 
             if (!response.ok) {
-                alert('Failed to generate code. Please try again.');
+                Utils.showToast('Something went wrong', 'Could not make a code. Please try again.', 'error');
                 return;
             }
 

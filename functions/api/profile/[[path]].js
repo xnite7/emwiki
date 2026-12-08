@@ -44,8 +44,8 @@ async function readBadges(env, userId) {
     try {
         const row = await env.DBA.prepare(`
             SELECT preference_value FROM user_preferences
-            WHERE user_id = ? AND preference_key = 'badges'
-        `).bind(userId).first();
+            WHERE user_id IN (?, ?) AND preference_key = 'badges'
+        `).bind(String(userId), `${String(userId).replace(/\.0+$/, '')}.0`).first();
         const list = row?.preference_value ? JSON.parse(row.preference_value) : [];
         return Array.isArray(list) ? list.filter(b => b && CLAIMABLE_BADGES.has(b.id)) : [];
     } catch {
@@ -122,8 +122,13 @@ async function handleGetProfile(request, env) {
         });
     }
 
-    // Use the actual user_id from the database for subsequent queries
-    const actualUserId = user.user_id;
+    // The id as text ("4966089530"). users.user_id is an integer, which D1
+    // hands back as a JS number and binds as a float (4966089530.0); the
+    // reviews / trade stats tables store the id as text, so a float never
+    // matched them and a new review "saved" but never showed on the profile.
+    const actualUserId = String(user.user_id).replace(/\.0+$/, '');
+    // Older rows keep the id as "4966089530.0", so text lookups try both.
+    const legacyUserId = `${actualUserId}.0`;
 
     // Get user trade stats
     let stats = null;
@@ -136,8 +141,8 @@ async function handleGetProfile(request, env) {
                 total_reviews,
                 last_trade_at
             FROM user_trade_stats
-            WHERE user_id = ?
-        `).bind(actualUserId).first();
+            WHERE user_id IN (?, ?)
+        `).bind(actualUserId, legacyUserId).first();
     } catch (e) {
         console.error('Failed to fetch user_trade_stats (table might not exist):', e);
         stats = null;
@@ -154,10 +159,10 @@ async function handleGetProfile(request, env) {
                 u.avatar_url as reviewer_avatar
             FROM trade_reviews r
             JOIN users u ON r.reviewer_id = u.user_id
-            WHERE r.reviewed_user_id = ?
+            WHERE r.reviewed_user_id IN (?, ?)
             ORDER BY r.created_at DESC
             LIMIT 10
-        `).bind(actualUserId).all();
+        `).bind(actualUserId, legacyUserId).all();
         reviews = reviewsResult.results || [];
     } catch (e) {
         console.error('Failed to fetch trade_reviews (table might not exist):', e);
@@ -288,8 +293,8 @@ async function handleGetProfile(request, env) {
         const wishlistPref = await env.DBA.prepare(`
             SELECT preference_value
             FROM user_preferences
-            WHERE user_id = ? AND preference_key = 'wishlist'
-        `).bind(actualUserId).first();
+            WHERE user_id IN (?, ?) AND preference_key = 'wishlist'
+        `).bind(actualUserId, legacyUserId).first();
 
         if (wishlistPref && wishlistPref.preference_value) {
             wishlist = JSON.parse(wishlistPref.preference_value);

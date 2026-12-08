@@ -1,5 +1,7 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 // ==================== UTILITIES ====================
+import { ask as askDialog } from './ask.js';
+
 const Utils = {
     /**
      * Some stored URLs still point at the old emwiki.com domain, which the
@@ -697,6 +699,11 @@ const Utils = {
             }
             this._hapticLabel.click();
         } catch { /* haptics are a nicety */ }
+    },
+
+    /** See js/core/ask.js: the site's own confirm / prompt dialog. */
+    ask(opts) {
+        return askDialog(opts);
     },
 
     showToast(title, message, type = 'info') {

@@ -796,13 +796,13 @@
         async submitReview() {
             const authToken = localStorage.getItem('auth_token');
             if (!authToken) {
-                alert('You must be logged in to write a review');
+                Utils.showToast('Sign in first', 'You need to be signed in to write a review.', 'info');
                 return;
             }
 
             const rating = document.querySelector('input[name="rating"]:checked');
             if (!rating) {
-                alert('Please select a rating');
+                Utils.showToast('Pick a rating', 'Choose how many stars first.', 'info');
                 return;
             }
 
@@ -833,14 +833,14 @@
 
                 // Success - close modal and reload profile to show new review
                 document.getElementById('review-modal').style.display = 'none';
-                alert('Review submitted successfully!');
+                Utils.showToast('Review posted', 'Thanks! It shows on their profile now.', 'success');
 
                 // Reload the profile to show the new review
                 await this.loadProfile();
 
             } catch (error) {
                 console.error('Error submitting review:', error);
-                alert(error.message || 'Failed to submit review. Please try again.');
+                Utils.showToast('Could not post review', error.message || 'Please try again.', 'error');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Submit Review';

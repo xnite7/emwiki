@@ -243,7 +243,7 @@ document.addEventListener('keydown', (e) => {
 
 viewer.querySelector('.fa-viewer-delete').addEventListener('click', async () => {
     const p = order[current];
-    if (!p || !confirm(`Remove this piece by ${p.artist}? This can't be undone.`)) return;
+    if (!p || !(await window.emAsk({ title: `Remove this piece by ${p.artist}?`, message: "This can't be undone.", ok: 'Remove', danger: true }))) return;
     const res = await fetch(`/api/fanart/${p.id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token()}` } });
     if (!res.ok) { toast('Couldn’t remove it', (await res.json().catch(() => ({}))).error || 'Try again.', 'error'); return; }
     pieces = pieces.filter(x => x.id !== p.id);
