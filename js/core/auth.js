@@ -1078,7 +1078,7 @@ class Auth extends EventTarget {
 
                 <button class="profile-action-btn" onclick="catalog.openStats()">My Lists</button>
 
-                <button class="profile-action-btn donator locked" onclick="auth.checkDonationStatus()">
+                <button class="profile-action-btn donator locked" onclick="auth.openDonatorSettings()">
                     <svg style="width:18px;" viewBox="1 3 22 18" xmlns="http://www.w3.org/2000/svg"><path d="M2 10L6 4H18L22 10M2 10L12 20M2 10H22M12 20L22 10M12 20L16 10L12 4L8 10L12 20Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" stroke-linejoin="round"/></svg> Donator Settings
                 </button>
 
@@ -1177,6 +1177,88 @@ class Auth extends EventTarget {
     }
 
 
+
+    // Donator Settings: donators pick their profile banner colours; everyone
+    // else sees how far they are from the donator perks.
+    async openDonatorSettings() {
+        const roles = this.user?.role || [];
+        const unlocked = roles.includes('donator') || roles.includes('admin')
+            || !document.querySelector('.profile-action-btn.donator')?.classList.contains('locked');
+        if (!unlocked) return this.checkDonationStatus();
+
+        const id = String(this.user.userId).replace(/\.0+$/, '');
+        let cur = { a: '#19b6c9', b: '#2f6fd0' };
+        try {
+            const r = await fetch(`/api/profile/${id}`);
+            const pc = r.ok && (await r.json()).user?.profileColor;
+            if (pc) cur = pc;
+        } catch {}
+
+        if (!document.getElementById('dn-settings-css')) {
+            const st = document.createElement('style');
+            st.id = 'dn-settings-css';
+            st.textContent = `
+#dn-settings{border:0;padding:0;background:transparent;margin:auto;overflow:visible}
+#dn-settings::backdrop{background:rgb(0 0 0/.55);backdrop-filter:blur(4px)}
+#dn-settings .dn-card{width:min(360px,92vw);background:#15171d;color:#fff;border:1px solid rgb(255 255 255/.1);border-radius:18px;padding:18px;font-family:inherit;box-shadow:0 20px 60px rgb(0 0 0/.5)}
+#dn-settings h3{margin:0 0 4px;font-size:18px}
+#dn-settings p{margin:0 0 14px;color:#9aa3b2;font-size:13px}
+#dn-settings .dn-prev{height:84px;border-radius:12px;margin-bottom:14px;background:linear-gradient(120deg,var(--a),var(--b))}
+#dn-settings .dn-swatches{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;margin-bottom:14px}
+#dn-settings .dn-sw{width:32px;height:32px;border-radius:50%;border:2px solid rgb(255 255 255/.15);cursor:pointer;padding:0}
+#dn-settings .dn-sw:hover{border-color:#fff}
+#dn-settings .dn-pick{display:flex;gap:10px;margin-bottom:16px}
+#dn-settings .dn-pick label{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;color:#c9cfda;background:rgb(255 255 255/.05);border-radius:10px;padding:6px 10px}
+#dn-settings input[type=color]{width:30px;height:30px;border:0;padding:0;background:none;cursor:pointer}
+#dn-settings .dn-row{display:flex;gap:8px;justify-content:flex-end}
+#dn-settings .dn-row button{border:0;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit}
+#dn-settings .dn-reset{background:rgb(255 255 255/.08);color:#fff;margin-right:auto}
+#dn-settings .dn-cancel{background:rgb(255 255 255/.08);color:#fff}
+#dn-settings .dn-save{background:#3b82f6;color:#fff}`;
+            document.head.appendChild(st);
+        }
+        document.getElementById('dn-settings')?.remove();
+        const presets = [['#19b6c9','#2f6fd0'],['#ff5f6d','#ffc371'],['#8e2de2','#4a00e0'],['#11998e','#38ef7d'],['#f953c6','#b91d73'],['#232526','#414345'],['#fc4a1a','#f7b733'],['#00c6ff','#0072ff']];
+        const dlg = document.createElement('dialog');
+        dlg.id = 'dn-settings';
+        dlg.innerHTML = `<div class="dn-card">
+            <h3>💎 Donator Settings</h3>
+            <p>Pick your profile banner colours (shown when you don't have a Roblox profile background).</p>
+            <div class="dn-prev"></div>
+            <div class="dn-swatches">${presets.map(([a, b]) => `<button type="button" class="dn-sw" data-a="${a}" data-b="${b}" style="background:linear-gradient(120deg,${a},${b})" aria-label="Preset"></button>`).join('')}</div>
+            <div class="dn-pick">
+                <label><input type="color" class="dn-a"> Left</label>
+                <label><input type="color" class="dn-b"> Right</label>
+            </div>
+            <div class="dn-row">
+                <button type="button" class="dn-reset">Reset</button>
+                <button type="button" class="dn-cancel">Cancel</button>
+                <button type="button" class="dn-save">Save</button>
+            </div></div>`;
+        document.body.appendChild(dlg);
+        const ia = dlg.querySelector('.dn-a'), ib = dlg.querySelector('.dn-b'), prev = dlg.querySelector('.dn-prev');
+        const set = (a, b) => { ia.value = a; ib.value = b; prev.style.setProperty('--a', a); prev.style.setProperty('--b', b); };
+        set(cur.a, cur.b);
+        ia.oninput = ib.oninput = () => set(ia.value, ib.value);
+        dlg.querySelectorAll('.dn-sw').forEach(sw => sw.onclick = () => set(sw.dataset.a, sw.dataset.b));
+        const close = () => { dlg.close(); dlg.remove(); };
+        dlg.querySelector('.dn-cancel').onclick = close;
+        dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+        const save = async (value, msg) => {
+            const ok = await Utils.saveToAccount('profile_color', value);
+            if (!ok) return Utils.showToast('Not saved', 'Something went wrong, try again.', 'error');
+            Utils.showToast('Saved 💎', msg, 'success');
+            close();
+            const banner = document.getElementById('profile-banner');
+            if (banner && location.pathname.replace(/\/$/, '') === `/profile/${id}`) {
+                if (value) { banner.style.setProperty('--tone-a', value.a); banner.style.setProperty('--tone-b', value.b); }
+                else { banner.style.removeProperty('--tone-a'); banner.style.removeProperty('--tone-b'); }
+            }
+        };
+        dlg.querySelector('.dn-save').onclick = () => save({ a: ia.value, b: ib.value }, 'Your profile colours are updated.');
+        dlg.querySelector('.dn-reset').onclick = () => save(null, 'Back to the default colours.');
+        dlg.showModal();
+    }
 
     closeDonatorCelebration() {
         document.getElementById('donator-celebration-card').hidePopover();

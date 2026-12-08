@@ -30,7 +30,7 @@ import { Layout } from './layout.js?v=17';
 import { Utils } from './utils.js';
 import { BaseApp } from './base-app.js?v=30';
 import { PriceGraph, ItemModal } from '../components/item-modal.js?v=20';
-import { Auth } from './auth.js?v=6';
+import { Auth } from './auth.js?v=7';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
 import { PopoverManager } from './popover-manager.js';
@@ -171,6 +171,10 @@ function initScript() {
     window.confetti = new Confetti();
     const auth = new Auth();
     window.auth = auth;
+    // The site owner (xnite) sees when players were last online; nobody else does.
+    auth.addEventListener('sessionReady', () => {
+        document.documentElement.classList.toggle('is-site-owner', String(auth.user?.userId || '').replace(/\.0+$/, '') === '4399446295');
+    });
     // Legacy alias: window.Auth is the *instance* (Utils.saveToAccount and
     // page scripts call window.Auth.waitForSession()).
     window.Auth = auth;

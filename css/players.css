@@ -483,3 +483,6 @@ body.pl-mode { overflow-x: clip; }
     .pl-fact small { font-size: 10px; }
     .pl-card--skeleton { min-height: 200px; }
 }
+
+/* "Seen … ago" on player cards is only shown to the site owner */
+html:not(.is-site-owner) .pl-seen { display: none; }
