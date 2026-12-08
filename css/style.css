@@ -6035,11 +6035,16 @@ html.item-map-open body {
 .ml-loading { grid-column: 1 / -1; padding: 30px; text-align: center; color: var(--ml-muted); }
 
 .ml-foot {
+    /* Stays at the bottom of the panel while the items scroll under it */
+    position: sticky;
+    bottom: -16px;
+    z-index: 3;
+    background: var(--ml-bg, light-dark(#ffffff, #15161b));
     display: flex;
     align-items: center;
     gap: 12px;
     margin-top: 16px;
-    padding-top: 12px;
+    padding: 12px 0 16px;
     border-top: 1px solid var(--ml-line);
     color: var(--ml-muted);
     font-size: 14px;
