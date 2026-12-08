@@ -220,8 +220,10 @@ class BaseApp {
                 favorites: [],
                 wishlist: [],
                 recentlyViewed: [],
-                taxMode: 'nt'
+                taxMode: 'nt',
+                wishStars: false
             });
+            this.setWishStars(prefs.wishStars === true, { persist: false });
             this.favorites = prefs.favorites;
             this.wishlist = prefs.wishlist;
             this.recentlyViewed = prefs.recentlyViewed;
@@ -231,6 +233,7 @@ class BaseApp {
             this.wishlist = Utils.loadFromStorage('wishlist', []);
             this.recentlyViewed = Utils.loadFromStorage('recentlyViewed', []);
             this.taxMode = Utils.loadFromStorage('taxMode', 'nt');
+            this.setWishStars(Utils.loadFromStorage('wishStars', false) === true, { persist: false });
         }
 
         this.showPrices = Utils.loadFromStorage('showPrices', true);
@@ -546,8 +549,35 @@ class BaseApp {
         return item.category;
     }
 
+    /* Wishlist stars: a gold star on every card that's on your Wishlist
+       (switched on/off from the Wishlist header). */
+    setWishStars(on, { persist = true } = {}) {
+        this.wishStars = !!on;
+        document.documentElement.classList.toggle('show-wish-stars', this.wishStars);
+        if (!persist) return;
+        if (this.isLoggedIn) Utils.saveToAccount('wishStars', this.wishStars);
+        else Utils.saveToStorage('wishStars', this.wishStars);
+    }
+
     createItemElement(item) {
         this.modal.pageList.push(item);
+        const card = this.renderCard(item);
+        // The classic gold star with the black outline.
+        if (!BaseApp._wishStar) {
+            const t = document.createElement('template');
+            t.innerHTML = '<svg class="wish-star" aria-hidden="true" stroke="#000" stroke-width="3" viewBox="-1 0 39 37" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wishlistact" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="yellow"/><stop offset="50%" stop-color="gold"/><stop offset="100%" stop-color="orange"/></linearGradient></defs><path d="M19.5 2.5c.466.226.843.596 1.073 1.054l3.977 7.898 8.874 1.276c1.294.186 2.19 1.368 2 2.64a2.3 2.3 0 0 1-.688 1.327l-6.416 6.157 1.507 8.687c.22 1.267-.647 2.47-1.936 2.685a2.4 2.4 0 0 1-1.499-.233l-7.942-4.093-7.942 4.093c-1.159.597-2.59.159-3.198-.98a2.3 2.3 0 0 1-.238-1.472l1.508-8.687-6.416-6.157a2.3 2.3 0 0 1-.04-3.29 2.4 2.4 0 0 1 1.352-.677l8.874-1.276 3.977-7.898c.58-1.152 2-1.624 3.173-1.054"/></svg>';
+            BaseApp._wishStar = t.content.firstChild;
+        }
+        const star = BaseApp._wishStar.cloneNode(true);
+        star.setAttribute('role', 'button');
+        star.removeAttribute('aria-hidden');
+        star.setAttribute('aria-label', 'Wishlist');
+        card.appendChild(star);
+        card.classList.toggle('is-wished', this.wishlist.includes(item.name));
+        return card;
+    }
+
+    renderCard(item) {
         return renderItemCard(item, {
             wishlist: this.customLists.length ? [...this.savedNames()] : this.wishlist,
             favorites: this.favorites,
@@ -571,6 +601,18 @@ class BaseApp {
             if (saveBtn) {
                 const r = saveBtn.getBoundingClientRect();
                 this.showContextMenu(r.left + r.width / 2, r.top + r.height / 2, item);
+                return;
+            }
+
+            // Wishlist ⭐ (only there while the Wishlist-stars toggle is on)
+            const wishStar = e.target.closest('.wish-star');
+            if (wishStar) {
+                const rect = wishStar.getBoundingClientRect();
+                const wasOn = this.wishlist.includes(item.name);
+                this.toggleWishlist(item.name);
+                if (!wasOn && this.particleSystem) {
+                    this.particleSystem.createParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                }
                 return;
             }
 
@@ -924,6 +966,7 @@ class BaseApp {
                     }
                 }
 
+                itemEl.classList.toggle('is-wished', this.wishlist.includes(itemName));
                 // Update wishlist button
                 const wishlistBtn = itemEl.querySelector('.wishlist-button');
                 if (wishlistBtn) {
@@ -1287,6 +1330,7 @@ class BaseApp {
             <div class="ml-actions">
                 <button type="button" class="ml-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg>Share</button>
                 <button type="button" class="ml-icon-btn ml-bin" aria-pressed="false" aria-label="Remove items" title="Remove items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+                ${mode === 'wishlist' ? `<button type="button" class="ml-icon-btn ml-stars" aria-pressed="${this.wishStars ? 'true' : 'false'}" aria-label="Stars on wishlist items" title="Show a star on wishlist items around the site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>` : ''}
                 ${custom ? '<button type="button" class="ml-icon-btn ml-more" aria-label="Edit list" title="Edit list"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>' : ''}
                 <button type="button" class="ml-icon-btn ml-close ml-pc-only" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>`;
@@ -1297,6 +1341,11 @@ class BaseApp {
         head.querySelector('.ml-share').onclick = () => this.shareMyList();
         head.querySelector('.ml-bin').onclick = () => this.toggleListEdit();
         head.querySelector('.ml-close').onclick = () => this.closeStats();
+        head.querySelector('.ml-stars')?.addEventListener('click', (e) => {
+            this.setWishStars(!this.wishStars);
+            e.currentTarget.setAttribute('aria-pressed', this.wishStars ? 'true' : 'false');
+            Utils.showToast(this.wishStars ? 'Stars on ⭐' : 'Stars off', this.wishStars ? 'Wishlist items now show a star.' : 'Wishlist stars hidden.', 'info');
+        });
         head.querySelector('.ml-more')?.addEventListener('click', () => this.editCustomList(custom));
     }
 
