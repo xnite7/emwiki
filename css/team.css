@@ -63,7 +63,7 @@
 
 .tm-group--owner .tm-avatar { width: 84px; height: 84px; }
 
-.tm-body { position: relative; z-index: 1; min-width: 0; flex: 1; padding-right: 64px; pointer-events: none; }
+.tm-body { position: relative; z-index: 1; min-width: 0; flex: 1; padding-right: 48px; pointer-events: none; }
 .tm-body a { pointer-events: auto; }
 
 .tm-name {
@@ -229,3 +229,6 @@
 .tm-card.has-banner .tm-rbx { z-index: 1; }
 .tm-card.has-banner .tm-body { text-shadow: 0 1px 3px rgb(0 0 0 / .8); }
 .tm-card.has-banner .tm-role-fill { text-shadow: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .8)); }
+
+.tm-items { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.tm-items:hover { color: var(--text-primary, #fff); }

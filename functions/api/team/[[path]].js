@@ -68,9 +68,12 @@ export async function onRequestGet({ params, env, waitUntil }) {
   if (parts.length) return json({ error: 'Not found' }, 404);
   const data = await withRobloxHeads();
   const maps = await mapCounts(env);
+  const items = await itemCounts(env);
   for (const g of data.groups) for (const p of g.people) {
     const n = p.roblox?.name && maps.get(p.roblox.name.toLowerCase());
     if (n && !p.maps) p.maps = n; // a number staff gave us wins
+    const k = p.roblox?.id && items.get(String(p.roblox.id));
+    if (k) p.items = k; // catalog items that credit their Roblox account
   }
   return json(data, 200, { 'Cache-Control': 'public, max-age=600' });
 }
@@ -88,6 +91,17 @@ async function withRobloxHeads() {
   } catch (e) { console.error('team headshots:', e); }
   return { ...team, groups: team.groups.map(g => ({ ...g, people: g.people.map(p =>
     p.roblox?.id ? { ...p, roblox: { ...p.roblox, head: heads[p.roblox.id] || null } } : p) })) };
+}
+
+// How many catalog items credit each Roblox user id (items.credits).
+async function itemCounts(env) {
+  const out = new Map();
+  try {
+    const { results } = await env.DBA.prepare(
+      "SELECT TRIM(credits) AS c, COUNT(*) AS n FROM items WHERE credits IS NOT NULL AND TRIM(credits) != '' GROUP BY TRIM(credits)").all();
+    for (const r of results || []) out.set(String(r.c), r.n);
+  } catch { /* no items table: no counts */ }
+  return out;
 }
 
 // How many maps each Roblox name made, from the Games wiki (edited copies in
