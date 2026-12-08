@@ -18,7 +18,7 @@
 @import url("../css/components.css?v=18");
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
-@import url("../css/auth.css?v=14");
+@import url("../css/auth.css?v=15");
 @import url("../css/modal.css?v=36");
 @import url("../css/chests.css?v=10");
 @import url("../css/menus.css?v=13");
