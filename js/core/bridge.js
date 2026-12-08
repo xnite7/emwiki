@@ -30,7 +30,7 @@ import { Layout } from './layout.js?v=17';
 import { Utils } from './utils.js';
 import { BaseApp } from './base-app.js?v=33';
 import { PriceGraph, ItemModal } from '../components/item-modal.js?v=20';
-import { Auth } from './auth.js?v=7';
+import { Auth } from './auth.js?v=8';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
 import { PopoverManager } from './popover-manager.js';
@@ -171,6 +171,48 @@ function initScript() {
     window.confetti = new Confetti();
     const auth = new Auth();
     window.auth = auth;
+    // Donator name colours, site-wide: any element with data-uid="<userId>",
+    // and the name inside a link to that user's profile, gets their colour.
+    window.emNameColors = (() => {
+        let map = null;
+        const KEY = 'emNameColors';
+        const NAME_SEL = '.post-author-name, .thread-author-name, .comment-author-name, .detail-trader-name, .pl-name-text, .profile-pill-name';
+        const apply = () => {
+            let css = '';
+            for (const [id, c] of Object.entries(map || {})) {
+                if (!/^\d+$/.test(id) || !/^#[0-9a-f]{6}$/i.test(c)) continue;
+                const link = `a[href$="/profile/${id}"]`;
+                css += `[data-uid="${id}"], ${NAME_SEL.split(', ').map((n) => `${link} ${n}`).join(', ')}, a.gslide-user[href$="/profile/${id}"] { color: ${c} !important; -webkit-text-fill-color: ${c} !important; }\n`;
+            }
+            let tag = document.getElementById('em-name-colors');
+            if (!tag) { tag = document.createElement('style'); tag.id = 'em-name-colors'; document.head.appendChild(tag); }
+            tag.textContent = css;
+        };
+        const load = async (fresh = false) => {
+            if (!fresh) {
+                try {
+                    const c = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+                    if (c && Date.now() - c.t < 5 * 60 * 1000) { map = c.m; apply(); return map; }
+                } catch {}
+            }
+            try {
+                const r = await fetch('/api/name-colors', fresh ? { cache: 'no-store' } : undefined);
+                map = (await r.json()).colors || {};
+                try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), m: map })); } catch {}
+                apply();
+            } catch {}
+            return map || {};
+        };
+        const setLocal = (id, c) => {
+            map = { ...(map || {}) };
+            if (c) map[id] = c; else delete map[id];
+            try { sessionStorage.setItem(KEY, JSON.stringify({ t: Date.now(), m: map })); } catch {}
+            apply();
+        };
+        load();
+        return { load, setLocal };
+    })();
+
     // The site owner (xnite) sees when players were last online; nobody else does.
     auth.addEventListener('sessionReady', () => {
         document.documentElement.classList.toggle('is-site-owner', String(auth.user?.userId || '').replace(/\.0+$/, '') === '4399446295');

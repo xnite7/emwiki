@@ -1,4 +1,16 @@
 // Trading Hub - Redesigned
+
+// White SVG stars for ratings (filled up to the rounded rating, the rest faint).
+const STAR_PATH = 'M12 2.6l2.85 5.9 6.45.92-4.68 4.5 1.12 6.38L12 17.27l-5.74 3.03 1.12-6.38-4.68-4.5 6.45-.92z';
+function starsHTML(rating, size = 13) {
+    const n = Math.max(0, Math.min(5, Math.round(rating || 0)));
+    let out = `<span class="em-stars" role="img" aria-label="${(rating || 0).toFixed(1)} out of 5">`;
+    for (let i = 0; i < 5; i++) out += `<svg viewBox="0 0 24 24" width="${size}" height="${size}" class="${i < n ? 'on' : ''}" aria-hidden="true"><path d="${STAR_PATH}"/></svg>`;
+    return out + '</span>';
+}
+const ICON_TRASH = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>';
+const ICON_MESSAGE = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>';
+
 class TradingHub {
     constructor() {
         this.trades = [];
@@ -1235,8 +1247,8 @@ class TradingHub {
             <div class="trade-row-who">
                 <img class="trade-row-avatar" src="${trade.user?.avatar_url || './imgs/placeholder.png'}" alt="" loading="lazy" decoding="async" onerror="this.src='./imgs/placeholder.png'">
                 <div class="trade-row-trader">
-                    <span class="trade-row-name">${this.esc(name)}</span>
-                    <span class="trade-row-meta">${rating > 0 ? `<b>★ ${rating.toFixed(1)}</b> · ` : ''}${this.getTimeAgo(trade.created_at)}</span>
+                    <span class="trade-row-name" data-uid="${this.esc(String(trade.user_id || ''))}">${this.esc(name)}</span>
+                    <span class="trade-row-meta">${rating > 0 ? `<b class="trade-row-rating"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="${STAR_PATH}"/></svg>${rating.toFixed(1)}</b> · ` : ''}${this.getTimeAgo(trade.created_at)}</span>
                 </div>
             </div>
             <div class="trade-row-side trade-row-side--give" aria-label="Offering">${this.renderTradeItems(trade.offering_items, TradingHub.ROW_MAX_ITEMS)}</div>
@@ -1265,23 +1277,25 @@ class TradingHub {
 
         const timeAgo = this.getTimeAgo(trade.created_at);
         const rating = trade.user?.average_rating || 0;
-        const stars = rating > 0 ? `${'★'.repeat(Math.round(rating))}${'☆'.repeat(5 - Math.round(rating))}` : '';
+        const stars = rating > 0 ? starsHTML(rating) : '';
         const tradeCount = trade.user?.total_trades || 0;
 
         card.innerHTML = `
             <div class="trade-card-top">
                 <img class="trader-avatar" src="${trade.user?.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(trade.user?.username || 'Unknown')}" loading="lazy" decoding="async" onerror="this.src='./imgs/placeholder.png'">
                 <div class="trader-info">
-                    <div class="trader-name">${this.esc(trade.user?.username || 'Unknown')}</div>
+                    <div class="trader-name" data-uid="${this.esc(String(trade.user_id || ''))}">${this.esc(trade.user?.username || 'Unknown')}</div>
                     <div class="trader-meta">
                         ${stars ? `<span class="trader-rating">${stars}</span>` : ''}
                         <span>${tradeCount} trade${tradeCount !== 1 ? 's' : ''}</span>
                         <span>${timeAgo}</span>
                     </div>
                 </div>
-                <span class="trade-status-badge ${trade.status}">${trade.status}</span>
+                ${trade.status === 'active'
+                    ? '<span class="trade-live-dot" title="Active" aria-label="Active"></span>'
+                    : `<span class="trade-status-badge ${trade.status}">${trade.status}</span>`}
             </div>
-            
+
             <div class="trade-exchange">
                 <div class="trade-side offering">
                     <div class="trade-side-label">Offering</div>
@@ -1302,12 +1316,11 @@ class TradingHub {
                     </div>
                 </div>
             </div>
-            ${trade.description ? `<div class="trade-card-description">${this.esc(trade.description)}</div>` : ''}
-            <div class="trade-card-actions">
-                <button class="btn-view-trade" data-id="${trade.id}">View Details</button>
-                ${this.likeButtonHTML(trade)}
-                ${this.isModerator() ? `<button class="btn-mod-delete" title="Remove listing (moderator)" data-id="${trade.id}">Remove</button>` : ''}
-            </div>
+            ${trade.description || this.isModerator() ? `
+            <div class="trade-card-foot">
+                ${trade.description ? `<div class="trade-card-description">${this.esc(trade.description)}</div>` : '<span></span>'}
+                ${this.isModerator() ? `<button type="button" class="btn-icon-trash btn-mod-delete" title="Remove listing (moderator)" aria-label="Remove listing" data-id="${trade.id}">${ICON_TRASH}</button>` : ''}
+            </div>` : ''}
         `;
 
         // Event listeners — Make Offer lives inside the detail view now.
@@ -1650,13 +1663,22 @@ class TradingHub {
             const card = this.createTradeCard(trade);
             // Owners can cancel their own active listings.
             if (trade.status === 'active') {
-                const actions = card.querySelector('.trade-card-actions');
-                if (actions) {
+                let foot = card.querySelector('.trade-card-foot');
+                if (!foot) {
+                    foot = document.createElement('div');
+                    foot.className = 'trade-card-foot';
+                    foot.innerHTML = '<span></span>';
+                    card.appendChild(foot);
+                }
+                if (!foot.querySelector('.btn-mod-delete')) {
                     const cancelBtn = document.createElement('button');
-                    cancelBtn.className = 'btn-danger';
-                    cancelBtn.textContent = 'Cancel Listing';
+                    cancelBtn.type = 'button';
+                    cancelBtn.className = 'btn-icon-trash';
+                    cancelBtn.title = 'Cancel listing';
+                    cancelBtn.setAttribute('aria-label', 'Cancel listing');
+                    cancelBtn.innerHTML = ICON_TRASH;
                     cancelBtn.addEventListener('click', () => this.cancelListing(trade.id));
-                    actions.appendChild(cancelBtn);
+                    foot.appendChild(cancelBtn);
                 }
             }
             fragment.appendChild(card);
@@ -1902,17 +1924,18 @@ class TradingHub {
 
         const timeAgo = this.getTimeAgo(trade.created_at);
         const rating = trade.user?.average_rating || 0;
-        const stars = rating > 0 ? `${'★'.repeat(Math.round(rating))}${'☆'.repeat(5 - Math.round(rating))} (${rating.toFixed(1)})` : 'No ratings';
+        const stars = rating > 0 ? `${starsHTML(rating, 14)} <span>${rating.toFixed(1)}</span>` : 'No ratings';
 
         body.innerHTML = `
             <div class="detail-header">
                 <a class="detail-trader-link" href="/profile/${trade.user_id}" title="View ${this.esc(trade.user?.username || 'trader')}'s profile">
                     <img class="detail-avatar" src="${trade.user?.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(trade.user?.username || 'Unknown')}" onerror="this.src='./imgs/placeholder.png'">
                     <div>
-                        <div class="detail-trader-name">${this.esc(trade.user?.username || 'Unknown')}</div>
-                        <div class="detail-trader-stats">${stars} - ${trade.user?.total_trades || 0} trades</div>
+                        <div class="detail-trader-name" data-uid="${this.esc(String(trade.user_id || ''))}">${this.esc(trade.user?.username || 'Unknown')}</div>
+                        <div class="detail-trader-stats">${stars} · ${trade.user?.total_trades || 0} trades</div>
                     </div>
                 </a>
+                ${trade.status === 'active' ? '<span class="trade-live-dot" title="Active" aria-label="Active"></span>' : `<span class="trade-status-badge ${trade.status}">${trade.status}</span>`}
             </div>
             <div class="detail-body">
                 ${trade.description ? `<div class="detail-description">${this.esc(trade.description)}</div>` : ''}
@@ -1940,19 +1963,14 @@ class TradingHub {
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
                         Share
                     </button>
-                    <span class="trade-status-badge ${trade.status}">${trade.status}</span>
                 </div>
                 <div class="detail-reviews" id="detailReviews"></div>
             </div>
             ${this.currentUser && trade.user_id !== this.currentUser.userId ? `
             <div class="detail-actions">
-                ${trade.status === 'active' ? `<button class="btn-make-offer" style="flex:1" data-id="${trade.id}">Make Offer</button>` : ''}
-                <button class="btn-secondary btn-message-trader">Message Trader</button>
-                <button class="btn-secondary btn-block-trader">Block</button>
-                ${this.isModerator() ? `
-                    <button class="btn-danger btn-mod-delete">Remove</button>
-                    <button class="btn-danger btn-mod-ban">Ban</button>
-                ` : ''}
+                ${trade.status === 'active' ? `<button class="btn-make-offer" data-id="${trade.id}"><svg viewBox="0 0 18 18" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M0,11h11.2l-2.6,2.6L10,15l6-6H0V11z M4.8,5l2.6-2.6L6,1L0,7h16V5H4.8z"/></svg>Make Offer</button>` : ''}
+                <button type="button" class="btn-icon-plain btn-message-trader" title="Message trader" aria-label="Message trader">${ICON_MESSAGE}</button>
+                ${this.isModerator() ? `<button type="button" class="btn-icon-trash btn-mod-delete" title="Remove listing (moderator)" aria-label="Remove listing">${ICON_TRASH}</button>` : ''}
             </div>` : ''}
         `;
 
@@ -1966,11 +1984,7 @@ class TradingHub {
         });
         body.querySelector('.btn-like')?.addEventListener('click', (e) => this.toggleLike(trade.id, e.currentTarget));
         body.querySelector('.btn-share-trade')?.addEventListener('click', () => this.shareTrade(trade));
-        body.querySelector('.btn-block-trader')?.addEventListener('click', () => {
-            this.blockUser(trade.user_id, trade.user?.username);
-        });
         body.querySelector('.btn-mod-delete')?.addEventListener('click', () => this.modDeleteListing(trade.id));
-        body.querySelector('.btn-mod-ban')?.addEventListener('click', () => this.banUser(trade.user_id, trade.user?.username));
 
         modal.classList.add('active');
 
@@ -2980,7 +2994,7 @@ class TradingHub {
                 <div class="review-item">
                     <div class="review-item-head">
                         <span class="review-author">${this.esc(r.reviewer_username || 'Trader')}</span>
-                        <span class="review-stars">${'★'.repeat(Math.max(0, Math.min(5, r.rating)))}${'☆'.repeat(5 - Math.max(0, Math.min(5, r.rating)))}</span>
+                        <span class="review-stars">${starsHTML(r.rating, 12)}</span>
                     </div>
                     ${r.comment ? `<div class="review-comment">${this.esc(r.comment)}</div>` : ''}
                 </div>

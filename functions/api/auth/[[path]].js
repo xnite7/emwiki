@@ -2,7 +2,7 @@ import { checkRateLimit } from '../_utils/rateLimit.js';
 import { cacheAvatar3d } from '../_utils/avatar3d.js';
 
 // Preference keys the client may not write through the generic save endpoints.
-const RESERVED_PREFERENCE_KEYS = new Set(['wishlist_card']);
+const RESERVED_PREFERENCE_KEYS = new Set(['wishlist_card', 'favorites_card', 'burrito_best']);
 
 
 function cleanUserRole(roles) {

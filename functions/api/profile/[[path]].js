@@ -309,18 +309,6 @@ async function handleGetProfile(request, env) {
     }
 
     const bannerUrl = await robloxProfileBackground(user.user_id);
-    // Donator perk: their own banner colours (set in Donator Settings).
-    let profileColor = null;
-    if (Array.isArray(roles) && (roles.includes('donator') || roles.includes('admin'))) {
-        try {
-            const pc = await env.DBA.prepare(
-                `SELECT preference_value FROM user_preferences WHERE user_id IN (?, ?) AND preference_key = 'profile_color'`
-            ).bind(actualUserId, legacyUserId).first();
-            const v = pc && JSON.parse(pc.preference_value);
-            const hex = /^#[0-9a-f]{6}$/i;
-            if (v && hex.test(v.a) && hex.test(v.b)) profileColor = { a: v.a, b: v.b };
-        } catch {}
-    }
     const badges = await readBadges(env, actualUserId);
 
     return new Response(JSON.stringify({
@@ -333,7 +321,6 @@ async function handleGetProfile(request, env) {
             createdAt: user.created_at,
             lastOnline: user.last_online,
             bannerUrl,
-            profileColor,
             badges
         },
         stats: stats || {

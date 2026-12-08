@@ -372,7 +372,15 @@
         .board li.me { box-shadow: inset 0 0 0 1px var(--tortilla); }
         .board .rank { font-family: var(--num); font-weight: 700; color: var(--text-3); }
         .board li:nth-child(1) .rank { color: var(--tortilla); }
-        .board .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .board .name { display: flex; align-items: center; gap: 8px; min-width: 0; }
+        .board .name span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .board .face { width: 22px; height: 22px; border-radius: 50%; flex: none; object-fit: cover; background: var(--raised); }
+        .board .face.blank { display: inline-block; background: rgb(255 255 255 / .1); }
+        .who { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; margin-bottom: 4px; }
+        .who img { width: 34px; height: 34px; border-radius: 50%; background: var(--raised); }
+        .who b { font-size: 16px; }
+        .who-note { color: var(--text-3); font-size: 13px; }
+        .who a { color: var(--tortilla); font-weight: 700; }
         .board .pts { font-family: var(--num); font-weight: 700; font-variant-numeric: tabular-nums; }
         .board .empty { display: block; padding: 10px; color: var(--text-3); font-size: 13px; }
 
@@ -424,8 +432,7 @@
                     <div><b>🌶️</b>Don't touch</div>
                     <div><b>❤️</b>Extra life</div>
                 </div>
-                <label for="nameInput">Your name on the leaderboard</label>
-                <input id="nameInput" maxlength="20" placeholder="Player" autocomplete="off" spellcheck="false">
+                <div class="who" id="who"><span class="who-note">Checking your account…</span></div>
                 <button class="play" id="playBtn" type="button">Play</button>
                 <p class="best">Your best: <b id="bestStart">0</b></p>
                 <div class="board">
@@ -476,7 +483,7 @@
         'use strict';
 
         /* ── Config ─────────────────────────────────────────────────────── */
-        const BACKEND = 'https://burrito-leaderboard.xnite7.workers.dev';
+        const BACKEND = '/api/burrito';
         const MAX_LIVES = 3;
         const COMBO_WINDOW = 900;          // ms between hits to keep a combo
         const SCORE_CAP = 100000;          // leaderboard rows above this are junk submissions
@@ -501,7 +508,6 @@
         const comboText = $('comboText');
         const comboBar = $('comboBar');
         const livesEl = $('lives');
-        const nameInput = $('nameInput');
         const screens = { start: $('startScreen'), pause: $('pauseScreen'), over: $('overScreen') };
         const music = $('music');
         const squishes = [...document.querySelectorAll('.squish')];
@@ -558,7 +564,7 @@
             const lists = [$('boardStart'), $('boardOver')];
             try {
                 const res = await fetch(`${BACKEND}/top`);
-                const rows = (await res.json())
+                const rows = ((await res.json()).rows || [])
                     .filter((r) => r && Number.isFinite(r.score) && r.score > 0 && r.score <= SCORE_CAP)
                     .filter((r) => !CRUDE.test(String(r.name || '')))
                     .sort((a, b) => b.score - a.score)
@@ -571,9 +577,15 @@
                     }
                     rows.forEach((row, i) => {
                         const li = document.createElement('li');
-                        if (row.name === playerName) li.className = 'me';
+                        if (me && row.userId === me.id) li.className = 'me';
                         const rank = document.createElement('span'); rank.className = 'rank'; rank.textContent = i + 1;
-                        const name = document.createElement('span'); name.className = 'name'; name.textContent = row.name || 'Anonymous';
+                        const name = document.createElement('span'); name.className = 'name';
+                        const face = document.createElement(row.avatar ? 'img' : 'i');
+                        face.className = row.avatar ? 'face' : 'face blank';
+                        if (row.avatar) { face.src = row.avatar; face.alt = ''; face.loading = 'lazy'; face.onerror = () => face.replaceWith(Object.assign(document.createElement('i'), { className: 'face blank' })); }
+                        const label = document.createElement('span'); label.textContent = row.name || 'Anonymous';
+                        name.append(face, label);
+                        if (row.userId) { name.style.cursor = 'pointer'; name.onclick = () => { location.href = `/profile/${row.userId}`; }; }
                         const pts = document.createElement('span'); pts.className = 'pts'; pts.textContent = row.score.toLocaleString('en-US');
                         li.append(rank, name, pts);
                         list.append(li);
@@ -584,14 +596,44 @@
             }
         }
 
-        async function submitScore(name, value) {
+        // Scores go on the board under your EM Wiki account (signed-in only).
+        async function submitScore(_name, value) {
+            if (!me) return;
             try {
                 await fetch(BACKEND, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, score: value }),
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('auth_token')}` },
+                    body: JSON.stringify({ score: value }),
                 });
             } catch { /* offline: local best is still saved */ }
+        }
+
+        /* ── Who's playing: your EM Wiki account ────────────────────────── */
+        let me = null;
+        async function loadMe() {
+            const who = $('who');
+            const token = localStorage.getItem('auth_token');
+            try {
+                if (token) {
+                    const res = await fetch('/api/auth/session', { headers: { Authorization: `Bearer ${token}` } });
+                    if (res.ok) {
+                        const u = await res.json();
+                        if (u && u.userId) me = { id: String(u.userId).replace(/\.0+$/, ''), name: u.displayName || u.username, avatar: u.avatarUrl };
+                    }
+                }
+            } catch { /* offline */ }
+            who.replaceChildren();
+            if (me) {
+                const img = document.createElement('img'); img.src = me.avatar || './imgs/placeholder.png'; img.alt = ''; img.onerror = () => { img.src = './imgs/placeholder.png'; };
+                const b = document.createElement('b'); b.textContent = me.name;
+                who.append(img, b);
+                playerName = me.name;
+            } else {
+                who.innerHTML = '<span class="who-note"><a href="/">Sign in on EM Wiki</a> to get on the leaderboard.</span>';
+                playerName = 'Player';
+            }
+            $('bestStart').textContent = bestFor(playerName).toLocaleString('en-US');
+            loadBoard();
         }
 
         /* ── HUD ────────────────────────────────────────────────────────── */
@@ -763,8 +805,6 @@
         }
 
         function startGame() {
-            playerName = (nameInput.value || 'Player').trim().slice(0, 20) || 'Player';
-            localStorage.setItem('playerName', playerName);
             clearThings();
             lives = MAX_LIVES;
             combo = 0;
@@ -811,7 +851,7 @@
             $('newBest').hidden = !isBest;
             $('bestOver').textContent = bestFor(playerName).toLocaleString('en-US');
             $('bestStart').textContent = bestFor(playerName).toLocaleString('en-US');
-            $('overNote').textContent = note || (saved ? '' : "Couldn't save your best on this device. Still sending it to the leaderboard.");
+            $('overNote').textContent = note || (!me ? 'Sign in on EM Wiki to put your scores on the leaderboard.' : (saved ? '' : "Couldn't save your best on this device. Still sending it to the leaderboard."));
             show('over');
 
             // Submit the real best even if the local save failed.
@@ -824,15 +864,10 @@
         $('againBtn').addEventListener('click', startGame);
         $('resumeBtn').addEventListener('click', () => setPaused(false));
         $('pauseBtn').addEventListener('click', () => setPaused(true));
-        nameInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') startGame(); });
-        nameInput.addEventListener('input', () => {
-            $('bestStart').textContent = bestFor((nameInput.value || 'Player').trim()).toLocaleString('en-US');
-        });
 
         document.addEventListener('visibilitychange', () => { if (document.hidden) setPaused(true); });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
-                if (e.target === nameInput) return;
                 setPaused(!paused);
             }
         });
@@ -850,12 +885,9 @@
         document.addEventListener('dblclick', (e) => e.preventDefault());
 
         /* ── Init ───────────────────────────────────────────────────────── */
-        nameInput.value = localStorage.getItem('playerName') || '';
-        playerName = (nameInput.value || 'Player').trim();
-        $('bestStart').textContent = bestFor(playerName).toLocaleString('en-US');
         applyMute();
         drawLives();
-        loadBoard();
+        loadMe();
     })();
     </script>
 </body>

@@ -3807,3 +3807,57 @@ content: '';
 
     .view-toggle-btn { width: 36px; }
 }
+
+/* ══ Trade card / popup tidy (Dec 2026) ═══════════════════════════════════ */
+/* White SVG rating stars */
+.em-stars { display: inline-flex; gap: 1px; vertical-align: -1px; }
+.em-stars svg { fill: rgb(255 255 255 / .22); }
+.em-stars svg.on { fill: #fff; }
+.trader-rating { color: inherit; }
+.trade-row-rating { display: inline-flex; align-items: center; gap: 3px; color: #fff !important; }
+.trade-row-rating svg { fill: #fff; }
+.review-stars { color: inherit; }
+.detail-trader-stats { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* "Active" is a green dot now */
+.trade-live-dot {
+    width: 10px; height: 10px; border-radius: 50%; flex: none;
+    background: #22e06b;
+    box-shadow: 0 0 0 3px rgb(34 224 107 / .18), 0 0 10px rgb(34 224 107 / .55);
+    margin-left: auto; align-self: flex-start; margin-top: 6px;
+}
+.detail-header .trade-live-dot,
+.detail-header .trade-status-badge { margin-left: auto; align-self: center; margin-top: 0; }
+
+/* Card bottom: note on the left, bin on the right */
+.trade-card-foot {
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+    margin-top: 10px;
+}
+.trade-card-foot .trade-card-description { margin: 0; flex: 1; min-width: 0; }
+
+/* Icon-only buttons: no background */
+.btn-icon-trash,
+.btn-icon-plain {
+    display: inline-grid; place-items: center;
+    width: 38px; height: 38px; flex: none !important;
+    padding: 0; border: 0; border-radius: 10px;
+    background: none !important; box-shadow: none !important;
+    color: #fff; cursor: pointer;
+    transition: color .15s, background-color .15s, transform .15s;
+}
+.btn-icon-trash { color: #ff6b6b; }
+.btn-icon-plain:hover { background: rgb(255 255 255 / .08) !important; }
+.btn-icon-trash:hover { background: rgb(255 80 80 / .12) !important; }
+.btn-icon-trash:active, .btn-icon-plain:active { transform: scale(.9); }
+
+/* Popup actions: Make Offer, then the message icon; the bin sits far right */
+.detail-actions { align-items: center; flex-wrap: nowrap; }
+.detail-actions > * { flex: none; }
+.detail-actions .btn-make-offer { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding-inline: 22px; color: #fff; }
+.detail-actions .btn-icon-trash { margin-left: auto; }
+
+/* Rating input stars (leave a review) */
+.star-btn svg { display: block; fill: rgb(255 255 255 / .22); transition: fill .15s; }
+.star-btn.active svg, .star-btn:hover svg { fill: #fff; }
+.btn-icon-plain svg, .btn-icon-trash svg { fill: none !important; stroke: currentColor; }
