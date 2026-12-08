@@ -40,7 +40,7 @@
     {
      "id": "181998151358480384",
      "name": "King Steel",
-     "role": "Chief Creative Strategist & Developer 🇦🇺",
+     "role": "Developer & Chief Creative Strategist 🇦🇺",
      "years": [
       2018,
       2026
@@ -58,6 +58,50 @@
      },
      "icon": "/imgs/roles/steel.png",
      "color": "#b5b426"
+    },
+    {
+     "id": "456311257243451404",
+     "name": "PublicStaticVoidRy",
+     "role": "Developer & Chief Product Officer 🇺🇸",
+     "years": [
+      2021,
+      2026
+     ],
+     "hosted": 4,
+     "updates": {
+      "Silent Assassin": 36,
+      "Epic Minigames": 1
+     },
+     "announcements": 101,
+     "avatar": true,
+     "roblox": {
+      "id": 184496867,
+      "name": "PublicStaticVoidRy"
+     },
+     "icon": "/imgs/roles/ry.png",
+     "color": "#43c5c9"
+    },
+    {
+     "id": "294478783035998210",
+     "name": "IlluminatedDawn",
+     "role": "Developer & Community Manager 🇱🇹",
+     "years": [
+      2017,
+      2026
+     ],
+     "hosted": 52,
+     "updates": {
+      "The Crusher": 8,
+      "Epic Minigames": 1
+     },
+     "announcements": 28,
+     "avatar": true,
+     "roblox": {
+      "id": 38173842,
+      "name": "IlluminatedDawn"
+     },
+     "icon": "/imgs/roles/illuminateddawn.png",
+     "color": "#e44d2e"
     },
     {
      "id": "1096528982289158295",
@@ -103,28 +147,6 @@
      "color": "#323ea8"
     },
     {
-     "id": "456311257243451404",
-     "name": "PublicStaticVoidRy",
-     "role": "CPO & Developer 🇺🇸",
-     "years": [
-      2021,
-      2026
-     ],
-     "hosted": 4,
-     "updates": {
-      "Silent Assassin": 36,
-      "Epic Minigames": 1
-     },
-     "announcements": 101,
-     "avatar": true,
-     "roblox": {
-      "id": 184496867,
-      "name": "PublicStaticVoidRy"
-     },
-     "icon": "/imgs/roles/ry.png",
-     "color": "#43c5c9"
-    },
-    {
      "id": "236822077703847937",
      "name": "Valionic",
      "role": "Developer 🇬🇧",
@@ -144,28 +166,6 @@
      "color": "#56deea"
     },
     {
-     "id": "294478783035998210",
-     "name": "IlluminatedDawn",
-     "role": "Developer & Community Manager 🇱🇹",
-     "years": [
-      2017,
-      2026
-     ],
-     "hosted": 52,
-     "updates": {
-      "The Crusher": 8,
-      "Epic Minigames": 1
-     },
-     "announcements": 28,
-     "avatar": true,
-     "roblox": {
-      "id": 38173842,
-      "name": "IlluminatedDawn"
-     },
-     "icon": "/imgs/roles/illuminateddawn.png",
-     "color": "#e44d2e"
-    },
-    {
      "id": "525533599286427658",
      "name": "vliec",
      "role": "Developer 🇺🇸",
@@ -179,7 +179,8 @@
      "roblox": {
       "id": 21473630,
       "name": "vliec"
-     }
+     },
+     "roleFill": "linear-gradient(90deg, #ffffff, #9a9a9a 55%, #e8e8e8)"
     }
    ]
   },
