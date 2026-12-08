@@ -761,6 +761,15 @@ main {
     content-visibility: visible;
 }
 
+/* Unclip right away on hover. The slow content-visibility switch is only for
+   un-hovering (so the save button fades out uncut); on the way in it kept the
+   card clipped for the first ~0.25s and the button showed cut in half. */
+.item:hover {
+    transition: transform 0.18s ease-out, box-shadow 0.18s ease-out,
+        background 0.3s var(--ease-spring), filter 0.18s ease-out,
+        content-visibility 0s allow-discrete;
+}
+
 /* Lift, glow and press effects only where there is a real pointer. On a
    touch screen they fired on whatever tile your finger landed on while
    scrolling. */
