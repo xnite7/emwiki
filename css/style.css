@@ -6324,3 +6324,8 @@ html.item-map-open body {
 .context-menu-item[data-action="list"].active .context-menu-icon svg {
     fill: #fff !important;
 }
+
+/* PC: each item already has its own × on hover, so no bin button there */
+@media (hover: hover) and (pointer: fine) {
+    .stats-content.ml .ml-bin { display: none; }
+}
