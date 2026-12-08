@@ -136,7 +136,7 @@
 .oauth-btn {
     --btn-bg: var(--accent);
     --btn-bg-hover: var(--accent-hover);
-    --btn-fg: var(--accent-contrast);
+    --btn-fg: #fff; /* white label on the blue glass */
     --btn-border: transparent;
 }
 

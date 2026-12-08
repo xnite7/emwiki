@@ -26,9 +26,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        <link rel="stylesheet" href="/css/style.css?v=3.3.31">
-    <link rel="stylesheet" href="/css/profile.css?v=3.0.3">
-    <link rel="stylesheet" href="/css/players.css?v=2">
+        <link rel="stylesheet" href="/css/style.css?v=3.3.32">
+    <link rel="stylesheet" href="/css/profile.css?v=3.0.4">
+    <link rel="stylesheet" href="/css/players.css?v=3">
     <style>
 		body {
 			min-height: 100vh;
@@ -45,7 +45,6 @@
                 <h1 class="hero-title"><span class="hero-epic">Players</span></h1>
                 <p class="pl-stats" id="pl-stats">
                     <span><b data-stat="players">—</b> players</span>
-                    <span class="pl-stats-online"><i aria-hidden="true"></i><b data-stat="online">—</b> online now</span>
                     <span><b data-stat="staff">—</b> staff</span>
                 </p>
             </div>
@@ -128,10 +127,10 @@
                     </a>
                 </div>
                 <div class="profile-meta">
-                    <span id="profile-last-online" class="profile-meta-item"></span>
+                    <span id="profile-last-online" class="profile-meta-item profile-seen"></span>
                     <span id="profile-joined" class="profile-meta-item"></span>
+                    <span id="profile-rating" class="profile-meta-item profile-meta-rating" hidden></span>
                 </div>
-                <dl class="profile-facts" id="profile-facts"></dl>
             </section>
 
             <!-- Trading Stats -->
@@ -277,8 +276,8 @@
 
 <div id="site-footer"></div>
 
-    <script type="module" src="/js/core/bridge.js?v=51"></script>
-    <script type="module" src="/js/pages/profile.js?v=11"></script>
+    <script type="module" src="/js/core/bridge.js?v=52"></script>
+    <script type="module" src="/js/pages/profile.js?v=12"></script>
 </body>
 
 </html>

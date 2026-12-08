@@ -288,13 +288,6 @@ export class PlayerDirectory {
             </span>
             <span class="pl-name"><span class="pl-name-text">${esc(name)}</span>${roleIconHTML(roles)}</span>
             <span class="pl-user">@${esc(p.username)}</span>
-            <span class="pl-facts">
-                <span class="pl-fact" title="${rating ? `${rating.toFixed(2)} from ${p.total_reviews || 0} review${p.total_reviews === 1 ? '' : 's'}` : 'No reviews yet'}">
-                    <b class="pl-rating${rating ? '' : ' is-none'}">${STAR}${rating ? rating.toFixed(1) : '–'}</b><small>Rating</small>
-                </span>
-                <span class="pl-fact"><b>${trades.toLocaleString()}</b><small>${trades === 1 ? 'Trade' : 'Trades'}</small></span>
-                <span class="pl-fact"><b>${posts.toLocaleString()}</b><small>${posts === 1 ? 'Post' : 'Posts'}</small></span>
-            </span>
             <span class="pl-seen">${p.online ? '<span class="pl-seen-on">Online now</span>' : `Seen ${ago(p.last_online)} ago`}</span>`;
         return a;
     }

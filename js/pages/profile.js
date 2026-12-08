@@ -58,7 +58,7 @@
             document.getElementById('players-top').hidden = false;
             document.getElementById('directory-view').hidden = false;
             document.title = 'Players - EM Wiki';
-            const { PlayerDirectory } = await import('/js/pages/players.js?v=2');
+            const { PlayerDirectory } = await import('/js/pages/players.js?v=3');
             this.directory = new PlayerDirectory();
         }
 
@@ -194,6 +194,12 @@
             if (banner) {
                 const top = ['admin', 'moderator', 'vip', 'donator'].find(r => user.roles?.includes(r));
                 banner.dataset.tone = top || 'player';
+                // Donators can pick their own banner colours (Donator Settings).
+                const c = user.profileColor;
+                if (c && /^#[0-9a-f]{6}$/i.test(c.a) && /^#[0-9a-f]{6}$/i.test(c.b)) {
+                    banner.style.setProperty('--tone-a', c.a);
+                    banner.style.setProperty('--tone-b', c.b);
+                }
                 if (user.bannerUrl) {
                     const img = new Image();
                     img.onload = () => {
@@ -212,24 +218,13 @@
         }
 
         renderStats(stats) {
-            // The quick facts row under the name.
-            const facts = document.getElementById('profile-facts');
-            if (facts) {
-                const rated = (stats.total_reviews || 0) > 0;
-                const rows = [
-                    [String(stats.total_trades || 0), 'Trades'],
-                    [rated ? `★ ${(stats.average_rating || 0).toFixed(1)}` : '–', 'Rating'],
-                    [String(stats.total_reviews || 0), 'Reviews'],
-                ];
-                facts.replaceChildren(...rows.map(([value, label]) => {
-                    const cell = document.createElement('div');
-                    const dt = document.createElement('dt');
-                    const dd = document.createElement('dd');
-                    dt.textContent = label;
-                    dd.textContent = value;
-                    cell.append(dd, dt);
-                    return cell;
-                }));
+            // Rating, on the right of the "Joined …" line (only once they have reviews).
+            const ratingEl = document.getElementById('profile-rating');
+            if (ratingEl) {
+                const n = stats.total_reviews || 0;
+                ratingEl.hidden = n === 0;
+                ratingEl.textContent = n ? `★ ${(stats.average_rating || 0).toFixed(1)}` : '';
+                ratingEl.title = n ? `${n} review${n === 1 ? '' : 's'}` : '';
             }
             document.getElementById('stat-total-trades').textContent = stats.total_trades || 0;
             document.getElementById('stat-successful-trades').textContent = stats.successful_trades || 0;
