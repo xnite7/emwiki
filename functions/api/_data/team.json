@@ -181,6 +181,15 @@
       "name": "vliec"
      },
      "roleFill": "linear-gradient(90deg, #ffffff, #9a9a9a 55%, #e8e8e8)"
+    },
+    {
+     "id": "989383972213641226",
+     "name": "𝕮𝖎𝖗𝖔",
+     "role": "Developer 🇭🇳",
+     "roblox": {
+      "id": 67850118,
+      "name": "Cironical"
+     }
     }
    ]
   },
@@ -447,15 +456,6 @@
      "roblox": {
       "id": 1950331405,
       "name": "superstarvansh"
-     }
-    },
-    {
-     "id": "989383972213641226",
-     "name": "𝕮𝖎𝖗𝖔",
-     "role": "🇭🇳",
-     "roblox": {
-      "id": 67850118,
-      "name": "Cironical"
      }
     }
    ]
