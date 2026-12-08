@@ -55,7 +55,8 @@ function roleLine(p) {
 }
 
 function card(p) {
-  const pic = p.id ? `/api/team/avatar/${esc(p.id)}` : '/imgs/placeholder.png';
+  // pic: a picture we chose for them (e.g. a GIF), over their Discord one
+  const pic = /^\/imgs\//.test(p.pic || '') ? esc(p.pic) : p.id ? `/api/team/avatar/${esc(p.id)}` : '/imgs/placeholder.png';
   const f = facts(p);
   return `<article class="tm-card${p.wide ? ' tm-card--wide' : ''}">
     ${p.id ? `<img class="tm-banner" alt="" decoding="async" data-src="/api/team/banner/${esc(p.id)}">` : ''}

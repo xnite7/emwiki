@@ -559,7 +559,7 @@
       "id": 867021758,
       "name": "Kypsus"
      },
-     "note": "Currently managing EM Wiki values"
+     "note": "EM Wiki values"
     },
     {
      "id": "164870428219670528",
@@ -695,7 +695,7 @@
     {
      "id": "1310351280870260818",
      "name": "Enchanter",
-     "role": "Manages EM Wiki values 🇬🇧",
+     "role": "EM Wiki values 🇬🇧",
      "years": [
       2026,
       2026
@@ -709,7 +709,7 @@
     {
      "id": "858786814339710998",
      "name": "vow",
-     "role": "Managed EM Wiki values",
+     "role": "EM Wiki values",
      "avatar": true,
      "roblox": {
       "id": 2505822414,
@@ -724,11 +724,12 @@
     {
      "id": "466418299803009035",
      "name": "frnuuy",
-     "role": "funny 🇮🇱",
+     "role": "coolest torta 🇮🇱",
      "roblox": {
       "id": 160978211,
       "name": "ethimeral"
-     }
+     },
+     "pic": "/imgs/team/frnuuy.webp"
     },
     {
      "id": "258929988097540097",
