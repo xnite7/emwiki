@@ -3,7 +3,10 @@
    for their owner. */
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const id = location.pathname.split('/').filter(Boolean)[1] || new URLSearchParams(location.search).get('id') || '';
+const seg = location.pathname.split('/').filter(Boolean);
+const id = seg[1] || new URLSearchParams(location.search).get('id') || '';
+// /favorites/<userId> is someone's shared Liked items, shown like a list.
+const api = seg[0] === 'favorites' ? `/api/lists/liked/${encodeURIComponent(id)}` : `/api/lists/${encodeURIComponent(id)}`;
 const head = document.getElementById('ul-head');
 const grid = document.getElementById('ul-grid');
 
@@ -14,7 +17,7 @@ async function start() {
   window.catalog = app;
   const token = localStorage.getItem('auth_token');
   const [res] = await Promise.all([
-    fetch(`/api/lists/${encodeURIComponent(id)}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} }),
+    fetch(api, { headers: token ? { Authorization: `Bearer ${token}` } : {} }),
     app.loadData(),
     app.loadPreferences().catch(() => {}),
   ]);

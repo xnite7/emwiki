@@ -15,8 +15,12 @@ const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-const cardId = (userId) => `wishcard-${userId}-${Date.now()}`;
-const ownsCard = (id, userId) => typeof id === 'string' && new RegExp(`^wishcard-${Number(userId)}-\\d{10,16}$`).test(id);
+// form field `list`: 'wishlist' (default) or 'favorites' (Liked). Each keeps
+// its own card under `<list>_card`; saving a Liked card is also what makes the
+// /favorites/<id> link public.
+const PREFIX = { wishlist: 'wishcard', favorites: 'favcard' };
+const cardId = (userId, list = 'wishlist') => `${PREFIX[list]}-${userId}-${Date.now()}`;
+const ownsCard = (id, userId, list = 'wishlist') => typeof id === 'string' && new RegExp(`^${PREFIX[list]}-${Number(userId)}-\\d{10,16}$`).test(id);
 
 /** Upload under an id that names its owner (see ownsCard). */
 async function uploadCard(file, id, env) {
@@ -69,6 +73,8 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'Expected a form upload' }, 400);
   }
 
+  const list = form.get('list') === 'favorites' ? 'favorites' : 'wishlist';
+  const prefKey = `${list}_card`;
   const file = form.get('file');
   if (!file || typeof file === 'string') return json({ error: 'No image uploaded' }, 400);
   if (file.size > MAX_BYTES) return json({ error: 'Image is too large' }, 413);
@@ -83,13 +89,13 @@ export async function onRequestPost({ request, env }) {
   try {
     const row = await env.DBA.prepare(
       'SELECT preference_value FROM user_preferences WHERE user_id = ? AND preference_key = ?'
-    ).bind(user.user_id, 'wishlist_card').first();
+    ).bind(user.user_id, prefKey).first();
     if (row?.preference_value) previous = JSON.parse(row.preference_value);
   } catch { /* first share, or unreadable old value */ }
 
   let uploaded;
   try {
-    uploaded = await uploadCard(file, cardId(user.user_id), env);
+    uploaded = await uploadCard(file, cardId(user.user_id, list), env);
   } catch (e) {
     console.error('Wishlist card upload failed:', e);
     return json({ error: 'Could not save the image' }, 502);
@@ -106,7 +112,7 @@ export async function onRequestPost({ request, env }) {
       ON CONFLICT(user_id, preference_key) DO UPDATE SET
         preference_value = excluded.preference_value,
         updated_at = excluded.updated_at
-    `).bind(user.user_id, 'wishlist_card', value, now).run();
+    `).bind(user.user_id, prefKey, value, now).run();
   } catch (e) {
     // Don't leave an unreferenced image behind; the previous card stays as it was.
     console.error('Wishlist card save failed:', e);
@@ -117,9 +123,9 @@ export async function onRequestPost({ request, env }) {
   // Best effort: remove the card this one replaces so they don't pile up.
   // Only ever delete an image this endpoint created for this same user: the id
   // embeds the user id, so a tampered preference can't point at anyone else's image.
-  if (previous?.id && previous.id !== uploaded.id && ownsCard(previous.id, user.user_id)) {
+  if (previous?.id && previous.id !== uploaded.id && ownsCard(previous.id, user.user_id, list)) {
     await deleteCard(previous.id, env);
   }
 
-  return json({ ok: true, url: uploaded.url, link: `${new URL(request.url).origin}/wishlist/${user.user_id}` });
+  return json({ ok: true, url: uploaded.url, link: `${new URL(request.url).origin}/${list}/${user.user_id}` });
 }

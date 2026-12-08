@@ -29,13 +29,11 @@ const CATEGORY_COLOR = {
    bottom-right); `tile` is how an item square is filled: the item's category
    colour ('category'), or one flat colour with the category as a ring. */
 const THEMES = {
-    midnight: { label: 'Midnight', bg: ['#000000', '#000000'], text: '#e9ecf1', sub: '#9aa3b2', brand: '#24ff5a', faint: '#667080', tile: 'category', more: '#17181a', moreLine: '#2c313a' },
-    arcade:   { label: 'Arcade',   bg: ['#1b1040', '#3a1466', '#0d2a5c'], text: '#ffffff', sub: '#c9c2ff', brand: '#ffe14d', faint: '#a79be0', tile: 'category', more: 'rgba(255,255,255,.1)', moreLine: 'rgba(255,255,255,.25)' },
-    slate:    { label: 'Slate',    bg: ['#14171d', '#1c212b'], text: '#e9ecf1', sub: '#9aa3b2', brand: '#6ea8ea', faint: '#667080', tile: '#252b36', more: '#252b36', moreLine: '#3a4250' },
+    slate:    { label: 'Default',  bg: ['#14171d', '#1c212b'], text: '#e9ecf1', sub: '#9aa3b2', brand: '#6ea8ea', faint: '#667080', tile: '#252b36', more: '#252b36', moreLine: '#3a4250' },
+    midnight: { label: 'AMOLED',   bg: ['#000000', '#000000'], text: '#e9ecf1', sub: '#9aa3b2', brand: '#24ff5a', faint: '#667080', tile: 'category', more: '#17181a', moreLine: '#2c313a' },
     snow:     { label: 'Snow',     bg: ['#f4f7fb', '#dfe7f2'], text: '#161a21', sub: '#566072', brand: '#1f7a45', faint: '#7a8496', tile: 'category', more: '#ffffff', moreLine: '#c5cedb' },
-    sunset:   { label: 'Sunset',   bg: ['#3b0f2e', '#8a2440', '#d9603b'], text: '#fff6ee', sub: '#ffd0bd', brand: '#ffe9a8', faint: '#f0b39c', tile: '#00000055', more: 'rgba(0,0,0,.3)', moreLine: 'rgba(255,255,255,.3)' },
 };
-const DEFAULT_THEME = 'midnight';
+const DEFAULT_THEME = 'slate';
 
 const ROBUX_ICON = new Path2D('M6.251 6.993v3.999h4.025V6.99Zm-.156-4.689c1.917-1.213 2.507-1.154 4.484.034l3.37 2.027c.648.43 1.255.949 1.157 2.077v4.444c.009 1.578-.127 2.032-1.065 2.656l-3.492 2.052c-2.118 1.195-2.219 1.353-4.55.001l-3.28-1.913c-.886-.562-1.373-1.115-1.315-2.45V6.733c-.025-1.63.458-1.874 1.242-2.405Zm.395 1.298c1.287-.804 1.855-1.088 3.612.034l2.777 1.641c.568.423.954.838.96 1.652v3.952c-.007.705-.271 1.405-.9 1.77l-2.813 1.684c-1.786.942-1.799 1.004-3.127.287l-3.22-1.835c-.658-.474-1.038-.651-1.006-2.009V7.131c.005-1.044.193-1.432.991-1.952ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z');
 
@@ -158,6 +156,11 @@ async function loadTitleArt(svg) {
     try {
         const css = (await Promise.all(svgFontFamilies(svg).map(inlineFontCss))).join('');
         let markup = svg.includes('xmlns=') ? svg : svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        // Some titles are a picture on another site (<image href="https://…">).
+        // An SVG drawn as an image can't load anything, so put it in as data.
+        for (const u of new Set([...markup.matchAll(/<image\b[^>]*?\bhref\s*=\s*"(https?:[^"]+)"/gi)].map((m) => m[1]))) {
+            try { markup = markup.split(`"${u}"`).join(`"${await toDataUrl(new URL(u).origin === location.origin ? u : `/api/title-art?u=${encodeURIComponent(u)}`)}"`); } catch { /* that picture stays out */ }
+        }
         if (css) markup = markup.replace(/<svg([^>]*)>/, (all, attrs) => `<svg${attrs}><style>${css}</style>`);
         // The site shows these with overflow visible, and the text often runs
         // past its viewBox. Rasterise a much roomier box, large, then trim the
@@ -320,7 +323,7 @@ async function renderWishlistCard({ user, items, totalCount, formatPrice, theme 
     ctx.restore();
 
     const name = user.displayName || user.username || 'Someone';
-    const heading = `${name}'s ${listName}`;
+    const heading = `${name}'s ${listName === 'favorites' ? 'liked items' : listName}`;
     const titleX = pad + avatarSize + 20;
     const titleMax = W - titleX - pad - 190;
     ctx.textBaseline = 'alphabetic';
@@ -495,6 +498,10 @@ function wishlistUrl(userId) {
     return `${location.origin}/wishlist/${encodeURIComponent(userId)}`;
 }
 
+function favoritesUrl(userId) {
+    return `${location.origin}/favorites/${encodeURIComponent(userId)}`;
+}
+
 async function copyText(text) {
     try {
         await navigator.clipboard.writeText(text);
@@ -529,12 +536,14 @@ let saving = Promise.resolve();
 let openSheet = 0;
 
 async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, token, list = 'wishlist' }) {
-    const hasLink = list === 'wishlist';
-    const link = wishlistUrl(user.userId);
+    // Both have a link now: /wishlist/<id> and /favorites/<id> (Liked).
+    const hasLink = true;
+    const link = list === 'favorites' ? favoritesUrl(user.userId) : wishlistUrl(user.userId);
+    const what = list === 'favorites' ? 'liked items' : 'wishlist';
 
     if (!isOwner) {
         const ok = await copyText(link);
-        Utils.showToast(ok ? 'Link copied' : 'Wishlist link', ok ? 'Paste it in Discord to show this wishlist.' : link, ok ? 'success' : 'info');
+        Utils.showToast(ok ? 'Link copied' : 'Link', ok ? `Paste it in Discord to show these ${what}.` : link, ok ? 'success' : 'info');
         return;
     }
 
@@ -554,8 +563,7 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
             <input id="wishlist-share-link" class="wishlist-share-link" type="text" readonly>
             <button type="button" class="btn btn-primary" data-act="copy" disabled>Copy link</button>
         </div>
-        <p class="wishlist-share-hint">Paste the link in Discord and it shows this card. Share again after you change your wishlist to update the picture.</p>` : `
-        <p class="wishlist-share-hint">Favorites don't have a link yet, so this is a picture to save or send.</p>`}
+        <p class="wishlist-share-hint">Paste the link in Discord and it shows this card. Share again after you change your ${what} to update the picture.</p>` : ''}
         <div class="wishlist-share-row">
             <button type="button" class="btn btn-primary" data-act="send" disabled hidden>Share image</button>
             <button type="button" class="btn btn-ghost btn-sm" data-act="download" disabled>Download image</button>
@@ -589,7 +597,7 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
         themes.appendChild(chip);
     }
 
-    openSurface({ title: `Share your ${list}`, content, size: 'md' });
+    openSurface({ title: `Share your ${what}`, content, size: 'md' });
 
     const upload = async (image, ticket) => {
         const note = document.createElement('span');
@@ -598,7 +606,8 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
         preview.appendChild(note);
         try {
             const form = new FormData();
-            form.append('file', image, 'wishlist.png');
+            form.append('file', image, `${list}.png`);
+            form.append('list', list);
             form.append('count', String(Math.max(totalCount || 0, items.length)));
             // A stalled upload must not hold up the ones queued behind it.
             const res = await fetch('/api/wishlist/card', {

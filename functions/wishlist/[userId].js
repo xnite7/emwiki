@@ -7,7 +7,7 @@
  *    text list of the items read live from the database.
  *  - People are sent to the wishlist on that user's profile.
  */
-import { loadWishlist, wishlistImage } from '../api/_utils/wishlist-image.js';
+import { listSummary, loadWishlist, wishlistImage } from '../api/_utils/wishlist-image.js';
 
 const BOT_RE = /bot|crawler|spider|facebookexternalhit|slack|discord|whatsapp|telegram|embed/i;
 
@@ -44,14 +44,7 @@ export async function onRequest({ params, request, env }) {
   const name = user.display_name || user.username || 'Someone';
   const title = `${name}'s wishlist`;
 
-  let description;
-  if (names.length === 0) {
-    description = 'This wishlist is empty right now.';
-  } else {
-    const listed = names.slice(0, 8).join(', ');
-    const rest = names.length - Math.min(names.length, 8);
-    description = `${names.length} item${names.length === 1 ? '' : 's'}: ${listed}${rest > 0 ? `, and ${rest} more` : ''}`;
-  }
+  const description = names.length ? await listSummary(env, names) : 'This wishlist is empty right now.';
 
   // The owner's own card (their theme) when it was made after the list last
   // changed; otherwise the picture drawn here, versioned by what it shows so
