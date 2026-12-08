@@ -3903,3 +3903,56 @@ content: '';
     .my-trades-tabs .my-tab { font-size: 13px; gap: 5px; padding-inline: 8px; }
     .mt-offer-swap { grid-template-columns: 1fr; }
 }
+
+/* ══ Dec 2026: hover-only bins, conversation previews, messages modal ═════ */
+/* Trade cards: the bin only shows when you hover the card (always on touch) */
+@media (hover: hover) {
+    .trade-card .btn-icon-trash { opacity: 0; transition: opacity .15s, background-color .15s, transform .15s; }
+    .trade-card:hover .btn-icon-trash,
+    .trade-card .btn-icon-trash:focus-visible { opacity: 1; }
+}
+
+/* Conversation list: last message + unread count */
+.conversation-item .conv-sub {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--text-secondary); font-size: 13px;
+}
+.conversation-item .conv-who { color: var(--text-primary); font-weight: 600; }
+.conversation-item.is-unread .conv-name { font-weight: 800; }
+.conversation-item.is-unread .conv-sub { color: var(--text-primary); font-weight: 600; }
+.conv-end { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex: none; }
+.conv-end .conv-unread {
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: #ff4d5e; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center;
+}
+.thread-header-block { width: 34px; height: 34px; color: var(--text-secondary); }
+.thread-header-block:hover { color: #ff6b6b; }
+
+/* Messages + trade popups: no card behind them, a heavy blur instead */
+#messagesModal, #tradeDetailModal { backdrop-filter: blur(40px); -webkit-backdrop-filter: blur(40px); }
+#tradeDetailModal .modal-content {
+    background: none;
+    box-shadow: none;
+    border-radius: 0;
+    overscroll-behavior: contain;
+}
+#messagesModal .modal-content.modal-messages {
+    background: none;
+    border-radius: 0;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+    position: static;
+    width: 100%;
+    max-width: 920px;
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    overscroll-behavior: contain;
+}
+@supports (corner-shape: squircle) {
+    #messagesModal .modal-content.modal-messages { corner-shape: squircle; }
+}
+@media (min-width: 760px) {
+    #messagesModal .modal-content.modal-messages { height: 84vh; }
+}

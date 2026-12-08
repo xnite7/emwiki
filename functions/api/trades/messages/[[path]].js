@@ -138,7 +138,18 @@ async function handleGet(request, env, path, user) {
                 listingTitle = listing?.title;
             }
 
+            // The last message in this conversation, for the preview line.
+            const other = [String(conv.other_user_id), `${conv.other_user_id}.0`];
+            const last = await env.DBA.prepare(`
+                SELECT message, from_user_id FROM trade_messages
+                WHERE ((from_user_id IN (?, ?) AND to_user_id IN (?, ?)) OR (from_user_id IN (?, ?) AND to_user_id IN (?, ?)))
+                  AND (listing_id = ? OR (listing_id IS NULL AND ? IS NULL))
+                ORDER BY created_at DESC LIMIT 1
+            `).bind(...me, ...other, ...other, ...me, conv.listing_id, conv.listing_id).first();
+
             return {
+                last_message: last ? String(last.message || '').slice(0, 140) : null,
+                last_from_me: last ? me.includes(String(last.from_user_id)) : false,
                 other_user: {
                     user_id: otherUser.user_id,
                     username: otherUser.username,
