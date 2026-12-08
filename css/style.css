@@ -6385,3 +6385,14 @@ html.item-map-open body {
 .stats-content.ml .ml-stars svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .stats-content.ml .ml-stars[aria-pressed="true"] { color: #ffd21f; }
 .stats-content.ml .ml-stars[aria-pressed="true"] svg { fill: #ffd21f; }
+
+/* Recently viewed on PC (names/prices hidden): the picture sits dead centre */
+@media (min-width: 701px) {
+    .stats-content.ml #recent-viewed-items .item .itemimg {
+        transform: none;
+        inset: 0;
+        margin: auto;
+        max-width: 72%;
+        max-height: 72%;
+    }
+}
