@@ -1165,6 +1165,7 @@ class BaseApp {
     listCoverHTML(list, cls = '', size = 120) {
         const esc = (t) => this.mlEsc(t);
         if (list.image) return `<span class="ml-cover ${cls}"><img class="ml-cover-own" src="${esc(list.image)}" alt="" loading="lazy"></span>`;
+        if (list.id && !(list.items || []).length) return `<span class="ml-cover ml-cover-empty ${cls}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-7-4.4L5 21V4.5A1.5 1.5 0 0 1 6.5 3z"/><path d="M12 7.3v6.4M8.8 10.5h6.4"/></svg></span>`;
         const cells = (list.items || []).slice(0, 4).map(n => {
             const it = this.allItems.find(i => i.name === n);
             const src = it?.img ? (Utils.getOptimizedImage(it.img, { width: size, height: size, format: 'webp', fit: 'scale-down' }) || it.img) : '';
@@ -1197,7 +1198,7 @@ class BaseApp {
         const cur = this.currentListMode;
         const STAR = '<svg viewBox="0 0 24 24" class="ml-glyph ml-star" aria-hidden="true"><path d="M11.1 3.2a1 1 0 0 1 1.8 0l2.3 4.9 5.3.7a1 1 0 0 1 .6 1.7l-3.9 3.7 1 5.3a1 1 0 0 1-1.5 1.1L12 18l-4.7 2.6a1 1 0 0 1-1.5-1.1l1-5.3-3.9-3.7a1 1 0 0 1 .6-1.7l5.3-.7z"/></svg>';
         const HEART = '<svg viewBox="0 0 24 24" class="ml-glyph ml-heart" aria-hidden="true"><path d="M12 4.5a6 6 0 0 0-8.2 8.7l6.8 6.8a2 2 0 0 0 2.8 0l6.8-6.8A6 6 0 0 0 12 4.5"/></svg>';
-        const BOX = '<svg viewBox="0 0 24 24" class="ml-box" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>';
+        const BOX = '<i class="ml-bag" aria-hidden="true"></i>';
         const row = (mode, cover, name, sub, extra = '') => `
             <button type="button" class="ml-row${cur === mode ? ' active' : ''}" data-mode="${esc(mode)}"${extra}>
                 ${cover}
@@ -1254,7 +1255,7 @@ class BaseApp {
             name = esc(custom.name);
             desc = custom.description ? `<p class="ml-desc">${esc(custom.description)}</p>` : '';
             status = custom.is_public
-                ? '<span class="ml-status is-public">Public · on your account + shareable link</span>'
+                ? '<span class="ml-status is-public">Public</span>'
                 : '<span class="ml-status">Private · only you</span>';
         } else {
             cover = this.listCoverHTML({ items: names }, 'ml-head-cover', 160);
@@ -1268,7 +1269,7 @@ class BaseApp {
             ${cover}
             <div class="ml-head-text"><h2>${name}</h2>${desc}${status}</div>
             <div class="ml-actions">
-                <button type="button" class="ml-share">Share</button>
+                <button type="button" class="ml-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg>Share</button>
                 <button type="button" class="ml-icon-btn ml-bin" aria-pressed="false" aria-label="Remove items" title="Remove items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
                 ${custom ? '<button type="button" class="ml-icon-btn ml-more" aria-label="Edit list" title="Edit list"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>' : ''}
                 <button type="button" class="ml-icon-btn ml-close ml-pc-only" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -1514,9 +1515,11 @@ class BaseApp {
         if (itemsToShow.length === 0) {
             const isWish = this.currentListMode === 'wishlist';
             const head = custom ? 'This list is empty' : `Your ${isWish ? 'wishlist' : 'liked items'} is empty`;
+            const touch = matchMedia('(pointer: coarse)').matches;
             const tip = custom || isWish
-                ? 'Tap the save button on any item, or long-press / right-click it, to pick a list.'
-                : 'Tap the heart on any item to keep the ones you like here.';
+                ? (touch ? 'Tap the save button on any item, or long-press it, to pick a list.'
+                         : 'Click the save button on any item, or right-click it, to pick a list.')
+                : `${touch ? 'Tap' : 'Click'} the heart on any item to keep the ones you like here.`;
             wishlistDiv.innerHTML = `<div class="empty list-empty">
                 <strong>${head}</strong>
                 <span>${tip}</span>

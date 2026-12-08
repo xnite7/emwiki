@@ -5939,8 +5939,9 @@ html.item-map-open body {
 .ml-glyph { width: 18px; height: 18px; }
 .ml-star { fill: var(--ml-gold) !important; }
 .ml-heart { fill: #ff4d6a !important; }
-.ml-box { stroke: #9aa0ff; stroke-width: 2; stroke-linejoin: round; }
-.ml-tile-new { background: none; border: 1.5px dashed color-mix(in srgb, var(--ml-muted) 60%, transparent); }
+.ml-bag { display: block; width: 21px; height: 21px; background: #9aa0ff; -webkit-mask: url(/imgs/XwkWVJJ.png) center / contain no-repeat; mask: url(/imgs/XwkWVJJ.png) center / contain no-repeat; }
+.ml-cover-empty { display: grid; place-items: center; color: var(--ml-muted); }
+.ml-cover-empty svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ml-tile-new svg, .ml-icon-btn svg { stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .ml-new { color: var(--ml-muted); }
 
@@ -5995,6 +5996,9 @@ html.item-map-open body {
     font-size: 13.5px;
 }
 
+.ml-share { display: inline-flex; align-items: center; gap: 6px; }
+.ml-share svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.stats-content.ml #wishlist-items:has(.list-empty) { align-content: center; }
 .ml-share:disabled { opacity: .6; cursor: progress; }
 
 .ml-icon-btn {
@@ -6101,7 +6105,7 @@ html.item-map-open body {
     .ml-row > .ml-tile, .ml-row > .ml-cover { width: 100%; height: auto; aspect-ratio: 1; border-radius: 16px; }
     .ml-row > .ml-tile:not(.ml-tile-soon):not(.ml-tile-new) { display: none; }
     .ml-tile-soon { background: var(--ml-tile); }
-    .ml-tile-soon svg { width: 34%; height: 34%; }
+    .ml-tile-soon .ml-bag { width: 38%; height: 38%; }
     .ml-tile-new svg { width: 26%; height: 26%; }
     .ml-row-name { font-size: 15px; font-weight: 700; }
     .ml-row-sub { font-size: 12.5px; }
@@ -6118,6 +6122,7 @@ html.item-map-open body {
     .ml-actions { order: 1; flex: 1 1 calc(100% - 60px); justify-content: flex-end; }
 
     .stats-content.ml #wishlist-items { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+    .stats-content.ml #wishlist-items:has(.list-empty) { min-height: calc(100dvh - 300px); }
 }
 
 /* ---- make / edit a list ---- */
