@@ -1152,7 +1152,7 @@ class BaseApp {
             const names = list === 'favorites' ? this.favorites : this.wishlist;
             await this.ensureItemsLoaded();
             const items = names.map(name => this.allItems.find(i => i.name === name)).filter(Boolean);
-            const { shareWishlist } = await import('/js/components/wishlist-card.js?v=4');
+            const { shareWishlist } = await import('/js/components/wishlist-card.js?v=5');
             await shareWishlist({
                 user: {
                     userId: user.userId,

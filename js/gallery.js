@@ -717,7 +717,7 @@ class Gallery {
         return `
             <a href="/profile/${userId}" class="profile-pill profile-pill-link" onclick="event.stopPropagation();">
                 <img class="profile-pill-avatar" src="${avatar}" alt="" onerror="this.src='https://via.placeholder.com/48'">
-                <span class="profile-pill-name">${this.escapeHtml(username)}</span>
+                <span class="profile-pill-name" data-uid="${this.escapeHtml(String(userId).replace(/\.0+$/, ''))}">${this.escapeHtml(username)}</span>
                 ${roleLabel}
             </a>
         `;

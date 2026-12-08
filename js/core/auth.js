@@ -953,7 +953,7 @@ class Auth extends EventTarget {
         profileBtn.style.display = 'flex';
         profileBtn.innerHTML = `
             <img src="${this.user.avatarUrl || 'https://www.roblox.com/headshot-thumbnail/image?userId=' + this.user.userId + '&width=150&height=150&format=png'}" alt="${this.user.username}">
-            <span>${this.user.displayName}</span>
+            <span data-uid="${String(this.user.userId).replace(/\.0+$/, '')}">${this.user.displayName}</span>
         `;
 
         const dropdown = document.getElementById('profile-dropdown');
@@ -1046,7 +1046,7 @@ class Auth extends EventTarget {
     <div class="profile-dropdown-header">
         <img src="${this.user.avatarUrl || 'https://www.roblox.com/headshot-thumbnail/image?userId=' + this.user.userId + '&width=150&height=150&format=png'}" alt="${this.user.username}">
         <div class="profile-dropdown-info">
-            <div class="profile-dropdown-name">${this.user.displayName}</div>
+            <div class="profile-dropdown-name" data-uid="${String(this.user.userId).replace(/\.0+$/, '')}">${this.user.displayName}</div>
             <div class="profile-dropdown-roles">
                 <span class="role-badge primary ${primaryRole.class}">${primaryRole.name}</span>
                 ${secondaryRoles.map(role =>
@@ -1178,8 +1178,8 @@ class Auth extends EventTarget {
 
 
 
-    // Donator Settings: donators pick their profile banner colours; everyone
-    // else sees how far they are from the donator perks.
+    // Donator Settings: donators pick a name colour that shows across the
+    // site; everyone else sees how far they are from the donator perks.
     async openDonatorSettings() {
         const roles = this.user?.role || [];
         const unlocked = roles.includes('donator') || roles.includes('admin')
@@ -1187,12 +1187,8 @@ class Auth extends EventTarget {
         if (!unlocked) return this.checkDonationStatus();
 
         const id = String(this.user.userId).replace(/\.0+$/, '');
-        let cur = { a: '#19b6c9', b: '#2f6fd0' };
-        try {
-            const r = await fetch(`/api/profile/${id}`);
-            const pc = r.ok && (await r.json()).user?.profileColor;
-            if (pc) cur = pc;
-        } catch {}
+        const map = await window.emNameColors?.load(true) || {};
+        const current = map[id] || '';
 
         if (!document.getElementById('dn-settings-css')) {
             const st = document.createElement('style');
@@ -1203,12 +1199,13 @@ class Auth extends EventTarget {
 #dn-settings .dn-card{width:min(360px,92vw);background:#15171d;color:#fff;border:1px solid rgb(255 255 255/.1);border-radius:18px;padding:18px;font-family:inherit;box-shadow:0 20px 60px rgb(0 0 0/.5)}
 #dn-settings h3{margin:0 0 4px;font-size:18px}
 #dn-settings p{margin:0 0 14px;color:#9aa3b2;font-size:13px}
-#dn-settings .dn-prev{height:84px;border-radius:12px;margin-bottom:14px;background:linear-gradient(120deg,var(--a),var(--b))}
-#dn-settings .dn-swatches{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;margin-bottom:14px}
-#dn-settings .dn-sw{width:32px;height:32px;border-radius:50%;border:2px solid rgb(255 255 255/.15);cursor:pointer;padding:0}
-#dn-settings .dn-sw:hover{border-color:#fff}
-#dn-settings .dn-pick{display:flex;gap:10px;margin-bottom:16px}
-#dn-settings .dn-pick label{flex:1;display:flex;align-items:center;gap:8px;font-size:13px;color:#c9cfda;background:rgb(255 255 255/.05);border-radius:10px;padding:6px 10px}
+#dn-settings .dn-prev{display:flex;align-items:center;gap:10px;padding:14px;border-radius:12px;margin-bottom:14px;background:rgb(255 255 255/.05)}
+#dn-settings .dn-prev img{width:36px;height:36px;border-radius:50%}
+#dn-settings .dn-prev b{font-size:18px;font-weight:800}
+#dn-settings .dn-swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:14px}
+#dn-settings .dn-sw{aspect-ratio:1;border-radius:50%;border:2px solid rgb(255 255 255/.15);cursor:pointer;padding:0}
+#dn-settings .dn-sw:hover,#dn-settings .dn-sw.on{border-color:#fff}
+#dn-settings .dn-pick{display:flex;align-items:center;gap:8px;font-size:13px;color:#c9cfda;background:rgb(255 255 255/.05);border-radius:10px;padding:6px 10px;margin-bottom:16px}
 #dn-settings input[type=color]{width:30px;height:30px;border:0;padding:0;background:none;cursor:pointer}
 #dn-settings .dn-row{display:flex;gap:8px;justify-content:flex-end}
 #dn-settings .dn-row button{border:0;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:inherit}
@@ -1218,45 +1215,43 @@ class Auth extends EventTarget {
             document.head.appendChild(st);
         }
         document.getElementById('dn-settings')?.remove();
-        const presets = [['#19b6c9','#2f6fd0'],['#ff5f6d','#ffc371'],['#8e2de2','#4a00e0'],['#11998e','#38ef7d'],['#f953c6','#b91d73'],['#232526','#414345'],['#fc4a1a','#f7b733'],['#00c6ff','#0072ff']];
+        const presets = ['#ff5a5f', '#ff9f43', '#ffd21f', '#2ee66f', '#19d3e6', '#4f8cff', '#b06bff', '#ff6bd6'];
+        const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const dlg = document.createElement('dialog');
         dlg.id = 'dn-settings';
         dlg.innerHTML = `<div class="dn-card">
             <h3>💎 Donator Settings</h3>
-            <p>Pick your profile banner colours (shown when you don't have a Roblox profile background).</p>
-            <div class="dn-prev"></div>
-            <div class="dn-swatches">${presets.map(([a, b]) => `<button type="button" class="dn-sw" data-a="${a}" data-b="${b}" style="background:linear-gradient(120deg,${a},${b})" aria-label="Preset"></button>`).join('')}</div>
-            <div class="dn-pick">
-                <label><input type="color" class="dn-a"> Left</label>
-                <label><input type="color" class="dn-b"> Right</label>
-            </div>
+            <p>Pick a colour for your name. It shows everywhere on the site.</p>
+            <div class="dn-prev"><img src="${esc(this.user.avatarUrl || '/imgs/placeholder.png')}" alt=""><b>${esc(this.user.displayName || this.user.username)}</b></div>
+            <div class="dn-swatches">${presets.map((c) => `<button type="button" class="dn-sw" data-c="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
+            <label class="dn-pick"><input type="color" class="dn-c"> Custom colour</label>
             <div class="dn-row">
                 <button type="button" class="dn-reset">Reset</button>
                 <button type="button" class="dn-cancel">Cancel</button>
                 <button type="button" class="dn-save">Save</button>
             </div></div>`;
         document.body.appendChild(dlg);
-        const ia = dlg.querySelector('.dn-a'), ib = dlg.querySelector('.dn-b'), prev = dlg.querySelector('.dn-prev');
-        const set = (a, b) => { ia.value = a; ib.value = b; prev.style.setProperty('--a', a); prev.style.setProperty('--b', b); };
-        set(cur.a, cur.b);
-        ia.oninput = ib.oninput = () => set(ia.value, ib.value);
-        dlg.querySelectorAll('.dn-sw').forEach(sw => sw.onclick = () => set(sw.dataset.a, sw.dataset.b));
+        const input = dlg.querySelector('.dn-c'), name = dlg.querySelector('.dn-prev b');
+        const set = (c) => {
+            input.value = c || '#ffffff';
+            name.style.color = c || '';
+            dlg.querySelectorAll('.dn-sw').forEach((sw) => sw.classList.toggle('on', sw.dataset.c === c));
+        };
+        set(current);
+        input.oninput = () => set(input.value);
+        dlg.querySelectorAll('.dn-sw').forEach((sw) => sw.onclick = () => set(sw.dataset.c));
         const close = () => { dlg.close(); dlg.remove(); };
         dlg.querySelector('.dn-cancel').onclick = close;
-        dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
         const save = async (value, msg) => {
-            const ok = await Utils.saveToAccount('profile_color', value);
+            const ok = await Utils.saveToAccount('name_color', value);
             if (!ok) return Utils.showToast('Not saved', 'Something went wrong, try again.', 'error');
             Utils.showToast('Saved 💎', msg, 'success');
             close();
-            const banner = document.getElementById('profile-banner');
-            if (banner && location.pathname.replace(/\/$/, '') === `/profile/${id}`) {
-                if (value) { banner.style.setProperty('--tone-a', value.a); banner.style.setProperty('--tone-b', value.b); }
-                else { banner.style.removeProperty('--tone-a'); banner.style.removeProperty('--tone-b'); }
-            }
+            window.emNameColors?.setLocal(id, value);
         };
-        dlg.querySelector('.dn-save').onclick = () => save({ a: ia.value, b: ib.value }, 'Your profile colours are updated.');
-        dlg.querySelector('.dn-reset').onclick = () => save(null, 'Back to the default colours.');
+        dlg.querySelector('.dn-save').onclick = () => save(input.value.toLowerCase(), 'Your name colour is updated.');
+        dlg.querySelector('.dn-reset').onclick = () => save(null, 'Back to the normal name colour.');
         dlg.showModal();
     }
 

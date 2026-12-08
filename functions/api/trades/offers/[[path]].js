@@ -28,7 +28,7 @@ async function handleGet(request, env, path, user) {
         const type = url.searchParams.get('type') || 'all'; // all, sent, received
         const status = url.searchParams.get('status'); // pending, accepted, rejected, cancelled, completed
 
-        let query = 'SELECT o.*, l.title as listing_title FROM trade_offers o JOIN trade_listings l ON o.listing_id = l.id WHERE 1=1';
+        let query = 'SELECT o.*, l.title as listing_title, l.offering_items as listing_items, l.seeking_items as listing_seeking FROM trade_offers o JOIN trade_listings l ON o.listing_id = l.id WHERE 1=1';
         const bindings = [];
 
         // Match both the canonical and legacy ".0" id forms (see helpers).
@@ -63,6 +63,8 @@ async function handleGet(request, env, path, user) {
                 from_user_id: normalizeUserId(offer.from_user_id),
                 to_user_id: normalizeUserId(offer.to_user_id),
                 offered_items: safeJsonParse(offer.offered_items),
+                listing_items: safeJsonParse(offer.listing_items),
+                listing_seeking: safeJsonParse(offer.listing_seeking),
                 from_user: fromUser ? {
                     user_id: fromUser.user_id,
                     username: fromUser.username,
