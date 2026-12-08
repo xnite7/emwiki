@@ -220,8 +220,10 @@ class BaseApp {
                 favorites: [],
                 wishlist: [],
                 recentlyViewed: [],
-                taxMode: 'nt'
+                taxMode: 'nt',
+                wishStars: false
             });
+            this.setWishStars(prefs.wishStars === true, { persist: false });
             this.favorites = prefs.favorites;
             this.wishlist = prefs.wishlist;
             this.recentlyViewed = prefs.recentlyViewed;
@@ -231,6 +233,7 @@ class BaseApp {
             this.wishlist = Utils.loadFromStorage('wishlist', []);
             this.recentlyViewed = Utils.loadFromStorage('recentlyViewed', []);
             this.taxMode = Utils.loadFromStorage('taxMode', 'nt');
+            this.setWishStars(Utils.loadFromStorage('wishStars', false) === true, { persist: false });
         }
 
         this.showPrices = Utils.loadFromStorage('showPrices', true);
@@ -546,8 +549,28 @@ class BaseApp {
         return item.category;
     }
 
+    /* Wishlist stars: a gold star on every card that's on your Wishlist
+       (switched on/off from the Wishlist header). */
+    setWishStars(on, { persist = true } = {}) {
+        this.wishStars = !!on;
+        document.documentElement.classList.toggle('show-wish-stars', this.wishStars);
+        if (!persist) return;
+        if (this.isLoggedIn) Utils.saveToAccount('wishStars', this.wishStars);
+        else Utils.saveToStorage('wishStars', this.wishStars);
+    }
+
     createItemElement(item) {
         this.modal.pageList.push(item);
+        const card = this.renderCard(item);
+        const star = document.createElement('i');
+        star.className = 'wish-star';
+        star.setAttribute('aria-hidden', 'true');
+        card.appendChild(star);
+        card.classList.toggle('is-wished', this.wishlist.includes(item.name));
+        return card;
+    }
+
+    renderCard(item) {
         return renderItemCard(item, {
             wishlist: this.customLists.length ? [...this.savedNames()] : this.wishlist,
             favorites: this.favorites,
@@ -924,6 +947,7 @@ class BaseApp {
                     }
                 }
 
+                itemEl.classList.toggle('is-wished', this.wishlist.includes(itemName));
                 // Update wishlist button
                 const wishlistBtn = itemEl.querySelector('.wishlist-button');
                 if (wishlistBtn) {
@@ -1287,6 +1311,7 @@ class BaseApp {
             <div class="ml-actions">
                 <button type="button" class="ml-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg>Share</button>
                 <button type="button" class="ml-icon-btn ml-bin" aria-pressed="false" aria-label="Remove items" title="Remove items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
+                ${mode === 'wishlist' ? `<button type="button" class="ml-icon-btn ml-stars" aria-pressed="${this.wishStars ? 'true' : 'false'}" aria-label="Stars on wishlist items" title="Show a star on wishlist items around the site"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>` : ''}
                 ${custom ? '<button type="button" class="ml-icon-btn ml-more" aria-label="Edit list" title="Edit list"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>' : ''}
                 <button type="button" class="ml-icon-btn ml-close ml-pc-only" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>`;
@@ -1297,6 +1322,11 @@ class BaseApp {
         head.querySelector('.ml-share').onclick = () => this.shareMyList();
         head.querySelector('.ml-bin').onclick = () => this.toggleListEdit();
         head.querySelector('.ml-close').onclick = () => this.closeStats();
+        head.querySelector('.ml-stars')?.addEventListener('click', (e) => {
+            this.setWishStars(!this.wishStars);
+            e.currentTarget.setAttribute('aria-pressed', this.wishStars ? 'true' : 'false');
+            Utils.showToast(this.wishStars ? 'Stars on ⭐' : 'Stars off', this.wishStars ? 'Wishlist items now show a star.' : 'Wishlist stars hidden.', 'info');
+        });
         head.querySelector('.ml-more')?.addEventListener('click', () => this.editCustomList(custom));
     }
 

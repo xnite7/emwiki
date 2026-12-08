@@ -750,6 +750,7 @@ main {
    buttons sit half outside (hover-revealed, or always visible when active), and
    these badges hang 1-4px over the edge. Everything else keeps the fast path. */
 .item:hover,
+.show-wish-stars .item.is-wished,
 .item:has(.wishlist-button.active),
 .item:has(.heart-button.red),
 .item:has(.remove-wishlist),
@@ -6341,3 +6342,34 @@ html.item-map-open body {
 .stats-content.ml #recent-viewed-items .item { justify-content: center; align-items: center; }
 .stats-content.ml #recent-viewed-items .item > svg:first-of-type { margin: auto; width: 88%; height: auto; }
 .stats-content.ml #recent-viewed-items .item > img { margin: auto; }
+
+/* ── Wishlist stars (toggle in the Wishlist header) ──
+   A gold star on every card that's on your Wishlist. */
+.wish-star { display: none; }
+.show-wish-stars .item.is-wished > .wish-star {
+    display: block;
+    position: absolute;
+    top: 14px;
+    right: -12px;
+    width: 28px;
+    height: 28px;
+    z-index: 3;
+    pointer-events: none;
+    rotate: 26deg;
+    background: linear-gradient(180deg, #ffe45c, #f0a800);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 2 3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 2 3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z'/%3E%3C/svg%3E") center / contain no-repeat;
+    filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 1px 1px rgb(0 0 0 / .6));
+}
+/* PC: the save button takes that corner on hover, so the star steps aside */
+@media (hover: hover) {
+    .show-wish-stars .item.is-wished:hover > .wish-star { opacity: 0; }
+}
+@media (max-width: 768px) {
+    .show-wish-stars .item.is-wished > .wish-star { width: 19px; height: 19px; top: -6px; right: -5px; }
+    .show-wish-stars .item.is-wished:has(> .heart-button.red) > .wish-star { top: 14px; }
+}
+/* The star toggle in the Wishlist header */
+.stats-content.ml .ml-stars svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.stats-content.ml .ml-stars[aria-pressed="true"] { color: #ffd21f; }
+.stats-content.ml .ml-stars[aria-pressed="true"] svg { fill: #ffd21f; }
