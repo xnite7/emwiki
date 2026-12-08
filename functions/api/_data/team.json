@@ -402,7 +402,11 @@
      "role": "Moderator 🇺🇸",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db",
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 16007595,
+      "name": "lslamorada"
+     }
     }
    ]
   },
@@ -551,6 +555,14 @@
      "roblox": {
       "id": 338264673,
       "name": "zliec"
+     }
+    },
+    {
+     "id": "353590728552611864",
+     "name": "Yasjee",
+     "roblox": {
+      "id": 206341158,
+      "name": "Yasjee"
      }
     }
    ]
