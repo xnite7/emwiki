@@ -401,7 +401,11 @@
      "role": "Moderator 🇺🇸",
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db",
-     "avatar": true
+     "avatar": true,
+     "roblox": {
+      "id": 1615519885,
+      "name": "drxssella"
+     }
     },
     {
      "id": "78310845624352768",
@@ -426,8 +430,8 @@
       2026
      ],
      "roblox": {
-      "id": 2257394152,
-      "name": "Espretion"
+      "id": 1090794642,
+      "name": "Ambicursion"
      }
     },
     {
