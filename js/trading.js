@@ -179,7 +179,7 @@ class TradingHub {
             feed.before(pill);
         }
         pill.classList.toggle('is-fetching', fetching);
-        pill.querySelector('span').textContent = fetching ? 'Checking for new trades…' : 'Live · updates on its own';
+        pill.querySelector('span').textContent = fetching ? 'Checking for new trades…' : 'Live';
     }
 
     refreshActivePanel() {
@@ -418,19 +418,10 @@ class TradingHub {
         }
     }
 
+    // My Trades gets a ping for anything new about your trades (offers,
+    // accepts, declines, reviews); it clears when you open My Trades.
     updateMyTradesBadge() {
-        const badge = document.getElementById('myTradesBadge');
-        if (!badge) return;
-        // Surface actionable items: active listings + pending received offers.
-        const activeListings = this.myTrades.filter(t => t.status === 'active').length;
-        const pendingReceived = this.receivedOffers.filter(o => o.status === 'pending').length;
-        const count = activeListings + pendingReceived;
-        if (count > 0) {
-            badge.textContent = count;
-            badge.style.display = '';
-        } else {
-            badge.style.display = 'none';
-        }
+        this.setBadge('myTradesBadge', this._tradeUnread || 0);
     }
 
     updateStats() {
@@ -674,6 +665,7 @@ class TradingHub {
                 this.switchTab('browse');
                 return;
             }
+            if (this._tradeUnread) this.markTradeNotificationsSeen();
             this.renderMyTrades(true); // show loading state, then refresh
             this.loadMyTrades().then(() => this.renderMyTrades());
         } else if (tab === 'create') {
@@ -1302,9 +1294,6 @@ class TradingHub {
                     <div class="trade-items-list">
                         ${this.renderTradeItems(trade.offering_items)}
                     </div>
-                </div>
-                <div class="trade-swap-divider">
-                    <svg width="14" height="14" viewBox="0 0 18 18" fill="none"><path d="M0,11h11.2l-2.6,2.6L10,15l6-6H0V11z M4.8,5l2.6-2.6L6,1L0,7h16V5H4.8z"></path></svg>
                 </div>
                 <div class="trade-side seeking">
                     <div class="trade-side-label">Looking For</div>
@@ -2778,6 +2767,17 @@ class TradingHub {
         }
     }
 
+    async markTradeNotificationsSeen() {
+        this._tradeUnread = 0;
+        this.updateMyTradesBadge();
+        try {
+            await fetch(`${this.apiBase}/notifications/read-all`, {
+                method: 'POST',
+                headers: this.authHeaders({ 'Content-Type': 'application/json' })
+            });
+        } catch { /* try again next poll */ }
+    }
+
     async markAllNotificationsRead() {
         try {
             await fetch(`${this.apiBase}/notifications/read-all`, {
@@ -2839,14 +2839,17 @@ class TradingHub {
         if (!this.currentUser) return;
         try {
             const [notifRes, msgRes] = await Promise.all([
-                fetch(`${this.apiBase}/notifications/unread-count`, { headers: this.authHeaders() }),
+                fetch(`${this.apiBase}/notifications?limit=30`, { headers: this.authHeaders() }),
                 fetch(`${this.apiBase}/messages/unread`, { headers: this.authHeaders() })
             ]);
 
             if (notifRes.ok) {
-                const { unread_count } = await notifRes.json();
-                this.setBadge('notifCount', unread_count);
-                this.maybeOsNotify('notif', unread_count);
+                // Trade news (not messages: those ping the message button).
+                const { notifications = [] } = await notifRes.json();
+                this._tradeUnread = notifications.filter(n => !n.read && n.type !== 'new_message').length;
+                if (this.activeTab === 'my-trades' && this._tradeUnread) this.markTradeNotificationsSeen();
+                this.updateMyTradesBadge();
+                this.maybeOsNotify('notif', this._tradeUnread);
             }
             if (msgRes.ok) {
                 const { unread_count } = await msgRes.json();
