@@ -281,7 +281,7 @@ class ForumV2 {
         });
     }
 
-    insertFormatting(textarea, fmt) {
+    async insertFormatting(textarea, fmt) {
         const start = textarea.selectionStart;
         const end = textarea.selectionEnd;
         const text = textarea.value;
@@ -301,7 +301,7 @@ class ForumV2 {
                 return;
             }
             case 'link': {
-                const url = prompt('Enter link URL:');
+                const url = await window.emAsk({ title: 'Add a link', input: { placeholder: 'https://…' }, ok: 'Add' });
                 if (!url) return;
                 before = '['; after = `](${url})`;
                 insert = selected || 'link text';

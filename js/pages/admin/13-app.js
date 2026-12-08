@@ -500,11 +500,11 @@
                     URL.revokeObjectURL(url);
                 });
 
-                DOM.get('import-json').addEventListener('click', () => {
+                DOM.get('import-json').addEventListener('click', async () => {
                     // Check for unsaved changes
                     const changes = ChangeTracker.getAllChanges();
                     if (changes.hasChanges) {
-                        if (!confirm('You have unsaved changes that will be lost. Continue with import?')) {
+                        if (!(await window.emAsk({ title: 'Import anyway?', message: 'You have unsaved changes that will be lost.', ok: 'Import', danger: true }))) {
                             return;
                         }
                     }
@@ -686,8 +686,8 @@
                     }
                 };
 
-                document.getElementById('discard-btn').onclick = () => {
-                    if (confirm('Are you sure? All unsaved changes will be lost.')) {
+                document.getElementById('discard-btn').onclick = async () => {
+                    if (await window.emAsk({ title: 'Discard changes?', message: 'All unsaved changes will be lost.', ok: 'Discard', danger: true })) {
                         modal.remove();
                         this.forceReload();
                     }

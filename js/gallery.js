@@ -1029,7 +1029,7 @@ class Gallery {
     }
 
     async deleteSubmission(id) {
-        if (!confirm('Are you sure you want to delete this submission?')) {
+        if (!(await window.emAsk({ title: 'Delete this submission?', message: "This can't be undone.", ok: 'Delete', danger: true }))) {
             return;
         }
 
@@ -1341,7 +1341,7 @@ class Gallery {
     }
 
     async adminDeleteItem(itemId) {
-        if (!confirm('Are you sure you want to delete this gallery item? This action cannot be undone.')) {
+        if (!(await window.emAsk({ title: 'Delete this gallery item?', message: "This can't be undone.", ok: 'Delete', danger: true }))) {
             return;
         }
 
@@ -1546,7 +1546,7 @@ class Gallery {
             }
 
             // Last resort: show prompt
-            prompt('Copy this link:', shareUrl);
+            window.emAsk({ title: 'Copy this link', input: { value: shareUrl }, ok: 'Done', cancel: false });
         }
     }
 
@@ -1555,7 +1555,7 @@ class Gallery {
         if (window.Utils && window.Utils.showToast) {
             window.Utils.showToast('Gallery', message, type);
         } else {
-            alert(message);
+            console.log(message);
         }
     }
 }

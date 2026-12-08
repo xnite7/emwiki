@@ -811,7 +811,7 @@ if (score > highScore) {
     const now=Date.now();
     clickLog = clickLog.filter(ts=>now-ts<1000);
     clickLog.push(now);
-    if (clickLog.length>15 && !gameOver){ endGame(); alert("Auto-click detected!"); }
+    if (clickLog.length>15 && !gameOver){ endGame(); const n=document.createElement("div"); n.textContent="Auto-click detected!"; n.style.cssText="position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:9999;padding:10px 18px;border-radius:999px;background:#17181e;color:#fff;font:700 15px system-ui;box-shadow:0 8px 24px #0006"; document.body.appendChild(n); setTimeout(()=>n.remove(),2500); }
   });
 
   // Leaderboard UI

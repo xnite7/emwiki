@@ -201,7 +201,7 @@
             },
 
             async confirmDelete(id, name) {
-                if (!confirm(`Delete "${name}"? This cannot be undone.`)) return;
+                if (!(await window.emAsk({ title: `Delete "${name}"?`, message: "This can't be undone.", ok: 'Delete', danger: true }))) return;
 
                 const token = localStorage.getItem('auth_token');
                 try {
@@ -379,7 +379,7 @@
                 let reason = null;
 
                 if (action === 'reject') {
-                    reason = prompt('Enter rejection reason (optional):');
+                    reason = await window.emAsk({ title: 'Reject this item?', message: 'Reason (optional):', input: { placeholder: 'Reason' }, ok: 'Reject', danger: true });
                     if (reason === null) return; // User cancelled
                 }
 
@@ -404,7 +404,7 @@
                     await this.loadPendingItems();
                 } catch (error) {
                     console.error('Moderation error:', error);
-                    alert('Failed to moderate item: ' + error.message);
+                    ErrorHandler.showToast('Failed to moderate item: ' + error.message, 'error');
                 }
             },
 
@@ -600,7 +600,7 @@
             },
 
             async toggleRole(userId, role, action, cardElement) {
-                if (!confirm(`Are you sure you want to ${action} the "${role}" role ${action === 'add' ? 'to' : 'from'} this user?`)) {
+                if (!(await window.emAsk({ title: `${action === 'add' ? 'Add' : 'Remove'} the "${role}" role?`, message: `This ${action === 'add' ? 'gives' : 'takes'} the role ${action === 'add' ? 'to' : 'from'} this user.`, ok: action === 'add' ? 'Add role' : 'Remove role', danger: action !== 'add' }))) {
                     return;
                 }
 
