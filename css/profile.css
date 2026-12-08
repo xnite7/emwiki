@@ -1502,3 +1502,8 @@
 .plist-name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .plist-sub { font-size: 12.5px; color: var(--text-secondary); }
 .profile-section[hidden] { display: none !important; }
+
+/* Rating on the right of the "Joined …" line */
+#profile-content .profile-meta .profile-meta-rating { margin-left: auto; color: #ffd21f; font-weight: 800; }
+/* "Seen … ago" / "Online" is only shown to the site owner */
+html:not(.is-site-owner) .profile-seen { display: none; }
