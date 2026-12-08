@@ -1201,8 +1201,8 @@ class BaseApp {
         const esc = (t) => this.mlEsc(t);
         const n = (c) => `${c} item${c === 1 ? '' : 's'}`;
         const cur = this.currentListMode;
-        const STAR = '<svg viewBox="0 0 24 24" class="ml-glyph ml-star" aria-hidden="true"><path d="M11.1 3.2a1 1 0 0 1 1.8 0l2.3 4.9 5.3.7a1 1 0 0 1 .6 1.7l-3.9 3.7 1 5.3a1 1 0 0 1-1.5 1.1L12 18l-4.7 2.6a1 1 0 0 1-1.5-1.1l1-5.3-3.9-3.7a1 1 0 0 1 .6-1.7l5.3-.7z"/></svg>';
-        const HEART = '<svg viewBox="0 0 24 24" class="ml-glyph ml-heart" aria-hidden="true"><path d="M12 4.5a6 6 0 0 0-8.2 8.7l6.8 6.8a2 2 0 0 0 2.8 0l6.8-6.8A6 6 0 0 0 12 4.5"/></svg>';
+        const STAR = '<svg viewBox="0 0 24 24" class="ml-glyph ml-star" aria-hidden="true"><path d="M22 9.81a1 1 0 0 0-.83-.69l-5.7-.78-2.59-4.81a1 1 0 0 0-1.76 0L8.57 8.34l-5.7.78a1 1 0 0 0-.82.69 1 1 0 0 0 .28 1l4.09 3.73-1 5.24a1 1 0 0 0 1.46 1.12L12 18.38l5.12 2.52a1 1 0 0 0 .44.1 1 1 0 0 0 1-1.18l-1-5.24 4.09-3.73A1 1 0 0 0 22 9.81"/></svg>';
+        const HEART = '<svg viewBox="0 -1 34 31" class="ml-glyph ml-heart" aria-hidden="true"><path d="M31.272 2C27.936-1.643 21.067-.087 17.099 5.555 12.074-.505 6.071-1.643 2.726 2c-9.312 10.141 10.62 24.717 14.234 26.356l.084.048v-.048C20.655 26.717 40.584 12.141 31.272 2"/></svg>';
         const BOX = '<i class="ml-bag" aria-hidden="true"></i>';
         const row = (mode, cover, name, sub, extra = '') => `
             <button type="button" class="ml-row${cur === mode ? ' active' : ''}" data-mode="${esc(mode)}"${extra}>
@@ -1547,7 +1547,7 @@ class BaseApp {
         const recentDiv = document.getElementById('recent-viewed-items');
         recentDiv.innerHTML = '';
 
-        this.recentlyViewed.slice(0, 8).forEach(itemName => {
+        this.recentlyViewed.slice(0, 3).forEach(itemName => {
             const item = this.allItems.find(i => i.name === itemName);
             if (item) {
                 const div = document.createElement('div');
