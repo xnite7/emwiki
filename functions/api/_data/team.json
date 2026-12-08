@@ -277,6 +277,7 @@
      "color": "#3498db"
     },
     {
+     "id": "710681138020089898",
      "name": "Chlocember",
      "role": "🇬🇧",
      "roblox": {
@@ -644,8 +645,9 @@
       "id": 4399446295,
       "name": "xnite77"
      },
-     "nameFill": "linear-gradient(90deg, #fff3c4, #f0d890 30%, #ff9a3c 65%, #c2410c)",
-     "color": "#f0a850"
+     "color": "#f0a850",
+     "roleFill": "linear-gradient(90deg, #fff3c4, #f0d890 30%, #ff9a3c 65%, #c2410c)",
+     "wide": true
     }
    ]
   }

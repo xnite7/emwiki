@@ -49,16 +49,19 @@ function roleLine(p) {
   const label = /^https:\/\//.test(p.roleLink || '')
     ? `<a class="tm-role-link" href="${esc(p.roleLink)}" target="_blank" rel="noopener">${esc(text)}</a>`
     : esc(text);
-  return `<p class="tm-role"${color}>${label}${icon}${esc(flag)}</p>`;
+  // roleFill: a gradient on the role text (xnite's matches his picture)
+  const fill = /^linear-gradient\([#0-9a-f,%\s.deg]+\)$/i.test(p.roleFill || '')
+    ? `<span class="tm-role-fill" style="--tm-role-fill:${p.roleFill}">${label}</span>` : label;
+  return `<p class="tm-role"${color}>${fill}${icon}${esc(flag)}</p>`;
 }
 
 function card(p) {
-  const pic = p.avatar && p.id ? `/api/team/avatar/${esc(p.id)}` : '/imgs/placeholder.png';
+  const pic = p.id ? `/api/team/avatar/${esc(p.id)}` : '/imgs/placeholder.png';
   const f = facts(p);
-  return `<article class="tm-card">
+  return `<article class="tm-card${p.wide ? ' tm-card--wide' : ''}">
     <img class="tm-avatar" src="${pic}" alt="" loading="lazy" decoding="async" onerror="this.src='/imgs/placeholder.png'">
     <div class="tm-body">
-      <h3 class="tm-name"${/^linear-gradient\([#0-9a-f,%\s.deg]+\)$/i.test(p.nameFill || '') ? ` style="--tm-name-fill:${p.nameFill}" data-fill` : ''}>${esc(p.name)}${p.badge ? ` <img class="tm-badge" src="${esc(p.badge)}" alt="" width="14" height="14">` : ''}</h3>
+      <h3 class="tm-name">${esc(p.name)}${p.badge ? ` <img class="tm-badge" src="${esc(p.badge)}" alt="" width="14" height="14">` : ''}</h3>
       ${p.roblox ? `<a class="tm-rbx-name" href="${rbxLink(p)}" target="_blank" rel="noopener">@${esc(p.roblox.name)}</a>` : ''}
       ${p.role ? roleLine(p) : ''}
       ${f.length ? `<p class="tm-facts">${f.map(esc).join('<br>')}</p>` : ''}
@@ -68,7 +71,7 @@ function card(p) {
 }
 
 function chip(p) {
-  const pic = p.avatar && p.id ? `/api/team/avatar/${esc(p.id)}` : null;
+  const pic = p.id ? `/api/team/avatar/${esc(p.id)}` : null;
   const head = p.roblox?.head ? `<a href="${rbxLink(p)}" target="_blank" rel="noopener" title="${esc(p.roblox.name)} on Roblox"><img class="tm-chip-rbx" src="${esc(p.roblox.head)}" alt="" loading="lazy" onerror="this.remove()"></a>` : '';
   return `<li class="tm-chip">${pic ? `<img src="${pic}" alt="" loading="lazy" onerror="this.remove()">` : '<i aria-hidden="true"></i>'}${esc(p.name)}${head}</li>`;
 }

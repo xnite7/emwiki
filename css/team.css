@@ -206,10 +206,5 @@
 .tm-role-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; pointer-events: auto; }
 
 /* A name coloured to match the person's picture */
-.tm-name[data-fill] {
-    background: var(--tm-name-fill);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    width: fit-content;
-}
+.tm-role-fill { background: var(--tm-role-fill); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tm-card--wide { grid-column: 1 / -1; }
