@@ -4,6 +4,7 @@
 //   GET /api/team               → { groups: [{ title, note, people: [...] }] }
 //   GET /api/team/avatar/:id    their Discord picture (kept in R2, re-fetched from
 //                               Discord every few days so changes show up)
+//   GET /api/team/banner/:id    their Discord banner, if they have one (404 if not)
 // People with a Roblox account get roblox.head (their full Roblox avatar).
 import team from '../_data/team.json';
 import gamesSeed from '../_data/em-games.json';
@@ -13,42 +14,56 @@ const json = (body, status = 200, headers = {}) =>
 
 const REFRESH_MS = 3 * 24 * 3600 * 1000;   // re-check Discord pictures every 3 days
 
-// Fetch someone's current Discord picture with the bot and store it in R2.
-async function refreshDiscordAvatar(env, id) {
-  if (!env.DISCORD_BOT_TOKEN || !env.MY_BUCKET) return null;
+// Fetch someone's current Discord picture and banner with the bot and store
+// both in R2. Animated ones (hash starts with a_) stay animated (animated WebP).
+// No banner → a small "none" marker, so we don't ask Discord on every view.
+async function refreshDiscord(env, id) {
+  if (!env.DISCORD_BOT_TOKEN || !env.MY_BUCKET) return {};
   const u = await fetch(`https://discord.com/api/v10/users/${id}`, { headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` } });
-  if (!u.ok) return null;
-  const { avatar } = await u.json();
-  if (!avatar) return null;
-  const img = await fetch(`https://cdn.discordapp.com/avatars/${id}/${avatar}.webp?size=256`);
-  if (!img.ok) return null;
-  const body = await img.arrayBuffer();
-  await env.MY_BUCKET.put(`team/${id}`, body, {
+  if (!u.ok) return {};
+  const { avatar, banner } = await u.json();
+  const grab = async (kind, hash, size) => {
+    const anim = hash.startsWith('a_') ? '&animated=true' : '';
+    const r = await fetch(`https://cdn.discordapp.com/${kind}/${id}/${hash}.webp?size=${size}${anim}`);
+    return r.ok ? r.arrayBuffer() : null;
+  };
+  const meta = { fetched: String(Date.now()) };
+  const out = {};
+  if (avatar) {
+    out.avatar = await grab('avatars', avatar, 256);
+    if (out.avatar) await env.MY_BUCKET.put(`team/v2/${id}`, out.avatar, { httpMetadata: { contentType: 'image/webp' }, customMetadata: { ...meta, hash: avatar } });
+  }
+  out.banner = banner ? await grab('banners', banner, 600) : null;
+  await env.MY_BUCKET.put(`team/banner/${id}`, out.banner || new Uint8Array(0), {
     httpMetadata: { contentType: 'image/webp' },
-    customMetadata: { fetched: String(Date.now()), hash: avatar }
+    customMetadata: { ...meta, hash: banner || '', none: out.banner ? '' : '1' }
   });
-  return body;
+  return out;
 }
+
+const img = (body, type = 'image/webp') =>
+  new Response(body, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=86400' } });
 
 export async function onRequestGet({ params, env, waitUntil }) {
   const parts = Array.isArray(params.path) ? params.path : [params.path].filter(Boolean);
-  if (parts[0] === 'avatar') {
+  // /avatar/:id → Discord picture, /banner/:id → Discord banner (404 if none)
+  if (parts[0] === 'avatar' || parts[0] === 'banner') {
+    const isBanner = parts[0] === 'banner';
     const id = parts[1] || '';
-    if (!/^\d{15,21}$/.test(id) || !team.groups.some(g => g.people.some(p => p.id === id))) {
-      return Response.redirect('https://emwiki.net/imgs/placeholder.png', 302);
-    }
-    const obj = env.MY_BUCKET ? await env.MY_BUCKET.get(`team/${id}`) : null;
-    const fetched = Number(obj?.customMetadata?.fetched || obj?.uploaded?.getTime() || 0);
+    const known = /^\d{15,21}$/.test(id) && team.groups.some(g => g.people.some(p => p.id === id));
+    const none = () => isBanner ? new Response('No banner', { status: 404, headers: { 'Cache-Control': 'public, max-age=3600' } })
+                                : Response.redirect('https://emwiki.net/imgs/placeholder.png', 302);
+    if (!known) return none();
+    const obj = env.MY_BUCKET ? await env.MY_BUCKET.get(isBanner ? `team/banner/${id}` : `team/v2/${id}`) : null;
     if (!obj) {
-      const body = await refreshDiscordAvatar(env, id).catch(() => null);
-      if (!body) return Response.redirect('https://emwiki.net/imgs/placeholder.png', 302);
-      return new Response(body, { headers: { 'Content-Type': 'image/webp', 'Cache-Control': 'public, max-age=86400' } });
+      const got = await refreshDiscord(env, id).catch(() => ({}));
+      const body = isBanner ? got.banner : got.avatar;
+      return body ? img(body) : none();
     }
-    if (Date.now() - fetched > REFRESH_MS) waitUntil(refreshDiscordAvatar(env, id).catch(() => {}));
-    return new Response(obj.body, { headers: {
-      'Content-Type': obj.httpMetadata?.contentType || 'image/webp',
-      'Cache-Control': 'public, max-age=86400'
-    } });
+    const fetched = Number(obj.customMetadata?.fetched || 0);
+    if (Date.now() - fetched > REFRESH_MS) waitUntil(refreshDiscord(env, id).catch(() => {}));
+    if (obj.customMetadata?.none === '1') return none();
+    return img(obj.body, obj.httpMetadata?.contentType || 'image/webp');
   }
   if (parts.length) return json({ error: 'Not found' }, 404);
   const data = await withRobloxHeads();
