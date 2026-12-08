@@ -27,7 +27,7 @@
 import './vendor.js';
 import { Layout } from './layout.js?v=16';
 import { Utils } from './utils.js';
-import { BaseApp } from './base-app.js?v=25';
+import { BaseApp } from './base-app.js?v=27';
 import { PriceGraph, ItemModal } from '../components/item-modal.js?v=20';
 import { Auth } from './auth.js?v=5';
 import { CountdownManager } from './countdown.js';

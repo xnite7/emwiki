@@ -138,6 +138,10 @@ class BaseApp {
                             <button type="button" class="ml-icon-btn ml-close" onclick="catalog.closeStats()" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                         </div>
                         <nav class="ml-nav" id="ml-nav" aria-label="Your lists"></nav>
+                        <div class="recent-section">
+                            <h3>Recently viewed</h3>
+                            <div id="recent-viewed-items" class="catalog-grid"></div>
+                        </div>
                     </aside>
                     <section class="ml-main">
                         <div class="ml-head" id="ml-head"></div>
@@ -146,10 +150,6 @@ class BaseApp {
                             <span id="ml-count"></span>
                             <button id="view-all-btn" class="ml-view-all" onclick="catalog.viewAllInCatalog()">View all in Catalog</button>
                             <span class="ml-total"><svg class="list-total-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.6 18" aria-hidden="true"><path d="M6.251 6.993v3.999h4.025V6.99Zm-.156-4.689c1.917-1.213 2.507-1.154 4.484.034l3.37 2.027c.648.43 1.255.949 1.157 2.077v4.444c.009 1.578-.127 2.032-1.065 2.656l-3.492 2.052c-2.118 1.195-2.219 1.353-4.55.001l-3.28-1.913c-.886-.562-1.373-1.115-1.315-2.45V6.733c-.025-1.63.458-1.874 1.242-2.405Zm.395 1.298c1.287-.804 1.855-1.088 3.612.034l2.777 1.641c.568.423.954.838.96 1.652v3.952c-.007.705-.271 1.405-.9 1.77l-2.813 1.684c-1.786.942-1.799 1.004-3.127.287l-3.22-1.835c-.658-.474-1.038-.651-1.006-2.009V7.131c.005-1.044.193-1.432.991-1.952ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z" fill-rule="evenodd"></path></svg><span id="wishlist-value">0</span></span>
-                        </div>
-                        <div class="recent-section">
-                            <h3>Recently viewed</h3>
-                            <div id="recent-viewed-items" class="catalog-grid"></div>
                         </div>
                     </section>
                 </div>
@@ -1048,7 +1048,7 @@ class BaseApp {
             this.recentlyViewed.splice(index, 1);
         }
         this.recentlyViewed.unshift(name);
-        this.recentlyViewed = this.recentlyViewed.slice(0, 5);
+        this.recentlyViewed = this.recentlyViewed.slice(0, 8);
 
         if (this.isLoggedIn) {
             await Utils.saveToStorage('recentlyViewed', this.recentlyViewed);
@@ -1061,7 +1061,12 @@ class BaseApp {
         const panel = document.querySelector('.stats-content.ml');
         // Phones start on the covers; PC opens straight onto a list.
         if (panel) panel.dataset.view = view || (this.mlPhone() ? 'grid' : 'list');
-        document.getElementById('stats-dashboard').classList.add('show');
+        const dash = document.getElementById('stats-dashboard');
+        dash.classList.add('show');
+        if (!dash.dataset.outside) {
+            dash.dataset.outside = '1';
+            dash.addEventListener('pointerdown', (e) => { if (e.target === dash) this.closeStats(); });
+        }
         await this.updateStatsIfOpen();
         document.getElementById('profile-dropdown')?.hidePopover();
     }
@@ -1165,10 +1170,11 @@ class BaseApp {
     listCoverHTML(list, cls = '', size = 120) {
         const esc = (t) => this.mlEsc(t);
         if (list.image) return `<span class="ml-cover ${cls}"><img class="ml-cover-own" src="${esc(list.image)}" alt="" loading="lazy"></span>`;
+        if (list.id && !(list.items || []).length) return `<span class="ml-cover ml-cover-empty ${cls}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-7-4.4L5 21V4.5A1.5 1.5 0 0 1 6.5 3z"/><path d="M12 7.3v6.4M8.8 10.5h6.4"/></svg></span>`;
         const cells = (list.items || []).slice(0, 4).map(n => {
             const it = this.allItems.find(i => i.name === n);
             const src = it?.img ? (Utils.getOptimizedImage(it.img, { width: size, height: size, format: 'webp', fit: 'scale-down' }) || it.img) : '';
-            return `<i>${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''}</i>`;
+            return `<i${it ? ` title="${esc(it.name)}"` : ''}>${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''}</i>`;
         });
         while (cells.length < 4) cells.push('<i></i>');
         return `<span class="ml-cover ml-collage ${cls}">${cells.join('')}</span>`;
@@ -1197,7 +1203,7 @@ class BaseApp {
         const cur = this.currentListMode;
         const STAR = '<svg viewBox="0 0 24 24" class="ml-glyph ml-star" aria-hidden="true"><path d="M11.1 3.2a1 1 0 0 1 1.8 0l2.3 4.9 5.3.7a1 1 0 0 1 .6 1.7l-3.9 3.7 1 5.3a1 1 0 0 1-1.5 1.1L12 18l-4.7 2.6a1 1 0 0 1-1.5-1.1l1-5.3-3.9-3.7a1 1 0 0 1 .6-1.7l5.3-.7z"/></svg>';
         const HEART = '<svg viewBox="0 0 24 24" class="ml-glyph ml-heart" aria-hidden="true"><path d="M12 4.5a6 6 0 0 0-8.2 8.7l6.8 6.8a2 2 0 0 0 2.8 0l6.8-6.8A6 6 0 0 0 12 4.5"/></svg>';
-        const BOX = '<svg viewBox="0 0 24 24" class="ml-box" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>';
+        const BOX = '<i class="ml-bag" aria-hidden="true"></i>';
         const row = (mode, cover, name, sub, extra = '') => `
             <button type="button" class="ml-row${cur === mode ? ' active' : ''}" data-mode="${esc(mode)}"${extra}>
                 ${cover}
@@ -1254,7 +1260,7 @@ class BaseApp {
             name = esc(custom.name);
             desc = custom.description ? `<p class="ml-desc">${esc(custom.description)}</p>` : '';
             status = custom.is_public
-                ? '<span class="ml-status is-public">Public · on your account + shareable link</span>'
+                ? '<span class="ml-status is-public">Public</span>'
                 : '<span class="ml-status">Private · only you</span>';
         } else {
             cover = this.listCoverHTML({ items: names }, 'ml-head-cover', 160);
@@ -1268,7 +1274,7 @@ class BaseApp {
             ${cover}
             <div class="ml-head-text"><h2>${name}</h2>${desc}${status}</div>
             <div class="ml-actions">
-                <button type="button" class="ml-share">Share</button>
+                <button type="button" class="ml-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M8 11H6a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-2"/></svg>Share</button>
                 <button type="button" class="ml-icon-btn ml-bin" aria-pressed="false" aria-label="Remove items" title="Remove items"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
                 ${custom ? '<button type="button" class="ml-icon-btn ml-more" aria-label="Edit list" title="Edit list"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>' : ''}
                 <button type="button" class="ml-icon-btn ml-close ml-pc-only" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
@@ -1352,7 +1358,7 @@ class BaseApp {
                 } catch { Utils.showToast?.("Couldn't use that picture", 'Try a PNG, JPG or WebP.', 'error'); }
                 fileIn.value = '';
             };
-            const done = (val) => { wrap.remove(); document.removeEventListener('keydown', onKey); resolve(val); };
+            const done = (val) => { wrap.classList.add('closing'); setTimeout(() => wrap.remove(), 160); document.removeEventListener('keydown', onKey); resolve(val); };
             const onKey = (e) => { if (e.key === 'Escape') done(null); };
             document.addEventListener('keydown', onKey);
             wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) done(null); });
@@ -1459,6 +1465,7 @@ class BaseApp {
             if (item) {
                 const div = document.createElement('div');
                 div.className = 'item';
+                div.title = item.name;
                 div.innerHTML = `
                     <small class="item-name">${item.name}</small>
                     <button type="button" class="remove-wishlist">×</button>
@@ -1514,9 +1521,11 @@ class BaseApp {
         if (itemsToShow.length === 0) {
             const isWish = this.currentListMode === 'wishlist';
             const head = custom ? 'This list is empty' : `Your ${isWish ? 'wishlist' : 'liked items'} is empty`;
+            const touch = matchMedia('(pointer: coarse)').matches;
             const tip = custom || isWish
-                ? 'Tap the save button on any item, or long-press / right-click it, to pick a list.'
-                : 'Tap the heart on any item to keep the ones you like here.';
+                ? (touch ? 'Tap the save button on any item, or long-press it, to pick a list.'
+                         : 'Click the save button on any item, or right-click it, to pick a list.')
+                : `${touch ? 'Tap' : 'Click'} the heart on any item to keep the ones you like here.`;
             wishlistDiv.innerHTML = `<div class="empty list-empty">
                 <strong>${head}</strong>
                 <span>${tip}</span>
@@ -1538,11 +1547,12 @@ class BaseApp {
         const recentDiv = document.getElementById('recent-viewed-items');
         recentDiv.innerHTML = '';
 
-        this.recentlyViewed.slice(0, 5).forEach(itemName => {
+        this.recentlyViewed.slice(0, 8).forEach(itemName => {
             const item = this.allItems.find(i => i.name === itemName);
             if (item) {
                 const div = document.createElement('div');
                 div.className = 'item';
+                div.title = item.name;
                 div.innerHTML = `<small class="item-name" style="z-index:2;font-size:10px;margin-top:5px;">${item.name}</small>`;
                 fitItemName(div.querySelector('.item-name'), item.name, 10);
                 if (item.img) {
