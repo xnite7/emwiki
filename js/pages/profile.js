@@ -130,7 +130,9 @@
             avatarImg.alt = `${user.displayName}'s Avatar`;
 
             // Display name
-            document.getElementById('profile-display-name').textContent = user.displayName;
+            const nameEl = document.getElementById('profile-display-name');
+            nameEl.textContent = user.displayName;
+            nameEl.dataset.uid = String(user.userId).replace(/\.0+$/, '');
 
             // Username
             document.getElementById('profile-username').textContent = `@${user.username}`;
@@ -194,12 +196,6 @@
             if (banner) {
                 const top = ['admin', 'moderator', 'vip', 'donator'].find(r => user.roles?.includes(r));
                 banner.dataset.tone = top || 'player';
-                // Donators can pick their own banner colours (Donator Settings).
-                const c = user.profileColor;
-                if (c && /^#[0-9a-f]{6}$/i.test(c.a) && /^#[0-9a-f]{6}$/i.test(c.b)) {
-                    banner.style.setProperty('--tone-a', c.a);
-                    banner.style.setProperty('--tone-b', c.b);
-                }
                 if (user.bannerUrl) {
                     const img = new Image();
                     img.onload = () => {
@@ -223,7 +219,7 @@
             if (ratingEl) {
                 const n = stats.total_reviews || 0;
                 ratingEl.hidden = n === 0;
-                ratingEl.textContent = n ? `★ ${(stats.average_rating || 0).toFixed(1)}` : '';
+                ratingEl.innerHTML = n ? `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 2.6l2.85 5.9 6.45.92-4.68 4.5 1.12 6.38L12 17.27l-5.74 3.03 1.12-6.38-4.68-4.5 6.45-.92z"/></svg>${(stats.average_rating || 0).toFixed(1)}` : '';
                 ratingEl.title = n ? `${n} review${n === 1 ? '' : 's'}` : '';
             }
             document.getElementById('stat-total-trades').textContent = stats.total_trades || 0;
@@ -657,23 +653,12 @@
             });
         }
 
+        // White SVG stars (filled up to the rounded rating, the rest faint).
         renderStars(rating) {
-            const fullStars = Math.floor(rating);
-            const hasHalfStar = rating % 1 >= 0.5;
-            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
-
-            let stars = '';
-            for (let i = 0; i < fullStars; i++) {
-                stars += '⭐';
-            }
-            if (hasHalfStar) {
-                stars += '⭐';
-            }
-            for (let i = 0; i < emptyStars; i++) {
-                stars += '☆';
-            }
-
-            return `${stars} (${rating}/5)`;
+            const n = Math.max(0, Math.min(5, Math.round(rating || 0)));
+            let out = `<span class="em-stars" role="img" aria-label="${rating} out of 5">`;
+            for (let i = 0; i < 5; i++) out += `<svg viewBox="0 0 24 24" width="14" height="14" class="${i < n ? 'on' : ''}" aria-hidden="true"><path d="M12 2.6l2.85 5.9 6.45.92-4.68 4.5 1.12 6.38L12 17.27l-5.74 3.03 1.12-6.38-4.68-4.5 6.45-.92z"/></svg>`;
+            return out + '</span>';
         }
 
         formatDate(date) {

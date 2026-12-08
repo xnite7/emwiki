@@ -1507,3 +1507,14 @@
 #profile-content .profile-meta .profile-meta-rating { margin-left: auto; color: #ffd21f; font-weight: 800; }
 /* "Seen … ago" / "Online" is only shown to the site owner */
 html:not(.is-site-owner) .profile-seen { display: none; }
+
+/* White SVG rating stars */
+.em-stars { display: inline-flex; gap: 1px; vertical-align: -1px; }
+.em-stars svg { fill: rgb(255 255 255 / .22); }
+.em-stars svg.on { fill: #fff; }
+#profile-content .profile-meta .profile-meta-rating { color: #fff; display: inline-flex; align-items: center; gap: 4px; }
+#profile-content .profile-meta .profile-meta-rating svg { fill: #fff; }
+.star-rating-input label svg { display: block; fill: rgb(255 255 255 / .2); transition: fill .15s; }
+.star-rating-input label:hover svg,
+.star-rating-input label:hover ~ label svg,
+.star-rating-input input[type="radio"]:checked ~ label svg { fill: #fff; }
