@@ -3827,3 +3827,79 @@ content: '';
 .star-btn svg { display: block; fill: rgb(255 255 255 / .22); transition: fill .15s; }
 .star-btn.active svg, .star-btn:hover svg { fill: #fff; }
 .btn-icon-plain svg, .btn-icon-trash svg { fill: none !important; stroke: currentColor; }
+
+/* ══ My Trades: Inbox / Listings / Sent / History ═════════════════════════ */
+.my-trades-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.my-trades-tabs .my-tab {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    min-width: 0; flex: 1 1 0; white-space: nowrap;
+}
+.my-tab svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.my-tab-count {
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: #ff4d5e; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center;
+}
+.my-trades-feed[data-view="inbox"],
+.my-trades-feed[data-view="sent"],
+.my-trades-feed[data-view="history"] { display: flex; flex-direction: column; align-items: stretch; gap: 10px; max-width: 760px; margin: 0 auto; width: 100%; }
+.my-trades-feed[data-view] > .mt-offer, .my-trades-feed[data-view] > .offer-card { width: 100%; box-sizing: border-box; }
+.mt-offer-who small .em-stars { flex-direction: row; }
+
+.mt-section-head {
+    display: flex; align-items: center; gap: 8px; margin: 10px 2px 0;
+    font-size: 13px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; color: var(--text-secondary);
+}
+.mt-section-head span { color: #fff; background: #ff4d5e; border-radius: 999px; padding: 0 7px; font-size: 11px; line-height: 18px; }
+.mt-caught-up { margin: 6px 2px; color: var(--text-secondary); font-size: 14px; }
+.mt-filter {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 8px 8px 14px; border-radius: 12px; background: rgb(59 130 246 / .12); font-size: 14px;
+}
+
+.mt-offer {
+    background: var(--bg-item, #17191f); border-radius: 18px; padding: 14px;
+    box-shadow: 0 4px 14px rgb(0 0 0 / .22);
+}
+.mt-offer.is-done { opacity: .6; }
+.mt-offer-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.mt-offer-who { display: flex; align-items: center; gap: 10px; min-width: 0; color: inherit; text-decoration: none; }
+.mt-offer-who img { width: 40px; height: 40px; border-radius: 50%; flex: none; background: rgb(255 255 255 / .06); }
+.mt-offer-who > span { display: flex; flex-direction: column; min-width: 0; }
+.mt-offer-who b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mt-offer-who small { display: flex; align-items: center; gap: 4px; color: var(--text-secondary); font-size: 12px; }
+.mt-new, .mt-wait, .mt-status { flex: none; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; }
+.mt-new { background: rgb(34 224 107 / .15); color: #3cf08a; }
+.mt-wait { background: rgb(251 191 36 / .14); color: #fcd34d; }
+.mt-status { background: rgb(255 255 255 / .08); color: var(--text-secondary); }
+.mt-status.accepted, .mt-status.completed { background: rgb(34 224 107 / .15); color: #3cf08a; }
+.mt-status.rejected { background: rgb(255 80 80 / .14); color: #ff8a8a; }
+
+.mt-offer-swap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mt-side-label { font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase; margin-bottom: 6px; }
+.mt-get .mt-side-label { color: var(--success, #22c55e); }
+.mt-give .mt-side-label { color: #fbbf24; }
+.mt-offer-msg { margin-top: 10px; padding: 8px 12px; border-radius: 12px; background: rgb(255 255 255 / .05); font-size: 14px; color: var(--text-primary); }
+
+.mt-offer-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.mt-accept, .mt-decline {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 38px; padding: 0 16px; border-radius: 999px; border: 0; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer;
+    transition: filter .15s, transform .15s;
+}
+.mt-accept { background: #22c55e; color: #fff; flex: 1; }
+.mt-decline { background: rgb(255 80 80 / .14); color: #ff8a8a; flex: 1; }
+.mt-accept:hover, .mt-decline:hover { filter: brightness(1.12); }
+.mt-accept:active, .mt-decline:active { transform: scale(.96); }
+
+.mt-offers-chip {
+    margin-left: auto; flex: none; border: 0; cursor: pointer; font: inherit;
+    font-size: 12px; font-weight: 800; color: #fff; background: #ff4d5e;
+    padding: 4px 10px; border-radius: 999px;
+}
+.trade-card-top .mt-offers-chip + .trade-live-dot,
+.trade-card-top .mt-offers-chip + .trade-status-badge { margin-left: 8px; }
+
+@media (max-width: 560px) {
+    .my-trades-tabs .my-tab { font-size: 13px; gap: 5px; padding-inline: 8px; }
+    .mt-offer-swap { grid-template-columns: 1fr; }
+}

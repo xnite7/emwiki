@@ -57,7 +57,8 @@ class TradingHub {
 
         // UI state
         this.activeTab = 'browse';
-        this.activeMyTab = 'listings';
+        this.activeMyTab = 'inbox';
+        this.inboxListing = null; // Inbox filtered to one listing's offers
         this.searchTimeouts = {};
         this.currentCustomItemsKey = null;
         this.currentCustomType = 'robux';
@@ -527,6 +528,7 @@ class TradingHub {
                 document.querySelectorAll('.my-tab').forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
                 this.activeMyTab = tab.dataset.mytab;
+                this.inboxListing = null;
                 this.renderMyTrades();
             });
         });
@@ -1587,17 +1589,168 @@ class TradingHub {
             return;
         }
 
+        this.updateInboxCount();
+        document.querySelectorAll('.my-tab').forEach(t => t.classList.toggle('active', t.dataset.mytab === this.activeMyTab));
+        // Only the listings grid is masonry; the other views are plain lists.
+        if (this.activeMyTab !== 'listings' && this._masonry?.['.my-trades-feed']) {
+            this._masonry['.my-trades-feed'].destroy();
+            this._masonry['.my-trades-feed'] = null;
+        }
+        feed.dataset.view = this.activeMyTab;
+
         if (this.activeMyTab === 'listings') {
             this.renderMyListingsList(feed);
-        } else if (this.activeMyTab === 'received') {
-            this.renderOffersList(feed, this.receivedOffers, true);
+        } else if (this.activeMyTab === 'inbox') {
+            this.renderInbox(feed);
         } else if (this.activeMyTab === 'sent') {
-            this.renderOffersList(feed, this.sentOffers, false);
+            this.renderSent(feed);
         } else if (this.activeMyTab === 'history') {
             this.renderHistoryList(feed);
+            // Blocked players sit under your history now (no separate tab).
+            if (this.blockedUsers?.length) {
+                const head = document.createElement('h3');
+                head.className = 'mt-section-head';
+                head.textContent = 'Blocked players';
+                const box = document.createElement('div');
+                box.className = 'mt-blocked';
+                feed.append(head, box);
+                this.renderBlockedList(box);
+            }
         } else if (this.activeMyTab === 'blocked') {
             this.renderBlockedList(feed);
         }
+    }
+
+    pendingReceived() {
+        return (this.receivedOffers || []).filter(o => o.status === 'pending');
+    }
+
+    updateInboxCount() {
+        const el = document.getElementById('inboxCount');
+        if (!el) return;
+        const n = this.pendingReceived().length;
+        el.textContent = n > 99 ? '99+' : String(n);
+        el.hidden = n === 0;
+    }
+
+    /* Inbox: every offer people sent you, newest first. The ones waiting on
+       you come first with Accept / Decline right there; answered ones sit
+       below, faded. */
+    renderInbox(feed) {
+        let offers = (this.receivedOffers || []).slice();
+        const filter = this.inboxListing;
+        if (filter) offers = offers.filter(o => String(o.listing_id) === String(filter));
+        offers.sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+        const waiting = offers.filter(o => o.status === 'pending');
+        const earlier = offers.filter(o => o.status !== 'pending');
+
+        feed.innerHTML = '';
+        if (filter) {
+            const listing = this.myTrades.find(t => String(t.id) === String(filter));
+            const bar = document.createElement('div');
+            bar.className = 'mt-filter';
+            bar.innerHTML = `<span>Offers on <b>${this.esc(listing ? this.listingName(listing) : 'this listing')}</b></span><button type="button" class="btn-icon-plain" aria-label="Show all offers" title="Show all offers"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>`;
+            bar.querySelector('button').onclick = () => { this.inboxListing = null; this.renderMyTrades(); };
+            feed.appendChild(bar);
+        }
+        if (!offers.length) {
+            feed.insertAdjacentHTML('beforeend', this.emptyState('No offers yet', 'When someone sends you an offer, it shows up here.'));
+            return;
+        }
+        if (waiting.length) {
+            feed.insertAdjacentHTML('beforeend', `<h3 class="mt-section-head">Waiting on you <span>${waiting.length}</span></h3>`);
+            waiting.forEach(o => feed.appendChild(this.createInboxCard(o, true)));
+        } else {
+            feed.insertAdjacentHTML('beforeend', '<p class="mt-caught-up">You\'re all caught up ✨</p>');
+        }
+        if (earlier.length) {
+            feed.insertAdjacentHTML('beforeend', '<h3 class="mt-section-head">Earlier</h3>');
+            earlier.slice(0, 30).forEach(o => feed.appendChild(this.createInboxCard(o, true)));
+        }
+    }
+
+    renderSent(feed) {
+        const offers = (this.sentOffers || []).slice().sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+        feed.innerHTML = '';
+        if (!offers.length) {
+            feed.innerHTML = this.emptyState('No offers sent', 'Browse trades and make an offer to see it here.');
+            return;
+        }
+        const pending = offers.filter(o => o.status === 'pending');
+        const done = offers.filter(o => o.status !== 'pending');
+        if (pending.length) {
+            feed.insertAdjacentHTML('beforeend', `<h3 class="mt-section-head">Waiting for a reply <span>${pending.length}</span></h3>`);
+            pending.forEach(o => feed.appendChild(this.createInboxCard(o, false)));
+        }
+        if (done.length) {
+            feed.insertAdjacentHTML('beforeend', '<h3 class="mt-section-head">Earlier</h3>');
+            done.slice(0, 30).forEach(o => feed.appendChild(this.createInboxCard(o, false)));
+        }
+    }
+
+    listingName(listing) {
+        const first = (listing.offering_items || [])[0];
+        return listing.title || (first ? (first.item_name || first.name || 'your listing') : 'your listing');
+    }
+
+    /* One offer as a trade: who, what they give, what you give, and the
+       buttons, all on one card (received: Accept / Decline; sent: cancel). */
+    createInboxCard(offer, isReceived) {
+        const card = document.createElement('div');
+        const pending = offer.status === 'pending';
+        card.className = `mt-offer${pending ? '' : ' is-done'}`;
+        const party = isReceived ? offer.from_user : offer.to_user;
+        const partyId = String(party?.user_id || (isReceived ? offer.from_user_id : offer.to_user_id) || '');
+        const partyName = party?.username || 'Unknown';
+        const rating = party?.average_rating || 0;
+        const offered = Array.isArray(offer.offered_items) ? offer.offered_items : [];
+        const listingItems = Array.isArray(offer.listing_items) ? offer.listing_items
+            : (this.myTrades.find(t => String(t.id) === String(offer.listing_id))?.offering_items || []);
+        const give = isReceived ? listingItems : offered;  // what you hand over
+        const get = isReceived ? offered : listingItems;   // what you receive
+        const statusLabel = { accepted: 'Accepted', rejected: 'Declined', cancelled: 'Cancelled', completed: 'Completed' }[offer.status] || offer.status;
+        const items = (list) => list.length ? this.renderTradeItems(list) : '<span class="trade-open-offers">Nothing</span>';
+
+        card.innerHTML = `
+            <div class="mt-offer-top">
+                <a class="mt-offer-who" href="/profile/${this.esc(partyId)}">
+                    <img src="${this.esc(party?.avatar_url || './imgs/placeholder.png')}" alt="" loading="lazy" onerror="this.src='./imgs/placeholder.png'">
+                    <span>
+                        <b class="mt-offer-name" data-uid="${this.esc(partyId)}">${this.esc(partyName)}</b>
+                        <small>${rating > 0 ? starsHTML(rating, 11) + ' · ' : ''}${this.getTimeAgo(offer.created_at)}</small>
+                    </span>
+                </a>
+                ${pending ? (isReceived ? '<span class="mt-new">New offer</span>' : '<span class="mt-wait">Waiting</span>') : `<span class="mt-status ${this.esc(offer.status)}">${this.esc(statusLabel)}</span>`}
+            </div>
+            <div class="mt-offer-swap">
+                <div class="mt-side mt-get"><div class="mt-side-label">You get</div><div class="trade-items-list">${items(get)}</div></div>
+                <div class="mt-side mt-give"><div class="mt-side-label">You give</div><div class="trade-items-list">${items(give)}</div></div>
+            </div>
+            ${offer.message ? `<div class="mt-offer-msg">“${this.esc(offer.message)}”</div>` : ''}
+            <div class="mt-offer-actions"></div>`;
+
+        const actions = card.querySelector('.mt-offer-actions');
+        const btn = (cls, html, title, fn) => {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = cls; b.innerHTML = html;
+            if (title) { b.title = title; b.setAttribute('aria-label', title); }
+            b.addEventListener('click', fn);
+            actions.appendChild(b);
+            return b;
+        };
+        if (isReceived && pending) {
+            btn('mt-accept', '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Accept', '', () => this.respondToOffer(offer.id, 'accept'));
+            btn('mt-decline', '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Decline', '', () => this.respondToOffer(offer.id, 'reject'));
+        }
+        if (party?.user_id) {
+            btn('btn-icon-plain', ICON_MESSAGE, `Message ${partyName}`, () => this.openThreadWith(party.user_id, partyName, offer.listing_id, offer.id));
+        }
+        if (!isReceived && pending) {
+            const cancel = btn('btn-icon-trash', ICON_TRASH, 'Cancel offer', () => this.respondToOffer(offer.id, 'cancel'));
+            cancel.style.marginLeft = 'auto';
+        }
+        if (!actions.children.length) actions.remove();
+        return card;
     }
 
     renderBlockedList(feed) {
@@ -1650,6 +1803,20 @@ class TradingHub {
         const fragment = document.createDocumentFragment();
         this.myTrades.forEach(trade => {
             const card = this.createTradeCard(trade);
+            const waiting = this.pendingReceived().filter(o => String(o.listing_id) === String(trade.id)).length;
+            if (waiting) {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'mt-offers-chip';
+                chip.textContent = `${waiting} offer${waiting === 1 ? '' : 's'}`;
+                chip.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.inboxListing = trade.id;
+                    this.activeMyTab = 'inbox';
+                    this.renderMyTrades();
+                });
+                card.querySelector('.trade-card-top')?.insertBefore(chip, card.querySelector('.trade-live-dot, .trade-status-badge'));
+            }
             // Owners can cancel their own active listings.
             if (trade.status === 'active') {
                 let foot = card.querySelector('.trade-card-foot');
