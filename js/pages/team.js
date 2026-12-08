@@ -59,6 +59,7 @@ function card(p) {
   const pic = p.id ? `/api/team/avatar/${esc(p.id)}` : '/imgs/placeholder.png';
   const f = facts(p);
   return `<article class="tm-card${p.wide ? ' tm-card--wide' : ''}">
+    ${p.id ? `<img class="tm-banner" alt="" decoding="async" data-src="/api/team/banner/${esc(p.id)}">` : ''}
     <img class="tm-avatar" src="${pic}" alt="" loading="lazy" decoding="async" onerror="this.src='/imgs/placeholder.png'">
     <div class="tm-body">
       <h3 class="tm-name">${esc(p.name)}${p.badge ? ` <img class="tm-badge" src="${esc(p.badge)}" alt="" width="14" height="14">` : ''}</h3>
@@ -118,6 +119,17 @@ async function load() {
         : `<div class="tm-grid">${g.people.map(card).join('')}</div>`}
     </section>`).join('');
     box.querySelectorAll('.tm-rbx img').forEach(img => img.complete && img.naturalWidth ? fitAvatar(img) : img.addEventListener('load', () => fitAvatar(img), { once: true }));
+    // Discord banners: asked for once the picture has loaded (the picture's
+    // first fetch saves the banner too), shown behind the card if there is one.
+    box.querySelectorAll('.tm-banner').forEach(b => {
+      const card = b.closest('.tm-card');
+      const av = card.querySelector('.tm-avatar');
+      b.onload = () => card.classList.add('has-banner');
+      b.onerror = () => b.remove();
+      const go = () => { b.src = b.dataset.src; };
+      av.complete ? go() : av.addEventListener('load', go, { once: true });
+      av.addEventListener('error', go, { once: true });
+    });
   } catch (e) {
     console.error('Team failed to load:', e);
     box.innerHTML = '<p class="tm-loading">Couldn’t load this page. Try again in a bit.</p>';
