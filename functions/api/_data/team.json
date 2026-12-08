@@ -279,11 +279,13 @@
     {
      "id": "710681138020089898",
      "name": "Chlocember",
-     "role": "🇬🇧",
+     "role": "Moderator 🇬🇧",
      "roblox": {
       "id": 2214852625,
       "name": "cladele26"
-     }
+     },
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "757674954161651803",
@@ -365,7 +367,10 @@
      "roblox": {
       "id": 161392207,
       "name": "AztraIs"
-     }
+     },
+     "role": "Moderator",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "367158227722305536",
