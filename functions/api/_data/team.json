@@ -621,7 +621,9 @@
       2021,
       2026
      ],
-     "ended": true
+     "ended": true,
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "440617414271434762",
