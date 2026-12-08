@@ -21,7 +21,7 @@ async function refreshDiscord(env, id) {
   if (!env.DISCORD_BOT_TOKEN || !env.MY_BUCKET) return {};
   const u = await fetch(`https://discord.com/api/v10/users/${id}`, { headers: { Authorization: `Bot ${env.DISCORD_BOT_TOKEN}` } });
   if (!u.ok) return {};
-  const { avatar, banner } = await u.json();
+  const { avatar, banner, accent_color } = await u.json();
   const grab = async (kind, hash, size) => {
     const anim = hash.startsWith('a_') ? '&animated=true' : '';
     const r = await fetch(`https://cdn.discordapp.com/${kind}/${id}/${hash}.webp?size=${size}${anim}`);
@@ -34,8 +34,16 @@ async function refreshDiscord(env, id) {
     if (out.avatar) await env.MY_BUCKET.put(`team/v2/${id}`, out.avatar, { httpMetadata: { contentType: 'image/webp' }, customMetadata: { ...meta, hash: avatar } });
   }
   out.banner = banner ? await grab('banners', banner, 600) : null;
-  await env.MY_BUCKET.put(`team/banner/${id}`, out.banner || new Uint8Array(0), {
-    httpMetadata: { contentType: 'image/webp' },
+  let type = 'image/webp';
+  // No banner picture but a banner colour → a plain block of that colour
+  if (!out.banner && Number.isInteger(accent_color)) {
+    const hex = '#' + accent_color.toString(16).padStart(6, '0');
+    out.banner = new TextEncoder().encode(`<svg xmlns="http://www.w3.org/2000/svg" width="16" height="9"><rect width="16" height="9" fill="${hex}"/></svg>`);
+    type = 'image/svg+xml';
+  }
+  out.bannerType = type;
+  await env.MY_BUCKET.put(`team/banner2/${id}`, out.banner || new Uint8Array(0), {
+    httpMetadata: { contentType: type },
     customMetadata: { ...meta, hash: banner || '', none: out.banner ? '' : '1' }
   });
   return out;
@@ -54,11 +62,11 @@ export async function onRequestGet({ params, env, waitUntil }) {
     const none = () => isBanner ? new Response('No banner', { status: 404, headers: { 'Cache-Control': 'public, max-age=3600' } })
                                 : Response.redirect('https://emwiki.net/imgs/placeholder.png', 302);
     if (!known) return none();
-    const obj = env.MY_BUCKET ? await env.MY_BUCKET.get(isBanner ? `team/banner/${id}` : `team/v2/${id}`) : null;
+    const obj = env.MY_BUCKET ? await env.MY_BUCKET.get(isBanner ? `team/banner2/${id}` : `team/v2/${id}`) : null;
     if (!obj) {
       const got = await refreshDiscord(env, id).catch(() => ({}));
       const body = isBanner ? got.banner : got.avatar;
-      return body ? img(body) : none();
+      return body ? img(body, isBanner ? got.bannerType : 'image/webp') : none();
     }
     const fetched = Number(obj.customMetadata?.fetched || 0);
     if (Date.now() - fetched > REFRESH_MS) waitUntil(refreshDiscord(env, id).catch(() => {}));
