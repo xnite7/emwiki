@@ -562,9 +562,16 @@ class BaseApp {
     createItemElement(item) {
         this.modal.pageList.push(item);
         const card = this.renderCard(item);
-        const star = document.createElement('i');
-        star.className = 'wish-star';
-        star.setAttribute('aria-hidden', 'true');
+        // The classic gold star with the black outline.
+        if (!BaseApp._wishStar) {
+            const t = document.createElement('template');
+            t.innerHTML = '<svg class="wish-star" aria-hidden="true" stroke="#000" stroke-width="3" viewBox="-1 0 39 37" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="wishlistact" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="yellow"/><stop offset="50%" stop-color="gold"/><stop offset="100%" stop-color="orange"/></linearGradient></defs><path d="M19.5 2.5c.466.226.843.596 1.073 1.054l3.977 7.898 8.874 1.276c1.294.186 2.19 1.368 2 2.64a2.3 2.3 0 0 1-.688 1.327l-6.416 6.157 1.507 8.687c.22 1.267-.647 2.47-1.936 2.685a2.4 2.4 0 0 1-1.499-.233l-7.942-4.093-7.942 4.093c-1.159.597-2.59.159-3.198-.98a2.3 2.3 0 0 1-.238-1.472l1.508-8.687-6.416-6.157a2.3 2.3 0 0 1-.04-3.29 2.4 2.4 0 0 1 1.352-.677l8.874-1.276 3.977-7.898c.58-1.152 2-1.624 3.173-1.054"/></svg>';
+            BaseApp._wishStar = t.content.firstChild;
+        }
+        const star = BaseApp._wishStar.cloneNode(true);
+        star.setAttribute('role', 'button');
+        star.removeAttribute('aria-hidden');
+        star.setAttribute('aria-label', 'Wishlist');
         card.appendChild(star);
         card.classList.toggle('is-wished', this.wishlist.includes(item.name));
         return card;
@@ -594,6 +601,18 @@ class BaseApp {
             if (saveBtn) {
                 const r = saveBtn.getBoundingClientRect();
                 this.showContextMenu(r.left + r.width / 2, r.top + r.height / 2, item);
+                return;
+            }
+
+            // Wishlist ⭐ (only there while the Wishlist-stars toggle is on)
+            const wishStar = e.target.closest('.wish-star');
+            if (wishStar) {
+                const rect = wishStar.getBoundingClientRect();
+                const wasOn = this.wishlist.includes(item.name);
+                this.toggleWishlist(item.name);
+                if (!wasOn && this.particleSystem) {
+                    this.particleSystem.createParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
+                }
                 return;
             }
 

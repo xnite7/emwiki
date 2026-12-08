@@ -4355,7 +4355,7 @@ html[data-page-scrolls] body:has(.stats-dashboard.show, .item-modal.active, .mod
     /* Item art only: the wishlist star and the heart are svgs too, and this
        rule used to blow them up to two thirds of the tile. */
     #catalog .item .itemimg,
-    #catalog .item > svg:not(.wishlist-button):not(.heart-button) {
+    #catalog .item > svg:not(.wishlist-button):not(.heart-button):not(.wish-star) {
         width: 66%;
         height: 66%;
     }
@@ -6344,30 +6344,42 @@ html.item-map-open body {
 .stats-content.ml #recent-viewed-items .item > img { margin: auto; }
 
 /* ── Wishlist stars (toggle in the Wishlist header) ──
-   A gold star on every card that's on your Wishlist. */
+   Toggle on: every card gets the classic ⭐ button (adds/removes from the
+   Wishlist), in the save button's spot; the save button drops below it.
+   Toggle off: no star at all, save stays where it was. */
 .wish-star { display: none; }
-.show-wish-stars .item.is-wished > .wish-star {
+.show-wish-stars .item > .wish-star {
     display: block;
     position: absolute;
     top: 14px;
     right: -12px;
     width: 28px;
     height: 28px;
-    z-index: 3;
-    pointer-events: none;
-    rotate: 26deg;
-    background: linear-gradient(180deg, #ffe45c, #f0a800);
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 2 3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z'/%3E%3C/svg%3E") center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 2 3 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.9 21l1.2-6.8-5-4.9 6.9-1z'/%3E%3C/svg%3E") center / contain no-repeat;
-    filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 1px 1px rgb(0 0 0 / .6));
+    z-index: 4;
+    cursor: pointer;
+    fill: white;
+    opacity: 0;
+    transition: all 0.2s, transform 0.4s cubic-bezier(.47, 1.64, .41, .8);
 }
-/* PC: the save button takes that corner on hover, so the star steps aside */
-@media (hover: hover) {
-    .show-wish-stars .item.is-wished:hover > .wish-star { opacity: 0; }
+.show-wish-stars .item:hover > .wish-star { opacity: 1; }
+.show-wish-stars .item.is-wished > .wish-star {
+    opacity: 1;
+    fill: url(#wishlistact);
+    transform: scale(1) rotate(26deg);
+    animation: sparkle 0.5s ease-in-out;
+}
+.show-wish-stars .item > .wish-star:hover { transform: scale(1.1) rotate(26deg); }
+.show-wish-stars .item.is-wished > .wish-star:hover { transform: scale(1.3) rotate(26deg); }
+.show-wish-stars .item > .wish-star:active { transform: scale(.75) rotate(26deg); }
+.show-wish-stars .item > .wishlist-button { top: 44px; }
+@media (hover: none) {
+    /* Phones: no hover, so only the gold stars show (tap the card as usual) */
+    .show-wish-stars .item > .wish-star { pointer-events: none; }
+    .show-wish-stars .item:not(.is-wished) > .wish-star { display: none; }
 }
 @media (max-width: 768px) {
-    .show-wish-stars .item.is-wished > .wish-star { width: 19px; height: 19px; top: -6px; right: -5px; }
-    .show-wish-stars .item.is-wished:has(> .heart-button.red) > .wish-star { top: 14px; }
+    .show-wish-stars #catalog .item > .wish-star { width: 19px; height: 19px; top: -6px; right: -5px; }
+    .show-wish-stars #catalog .item:has(> .heart-button.red) > .wish-star { top: 14px; }
 }
 /* The star toggle in the Wishlist header */
 .stats-content.ml .ml-stars svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
