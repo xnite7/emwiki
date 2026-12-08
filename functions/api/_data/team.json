@@ -563,7 +563,13 @@
      "roblox": {
       "id": 206341158,
       "name": "Yasjee"
-     }
+     },
+     "role": "Moderator",
+     "years": [
+      2021,
+      2026
+     ],
+     "ended": true
     }
    ]
   },
