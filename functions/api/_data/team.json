@@ -63,7 +63,6 @@
      "id": "1096528982289158295",
      "name": "Nooby_Dev",
      "role": "Developer 🇨🇦",
-     "maps": 15,
      "years": [
       2024,
       2026
@@ -165,6 +164,22 @@
      },
      "icon": "/imgs/roles/illuminateddawn.png",
      "color": "#e44d2e"
+    },
+    {
+     "id": "525533599286427658",
+     "name": "vliec",
+     "role": "Developer 🇺🇸",
+     "years": [
+      2025,
+      2026
+     ],
+     "icon": "/imgs/roles/vliec.png",
+     "color": "#c0c0c0",
+     "avatar": true,
+     "roblox": {
+      "id": 21473630,
+      "name": "vliec"
+     }
     }
    ]
   },
@@ -200,7 +215,10 @@
      "name": "naina ༉‧₊˚✧",
      "avatar": true,
      "role": "Head Moderator 🇮🇳",
-     "years": [2026, 2026],
+     "years": [
+      2026,
+      2026
+     ],
      "icon": "/imgs/roles/naina.png",
      "color": "#71e9a1",
      "roblox": {
@@ -236,7 +254,17 @@
      "years": [
       2021,
       2026
-     ], "spans": [[2021, 2022], [2026, 2026]],
+     ],
+     "spans": [
+      [
+       2021,
+       2022
+      ],
+      [
+       2026,
+       2026
+      ]
+     ],
      "hosted": 1,
      "updates": {},
      "announcements": 0,
@@ -247,6 +275,14 @@
      },
      "icon": "/imgs/roles/moderator.png",
      "color": "#3498db"
+    },
+    {
+     "name": "Chlocember",
+     "role": "🇬🇧",
+     "roblox": {
+      "id": 2214852625,
+      "name": "cladele26"
+     }
     },
     {
      "id": "757674954161651803",
@@ -287,7 +323,7 @@
      "color": "#3498db"
     },
     {
-     "id": null,
+     "id": "746241951526944829",
      "name": "mbisbad",
      "avatar": false,
      "roblox": {
@@ -323,6 +359,14 @@
      "color": "#3498db"
     },
     {
+     "id": "738816512814612651",
+     "name": "Aztrals",
+     "roblox": {
+      "id": 161392207,
+      "name": "AztraIs"
+     }
+    },
+    {
      "id": "367158227722305536",
      "name": "Shady",
      "years": [
@@ -341,7 +385,28 @@
      },
      "role": "Moderator 🇺🇸",
      "icon": "/imgs/roles/moderator.png",
-     "color": "#3498db"
+     "color": "#3498db",
+     "maps": 15
+    },
+    {
+     "id": "585908569908707363",
+     "name": "sayaka ✧˖°.",
+     "role": "Moderator 🇺🇸",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "avatar": true
+    },
+    {
+     "id": "78310845624352768",
+     "name": "ms. mie",
+     "role": "Moderator 🇺🇸",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "avatar": true,
+     "roblox": {
+      "id": 16007595,
+      "name": "lslamorada"
+     }
     }
    ]
   },
@@ -435,11 +500,69 @@
      "avatar": true,
      "id": "629702583082287184",
      "role": "Moderator 🇺🇸",
-     "years": [2025, 2026],
+     "years": [
+      2025,
+      2026
+     ],
      "ended": true,
      "roblox": {
       "id": 867021758,
       "name": "Kypsus"
+     },
+     "note": "Currently managing EM Wiki values"
+    },
+    {
+     "id": "164870428219670528",
+     "name": "batp0ny",
+     "role": "Moderator 🇺🇸",
+     "years": [
+      2018,
+      2024
+     ],
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "avatar": true,
+     "ended": true,
+     "roblox": {
+      "id": 5855681,
+      "name": "batp0ny"
+     }
+    },
+    {
+     "id": "473309479417544716",
+     "name": "penelope p butters",
+     "years": [
+      2021,
+      2024
+     ],
+     "ended": true,
+     "avatar": true,
+     "roblox": {
+      "id": 197102605,
+      "name": "penelopepbutters"
+     },
+     "role": "🇺🇸"
+    },
+    {
+     "id": "712852359453343804",
+     "name": "Cole",
+     "role": "Moderator 🇨🇦",
+     "yearsText": "?–?",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "avatar": true,
+     "ended": true,
+     "roblox": {
+      "id": 338264673,
+      "name": "zliec"
+     }
+    },
+    {
+     "id": "353590728552611864",
+     "name": "Yasjee",
+     "roblox": {
+      "id": 206341158,
+      "name": "Yasjee"
      }
     }
    ]
@@ -449,31 +572,28 @@
    "title": "Community",
    "people": [
     {
-     "id": "258929988097540097",
-     "name": "xnite",
-     "role": "Made EM Wiki",
-     "avatar": true,
-     "roblox": {
-      "id": 4399446295,
-      "name": "xnite77"
-     }
-    },
-    {
      "id": "366063543260282890",
      "name": "bby",
-     "role": "Manages the scammers list Discord",
-     "years": [2024, 2026],
+     "role": "EM scammers list 🇺🇸",
+     "years": [
+      2024,
+      2026
+     ],
      "avatar": true,
      "roblox": {
       "id": 111942595,
       "name": "pIeadedguiIt"
-     }
+     },
+     "roleLink": "https://discord.gg/YsKW6UDWZ6"
     },
     {
      "id": "329038766435991564",
      "name": "JJK83",
-     "role": "Bug reporter & tester",
-     "years": [2023, 2026],
+     "role": "Bug reporter & tester 🇺🇸",
+     "years": [
+      2023,
+      2026
+     ],
      "avatar": true,
      "roblox": {
       "id": 46181506,
@@ -483,8 +603,11 @@
     {
      "id": "1310351280870260818",
      "name": "Enchanter",
-     "role": "Manages EM Wiki values",
-     "years": [2026, 2026],
+     "role": "Manages EM Wiki values 🇬🇧",
+     "years": [
+      2026,
+      2026
+     ],
      "avatar": true,
      "roblox": {
       "id": 495275821,
@@ -494,12 +617,29 @@
     {
      "id": "858786814339710998",
      "name": "vow",
-     "role": "Managed values until 2026",
+     "role": "Managed EM Wiki values",
      "avatar": true,
      "roblox": {
       "id": 2505822414,
       "name": "angelthieved"
-     }
+     },
+     "years": [
+      2025,
+      2026
+     ],
+     "ended": true
+    },
+    {
+     "id": "258929988097540097",
+     "name": "xnite",
+     "role": "Made EM Wiki 🇦🇪",
+     "avatar": true,
+     "roblox": {
+      "id": 4399446295,
+      "name": "xnite77"
+     },
+     "nameFill": "linear-gradient(90deg, #fff3c4, #f0d890 30%, #ff9a3c 65%, #c2410c)",
+     "color": "#f0a850"
     }
    ]
   }
