@@ -591,7 +591,9 @@
       "id": 197102605,
       "name": "penelopepbutters"
      },
-     "role": "🇺🇸"
+     "role": "Moderator 🇺🇸",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     },
     {
      "id": "712852359453343804",

@@ -63,7 +63,7 @@
 
 .tm-group--owner .tm-avatar { width: 84px; height: 84px; }
 
-.tm-body { position: relative; z-index: 1; min-width: 0; flex: 1; padding-right: 64px; pointer-events: none; }
+.tm-body { position: relative; z-index: 1; min-width: 0; flex: 1; padding-right: 48px; pointer-events: none; }
 .tm-body a { pointer-events: auto; }
 
 .tm-name {
@@ -156,7 +156,7 @@
 
 .tm-rbx:not(.is-fit) img { visibility: hidden; }
 
-.tm-group--owner .tm-rbx { --tm-rbx-h: 230px; right: 40px; }
+.tm-group--owner .tm-rbx { --tm-rbx-h: 230px; right: 0px; }
 
 .tm-rbx-name {
     display: inline-block;
@@ -216,16 +216,19 @@
     display: block;
     position: absolute;
     inset: 0;
+    filter: blur(3px);
     width: 100%;
     height: 100%;
     object-fit: cover;
     opacity: .5;
     pointer-events: none;
-    -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / .55), #000 70%);
-    mask-image: linear-gradient(90deg, rgb(0 0 0 / .55), #000 70%);
+    mask-image: linear-gradient(90deg, rgb(0 0 0 / 14%), #000000ad 40%, #00000038 70%);
 }
 .tm-card.has-banner .tm-avatar,
 .tm-card.has-banner .tm-body { position: relative; z-index: 1; }
 .tm-card.has-banner .tm-rbx { z-index: 1; }
 .tm-card.has-banner .tm-body { text-shadow: 0 1px 3px rgb(0 0 0 / .8); }
 .tm-card.has-banner .tm-role-fill { text-shadow: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .8)); }
+
+.tm-items { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.tm-items:hover { color: var(--text-primary, #fff); }

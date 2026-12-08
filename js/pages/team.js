@@ -15,7 +15,6 @@ function years([a, b] = [], ended = false) {
 function facts(p) {
   const bits = [];
   if (p.maps) bits.push(`${p.maps} map${p.maps === 1 ? '' : 's'} made`);
-  if (p.hosted) bits.push(`${p.hosted} gamenight${p.hosted === 1 ? '' : 's'} announced`);
   // spans: separate stints, e.g. [[2017, 2018], [2023, 2026]]
   if (p.spans?.length) bits.push(`${p.spans.map(s => years(s, p.ended)).join(', ')}`);
   else if (p.years) bits.push(years(p.years, p.ended));
@@ -65,7 +64,10 @@ function card(p) {
       <h3 class="tm-name">${esc(p.name)}${p.badge ? ` <img class="tm-badge" src="${esc(p.badge)}" alt="" width="14" height="14">` : ''}</h3>
       ${p.roblox ? `<a class="tm-rbx-name" href="${rbxLink(p)}" target="_blank" rel="noopener">@${esc(p.roblox.name)}</a>` : ''}
       ${p.role ? roleLine(p) : ''}
-      ${f.length ? `<p class="tm-facts">${f.map(esc).join('<br>')}</p>` : ''}
+      ${f.length || p.items ? `<p class="tm-facts">${[
+        // items that credit them: opens the catalog filtered to their items
+        ...(p.items && p.roblox?.id ? [`<a class="tm-items" href="/catalog?credits=${encodeURIComponent(p.roblox.id)}">${p.items} item${p.items === 1 ? '' : 's'} made</a>`] : []),
+        ...f.map(esc)].join('<br>')}</p>` : ''}
     </div>
     ${rbx(p)}
   </article>`;
