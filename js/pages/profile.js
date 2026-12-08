@@ -419,7 +419,7 @@
                 btn.disabled = true;
                 try {
                     const isOwner = await checkOwner();
-                    const { shareWishlist } = await import('/js/components/wishlist-card.js?v=4');
+                    const { shareWishlist } = await import('/js/components/wishlist-card.js?v=5');
                     const u = this.profileData?.user || {};
                     await shareWishlist({
                         user: {
