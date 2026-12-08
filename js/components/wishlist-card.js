@@ -29,9 +29,9 @@ const CATEGORY_COLOR = {
    bottom-right); `tile` is how an item square is filled: the item's category
    colour ('category'), or one flat colour with the category as a ring. */
 const THEMES = {
-    slate:    { label: 'Default',  bg: ['#14171d', '#1c212b'], text: '#e9ecf1', sub: '#9aa3b2', brand: '#6ea8ea', faint: '#667080', tile: '#252b36', more: '#252b36', moreLine: '#3a4250' },
-    midnight: { label: 'AMOLED',   bg: ['#000000', '#000000'], text: '#e9ecf1', sub: '#9aa3b2', brand: '#24ff5a', faint: '#667080', tile: 'category', more: '#17181a', moreLine: '#2c313a' },
+    slate:    { label: 'Default',  bg: ['#14171d', '#1c212b'], text: '#e9ecf1', sub: '#9aa3b2', brand: '#6ea8ea', faint: '#667080', tile: 'category', more: '#252b36', moreLine: '#3a4250' },
     snow:     { label: 'Snow',     bg: ['#f4f7fb', '#dfe7f2'], text: '#161a21', sub: '#566072', brand: '#1f7a45', faint: '#7a8496', tile: 'category', more: '#ffffff', moreLine: '#c5cedb' },
+    midnight: { label: 'AMOLED',   bg: ['#000000', '#000000'], text: '#e9ecf1', sub: '#9aa3b2', brand: '#24ff5a', faint: '#667080', tile: 'category', more: '#17181a', moreLine: '#2c313a' },
 };
 const DEFAULT_THEME = 'slate';
 
@@ -616,6 +616,14 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
                 body: form,
                 signal: AbortSignal.timeout(20000),
             });
+            if (res.status === 429 && ticket === drawing) {
+                // Saved too often: wait quietly, then save the latest pick.
+                note.textContent = 'Saving in a moment…';
+                await new Promise((r) => setTimeout(r, 20000));
+                note.remove();
+                if (ticket === drawing && sheet === openSheet) return upload(image, ticket);
+                return;
+            }
             if (!res.ok) {
                 const data = await res.json().catch(() => ({}));
                 throw new Error(data.error || `Upload failed (${res.status})`);
@@ -652,6 +660,9 @@ async function shareWishlist({ user, items, totalCount, isOwner, formatPrice, to
             if (hasLink) {
                 // Wait for any earlier upload first, and skip this one if a newer
                 // theme was picked meanwhile, so the last pick is what stays public.
+                // Tapping through themes only saves the one you stop on.
+                await new Promise((r) => setTimeout(r, 1200));
+                if (ticket !== drawing) return;
                 saving = saving.then(() => (ticket === drawing && sheet === openSheet ? upload(image, ticket) : null));
                 await saving;
                 if (ticket === drawing && copyBtn) copyBtn.disabled = false;
