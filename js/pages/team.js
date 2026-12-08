@@ -19,6 +19,8 @@ function facts(p) {
   // spans: separate stints, e.g. [[2017, 2018], [2023, 2026]]
   if (p.spans?.length) bits.push(`${p.spans.map(s => years(s, p.ended)).join(', ')}`);
   else if (p.years) bits.push(years(p.years, p.ended));
+  else if (p.yearsText) bits.push(p.yearsText); // dates nobody knows, e.g. "?–?"
+  if (p.note) bits.push(p.note); // an extra line under the dates
   return bits;
 }
 
@@ -43,7 +45,11 @@ function roleLine(p) {
   // two-letter flags (🇬🇧) and tag flags like Scotland's 🏴󠁧󠁢󠁳󠁣󠁴󠁿
   const m = p.role.match(/^(.*?)\s*((?:\p{Regional_Indicator}{2}|\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F})+)$/u);
   const [text, flag] = m ? [m[1], ` ${m[2]}`] : [p.role, ''];
-  return `<p class="tm-role"${color}>${esc(text)}${icon}${esc(flag)}</p>`;
+  // roleLink: the role text opens a page (e.g. the scammers list Discord)
+  const label = /^https:\/\//.test(p.roleLink || '')
+    ? `<a class="tm-role-link" href="${esc(p.roleLink)}" target="_blank" rel="noopener">${esc(text)}</a>`
+    : esc(text);
+  return `<p class="tm-role"${color}>${label}${icon}${esc(flag)}</p>`;
 }
 
 function card(p) {
@@ -52,7 +58,7 @@ function card(p) {
   return `<article class="tm-card">
     <img class="tm-avatar" src="${pic}" alt="" loading="lazy" decoding="async" onerror="this.src='/imgs/placeholder.png'">
     <div class="tm-body">
-      <h3 class="tm-name">${esc(p.name)}${p.badge ? ` <img class="tm-badge" src="${esc(p.badge)}" alt="" width="14" height="14">` : ''}</h3>
+      <h3 class="tm-name"${/^linear-gradient\([#0-9a-f,%\s.deg]+\)$/i.test(p.nameFill || '') ? ` style="--tm-name-fill:${p.nameFill}" data-fill` : ''}>${esc(p.name)}${p.badge ? ` <img class="tm-badge" src="${esc(p.badge)}" alt="" width="14" height="14">` : ''}</h3>
       ${p.roblox ? `<a class="tm-rbx-name" href="${rbxLink(p)}" target="_blank" rel="noopener">@${esc(p.roblox.name)}</a>` : ''}
       ${p.role ? roleLine(p) : ''}
       ${f.length ? `<p class="tm-facts">${f.map(esc).join('<br>')}</p>` : ''}
