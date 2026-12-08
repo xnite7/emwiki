@@ -59,7 +59,7 @@ function card(p) {
   const pic = /^\/imgs\//.test(p.pic || '') ? esc(p.pic) : p.id ? `/api/team/avatar/${esc(p.id)}` : '/imgs/placeholder.png';
   const f = facts(p);
   return `<article class="tm-card${p.wide ? ' tm-card--wide' : ''}">
-    ${p.id ? `<img class="tm-banner" alt="" decoding="async" data-src="/api/team/banner/${esc(p.id)}">` : ''}
+    ${/^\/imgs\//.test(p.banner || '') || p.id ? `<img class="tm-banner" alt="" decoding="async" data-src="${/^\/imgs\//.test(p.banner || '') ? esc(p.banner) : `/api/team/banner/${esc(p.id)}`}">` : ''}
     <img class="tm-avatar" src="${pic}" alt="" loading="lazy" decoding="async" onerror="this.src='/imgs/placeholder.png'">
     <div class="tm-body">
       <h3 class="tm-name">${esc(p.name)}${p.badge ? ` <img class="tm-badge" src="${esc(p.badge)}" alt="" width="14" height="14">` : ''}</h3>
