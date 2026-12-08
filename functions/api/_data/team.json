@@ -413,6 +413,36 @@
       "id": 16007595,
       "name": "lslamorada"
      }
+    },
+    {
+     "id": "707190156251365457",
+     "name": "Enzo",
+     "role": "Moderator 🇻🇳",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "years": [
+      2026,
+      2026
+     ],
+     "roblox": {
+      "id": 2257394152,
+      "name": "Espretion"
+     }
+    },
+    {
+     "id": "145596270726217728",
+     "name": "vansh",
+     "role": "Moderator 🇩🇿",
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db",
+     "years": [
+      2025,
+      2026
+     ],
+     "roblox": {
+      "id": 1950331405,
+      "name": "superstarvansh"
+     }
     }
    ]
   },
@@ -576,6 +606,38 @@
       2026
      ],
      "ended": true
+    },
+    {
+     "id": "440617414271434762",
+     "name": "Gozux",
+     "role": "Moderator 🇪🇸",
+     "years": [
+      2024,
+      2026
+     ],
+     "ended": true,
+     "roblox": {
+      "id": 705781954,
+      "name": "Gozux"
+     },
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
+    },
+    {
+     "id": "325769184560807947",
+     "name": "Sora",
+     "role": "Moderator 🇰🇭",
+     "years": [
+      2023,
+      2026
+     ],
+     "ended": true,
+     "roblox": {
+      "id": 54055073,
+      "name": "XepherZone"
+     },
+     "icon": "/imgs/roles/moderator.png",
+     "color": "#3498db"
     }
    ]
   },
