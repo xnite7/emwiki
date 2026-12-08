@@ -138,6 +138,10 @@ class BaseApp {
                             <button type="button" class="ml-icon-btn ml-close" onclick="catalog.closeStats()" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
                         </div>
                         <nav class="ml-nav" id="ml-nav" aria-label="Your lists"></nav>
+                        <div class="recent-section">
+                            <h3>Recently viewed</h3>
+                            <div id="recent-viewed-items" class="catalog-grid"></div>
+                        </div>
                     </aside>
                     <section class="ml-main">
                         <div class="ml-head" id="ml-head"></div>
@@ -146,10 +150,6 @@ class BaseApp {
                             <span id="ml-count"></span>
                             <button id="view-all-btn" class="ml-view-all" onclick="catalog.viewAllInCatalog()">View all in Catalog</button>
                             <span class="ml-total"><svg class="list-total-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16.6 18" aria-hidden="true"><path d="M6.251 6.993v3.999h4.025V6.99Zm-.156-4.689c1.917-1.213 2.507-1.154 4.484.034l3.37 2.027c.648.43 1.255.949 1.157 2.077v4.444c.009 1.578-.127 2.032-1.065 2.656l-3.492 2.052c-2.118 1.195-2.219 1.353-4.55.001l-3.28-1.913c-.886-.562-1.373-1.115-1.315-2.45V6.733c-.025-1.63.458-1.874 1.242-2.405Zm.395 1.298c1.287-.804 1.855-1.088 3.612.034l2.777 1.641c.568.423.954.838.96 1.652v3.952c-.007.705-.271 1.405-.9 1.77l-2.813 1.684c-1.786.942-1.799 1.004-3.127.287l-3.22-1.835c-.658-.474-1.038-.651-1.006-2.009V7.131c.005-1.044.193-1.432.991-1.952ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z" fill-rule="evenodd"></path></svg><span id="wishlist-value">0</span></span>
-                        </div>
-                        <div class="recent-section">
-                            <h3>Recently viewed</h3>
-                            <div id="recent-viewed-items" class="catalog-grid"></div>
                         </div>
                     </section>
                 </div>
@@ -1048,7 +1048,7 @@ class BaseApp {
             this.recentlyViewed.splice(index, 1);
         }
         this.recentlyViewed.unshift(name);
-        this.recentlyViewed = this.recentlyViewed.slice(0, 5);
+        this.recentlyViewed = this.recentlyViewed.slice(0, 8);
 
         if (this.isLoggedIn) {
             await Utils.saveToStorage('recentlyViewed', this.recentlyViewed);
@@ -1061,7 +1061,12 @@ class BaseApp {
         const panel = document.querySelector('.stats-content.ml');
         // Phones start on the covers; PC opens straight onto a list.
         if (panel) panel.dataset.view = view || (this.mlPhone() ? 'grid' : 'list');
-        document.getElementById('stats-dashboard').classList.add('show');
+        const dash = document.getElementById('stats-dashboard');
+        dash.classList.add('show');
+        if (!dash.dataset.outside) {
+            dash.dataset.outside = '1';
+            dash.addEventListener('pointerdown', (e) => { if (e.target === dash) this.closeStats(); });
+        }
         await this.updateStatsIfOpen();
         document.getElementById('profile-dropdown')?.hidePopover();
     }
@@ -1169,7 +1174,7 @@ class BaseApp {
         const cells = (list.items || []).slice(0, 4).map(n => {
             const it = this.allItems.find(i => i.name === n);
             const src = it?.img ? (Utils.getOptimizedImage(it.img, { width: size, height: size, format: 'webp', fit: 'scale-down' }) || it.img) : '';
-            return `<i>${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''}</i>`;
+            return `<i${it ? ` title="${esc(it.name)}"` : ''}>${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : ''}</i>`;
         });
         while (cells.length < 4) cells.push('<i></i>');
         return `<span class="ml-cover ml-collage ${cls}">${cells.join('')}</span>`;
@@ -1353,7 +1358,7 @@ class BaseApp {
                 } catch { Utils.showToast?.("Couldn't use that picture", 'Try a PNG, JPG or WebP.', 'error'); }
                 fileIn.value = '';
             };
-            const done = (val) => { wrap.remove(); document.removeEventListener('keydown', onKey); resolve(val); };
+            const done = (val) => { wrap.classList.add('closing'); setTimeout(() => wrap.remove(), 160); document.removeEventListener('keydown', onKey); resolve(val); };
             const onKey = (e) => { if (e.key === 'Escape') done(null); };
             document.addEventListener('keydown', onKey);
             wrap.addEventListener('pointerdown', (e) => { if (e.target === wrap) done(null); });
@@ -1460,6 +1465,7 @@ class BaseApp {
             if (item) {
                 const div = document.createElement('div');
                 div.className = 'item';
+                div.title = item.name;
                 div.innerHTML = `
                     <small class="item-name">${item.name}</small>
                     <button type="button" class="remove-wishlist">×</button>
@@ -1541,11 +1547,12 @@ class BaseApp {
         const recentDiv = document.getElementById('recent-viewed-items');
         recentDiv.innerHTML = '';
 
-        this.recentlyViewed.slice(0, 5).forEach(itemName => {
+        this.recentlyViewed.slice(0, 8).forEach(itemName => {
             const item = this.allItems.find(i => i.name === itemName);
             if (item) {
                 const div = document.createElement('div');
                 div.className = 'item';
+                div.title = item.name;
                 div.innerHTML = `<small class="item-name" style="z-index:2;font-size:10px;margin-top:5px;">${item.name}</small>`;
                 fitItemName(div.querySelector('.item-name'), item.name, 10);
                 if (item.img) {
