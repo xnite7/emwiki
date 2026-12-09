@@ -3957,3 +3957,18 @@ content: '';
 }
 #tradeDetailModal .modal-content { width: min(720px, 100%); max-width: 720px; }
 #tradeDetailBody { width: 100%; }
+
+/* ══ Polish pass ══════════════════════════════════════════════════════════ */
+/* Messages: panes fill the whole modal instead of shrinking to the middle */
+#messagesModal .modal-messages .messages-layout {
+    align-self: stretch; width: 100%; box-sizing: border-box;
+    grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 760px) {
+    #messagesModal .modal-messages .messages-layout { grid-template-columns: 320px minmax(0, 1fr); }
+}
+#messagesModal .modal-messages .modal-header { align-self: stretch; }
+
+/* My Trades: tab bar lines up with the content below it */
+.my-trades-header { max-width: 760px; margin: 0 auto 1rem; }
+.my-trades-tabs { border-radius: 14px; }
