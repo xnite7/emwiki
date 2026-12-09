@@ -1010,12 +1010,6 @@ class TradingHub {
             label: 'Biggest Trade',
             // descending bars
             svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h5"/></svg>'
-        },
-        {
-            value: 'liked',
-            label: 'Most Liked',
-            // heart
-            svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z"/></svg>'
         }
     ];
 
@@ -1120,12 +1114,6 @@ class TradingHub {
             // Most items first, then newest.
             filtered.sort((a, b) =>
                 (this.tradeSize(b) - this.tradeSize(a)) ||
-                (b.created_at - a.created_at)
-            );
-        } else if (this.filters.sort === 'liked') {
-            // Most liked first, then newest.
-            filtered.sort((a, b) =>
-                ((b.like_count || 0) - (a.like_count || 0)) ||
                 (b.created_at - a.created_at)
             );
         } else {
@@ -1250,7 +1238,6 @@ class TradingHub {
             <div class="trade-row-side trade-row-side--want" aria-label="Looking for">${seeking}</div>
             <div class="trade-row-end">
                 ${trade.status !== 'active' ? `<span class="trade-status-badge ${trade.status}">${trade.status}</span>` : ''}
-                ${this.likeButtonHTML(trade)}
                 ${this.isModerator() ? `<button class="btn-mod-delete" title="Remove listing (moderator)" data-id="${trade.id}">Remove</button>` : ''}
             </div>`;
 
@@ -1260,7 +1247,6 @@ class TradingHub {
         };
         row.addEventListener('click', open);
         row.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target === row) this.viewTrade(trade.id); });
-        row.querySelector('.btn-like')?.addEventListener('click', (e) => this.toggleLike(trade.id, e.currentTarget));
         row.querySelector('.btn-mod-delete')?.addEventListener('click', () => this.modDeleteListing(trade.id));
         return row;
     }
@@ -1321,72 +1307,9 @@ class TradingHub {
             this.viewTrade(trade.id);
         });
         card.style.cursor = 'pointer';
-        card.querySelector('.btn-like')?.addEventListener('click', (e) => this.toggleLike(trade.id, e.currentTarget));
         card.querySelector('.btn-mod-delete')?.addEventListener('click', () => this.modDeleteListing(trade.id));
 
         return card;
-    }
-
-    // Heart button showing the current like count and the viewer's like state.
-    likeButtonHTML(trade) {
-        const liked = !!trade.liked;
-        const count = trade.like_count || 0;
-        return `
-            <button class="btn-like${liked ? ' liked' : ''}" data-id="${trade.id}" aria-pressed="${liked}" title="${liked ? 'Unlike' : 'Like'} this trade">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="${liked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                <span class="like-count">${count}</span>
-            </button>`;
-    }
-
-    // Toggle the signed-in user's like on a listing and update the button in place.
-    async toggleLike(listingId, btnEl) {
-        if (!this.currentUser) {
-            // Open the sign-in popup instead of only saying so.
-            const signIn = document.getElementById('auth-modal');
-            if (signIn?.showPopover) {
-                try { signIn.showPopover(); } catch { /* already open */ }
-            } else {
-                this.showToast('Please sign in to like trades', 'warning');
-            }
-            return;
-        }
-        try {
-            const response = await fetch(`${this.apiBase}/listings/${listingId}/like`, {
-                method: 'POST',
-                headers: this.authHeaders({ 'Content-Type': 'application/json' })
-            });
-            if (!response.ok) {
-                const err = await response.json().catch(() => ({}));
-                throw new Error(err.error || `Failed to like (${response.status})`);
-            }
-            const { liked, like_count } = await response.json();
-
-            // Keep the in-memory trade objects in sync so re-renders don't revert.
-            [this.trades, this.myTrades].forEach(list => {
-                const t = list.find(x => x.id === listingId);
-                if (t) { t.liked = liked; t.like_count = like_count; }
-            });
-
-            if (btnEl) {
-                btnEl.classList.toggle('liked', liked);
-                btnEl.setAttribute('aria-pressed', String(liked));
-                const svg = btnEl.querySelector('svg');
-                if (svg) svg.setAttribute('fill', liked ? 'currentColor' : 'none');
-                const countEl = btnEl.querySelector('.like-count');
-                if (countEl) countEl.textContent = like_count;
-            }
-            // Refresh the detail modal's like button if it's showing this trade.
-            const detailBtn = document.querySelector(`#tradeDetailBody .btn-like[data-id="${listingId}"]`);
-            if (detailBtn && detailBtn !== btnEl) {
-                detailBtn.classList.toggle('liked', liked);
-                detailBtn.querySelector('svg')?.setAttribute('fill', liked ? 'currentColor' : 'none');
-                const c = detailBtn.querySelector('.like-count');
-                if (c) c.textContent = like_count;
-            }
-        } catch (error) {
-            console.error('Failed to toggle like:', error);
-            this.showToast(error.message || 'Failed to like trade', 'error');
-        }
     }
 
     // Moderator action: remove any listing outright.
@@ -2107,7 +2030,6 @@ class TradingHub {
                 </div>
                 <div class="detail-meta">
                     <span>Posted ${timeAgo}</span>
-                    ${this.likeButtonHTML(trade)}
                     <button type="button" class="btn-share-trade" title="Copy a link to this trade">
                         <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
                         Share
@@ -2130,7 +2052,6 @@ class TradingHub {
             this.closeDetailModal();
             this.openThreadWith(trade.user_id, trade.user?.username || 'Trader', trade.id, null);
         });
-        body.querySelector('.btn-like')?.addEventListener('click', (e) => this.toggleLike(trade.id, e.currentTarget));
         body.querySelector('.btn-share-trade')?.addEventListener('click', () => this.shareTrade(trade));
         body.querySelector('.btn-mod-delete')?.addEventListener('click', () => this.modDeleteListing(trade.id));
 
