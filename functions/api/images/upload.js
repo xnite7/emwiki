@@ -11,9 +11,13 @@
  */
 
 import { uploadImageToCloudflareImages } from '../_utils/images.js';
+import { hasCatalogKey } from '../_utils/catalog-key.js';
 
 export async function onRequestPost({ request, env }) {
   try {
+    // The catalog tool's key may upload pictures; everyone else needs an admin/moderator login
+    const viaKey = await hasCatalogKey(request, env);
+    if (!viaKey) {
     // Verify admin/moderator session from Bearer token
     const authHeader = request.headers.get('Authorization');
     const token = authHeader?.replace('Bearer ', '');
@@ -52,6 +56,8 @@ export async function onRequestPost({ request, env }) {
         status: 403,
         headers: { 'Content-Type': 'application/json' }
       });
+    }
+
     }
 
     const formData = await request.formData();

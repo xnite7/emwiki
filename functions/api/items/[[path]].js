@@ -2,6 +2,7 @@
 import { getRequestUser, isAdmin } from '../_utils/users.js';
 import { uploadImageToCloudflareImages } from '../_utils/images.js';
 import { localItemImage, storedItemImage } from '../_utils/item-images.js';
+import { hasCatalogKey } from '../_utils/catalog-key.js';
 
 function unauthorized(corsHeaders) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), {
@@ -856,8 +857,12 @@ async function syncIcons(request, env, corsHeaders) {
 }
 
 async function createItem(request, env, corsHeaders) {
-    const auth = await requireAdmin(request, env, corsHeaders);
-    if (auth.error) return auth.error;
+    // The catalog tool's key may add new items; everyone else needs an admin login
+    const viaKey = await hasCatalogKey(request, env);
+    if (!viaKey) {
+        const auth = await requireAdmin(request, env, corsHeaders);
+        if (auth.error) return auth.error;
+    }
 
     const data = await request.json();
     
@@ -872,6 +877,16 @@ async function createItem(request, env, corsHeaders) {
             status: 400,
             headers: { ...corsHeaders, 'Content-Type': 'application/json' }
         });
+    }
+
+    if (viaKey) {
+        const exists = await env.DBA.prepare('SELECT id FROM items WHERE lower(name) = lower(?)').bind(name).first();
+        if (exists) {
+            return new Response(JSON.stringify({ error: 'An item with this name is already on the website' }), {
+                status: 409,
+                headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+            });
+        }
     }
 
     const result = await env.DBA.prepare(`
