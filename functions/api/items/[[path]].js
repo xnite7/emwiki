@@ -118,6 +118,11 @@ export async function onRequest(context) {
         }
 
         // POST /api/items/colors - Store colours the catalogue measured (public, write-once)
+        // POST /api/items/art - Catalog tool key: replace only the picture / title SVG of an existing item
+        if (request.method === 'POST' && path === 'art') {
+            return await replaceItemArt(request, env, corsHeaders);
+        }
+
         if (request.method === 'POST' && path === 'colors') {
             return await saveMeasuredColors(request, env, corsHeaders);
         }
@@ -854,6 +859,29 @@ async function syncIcons(request, env, corsHeaders) {
     }
 
     return new Response(JSON.stringify({ results, summary }), { headers: jsonHeaders });
+}
+
+// Replace only the picture and/or title SVG of an existing item (catalog key only)
+async function replaceItemArt(request, env, corsHeaders) {
+    const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
+        status, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+    if (!(await hasCatalogKey(request, env))) return json({ error: 'Unauthorized' }, 401);
+    const { name, category, img, svg } = await request.json();
+    if (!name || (!img && !svg)) return json({ error: 'Name and a picture or SVG are required' }, 400);
+    const row = category
+        ? await env.DBA.prepare('SELECT id FROM items WHERE lower(name) = lower(?) AND category = ?').bind(name, category).first()
+        : await env.DBA.prepare('SELECT id FROM items WHERE lower(name) = lower(?)').bind(name).first();
+    if (!row) return json({ error: 'Item not found' }, 404);
+    await env.DBA.prepare(`
+        UPDATE items SET
+            img = CASE WHEN ? IS NOT NULL THEN ? ELSE img END,
+            svg = CASE WHEN ? IS NOT NULL THEN ? ELSE svg END,
+            updated_at = strftime('%s', 'now')
+        WHERE id = ?
+    `).bind(img ? storedItemImage(img, env) : null, img ? storedItemImage(img, env) : null,
+        svg || null, svg || null, row.id).run();
+    return json({ success: true, id: row.id });
 }
 
 async function createItem(request, env, corsHeaders) {
