@@ -889,6 +889,21 @@ async function handleGetPreferenceStats(request, env) {
             (results || []).forEach(row => {
                 itemCounts[row.name] = calculateDisplayedFlikes(row.target_flikes, row.created_at);
             });
+
+            // Items without a like target (everything made since early 2026) would
+            // stay at 0 forever, so never show less than the real number of people
+            // who have the item saved.
+            try {
+                const { results: real } = await env.DBA.prepare(`
+                    SELECT item_name, COUNT(*) AS c
+                    FROM user_item_preferences
+                    WHERE item_name IN (${placeholders})
+                    GROUP BY item_name
+                `).bind(...itemNames).all();
+                (real || []).forEach(r => {
+                    itemCounts[r.item_name] = Math.max(itemCounts[r.item_name] || 0, r.c || 0);
+                });
+            } catch (_) { /* keep the ramped numbers */ }
             
             return new Response(JSON.stringify({ itemCounts }), {
                 headers: { 
@@ -944,7 +959,15 @@ async function handleGetPreferenceStats(request, env) {
             `).bind(itemName).first();
             
             // Calculate displayed value based on item age (gradual ramp over 30 days)
-            const displayedCount = item ? calculateDisplayedFlikes(item.target_flikes, item.created_at) : 0;
+            let displayedCount = item ? calculateDisplayedFlikes(item.target_flikes, item.created_at) : 0;
+
+            // Never show less than the real number of people who saved it.
+            try {
+                const real = await env.DBA.prepare(`
+                    SELECT COUNT(*) AS c FROM user_item_preferences WHERE item_name = ?
+                `).bind(itemName).first();
+                displayedCount = Math.max(displayedCount, real?.c || 0);
+            } catch (_) { /* keep the ramped number */ }
             
             return new Response(JSON.stringify({
                 favorites_count: displayedCount,

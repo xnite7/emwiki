@@ -1,3 +1,15 @@
+/* Avatars: a failed load (busy CDN, hiccup) gets two quiet retries before the
+   alien placeholder is shown, so a slow moment doesn't turn the page into aliens. */
+window.emAvatarErr = function (img) {
+    const tries = +img.dataset.tries || 0;
+    if (img.dataset.ph || tries >= 2) {
+        img.onerror = null; img.dataset.ph = '1'; img.src = './imgs/placeholder.png'; return;
+    }
+    img.dataset.tries = tries + 1;
+    const src = img.getAttribute('src');
+    setTimeout(() => { img.removeAttribute('src'); img.src = src; }, 1200 * (tries + 1));
+};
+
 // Trading Hub - Redesigned
 
 // White SVG stars for ratings (filled up to the rounded rating, the rest faint).
@@ -1227,7 +1239,7 @@ class TradingHub {
 
         row.innerHTML = `
             <div class="trade-row-who">
-                <img class="trade-row-avatar" src="${trade.user?.avatar_url || './imgs/placeholder.png'}" alt="" loading="lazy" decoding="async" onerror="this.src='./imgs/placeholder.png'">
+                <img class="trade-row-avatar" src="${trade.user?.avatar_url || './imgs/placeholder.png'}" alt="" loading="lazy" decoding="async" onerror="emAvatarErr(this)">
                 <div class="trade-row-trader">
                     <span class="trade-row-name" data-uid="${this.esc(String(trade.user_id || ''))}">${this.esc(name)}</span>
                     <span class="trade-row-meta">${rating > 0 ? `<b class="trade-row-rating"><svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true"><path d="${STAR_PATH}"/></svg>${rating.toFixed(1)}</b> · ` : ''}${this.getTimeAgo(trade.created_at)}</span>
@@ -1262,7 +1274,7 @@ class TradingHub {
 
         card.innerHTML = `
             <div class="trade-card-top">
-                <img class="trader-avatar" src="${trade.user?.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(trade.user?.username || 'Unknown')}" loading="lazy" decoding="async" onerror="this.src='./imgs/placeholder.png'">
+                <img class="trader-avatar" src="${trade.user?.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(trade.user?.username || 'Unknown')}" loading="lazy" decoding="async" onerror="emAvatarErr(this)">
                 <div class="trader-info">
                     <div class="trader-name" data-uid="${this.esc(String(trade.user_id || ''))}">${this.esc(trade.user?.username || 'Unknown')}</div>
                     <div class="trader-meta">
@@ -1635,7 +1647,7 @@ class TradingHub {
         card.innerHTML = `
             <div class="mt-offer-top">
                 <a class="mt-offer-who" href="/profile/${this.esc(partyId)}">
-                    <img src="${this.esc(party?.avatar_url || './imgs/placeholder.png')}" alt="" loading="lazy" onerror="this.src='./imgs/placeholder.png'">
+                    <img src="${this.esc(party?.avatar_url || './imgs/placeholder.png')}" alt="" loading="lazy" onerror="emAvatarErr(this)">
                     <span>
                         <b class="mt-offer-name" data-uid="${this.esc(partyId)}">${this.esc(partyName)}</b>
                         <small>${rating > 0 ? starsHTML(rating, 11) + ' · ' : ''}${this.getTimeAgo(offer.created_at)}</small>
@@ -1688,7 +1700,7 @@ class TradingHub {
             card.innerHTML = `
                 <div class="offer-card-header">
                     <div class="offer-card-info" style="display:flex;align-items:center;gap:10px">
-                        <img class="conv-avatar" src="${u.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(name)}" onerror="this.src='./imgs/placeholder.png'">
+                        <img class="conv-avatar" src="${u.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(name)}" onerror="emAvatarErr(this)">
                         <div class="offer-card-title">${this.esc(name)}</div>
                     </div>
                 </div>
@@ -2006,7 +2018,7 @@ class TradingHub {
         body.innerHTML = `
             <div class="detail-header">
                 <a class="detail-trader-link" href="/profile/${trade.user_id}" title="View ${this.esc(trade.user?.username || 'trader')}'s profile">
-                    <img class="detail-avatar" src="${trade.user?.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(trade.user?.username || 'Unknown')}" onerror="this.src='./imgs/placeholder.png'">
+                    <img class="detail-avatar" src="${trade.user?.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(trade.user?.username || 'Unknown')}" onerror="emAvatarErr(this)">
                     <div>
                         <div class="detail-trader-name" data-uid="${this.esc(String(trade.user_id || ''))}">${this.esc(trade.user?.username || 'Unknown')}</div>
                         <div class="detail-trader-stats">${stars} · ${trade.user?.total_trades || 0} trades</div>
@@ -2667,7 +2679,7 @@ class TradingHub {
                 ? `<span class="conv-who">${this.esc(who)}:</span> ${this.esc(conv.last_message)}`
                 : this.esc(conv.listing_title || 'Direct message');
             el.innerHTML = `
-                <img class="conv-avatar" src="${conv.other_user?.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(name)}" onerror="this.src='./imgs/placeholder.png'">
+                <img class="conv-avatar" src="${conv.other_user?.avatar_url || './imgs/placeholder.png'}" alt="${this.esc(name)}" onerror="emAvatarErr(this)">
                 <div class="conv-info">
                     <div class="conv-name" data-uid="${this.esc(String(conv.other_user?.user_id || ''))}">${this.esc(name)}</div>
                     <div class="conv-sub">${sub}</div>
