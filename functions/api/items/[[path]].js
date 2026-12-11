@@ -899,7 +899,7 @@ async function createItem(request, env, corsHeaders) {
                 CASE WHEN ? > 0 THEN strftime('%s', 'now') ELSE NULL END,
                 strftime('%s', 'now'), strftime('%s', 'now'))
     `).bind(
-        name, category, storedItemImage(img, env) || null, svg || null, price || null, from || null,
+        name, category, storedItemImage(img, env) || null, svg || null, price || (viaKey ? '' : null), from || null,
         price_code_rarity || null,
         tradable !== false ? 1 : 0,
         newItem === true ? 1 : 0,
