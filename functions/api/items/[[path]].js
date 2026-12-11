@@ -118,6 +118,11 @@ export async function onRequest(context) {
         }
 
         // POST /api/items/colors - Store colours the catalogue measured (public, write-once)
+        // POST /api/items/rotation - Catalog tool key: set this week's shop or star-shop items
+        if (request.method === 'POST' && path === 'rotation') {
+            return await setRotation(request, env, corsHeaders);
+        }
+
         // POST /api/items/art - Catalog tool key: replace only the picture / title SVG of an existing item
         if (request.method === 'POST' && path === 'art') {
             return await replaceItemArt(request, env, corsHeaders);
@@ -859,6 +864,34 @@ async function syncIcons(request, env, corsHeaders) {
     }
 
     return new Response(JSON.stringify({ results, summary }), { headers: jsonHeaders });
+}
+
+// Set the weekly shop / weekly star items (catalog key only): clears the old ones, flags the new ones
+async function setRotation(request, env, corsHeaders) {
+    const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
+        status, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+    });
+    if (!(await hasCatalogKey(request, env))) return json({ error: 'Unauthorized' }, 401);
+    const { kind, items } = await request.json();
+    if ((kind !== 'weekly' && kind !== 'weeklystar') || !Array.isArray(items) || !items.length || items.length > 8) {
+        return json({ error: 'kind must be weekly or weeklystar, with 1-8 items' }, 400);
+    }
+    const ids = [];
+    const missing = [];
+    for (const it of items) {
+        const row = it.category
+            ? await env.DBA.prepare('SELECT id FROM items WHERE lower(name) = lower(?) AND category = ?').bind(it.name, it.category).first()
+            : await env.DBA.prepare('SELECT id FROM items WHERE lower(name) = lower(?)').bind(it.name).first();
+        if (row) ids.push(row.id); else missing.push(it.name);
+    }
+    if (missing.length) return json({ error: 'Not on the website yet: ' + missing.join(', '), missing }, 404);
+    const col = kind === 'weekly' ? 'weekly' : 'weeklystar';
+    const stmts = [env.DBA.prepare(`UPDATE items SET ${col} = 0, updated_at = strftime('%s', 'now') WHERE ${col} = 1`)];
+    for (const id of ids) {
+        stmts.push(env.DBA.prepare(`UPDATE items SET ${col} = 1, updated_at = strftime('%s', 'now') WHERE id = ?`).bind(id));
+    }
+    await env.DBA.batch(stmts);
+    return json({ success: true, ids });
 }
 
 // Replace only the picture and/or title SVG of an existing item (catalog key only)
