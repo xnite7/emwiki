@@ -1,6 +1,8 @@
 /* Avatars: a failed load (busy CDN, hiccup) gets two quiet retries before the
    alien placeholder is shown, so a slow moment doesn't turn the page into aliens. */
 window.emAvatarErr = function (img) {
+    // First failure of a Roblox picture: bridge.js already switched it to our proxy.
+    if (img.dataset.px === '1' && !img.dataset.pxSeen) { img.dataset.pxSeen = '1'; return; }
     const tries = +img.dataset.tries || 0;
     if (img.dataset.ph || tries >= 2) {
         img.onerror = null; img.dataset.ph = '1'; img.src = './imgs/placeholder.png'; return;

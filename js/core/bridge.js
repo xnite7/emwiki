@@ -237,3 +237,16 @@ if (document.readyState === 'loading') {
 } else {
     initScript();
 }
+
+/* Roblox pictures blocked on this network (school/office Wi-Fi)? Load them
+   through our own domain instead. Image errors don't bubble, so listen in capture. */
+document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (!img || img.tagName !== 'IMG' || img.dataset.px) return;
+    try {
+        if (/\.rbxcdn\.com$/i.test(new URL(img.src).hostname)) {
+            img.dataset.px = '1';
+            img.src = '/api/avatar?u=' + encodeURIComponent(img.src);
+        }
+    } catch { /* not a Roblox picture */ }
+}, true);
