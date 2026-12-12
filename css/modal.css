@@ -998,11 +998,6 @@ html:has(.item-modal.active) {
     box-shadow: 0 2px 8px rgb(0 0 0 / .35);
 }
 
-/* The tag icons step aside for it. */
-.modal-tags.beside-ribbon {
-    margin-left: 62px;
-}
-
 /* Shade on a card that isn't in the middle: the peeking neighbour, and the
    arriving card on its way in. Only opacity changes. */
 .modal-dim,
@@ -1034,7 +1029,6 @@ html:has(.item-modal.active) {
     display: flex;
     align-items: center;
     gap: 8px;
-    align-self: flex-start;
     min-height: 34px;
     margin: 0 0 -12px -8px;
 }
