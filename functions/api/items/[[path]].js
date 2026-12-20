@@ -250,7 +250,8 @@ async function getHomepageItems(env, corsHeaders, origin) {
     });
 
     // Separate items into categories
-    const newItems = featured.filter(item => item.new === 1).slice(0, 50).map(transformItem);
+    // No cap: items are sorted by category, so a cap cut off titles (last alphabetically).
+    const newItems = featured.filter(item => item.new === 1).map(transformItem);
     const weeklyItems = featured.filter(item => item.weekly === 1).slice(0, 8).map(transformItem);
     const weeklystarItems = featured.filter(item => item.weeklystar === 1).slice(0, 8).map(transformItem);
     const randomItem = randomResult ? transformItem(randomResult) : null;
