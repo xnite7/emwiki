@@ -627,7 +627,16 @@ const Utils = {
         return url.toString();
     },
 
+    // True when an item has a price worth showing. Empty, null and "0" mean
+    // "no price" and the price chip stays hidden.
+    hasPrice(price) {
+        if (price == null) return false;
+        const s = String(price).trim().toLowerCase();
+        return s !== '' && s !== '0' && s !== 'null';
+    },
+
     formatPrice(price) {
+        if (price == null || String(price).trim() === '' || String(price).trim().toLowerCase() === 'null') return '';
         function parseValue(str) {
             str = str.trim().toLowerCase();
             if (str.endsWith('k')) {

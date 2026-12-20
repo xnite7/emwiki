@@ -1,7 +1,7 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from '../core/utils.js';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from '../core/valueTiers.js';
-import { isStaffItem } from './item-card.js?v=7';
+import { isStaffItem } from './item-card.js?v=8';
 
 // ==================== PRICE GRAPH ====================
 const PriceGraph = {
@@ -926,7 +926,6 @@ class ItemModal {
         // New gets the tiles' yellow corner ribbon, on the bottom-left corner
         // here so it doesn't sit on the name.
         this.elements.ribbon.hidden = !item.new;
-        tags.classList.toggle('beside-ribbon', !!item.new);
 
         if (spoken.length) {
             const sr = document.createElement('span');
@@ -1252,7 +1251,7 @@ class ItemModal {
         this.elements.description.innerHTML = item.from || '';
 
         // Price
-        if (item.price !== '0') {
+        if (Utils.hasPrice(item.price)) {
             this.updatePriceDisplay();
             this.elements.price.style.display = 'flex';
         } else {
@@ -1750,7 +1749,7 @@ class ItemModal {
 
     updatePriceDisplay() {
         const item = this.currentItem;
-        if (!item || item.price === '0') return;
+        if (!item || !Utils.hasPrice(item.price)) return;
 
         const convertedPrice = this.catalog.convertPrice(item.price);
         const taxLabels = {

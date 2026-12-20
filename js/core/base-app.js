@@ -1,7 +1,7 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=20';
-import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=7';
+import { ItemModal } from '../components/item-modal.js?v=21';
+import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=8';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
 // ==================== BASE APP CLASS ====================
@@ -1667,7 +1667,7 @@ class BaseApp {
             const item = this.allItems.find(i => i.name === itemName);
             if (item) {
                 const priceEl = el.querySelector('.item-price');
-                if (priceEl) {
+                if (priceEl && Utils.hasPrice(item.price)) {
                     priceEl.textContent = this.convertPrice(item.price);
                     if (!item.unstable) {
                         const tip = this.priceTooltip(item.price);
@@ -1688,6 +1688,7 @@ class BaseApp {
     }
 
     convertPrice(price) {
+        if (price == null || String(price).trim().toLowerCase() === 'null') return '';
         if (!price || price.toLowerCase() === 'o/c') return price;
 
         // Items show their ACTUAL stored value — flats stay flat (a 20K item
@@ -1725,7 +1726,7 @@ class BaseApp {
     // value via convertPrice and attaches the "+"/O-C tooltip (or the unstable
     // warning, which takes precedence) as a native title.
     itemPriceHTML(item) {
-        if (item.price === '' || item.price == null) return '';
+        if (item.price === '' || item.price == null || String(item.price).toLowerCase() === 'null') return '';
         const hidden = item.price == '0' ? 'opacity: 0; height: 16px;' : '';
         let cls = 'item-price';
         let title = '';

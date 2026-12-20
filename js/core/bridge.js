@@ -28,14 +28,14 @@ import './vendor.js';
 import './ask.js?v=1'; // window.emAsk: the site's confirm / prompt dialog
 import { Layout } from './layout.js?v=17';
 import { Utils } from './utils.js';
-import { BaseApp } from './base-app.js?v=34';
-import { PriceGraph, ItemModal } from '../components/item-modal.js?v=20';
+import { BaseApp } from './base-app.js?v=35';
+import { PriceGraph, ItemModal } from '../components/item-modal.js?v=21';
 import { Auth } from './auth.js?v=8';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
 import { PopoverManager } from './popover-manager.js';
 import { api, ApiError } from './api.js';
-import { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemName } from '../components/item-card.js?v=7';
+import { renderItemCard, addItemBadges, tradeItemHTML, itemVisualHTML, fitItemName } from '../components/item-card.js?v=8';
 import { openSurface } from '../components/surface.js';
 import { Menu } from './menu.js';
 import * as ValueTiers from './valueTiers.js';
