@@ -144,7 +144,8 @@ export function renderItemCard(item, ctx = {}) {
 
     div.appendChild(price);
 
-    if (item.price == '0') {
+    if (!Utils.hasPrice(item.price)) {
+        price.textContent = '';
         price.style.opacity = '0';
         price.style.height = '16px';
     }
