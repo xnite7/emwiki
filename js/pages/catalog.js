@@ -99,7 +99,8 @@ import { ItemMap } from '../components/item-map.js?v=8';
                 const categoryParam = url.searchParams.get('category');
                 const itemParam = url.searchParams.get('item');
                 const qParam = url.searchParams.get('q');
-                if (qParam) {
+                this.pickedListId = url.searchParams.get('list') || this.pickedListId || null;
+                if (qParam && !reset) {
                     const bar = document.getElementById('search-bar');
                     if (bar) bar.value = qParam;
                     this.filters.search = qParam.toLowerCase();
@@ -1596,6 +1597,14 @@ import { ItemMap } from '../components/item-map.js?v=8';
                     clearTimeout(searchTimeout);
                     searchTimeout = setTimeout(() => {
                         this.filters.search = e.target.value.toLowerCase();
+                        // Keep ?q in step with the box, so Back never brings an old search back
+                        const u = new URL(window.location);
+                        if (u.searchParams.has('q') || u.searchParams.has('list')) {
+                            u.searchParams.delete('q');
+                            u.searchParams.delete('list');
+                            this.pickedListId = null;
+                            history.replaceState(history.state, '', u);
+                        }
                         this.applyFilters();
                     }, 300);
                 });
@@ -1693,6 +1702,12 @@ import { ItemMap } from '../components/item-map.js?v=8';
                 const m = /^\s*"([^"]+)"?\s*(.*)$/.exec(search || '');
                 if (!m) return null;
                 const want = m[1].trim().toLowerCase();
+                // Opened from a list's "View all in Catalog": keep that exact list,
+                // even if another list (or the Wishlist) has the same name.
+                const picked = this.pickedListId && (this.customLists || []).find(l => String(l.id) === String(this.pickedListId));
+                if (picked && String(picked.name).trim().toLowerCase() === want) {
+                    return { name: picked.name, names: new Set(picked.items || []), rest: m[2].trim().toLowerCase() };
+                }
                 const lists = [{ name: 'Wishlist', items: this.wishlist || [] }, ...(this.customLists || [])];
                 const list = lists.find(l => String(l.name).trim().toLowerCase() === want)
                     || lists.find(l => String(l.name).trim().toLowerCase().startsWith(want));

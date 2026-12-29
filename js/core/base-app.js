@@ -1499,13 +1499,14 @@ class BaseApp {
             const bar = document.getElementById('search-bar');
             if (bar && typeof this.applyFilters === 'function' && location.pathname.startsWith('/catalog')) {
                 this.closeStats?.();
+                this.pickedListId = custom.id;
                 bar.value = q;
                 this.filters.search = q.toLowerCase();
                 this.applyFilters();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 return;
             }
-            window.location.href = `/catalog?q=${encodeURIComponent(q)}`;
+            window.location.href = `/catalog?q=${encodeURIComponent(q)}&list=${encodeURIComponent(custom.id)}`;
             return;
         }
         // Wishlist / Liked: the catalog's own filter

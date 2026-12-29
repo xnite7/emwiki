@@ -1253,17 +1253,13 @@ class ItemModal {
         // the prices): show them side by side so each price sits next to its source.
         const fromLines = String(item.from || '').split(/<br\s*\/?>/i).map(l => l.trim()).filter(Boolean);
         const priceLines = String(item['price/code/rarity'] || '').split('<br>').map(l => l.trim()).filter(Boolean);
-        const paired = fromLines.length > 1 && fromLines.length === priceLines.length;
+        const pairs = fromLines.length > 1 && priceLines.length ? ItemModal.pairSources(fromLines, priceLines) : null;
+        const paired = !!pairs;
         this.elements.description.classList.toggle('is-paired', paired);
         if (paired) {
-            // In the price field, "^" means "same price as the line above" and "-" means
-            // "no price for this source", so every source can get its own line.
-            let last = '';
-            this.elements.description.innerHTML = fromLines.map((src, i) => {
-                let p = priceLines[i];
-                if (p === '^') p = last; else if (p === '-') p = ''; else last = p;
-                return `<div class="source-row"><span class="source-text">${src}</span><span class="source-price">${p ? this.formatDetail(p) : ''}</span></div>`;
-            }).join('');
+            this.elements.description.innerHTML = fromLines.map((src, i) =>
+                `<div class="source-row"><span class="source-text">${src}</span><span class="source-price">${pairs[i] ? this.formatDetail(pairs[i]) : ''}</span></div>`
+            ).join('');
         }
 
         // Price
@@ -1434,6 +1430,49 @@ class ItemModal {
         } else if (creditsEl) {
             creditsEl.style.display = 'none';
         }
+    }
+
+    /* Which price goes with which source. Same number of lines: line by line
+     * ("^" = same as above, "-" = none). Otherwise each price goes to the sources
+     * of its kind (Coins to a Coin Shop, Stars to a Star Shop, a code to "Code"...),
+     * sources like Gamenights get none. Returns null when it can't tell for sure,
+     * and the card keeps the old layout. */
+    static pairSources(sources, prices) {
+        if (sources.length === prices.length) {
+            let last = '';
+            return prices.map(p => (p === '^' ? last : p === '-' ? '' : (last = p)));
+        }
+        const kindOfPrice = (p) => {
+            const l = p.toLowerCase();
+            if (l.includes('expired') || l.startsWith('"') || /\bcode\b/.test(l)) return 'code';
+            for (const k of ['coins', 'stars', 'baubles', 'pumpkins', 'robux', 'eggs', 'opals', 'visors', 'tokens'])
+                if (l.includes(k)) return k;
+            if (l.includes('unobtainable')) return 'unob';
+            if (l.includes('%')) return 'chance';
+            if (l.includes('http')) return 'link';
+            if (l.startsWith('rank')) return 'rank';
+            return null;
+        };
+        const SOURCE_KINDS = {
+            code: /\bcode\b/, coins: /coin shop|\bcoins?\b/, stars: /star shop|star progression|\bstars?\b/,
+            baubles: /festive shop|endless sack|gift globe|bauble/, pumpkins: /halloween shop|pumpkin/,
+            robux: /gamepass|robux|vip|premium shop|dev product|bundle/, eggs: /egg shop|egg hunt/, opals: /opal/,
+            visors: /visor/, tokens: /token/, unob: /staff|unreleased|given to|translator/,
+            chance: /chest|crate|case|spin|wheel|lucky|bag|soul|daily reward/, rank: /party reward|epic party|\brank\b/,
+            link: /community|ugc|catalog|group|tradeable via/,
+        };
+        const out = new Array(sources.length).fill(null);
+        const kinds = prices.map(kindOfPrice);
+        for (let pi = 0; pi < prices.length; pi++) {
+            const k = kinds[pi];
+            if (!k) return null;
+            const free = sources.map((s, i) => i).filter(i => out[i] === null && SOURCE_KINDS[k].test(sources[i].toLowerCase()));
+            if (!free.length) return null;
+            // The same kind comes again later (e.g. two Coin Shop prices): this one takes one source
+            const take = kinds.slice(pi + 1).includes(k) ? free.slice(0, 1) : free;
+            for (const i of take) out[i] = prices[pi];
+        }
+        return out.map(p => p || '');
     }
 
     formatDetail(detail) {
