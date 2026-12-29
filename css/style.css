@@ -6145,8 +6145,11 @@ html.item-map-open body {
     .ml-tile-soon { background: var(--ml-tile); }
     .ml-tile-soon .ml-bag { width: 38%; height: 38%; }
     .ml-tile-new svg { width: 26%; height: 26%; }
-    .ml-row-name { font-size: 13.5px; font-weight: 700; }
-    .ml-row-sub { font-size: 11.5px; }
+    /* Same line heights with or without an icon, so the three columns line up */
+    .ml-row-name { height: 20px; font-size: 13.5px; font-weight: 700; line-height: 20px; }
+    .ml-row-sub { display: flex; align-items: center; gap: .35em; height: 18px; font-size: 11.5px; line-height: 18px; }
+    .ml-row-name > .ml-phone-only, .ml-row-sub > .ml-phone-only { display: flex !important; align-items: center; gap: .35em; }
+    .ml-row-name .ml-glyph { display: block; width: 15px; height: 15px; }
     .ml-dot { display: block; }
     .ml-collage img { width: 72%; height: 72%; }
     .ml-row .ml-soon { padding: 2px 5px; font-size: 8.5px; margin-left: 2px; }

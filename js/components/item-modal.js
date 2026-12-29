@@ -1384,7 +1384,7 @@ class ItemModal {
             this.elements.image.style.display = 'block';
             this.elements.svg.style.display = 'none';
             this.elements.title.style.opacity = 'unset';
-            this.elements.title.style.lineHeight = 'unset';
+            this.elements.title.style.lineHeight = '';
 
         } else if (item.svg) {
             this.elements.svg.outerHTML = item.svg;
@@ -1441,8 +1441,9 @@ class ItemModal {
             Utils.getRobloxUsername(item.credits).then(username => {
                 if (this.currentItem !== item) return;   // swiped on before this arrived
                 creditsEl.textContent = username;
+                creditsEl.style.display = 'block';
             });
-            creditsEl.style.display = 'block';
+            creditsEl.style.display = 'none';   // no bare "by" while the name loads
         } else if (creditsEl) {
             creditsEl.style.display = 'none';
         }
