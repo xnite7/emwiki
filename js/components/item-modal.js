@@ -1264,11 +1264,18 @@ class ItemModal {
                 // "(Season 11)" at the end is what tells sources apart, so only the
                 // part before it is ever shortened.
                 const [, head, tail] = /^(.*?)(\s*\([^()]*\))?$/.exec(src) || [null, src, ''];
-                const price = pairs[i].map(p => this.formatDetail(p)).join('');
-                const under = pairs[i].length > 1 || /https?:/.test(pairs[i][0] || '');
-                return `<div class="source-row${under ? ' is-under' : ''}"${under ? ' data-under' : ''}>`
-                    + `<span class="source-text"><span class="source-head">${head}</span>${tail ? `<span class="source-tail">${tail.trim()}</span>` : ''}</span>`
-                    + (price ? `<span class="source-price">${price}</span>` : '') + '</div>';
+                const text = `<span class="source-text"><span class="source-head">${head}</span>${tail ? `<span class="source-tail">${tail.trim()}</span>` : ''}</span>`;
+                // A link (badge, game, catalog page) makes the whole row the link, with an arrow
+                const url = pairs[i].map(p => /https?:\/\/[^\s"<>]+/.exec(p)?.[0]).find(Boolean);
+                const prices = pairs[i].filter(p => !/https?:/.test(p));
+                const price = prices.map(p => this.formatDetail(p)).join('');
+                const priceHtml = price ? `<span class="source-price">${price}</span>` : '';
+                if (url) {
+                    return `<a class="source-row is-link" data-fixed href="${url}" target="_blank" rel="noopener" title="${this.linkLabel(url)}">`
+                        + `${text}${priceHtml}<svg class="source-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>`;
+                }
+                const under = prices.length > 1;
+                return `<div class="source-row${under ? ' is-under' : ''}"${under ? ' data-fixed' : ''}>${text}${priceHtml}</div>`;
             }).join('');
             this.watchSources();
         }
@@ -1450,7 +1457,7 @@ class ItemModal {
         const box = this.elements.description;
         const room = box.clientWidth;
         if (!room || !box.classList.contains('is-paired')) return;
-        for (const row of box.querySelectorAll('.source-row:not([data-under])')) {
+        for (const row of box.querySelectorAll('.source-row:not([data-fixed])')) {
             const over = (...layout) => {
                 row.className = ['source-row', 'is-measuring', ...layout].join(' ');
                 return row.offsetWidth - room;
@@ -1531,19 +1538,30 @@ class ItemModal {
         return out.map(p => p || '');
     }
 
+    // Say where a link goes: a game, a catalog item, a badge...
+    linkLabel(url) {
+        return !url.includes('roblox.com') ? 'Open Link'
+            : /\/games\//.test(url) ? 'Play on Roblox'
+            : /\/(catalog|bundles)\//.test(url) ? 'View in Catalog'
+            : /\/badges\//.test(url) ? 'View Badge'
+            : /\/game-pass\//.test(url) ? 'View Game Pass'
+            : 'Open on Roblox';
+    }
+
     formatDetail(detail) {
+        // Codes: an icon in front says expired (crossed circle) or active (tick)
+        const code = /^\s*\[(expired|active)\]\s*(.*)$/i.exec(detail);
+        if (code) {
+            const active = code[1].toLowerCase() === 'active';
+            return `<div class="detail-item detail-code ${active ? 'is-active' : 'is-expired'}" title="${active ? 'Active' : 'Expired'} code">`
+                + `<svg class="code-icon" viewBox="0 0 24 24" role="img" aria-label="${active ? 'Active' : 'Expired'}"><circle cx="12" cy="12" r="9"/><path d="${active ? 'm8 12.3 2.8 2.8L16 9.6' : 'm9 9 6 6m0-6-6 6'}"/></svg>`
+                + `<span>${code[2]}</span></div>`;
+        }
         // Check if it's a URL first
         const urlPattern = /https?:\/\/[^\s]+/;
         if (urlPattern.test(detail)) {
             const url = detail.match(urlPattern)[0];
-            const isRoblox = url.includes('roblox.com');
-            // Say where the link goes: a game, a catalog item, a badge…
-            const label = !isRoblox ? 'Open Link'
-                : /\/games\//.test(url) ? 'Play on Roblox'
-                : /\/(catalog|bundles)\//.test(url) ? 'View in Catalog'
-                : /\/badges\//.test(url) ? 'View Badge'
-                : /\/game-pass\//.test(url) ? 'View Game Pass'
-                : 'Open on Roblox';
+            const label = this.linkLabel(url);
 
             return `
             <a href="${url}" target="_blank" rel="noopener" class="detail-link-btn">
