@@ -5204,7 +5204,7 @@ body {
       notch area rather than centred across it ── */
 @media (max-width: 767.98px) {
     #auth-button {
-        top: 8px;
+        top: calc(env(safe-area-inset-top, 0px) + 6px);
     }
 
     #user-profile-btn {
