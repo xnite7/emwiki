@@ -1444,7 +1444,7 @@ class ItemModal {
         }
         const kindOfPrice = (p) => {
             const l = p.toLowerCase();
-            if (l.includes('expired') || l.startsWith('"') || /\bcode\b/.test(l)) return 'code';
+            if (/\[(expired|active)\]/.test(l) || l.startsWith('"') || /\bcode\b/.test(l)) return 'code';
             for (const k of ['coins', 'stars', 'baubles', 'pumpkins', 'robux', 'eggs', 'opals', 'visors', 'tokens'])
                 if (l.includes(k)) return k;
             if (l.includes('unobtainable')) return 'unob';
