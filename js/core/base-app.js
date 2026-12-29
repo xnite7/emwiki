@@ -1492,7 +1492,23 @@ class BaseApp {
     }
 
     viewAllInCatalog() {
-        // Navigate to catalog page with the current list mode as filter parameter
+        // Your own lists open as a "List name" search, so you can sort and filter them
+        const custom = this.currentListMode.startsWith('list:') ? this.currentCustomList() : null;
+        if (custom) {
+            const q = `"${custom.name}"`;
+            const bar = document.getElementById('search-bar');
+            if (bar && typeof this.applyFilters === 'function' && location.pathname.startsWith('/catalog')) {
+                this.closeStats?.();
+                bar.value = q;
+                this.filters.search = q.toLowerCase();
+                this.applyFilters();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            window.location.href = `/catalog?q=${encodeURIComponent(q)}`;
+            return;
+        }
+        // Wishlist / Liked: the catalog's own filter
         window.location.href = `/catalog?filter=${this.currentListMode}`;
     }
 

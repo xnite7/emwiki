@@ -98,6 +98,12 @@ import { ItemMap } from '../components/item-map.js?v=8';
                 const creditsParam = url.searchParams.get('credits');
                 const categoryParam = url.searchParams.get('category');
                 const itemParam = url.searchParams.get('item');
+                const qParam = url.searchParams.get('q');
+                if (qParam) {
+                    const bar = document.getElementById('search-bar');
+                    if (bar) bar.value = qParam;
+                    this.filters.search = qParam.toLowerCase();
+                }
 
                 // Reset all filters first if requested (for popstate)
                 if (reset) {

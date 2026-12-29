@@ -1256,9 +1256,14 @@ class ItemModal {
         const paired = fromLines.length > 1 && fromLines.length === priceLines.length;
         this.elements.description.classList.toggle('is-paired', paired);
         if (paired) {
-            this.elements.description.innerHTML = fromLines.map((src, i) =>
-                `<div class="source-row"><span class="source-text">${src}</span><span class="source-price">${this.formatDetail(priceLines[i])}</span></div>`
-            ).join('');
+            // In the price field, "^" means "same price as the line above" and "-" means
+            // "no price for this source", so every source can get its own line.
+            let last = '';
+            this.elements.description.innerHTML = fromLines.map((src, i) => {
+                let p = priceLines[i];
+                if (p === '^') p = last; else if (p === '-') p = ''; else last = p;
+                return `<div class="source-row"><span class="source-text">${src}</span><span class="source-price">${p ? this.formatDetail(p) : ''}</span></div>`;
+            }).join('');
         }
 
         // Price
@@ -1391,7 +1396,7 @@ class ItemModal {
 
         // Additional details
         if (item['price/code/rarity'] && !paired) {
-            const details = item['price/code/rarity'].split('<br>').filter(Boolean);
+            const details = item['price/code/rarity'].split('<br>').map(d => d.trim()).filter(d => d && d !== '^' && d !== '-');
             const appendedDetails = new Set();
             this.elements.details.innerHTML = details.map(detail => {
                 if (appendedDetails.has(detail)) return '';
