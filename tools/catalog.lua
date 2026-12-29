@@ -196,6 +196,18 @@ end
 local MAX_PRICE = 9999999
 local PLACEHOLDER_PIC = 281754128 -- the generic "title" picture, never a real item picture
 
+-- Roblox font file names drop the spaces ("GrenzeGotisch"); the site's fonts use
+-- the real family names ("Grenze Gotisch").
+local FONT_NAMES = {
+    GrenzeGotisch = "Grenze Gotisch", AccanthisADFStd = "Accanthis ADF Std", LuckiestGuy = "Luckiest Guy",
+    ComicNeueAngular = "Comic Neue Angular", PermanentMarker = "Permanent Marker", PressStart2P = "Press Start 2P",
+}
+local function cssFont(name)
+    if FONT_NAMES[name] then return FONT_NAMES[name] end
+    if name == "BuilderSans" then return name end
+    return (name:gsub("(%l)(%u)", "%1 %2"))
+end
+
 local function analyze(obj)
     local info = { obj = obj, lines = dump(obj) }
     local pic = child(obj, "pic")
@@ -228,7 +240,7 @@ local function analyze(obj)
                 if d:IsA("TextLabel") then
                     local ok, fam = pcall(function() return tostring(d.FontFace.Family) end)
                     local name = ok and fam:match("([^/]+)%.json$")
-                    if name and name ~= "Arial" then info.fields.font = name break end
+                    if name and name ~= "Arial" then info.fields.font = cssFont(name) break end
                 end
             end
         end
@@ -283,8 +295,29 @@ local function titleLayers(info)
             if d.Parent:IsA("TextLabel") then nested[#nested + 1] = d else root = root or d end
         end
     end
-    if #nested > 0 then return nested end
-    return root and { root } or nil
+    local list = #nested > 0 and nested or (root and { root } or nil)
+    if not list then return nil end
+    -- Draw order: Roblox paints lower ZIndex first. Same ZIndex: widest stroke at
+    -- the back, so an outline layer never covers the text in front of it.
+    local function strokeOf(l)
+        local st = l:FindFirstChildOfClass("UIStroke")
+        return (st and st.Enabled ~= false and st.Transparency < 1) and st.Thickness or 0
+    end
+    local visible = {}
+    for i, l in ipairs(list) do
+        if l.Visible and (l.TextTransparency < 1 or strokeOf(l) > 0) then
+            visible[#visible + 1] = { l = l, i = i, z = l.ZIndex, w = strokeOf(l) }
+        end
+    end
+    if #visible == 0 then visible = { { l = list[1], i = 1, z = 0, w = 0 } } end
+    table.sort(visible, function(a, b)
+        if a.z ~= b.z then return a.z < b.z end
+        if a.w ~= b.w then return a.w > b.w end
+        return a.i < b.i
+    end)
+    local out = {}
+    for _, v in ipairs(visible) do out[#out + 1] = v.l end
+    return out
 end
 
 local function titleSvg(info)
@@ -297,6 +330,13 @@ local function titleSvg(info)
     local width = size * #text * 0.55
     pcall(function()
         width = TextService:GetTextSize(text, size, Enum.Font.Arimo, Vector2.new(10000, 10000)).X
+    end)
+    -- Measure with the title's own font so the picture isn't cut off or padded
+    pcall(function()
+        local p = Instance.new("GetTextBoundsParams")
+        p.Text, p.Size, p.Width = text, size, 10000
+        p.Font = layers[#layers].FontFace
+        width = TextService:GetTextBoundsAsync(p).X
     end)
     width = math.max(width, size * 0.5)
     local font = trim(info.fields.font) ~= "" and trim(info.fields.font) or "Arimo"
@@ -328,7 +368,9 @@ local function titleSvg(info)
         local bits = ""
         if strokeAttr then
             bits = string.format(' stroke="%s" stroke-width="%.2f" paint-order="stroke" stroke-miterlimit="3"', strokeAttr, strokeW)
+            if stroke.Transparency > 0 then bits = bits .. string.format(' stroke-opacity="%.2f"', 1 - stroke.Transparency) end
         end
+        if l.TextTransparency > 0 then bits = bits .. string.format(' fill-opacity="%.2f"', 1 - l.TextTransparency) end
         texts[#texts + 1] = string.format('<text x="500" y="500" text-anchor="middle"%s fill="%s">%s</text>',
             bits, fill, xmlEscape(text))
     end

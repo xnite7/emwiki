@@ -205,7 +205,7 @@
 					const div = this.createItemElement(item)
 					const priceCodeRarity = item['price/code/rarity'];
 					if (item.weeklystar) {
-						div.querySelector('.item-price').textContent = priceCodeRarity?.toLowerCase().split('<br>').pop().replace(' stars', '');
+						div.querySelector('.item-price').textContent = (priceCodeRarity || '').toLowerCase().split('<br>').map(l => l.trim()).filter(l => l && l !== '^' && l !== '-').pop()?.replace(' stars', '') || '';
 						div.querySelector('.item-price').classList.replace('item-price', 'star-price');
 						const outlineColors = {
 							'60': '#b31aff',

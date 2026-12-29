@@ -9,7 +9,7 @@
    ========================================================================== */
 @layer reset, tokens, base, layout, components, pages, utilities;
 
-@import url("../css/fonts.css?v=5");
+@import url("../css/fonts.css?v=6");
 @import url("../css/tokens.css?v=12") layer(tokens);
 @import url("../css/base.css?v=11") layer(base);
 @import url("../css/layout.css?v=27") layer(layout);

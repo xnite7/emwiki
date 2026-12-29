@@ -1,6 +1,6 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=21';
+import { ItemModal } from '../components/item-modal.js?v=22';
 import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=8';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
@@ -274,6 +274,8 @@ class BaseApp {
                 if (before.has(n) !== after.has(n)) this.updateCatalogItemButtons(n);
             }
             this.renderListChips?.();
+            // A "List name" search typed before the lists arrived: run it again now
+            if (/^\s*"/.test(this.filters?.search || '')) this.applyFilters?.();
         } catch { /* lists stay empty; the rest of the page works */ }
     }
 
@@ -1490,7 +1492,24 @@ class BaseApp {
     }
 
     viewAllInCatalog() {
-        // Navigate to catalog page with the current list mode as filter parameter
+        // Your own lists open as a "List name" search, so you can sort and filter them
+        const custom = this.currentListMode.startsWith('list:') ? this.currentCustomList() : null;
+        if (custom) {
+            const q = `"${custom.name}"`;
+            const bar = document.getElementById('search-bar');
+            if (bar && typeof this.applyFilters === 'function' && location.pathname.startsWith('/catalog')) {
+                this.closeStats?.();
+                this.pickedListId = custom.id;
+                bar.value = q;
+                this.filters.search = q.toLowerCase();
+                this.applyFilters();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+            window.location.href = `/catalog?q=${encodeURIComponent(q)}&list=${encodeURIComponent(custom.id)}`;
+            return;
+        }
+        // Wishlist / Liked: the catalog's own filter
         window.location.href = `/catalog?filter=${this.currentListMode}`;
     }
 

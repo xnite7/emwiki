@@ -28,8 +28,8 @@ import './vendor.js';
 import './ask.js?v=1'; // window.emAsk: the site's confirm / prompt dialog
 import { Layout } from './layout.js?v=17';
 import { Utils } from './utils.js';
-import { BaseApp } from './base-app.js?v=35';
-import { PriceGraph, ItemModal } from '../components/item-modal.js?v=21';
+import { BaseApp } from './base-app.js?v=36';
+import { PriceGraph, ItemModal } from '../components/item-modal.js?v=22';
 import { Auth } from './auth.js?v=8';
 import { CountdownManager } from './countdown.js';
 import { Confetti } from './confetti.js';
