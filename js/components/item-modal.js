@@ -1445,7 +1445,7 @@ class ItemModal {
         const kindOfPrice = (p) => {
             const l = p.toLowerCase();
             if (/\[(expired|active)\]/.test(l) || l.startsWith('"') || /\bcode\b/.test(l)) return 'code';
-            for (const k of ['coins', 'stars', 'baubles', 'pumpkins', 'robux', 'eggs', 'opals', 'visors', 'tokens'])
+            for (const k of ['coins', 'stars', 'baubles', 'pumpkins', 'robux', 'eggs', 'opals', 'visors', 'tokens', 'candies', 'letters'])
                 if (l.includes(k)) return k;
             if (l.includes('unobtainable')) return 'unob';
             if (l.includes('%')) return 'chance';
@@ -1457,7 +1457,7 @@ class ItemModal {
             code: /\bcode\b/, coins: /coin shop|\bcoins?\b/, stars: /star shop|star progression|\bstars?\b/,
             baubles: /festive shop|endless sack|gift globe|bauble/, pumpkins: /halloween shop|pumpkin/,
             robux: /gamepass|robux|vip|premium shop|dev product|bundle/, eggs: /egg shop|egg hunt/, opals: /opal/,
-            visors: /visor/, tokens: /token/, unob: /staff|unreleased|given to|translator/,
+            visors: /visor|sports bag/, tokens: /token/, candies: /cand(y|ies)|cauldron/, letters: /letter/, unob: /staff|unreleased|given to|translator/,
             chance: /chest|crate|case|spin|wheel|lucky|bag|soul|daily reward/, rank: /party reward|epic party|\brank\b/,
             link: /community|ugc|catalog|group|tradeable via/,
         };
