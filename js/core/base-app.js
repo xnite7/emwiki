@@ -1112,8 +1112,44 @@ class BaseApp {
             dash.dataset.outside = '1';
             dash.addEventListener('pointerdown', (e) => { if (e.target === dash) this.closeStats(); });
         }
+        if (panel && !panel.dataset.pull) { panel.dataset.pull = '1'; this.setupPullToClose(panel); }
         await this.updateStatsIfOpen();
         document.getElementById('profile-dropdown')?.hidePopover();
+    }
+
+    /* Phones: pull My Lists down from the top to close it, like a sheet. */
+    setupPullToClose(panel) {
+        let startY = 0, startT = 0, dy = 0, pulling = false;
+        const reset = () => {
+            panel.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)';
+            panel.style.transform = '';
+            panel.parentElement.style.background = '';
+        };
+        panel.addEventListener('touchstart', (e) => {
+            if (!this.mlPhone() || e.touches.length !== 1 || panel.scrollTop > 0) { pulling = false; return; }
+            startY = e.touches[0].clientY; startT = performance.now(); dy = 0; pulling = true;
+            panel.style.transition = 'none';
+        }, { passive: true });
+        panel.addEventListener('touchmove', (e) => {
+            if (!pulling) return;
+            dy = e.touches[0].clientY - startY;
+            if (dy <= 0 || panel.scrollTop > 0) { panel.style.transform = ''; return; }
+            e.preventDefault();
+            panel.style.transform = `translateY(${dy}px)`;
+            panel.parentElement.style.background = `rgba(0,0,0,${Math.max(0.2, 0.9 - dy / 600)})`;
+        }, { passive: false });
+        const end = () => {
+            if (!pulling) return;
+            pulling = false;
+            const fast = dy > 50 && dy / Math.max(1, performance.now() - startT) > 0.6;
+            if (dy > 140 || fast) {
+                panel.style.transition = 'transform .22s ease-in';
+                panel.style.transform = 'translateY(100%)';
+                setTimeout(() => { this.closeStats(); panel.style.transition = 'none'; panel.style.transform = ''; panel.parentElement.style.background = ''; }, 220);
+            } else reset();
+        };
+        panel.addEventListener('touchend', end);
+        panel.addEventListener('touchcancel', end);
     }
 
     closeStats() {
