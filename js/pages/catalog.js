@@ -1699,8 +1699,21 @@ import { ItemMap } from '../components/item-map.js?v=8';
             // "Inventory Screenshot" (in quotes) picks one of your lists, or "Wishlist".
             // Anything after the closing quote still searches inside that list.
             parseListQuery(search) {
-                const m = /^\s*"([^"]+)"?\s*(.*)$/.exec(search || '');
-                if (!m) return null;
+                // List names can hold quotes (My "rare" items): try the last quote first,
+                // then each earlier one, then no closing quote (still typing).
+                const str = String(search || '');
+                const open = str.search(/\S/);
+                if (open < 0 || str[open] !== '"') return null;
+                const ends = [];
+                for (let i = str.length - 1; i > open; i--) if (str[i] === '"') ends.push(i);
+                const tries = ends.map(e => [str.slice(open + 1, e), str.slice(e + 1)]);
+                tries.push([str.slice(open + 1), '']);
+                const lowerNames = [{ name: 'Wishlist' }, ...(this.customLists || [])].map(l => String(l.name).trim().toLowerCase());
+                const hit = tries.find(([n]) => lowerNames.includes(n.trim().toLowerCase()))
+                    || tries.find(([n]) => n.trim() && lowerNames.some(x => x.startsWith(n.trim().toLowerCase())));
+                if (!hit) return null;
+                const m = [null, hit[0], hit[1]];
+                if (!m[1].trim()) return null;
                 const want = m[1].trim().toLowerCase();
                 // Opened from a list's "View all in Catalog": keep that exact list,
                 // even if another list (or the Wishlist) has the same name.

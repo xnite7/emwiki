@@ -965,7 +965,9 @@ main {
    signalling a volatile value (new / returning to Gamenight / inflated). */
 .item-price.unstable,
 .modal-price h2.unstable {
-    color: var(--danger);
+    /* Light red so it still reads on the dark price pill over any card colour */
+    color: #ffc9c9;
+    text-shadow: 0 1px 2px rgb(0 0 0 / .45);
 }
 
 /* Tier-labelled price on cards: help cursor hints the native title tooltip
@@ -977,7 +979,7 @@ main {
 .unstable-mark {
     margin-left: 2px;
     font-weight: bold;
-    color: var(--danger);
+    color: #ff8f8f;
     cursor: help;
 }
 
