@@ -1249,6 +1249,17 @@ class ItemModal {
         }
         
         this.elements.description.innerHTML = item.from || '';
+        // Sources and prices line up one-to-one (line 3 of "from" goes with line 3 of
+        // the prices): show them side by side so each price sits next to its source.
+        const fromLines = String(item.from || '').split(/<br\s*\/?>/i).map(l => l.trim()).filter(Boolean);
+        const priceLines = String(item['price/code/rarity'] || '').split('<br>').map(l => l.trim()).filter(Boolean);
+        const paired = fromLines.length > 1 && fromLines.length === priceLines.length;
+        this.elements.description.classList.toggle('is-paired', paired);
+        if (paired) {
+            this.elements.description.innerHTML = fromLines.map((src, i) =>
+                `<div class="source-row"><span class="source-text">${src}</span><span class="source-price">${this.formatDetail(priceLines[i])}</span></div>`
+            ).join('');
+        }
 
         // Price
         if (Utils.hasPrice(item.price)) {
@@ -1379,7 +1390,7 @@ class ItemModal {
         this.renderUpdated(item);
 
         // Additional details
-        if (item['price/code/rarity']) {
+        if (item['price/code/rarity'] && !paired) {
             const details = item['price/code/rarity'].split('<br>').filter(Boolean);
             const appendedDetails = new Set();
             this.elements.details.innerHTML = details.map(detail => {

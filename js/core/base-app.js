@@ -1,6 +1,6 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=21';
+import { ItemModal } from '../components/item-modal.js?v=22';
 import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=8';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
@@ -274,6 +274,8 @@ class BaseApp {
                 if (before.has(n) !== after.has(n)) this.updateCatalogItemButtons(n);
             }
             this.renderListChips?.();
+            // A "List name" search typed before the lists arrived: run it again now
+            if (/^\s*"/.test(this.filters?.search || '')) this.applyFilters?.();
         } catch { /* lists stay empty; the rest of the page works */ }
     }
 

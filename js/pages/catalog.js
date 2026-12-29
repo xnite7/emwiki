@@ -1681,11 +1681,25 @@ import { ItemMap } from '../components/item-map.js?v=8';
                 }
             }
 
+            // "Inventory Screenshot" (in quotes) picks one of your lists, or "Wishlist".
+            // Anything after the closing quote still searches inside that list.
+            parseListQuery(search) {
+                const m = /^\s*"([^"]+)"?\s*(.*)$/.exec(search || '');
+                if (!m) return null;
+                const want = m[1].trim().toLowerCase();
+                const lists = [{ name: 'Wishlist', items: this.wishlist || [] }, ...(this.customLists || [])];
+                const list = lists.find(l => String(l.name).trim().toLowerCase() === want)
+                    || lists.find(l => String(l.name).trim().toLowerCase().startsWith(want));
+                if (!list) return null;
+                return { name: list.name, names: new Set(list.items || []), rest: m[2].trim().toLowerCase() };
+            }
+
             applyFilters() {
                 // Increment request ID to cancel any pending batch loads
                 
                 this.filterRequestId++;
                 const currentRequestId = this.filterRequestId;
+                const listQuery = this.parseListQuery(this.filters.search);
 
                 this.filtered = this.allItems.filter(item => {
                     
@@ -1727,14 +1741,18 @@ import { ItemMap } from '../components/item-map.js?v=8';
                         }
                     }
 
+                    // "List name" in quotes: only that list's items (rest of the text still searches)
+                    if (listQuery && !listQuery.names.has(item.name)) return false;
+                    const text = listQuery ? listQuery.rest : this.filters.search;
+
                     // Search filter (by name, alias, or description)
-                    if (this.filters.search) {
-                        const nameMatches = item.name.toLowerCase().includes(this.filters.search.toLowerCase());
+                    if (text) {
+                        const nameMatches = item.name.toLowerCase().includes(text);
                         const aliasMatches = item.alias && typeof item.alias === 'string' && item.alias.trim()
-                            ? item.alias.toLowerCase().includes(this.filters.search.toLowerCase())
+                            ? item.alias.toLowerCase().includes(text)
                             : false;
                         const descMatches = item.from
-                            ? item.from.toLowerCase().replace(/<br>/g, ' ').includes(this.filters.search.toLowerCase())
+                            ? item.from.toLowerCase().replace(/<br>/g, ' ').includes(text)
                             : false;
 
                         if (!nameMatches && !aliasMatches && !descMatches) {
@@ -1832,8 +1850,8 @@ import { ItemMap } from '../components/item-map.js?v=8';
 
                 // When searching, keep direct name/alias hits ahead of items that
                 // only matched through their description, so exact items surface first.
-                if (this.filters.search) {
-                    const q = this.filters.search;
+                const q = listQuery ? listQuery.rest : this.filters.search;
+                if (q) {
                     const direct = (i) => i.name.toLowerCase().includes(q) ||
                         (typeof i.alias === 'string' && i.alias.toLowerCase().includes(q));
                     this.filtered = [...this.filtered.filter(direct), ...this.filtered.filter(i => !direct(i))];
