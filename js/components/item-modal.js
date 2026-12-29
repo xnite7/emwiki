@@ -1555,7 +1555,7 @@ class ItemModal {
             const active = code[1].toLowerCase() === 'active';
             return `<div class="detail-item detail-code ${active ? 'is-active' : 'is-expired'}" title="${active ? 'Active' : 'Expired'} code">`
                 + `<svg class="code-icon" viewBox="0 0 24 24" role="img" aria-label="${active ? 'Active' : 'Expired'}"><circle cx="12" cy="12" r="9"/><path d="${active ? 'm8 12.3 2.8 2.8L16 9.6' : 'm9 9 6 6m0-6-6 6'}"/></svg>`
-                + `<span>${code[2].trim().replace(/^["“”]|["“”]$/g, '')}</span></div>`;
+                + `<span>${code[2].trim().replace(/^["“”]+|["“”]+$/g, '')}</span></div>`;
         }
         // Check if it's a URL first
         const urlPattern = /https?:\/\/[^\s]+/;
