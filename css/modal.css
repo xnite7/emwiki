@@ -533,10 +533,10 @@ html:has(.item-modal.active) {
 
 .modal-quantity {
     font-family: 'Nothing You Could Do';
-    font-size: var(--text-3xl);
+    font-size: 22px;
     font-weight: bold;
     color: #ffffff;
-    line-height: 45px;
+    line-height: 38px;
     height: 0px;
     filter: opacity(0.5);
     z-index: 10;
@@ -2066,6 +2066,10 @@ background: linear-gradient(135deg, #feffa0 0%, #fff2a0 100%);
 }
 .source-price .detail-icon { width: 17px; height: 17px; object-fit: contain; }
 .source-row.is-under .detail-item { white-space: normal; overflow-wrap: anywhere; }
+
+/* Text wraps beside its price */
+.source-row.is-wrap .source-text { white-space: normal; text-wrap: pretty; }
+.source-row.is-wrap .source-tail { flex: 0 1 auto; }
 
 /* The whole row is the link: arrow on the right, text wraps beside it */
 a.source-row.is-link { color: inherit; text-decoration: none; cursor: pointer; transition: background-color .15s; }

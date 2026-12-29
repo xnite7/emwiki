@@ -1253,21 +1253,19 @@ class ItemModal {
         const fromLines = String(item.from || '').split(/<br\s*\/?>/i).map(l => l.trim()).filter(Boolean);
         const priceLines = String(item['price/code/rarity'] || '').split('<br>').map(l => l.trim()).filter(Boolean);
         // One source owns every price; several are matched up by pairSources.
-        const pairs = !fromLines.length || !priceLines.length ? null
+        const pairs = !fromLines.length ? null
             : fromLines.length === 1 ? [priceLines.filter(p => p !== '^' && p !== '-')]
             : ItemModal.pairSources(fromLines, priceLines)?.map(p => (p ? [p] : []));
         const paired = !!pairs;
+        const rows = paired ? ItemModal.groupSources(fromLines, pairs) : [];
         this.elements.description.classList.toggle('is-paired', paired);
-        this.elements.description.classList.toggle('is-single', paired && fromLines.length === 1);
+        this.elements.description.classList.toggle('is-single', rows.length === 1);
         if (paired) {
-            this.elements.description.innerHTML = fromLines.map((src, i) => {
-                // "(Season 11)" at the end is what tells sources apart, so only the
-                // part before it is ever shortened.
-                const [, head, tail] = /^(.*?)(\s*\([^()]*\))?$/.exec(src) || [null, src, ''];
-                const text = `<span class="source-text"><span class="source-head">${head}</span>${tail ? `<span class="source-tail">${tail.trim()}</span>` : ''}</span>`;
+            this.elements.description.innerHTML = rows.map(({ head, tail, prices: own }) => {
+                const text = `<span class="source-text"><span class="source-head">${head}</span>${tail ? `<span class="source-tail">(${tail})</span>` : ''}</span>`;
                 // A link (badge, game, catalog page) makes the whole row the link, with an arrow
-                const url = pairs[i].map(p => /https?:\/\/[^\s"<>]+/.exec(p)?.[0]).find(Boolean);
-                const prices = pairs[i].filter(p => !/https?:/.test(p));
+                const url = own.map(p => /https?:\/\/[^\s"<>]+/.exec(p)?.[0]).find(Boolean);
+                const prices = own.filter(p => !/https?:/.test(p));
                 const price = prices.map(p => this.formatDetail(p)).join('');
                 const priceHtml = price ? `<span class="source-price">${price}</span>` : '';
                 if (url) {
@@ -1452,7 +1450,7 @@ class ItemModal {
 
     /* Fit each source next to its price. First that fits wins: all on one line,
      * the "(date)" on a second line, a slightly shortened source (tap it for the
-     * full text), else the price underneath. Runs again when widths change. */
+     * full text), text wrapping beside the price, else the price underneath. Runs again when widths change. */
     fitSources() {
         const box = this.elements.description;
         const room = box.clientWidth;
@@ -1469,6 +1467,8 @@ class ItemModal {
             if (over() <= 0) fit = '';
             else if (tail && over('is-two') <= 0) fit = 'is-two';
             else if (price && !tail && over() <= head.offsetWidth * 0.25) fit = 'is-cut';
+            // Long text wraps beside a short price (or on its own)
+            else if (!price || price.offsetWidth <= room * 0.4) fit = tail ? 'is-two is-wrap' : 'is-wrap';
             row.className = `source-row ${fit}`.trim();
         }
     }
@@ -1493,6 +1493,30 @@ class ItemModal {
             });
         }
         this.fitSources();
+    }
+
+    /* Split "Weekly Star Shop (Season 7)" into name + date, and join neighbours that
+     * are the same shop at the same price: "Weekly Star Shop (Seasons 7, 11, 15)".
+     * Only neighbours, so the history still reads top to bottom. */
+    static groupSources(sources, pairs) {
+        const rows = [];
+        sources.forEach((src, i) => {
+            const m = /^(.*?)\s*\(([^()]*)\)$/.exec(src);
+            const head = (m && m[1] ? m[1] : src).replace(/^Coin Shop['\u2019]s Weekly Rotation/i, 'Weekly Rotation');
+            const tail = m && m[1] ? m[2].trim() : '';
+            const last = rows[rows.length - 1];
+            if (last && tail && last.tails.length && last.head === head && last.prices.join() === pairs[i].join()) last.tails.push(tail);
+            else rows.push({ head, tails: tail ? [tail] : [], prices: pairs[i] });
+        });
+        return rows.map(({ head, tails, prices }) => {
+            // Say a shared first word once: Season 7, Season 11 -> Seasons 7, 11
+            const word = tails.length > 1 && /^([A-Za-z]{4,}) (?=\d)/.exec(tails[0])?.[1];
+            const tail = word && tails.every(t => t.startsWith(`${word} `))
+                ? `${word === 'Season' ? 'Seasons' : word} ${tails.map(t => t.slice(word.length + 1)).join(', ')}`
+                // "Jul., Aug. 2023 · Apr. 2025": a dot when the dates have commas of their own
+                : tails.join(tails.some(t => t.includes(',')) ? ' \u00b7 ' : ', ');
+            return { head, tail, prices };
+        });
     }
 
     /* Which price goes with which source. Same number of lines: line by line

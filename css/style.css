@@ -5947,7 +5947,7 @@ html.item-map-open body {
 .ml-heart { fill: #ff4d6a !important; }
 .ml-bag { display: block; width: 32px; height: 32px; background: #8c92ff; mask: url(/imgs/XwkWVJJ.png) center / contain no-repeat; }
 .ml-cover-empty { display: grid; place-items: center; color: var(--ml-muted); }
-.ml-cover-empty svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ml-cover-empty svg { width: 34%; height: 34%; opacity: .55; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ml-tile-new svg, .ml-icon-btn svg { stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .ml-new { color: var(--ml-muted); }
 
@@ -6112,7 +6112,7 @@ html.item-map-open body {
     }
 
     .ml-phone-only { display: revert !important; }
-    .ml-collage.ml-phone-only { display: grid !important; }
+    .ml-collage.ml-phone-only, .ml-cover-empty.ml-phone-only { display: grid !important; }
     .ml-pc-only { display: none !important; }
 
     .ml[data-view="grid"] .ml-main { display: none; }
@@ -6148,7 +6148,6 @@ html.item-map-open body {
     .ml-row-name { font-size: 13.5px; font-weight: 700; }
     .ml-row-sub { font-size: 11.5px; }
     .ml-dot { display: block; }
-    .ml-row.active .ml-cover { outline: 2px solid var(--ml-gold); outline-offset: 2px; }
     .ml-collage img { width: 72%; height: 72%; }
     .ml-row .ml-soon { padding: 2px 5px; font-size: 8.5px; margin-left: 2px; }
 
