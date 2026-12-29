@@ -1249,17 +1249,28 @@ class ItemModal {
         }
         
         this.elements.description.innerHTML = item.from || '';
-        // Sources and prices line up one-to-one (line 3 of "from" goes with line 3 of
-        // the prices): show them side by side so each price sits next to its source.
+        // Every source sits with its own price: one box per source, price on the right.
         const fromLines = String(item.from || '').split(/<br\s*\/?>/i).map(l => l.trim()).filter(Boolean);
         const priceLines = String(item['price/code/rarity'] || '').split('<br>').map(l => l.trim()).filter(Boolean);
-        const pairs = fromLines.length > 1 && priceLines.length ? ItemModal.pairSources(fromLines, priceLines) : null;
+        // One source owns every price; several are matched up by pairSources.
+        const pairs = !fromLines.length || !priceLines.length ? null
+            : fromLines.length === 1 ? [priceLines.filter(p => p !== '^' && p !== '-')]
+            : ItemModal.pairSources(fromLines, priceLines)?.map(p => (p ? [p] : []));
         const paired = !!pairs;
         this.elements.description.classList.toggle('is-paired', paired);
+        this.elements.description.classList.toggle('is-single', paired && fromLines.length === 1);
         if (paired) {
-            this.elements.description.innerHTML = fromLines.map((src, i) =>
-                `<div class="source-row"><span class="source-text">${src}</span><span class="source-price">${pairs[i] ? this.formatDetail(pairs[i]) : ''}</span></div>`
-            ).join('');
+            this.elements.description.innerHTML = fromLines.map((src, i) => {
+                // "(Season 11)" at the end is what tells sources apart, so only the
+                // part before it is ever shortened.
+                const [, head, tail] = /^(.*?)(\s*\([^()]*\))?$/.exec(src) || [null, src, ''];
+                const price = pairs[i].map(p => this.formatDetail(p)).join('');
+                const under = pairs[i].length > 1 || /https?:/.test(pairs[i][0] || '');
+                return `<div class="source-row${under ? ' is-under' : ''}"${under ? ' data-under' : ''}>`
+                    + `<span class="source-text"><span class="source-head">${head}</span>${tail ? `<span class="source-tail">${tail.trim()}</span>` : ''}</span>`
+                    + (price ? `<span class="source-price">${price}</span>` : '') + '</div>';
+            }).join('');
+            this.watchSources();
         }
 
         // Price
@@ -1432,6 +1443,51 @@ class ItemModal {
         }
     }
 
+    /* Fit each source next to its price. First that fits wins: all on one line,
+     * the "(date)" on a second line, a slightly shortened source (tap it for the
+     * full text), else the price underneath. Runs again when widths change. */
+    fitSources() {
+        const box = this.elements.description;
+        const room = box.clientWidth;
+        if (!room || !box.classList.contains('is-paired')) return;
+        for (const row of box.querySelectorAll('.source-row:not([data-under])')) {
+            const over = (...layout) => {
+                row.className = ['source-row', 'is-measuring', ...layout].join(' ');
+                return row.offsetWidth - room;
+            };
+            const head = row.querySelector('.source-head');
+            const tail = row.querySelector('.source-tail');
+            const price = row.querySelector('.source-price');
+            let fit = 'is-under';
+            if (over() <= 0) fit = '';
+            else if (tail && over('is-two') <= 0) fit = 'is-two';
+            else if (price && !tail && over() <= head.offsetWidth * 0.25) fit = 'is-cut';
+            row.className = `source-row ${fit}`.trim();
+        }
+    }
+
+    watchSources() {
+        if (!this._sourceWatch) {
+            const box = this.elements.description;
+            let width = 0;
+            this._sourceWatch = new ResizeObserver(() => {
+                if (box.clientWidth === width) return;
+                width = box.clientWidth;
+                this.fitSources();
+            });
+            this._sourceWatch.observe(box);
+            // The price fonts load on first use and change the widths
+            document.fonts?.addEventListener?.('loadingdone', () => this.fitSources());
+            box.addEventListener('click', (e) => {
+                const row = e.target.closest('.source-row.is-cut');
+                if (!row) return;
+                e.stopPropagation();
+                row.classList.replace('is-cut', 'is-under');
+            });
+        }
+        this.fitSources();
+    }
+
     /* Which price goes with which source. Same number of lines: line by line
      * ("^" = same as above, "-" = none). Otherwise each price goes to the sources
      * of its kind (Coins to a Coin Shop, Stars to a Star Shop, a code to "Code"...),
@@ -1519,7 +1575,7 @@ class ItemModal {
             unobtainable: "filter: saturate(0) brightness(4.5);font-family: var(--font-body);color: #3d3d3d;",
             '%': "font-size: 18px;font-weight: 700;color: #f176ff;text-shadow: 0 0 4px #ab00ff;",
             rank: "font-variant: all-small-caps; font-weight: 600; color: #ffd700; text-shadow: 0 0 3px #ffae00;",
-            expired: "text-shadow: 0 1px 6px #570000b0;font-weight: bold;color: red;font-family: inconsolata;",
+            expired: "text-shadow: 0 1px 6px #570000b0;font-weight: bold;color: #ff6464;font-family: inconsolata;",
             active: "font-weight: bold;color: #45ff45;font-family: inconsolata;",
             robux: "font: 1000 17px 'buildersans'",
             tokens: "text-shadow: -1.3px -1.3px 0 #ff00e7, 0 -1.3px 0 #ff00e7, 1.3px -1.3px 0 #ff00e7, 1.3px 0 0 #ff00e7, 1.3px 1.3px 0 #ff00e7, 0 1.3px 0 #ff00e7, -1.3px 1.3px 0 #ff00e7, -1.3px 0 0 #ff00e7"

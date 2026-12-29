@@ -19,7 +19,7 @@
 
 /* Legacy (unlayered — wins over the layers above until migrated) */
 @import url("../css/auth.css?v=15");
-@import url("../css/modal.css?v=36");
+@import url("../css/modal.css?v=37");
 @import url("../css/chests.css?v=10");
 @import url("../css/menus.css?v=13");
 
@@ -5204,7 +5204,7 @@ body {
       notch area rather than centred across it ── */
 @media (max-width: 767.98px) {
     #auth-button {
-        top: calc(env(safe-area-inset-top, 0px) + 6px);
+        top: 8px;
     }
 
     #user-profile-btn {
@@ -5997,8 +5997,8 @@ html.item-map-open body {
     cursor: pointer;
     padding: 8px 15px;
     border-radius: 999px;
-    background: var(--ml-gold);
-    color: #1a1400;
+    background: #fff;
+    color: #15161b;
     font-weight: 800;
     font-size: 13.5px;
 }
@@ -6064,7 +6064,6 @@ html.item-map-open body {
     font-size: 13px;
 }
 
-.ml-foot.is-custom .ml-view-all { visibility: hidden; }
 .ml-foot.no-value .ml-total { display: none; }
 
 .ml-total, .ml-rbx {
@@ -6093,14 +6092,20 @@ html.item-map-open body {
 /* bin on: a tap removes */
 .stats-content.ml.editing #wishlist-items .item { animation: none; outline: 2px dashed rgb(255 70 90 / .7); outline-offset: -2px; }
 
+/* Four equal quarters, however many items are in the list */
+.ml-collage { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+.ml-collage > * { min-width: 0; min-height: 0; overflow: hidden; }
+
 /* ---- phones: a grid of covers, tap one to open it ---- */
 @media (max-width: 700px) {
     .stats-content.ml {
+        /* A sheet that starts just under the clock / Dynamic Island */
+        --ml-top: calc(env(safe-area-inset-top, 0px) + 8px);
         width: 100%;
-        height: 100dvh;
-        max-height: 100dvh;
-        margin: 0;
-        border-radius: 0;
+        height: calc(100dvh - var(--ml-top));
+        max-height: none;
+        margin: var(--ml-top) 0 0;
+        border-radius: 24px 24px 0 0;
         border: 0;
         display: block;
         overflow-y: auto;
@@ -6114,16 +6119,16 @@ html.item-map-open body {
     .ml[data-view="list"] .ml-side { display: none; }
 
     /* Fills the screen so Recently viewed sits at the bottom */
-    .ml-side { width: auto; min-height: 100dvh; box-sizing: border-box; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 22px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px); background: none; }
+    .ml-side { width: auto; min-height: 100%; box-sizing: border-box; display: flex; flex-direction: column; padding: 24px 16px calc(env(safe-area-inset-bottom, 0px) + 20px); background: none; }
     /* Grab bar: pull down from the top to close */
     .stats-content.ml::before {
         content: "";
         position: sticky;
-        top: calc(env(safe-area-inset-top, 0px) + 6px);
+        top: 8px;
         display: block;
         width: 40px;
         height: 5px;
-        margin: 0 auto -5px;
+        margin: 8px auto -13px;
         border-radius: 3px;
         background: rgb(255 255 255 / .28);
         z-index: 5;
@@ -6131,7 +6136,7 @@ html.item-map-open body {
     .ml-side-head { padding: 0 0 16px; }
     .ml-side-head h1 { font-size: 24px; }
     .ml-side-head .ml-close { display: grid; }
-    .ml-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 10px; overflow: visible; }
+    .ml-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; overflow: visible; }
     .ml-sep { display: none; }
 
     .ml-row { flex-direction: column; align-items: stretch; gap: 8px; padding: 0; border-radius: 0; background: none !important; }
@@ -6145,8 +6150,9 @@ html.item-map-open body {
     .ml-dot { display: block; }
     .ml-row.active .ml-cover { outline: 2px solid var(--ml-gold); outline-offset: 2px; }
     .ml-collage img { width: 72%; height: 72%; }
+    .ml-row .ml-soon { padding: 2px 5px; font-size: 8.5px; margin-left: 2px; }
 
-    .ml-main { padding: calc(env(safe-area-inset-top, 0px) + 18px) 16px 30px; overflow: visible; }
+    .ml-main { padding: 24px 16px 30px; overflow: visible; }
     .ml-head { flex-wrap: wrap; gap: 12px; }
     .ml-head .ml-back { display: grid; }
     .ml-head-cover { order: 3; width: 92px; border-radius: 16px; }
