@@ -1249,17 +1249,33 @@ class ItemModal {
         }
         
         this.elements.description.innerHTML = item.from || '';
-        // Sources and prices line up one-to-one (line 3 of "from" goes with line 3 of
-        // the prices): show them side by side so each price sits next to its source.
+        // Every source sits with its own price: one box per source, price on the right.
         const fromLines = String(item.from || '').split(/<br\s*\/?>/i).map(l => l.trim()).filter(Boolean);
         const priceLines = String(item['price/code/rarity'] || '').split('<br>').map(l => l.trim()).filter(Boolean);
-        const pairs = fromLines.length > 1 && priceLines.length ? ItemModal.pairSources(fromLines, priceLines) : null;
+        // One source owns every price; several are matched up by pairSources.
+        const pairs = !fromLines.length ? null
+            : fromLines.length === 1 ? [priceLines.filter(p => p !== '^' && p !== '-')]
+            : ItemModal.pairSources(fromLines, priceLines)?.map(p => (p ? [p] : []));
         const paired = !!pairs;
+        const rows = paired ? ItemModal.groupSources(fromLines, pairs) : [];
         this.elements.description.classList.toggle('is-paired', paired);
+        this.elements.description.classList.toggle('is-single', rows.length === 1);
         if (paired) {
-            this.elements.description.innerHTML = fromLines.map((src, i) =>
-                `<div class="source-row"><span class="source-text">${src}</span><span class="source-price">${pairs[i] ? this.formatDetail(pairs[i]) : ''}</span></div>`
-            ).join('');
+            this.elements.description.innerHTML = rows.map(({ head, tail, prices: own }) => {
+                const text = `<span class="source-text"><span class="source-head">${head}</span>${tail ? `<span class="source-tail">(${tail})</span>` : ''}</span>`;
+                // A link (badge, game, catalog page) makes the whole row the link, with an arrow
+                const url = own.map(p => /https?:\/\/[^\s"<>]+/.exec(p)?.[0]).find(Boolean);
+                const prices = own.filter(p => !/https?:/.test(p));
+                const price = prices.map(p => this.formatDetail(p)).join('');
+                const priceHtml = price ? `<span class="source-price">${price}</span>` : '';
+                if (url) {
+                    return `<a class="source-row is-link" data-fixed href="${url}" target="_blank" rel="noopener" title="${this.linkLabel(url)}">`
+                        + `${text}${priceHtml}<svg class="source-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></a>`;
+                }
+                const under = prices.length > 1;
+                return `<div class="source-row${under ? ' is-under' : ''}"${under ? ' data-fixed' : ''}>${text}${priceHtml}</div>`;
+            }).join('');
+            this.watchSources();
         }
 
         // Price
@@ -1368,7 +1384,7 @@ class ItemModal {
             this.elements.image.style.display = 'block';
             this.elements.svg.style.display = 'none';
             this.elements.title.style.opacity = 'unset';
-            this.elements.title.style.lineHeight = 'unset';
+            this.elements.title.style.lineHeight = '';
 
         } else if (item.svg) {
             this.elements.svg.outerHTML = item.svg;
@@ -1425,11 +1441,83 @@ class ItemModal {
             Utils.getRobloxUsername(item.credits).then(username => {
                 if (this.currentItem !== item) return;   // swiped on before this arrived
                 creditsEl.textContent = username;
+                creditsEl.style.display = 'block';
             });
-            creditsEl.style.display = 'block';
+            creditsEl.style.display = 'none';   // no bare "by" while the name loads
         } else if (creditsEl) {
             creditsEl.style.display = 'none';
         }
+    }
+
+    /* Fit each source next to its price. First that fits wins: all on one line,
+     * the "(date)" on a second line, a slightly shortened source (tap it for the
+     * full text), text wrapping beside the price, else the price underneath. Runs again when widths change. */
+    fitSources() {
+        const box = this.elements.description;
+        const room = box.clientWidth;
+        if (!room || !box.classList.contains('is-paired')) return;
+        for (const row of box.querySelectorAll('.source-row:not([data-fixed])')) {
+            const over = (...layout) => {
+                row.className = ['source-row', 'is-measuring', ...layout].join(' ');
+                return row.offsetWidth - room;
+            };
+            const head = row.querySelector('.source-head');
+            const tail = row.querySelector('.source-tail');
+            const price = row.querySelector('.source-price');
+            let fit = 'is-under';
+            if (over() <= 0) fit = '';
+            else if (tail && over('is-two') <= 0) fit = 'is-two';
+            else if (price && !tail && over() <= head.offsetWidth * 0.25) fit = 'is-cut';
+            // Long text wraps beside a short price (or on its own)
+            else if (!price || price.offsetWidth <= room * 0.4) fit = tail ? 'is-two is-wrap' : 'is-wrap';
+            row.className = `source-row ${fit}`.trim();
+        }
+    }
+
+    watchSources() {
+        if (!this._sourceWatch) {
+            const box = this.elements.description;
+            let width = 0;
+            this._sourceWatch = new ResizeObserver(() => {
+                if (box.clientWidth === width) return;
+                width = box.clientWidth;
+                this.fitSources();
+            });
+            this._sourceWatch.observe(box);
+            // The price fonts load on first use and change the widths
+            document.fonts?.addEventListener?.('loadingdone', () => this.fitSources());
+            box.addEventListener('click', (e) => {
+                const row = e.target.closest('.source-row.is-cut');
+                if (!row) return;
+                e.stopPropagation();
+                row.classList.replace('is-cut', 'is-under');
+            });
+        }
+        this.fitSources();
+    }
+
+    /* Split "Weekly Star Shop (Season 7)" into name + date, and join neighbours that
+     * are the same shop at the same price: "Weekly Star Shop (Seasons 7, 11, 15)".
+     * Only neighbours, so the history still reads top to bottom. */
+    static groupSources(sources, pairs) {
+        const rows = [];
+        sources.forEach((src, i) => {
+            const m = /^(.*?)\s*\(([^()]*)\)$/.exec(src);
+            const head = (m && m[1] ? m[1] : src).replace(/^Coin Shop['\u2019]s Weekly Rotation/i, 'Weekly Rotation');
+            const tail = m && m[1] ? m[2].trim() : '';
+            const last = rows[rows.length - 1];
+            if (last && tail && last.tails.length && last.head === head && last.prices.join() === pairs[i].join()) last.tails.push(tail);
+            else rows.push({ head, tails: tail ? [tail] : [], prices: pairs[i] });
+        });
+        return rows.map(({ head, tails, prices }) => {
+            // Say a shared first word once: Season 7, Season 11 -> Seasons 7, 11
+            const word = tails.length > 1 && /^([A-Za-z]{4,}) (?=\d)/.exec(tails[0])?.[1];
+            const tail = word && tails.every(t => t.startsWith(`${word} `))
+                ? `${word === 'Season' ? 'Seasons' : word} ${tails.map(t => t.slice(word.length + 1)).join(', ')}`
+                // "Jul., Aug. 2023 · Apr. 2025": a dot when the dates have commas of their own
+                : tails.join(tails.some(t => t.includes(',')) ? ' \u00b7 ' : ', ');
+            return { head, tail, prices };
+        });
     }
 
     /* Which price goes with which source. Same number of lines: line by line
@@ -1475,19 +1563,30 @@ class ItemModal {
         return out.map(p => p || '');
     }
 
+    // Say where a link goes: a game, a catalog item, a badge...
+    linkLabel(url) {
+        return !url.includes('roblox.com') ? 'Open Link'
+            : /\/games\//.test(url) ? 'Play on Roblox'
+            : /\/(catalog|bundles)\//.test(url) ? 'View in Catalog'
+            : /\/badges\//.test(url) ? 'View Badge'
+            : /\/game-pass\//.test(url) ? 'View Game Pass'
+            : 'Open on Roblox';
+    }
+
     formatDetail(detail) {
+        // Codes: an icon in front says expired (crossed circle) or active (tick)
+        const code = /^\s*\[(expired|active)\]\s*(.*)$/i.exec(detail);
+        if (code) {
+            const active = code[1].toLowerCase() === 'active';
+            return `<div class="detail-item detail-code ${active ? 'is-active' : 'is-expired'}" title="${active ? 'Active' : 'Expired'} code">`
+                + `<svg class="code-icon" viewBox="0 0 24 24" role="img" aria-label="${active ? 'Active' : 'Expired'}"><circle cx="12" cy="12" r="9"/><path d="${active ? 'm8 12.3 2.8 2.8L16 9.6' : 'm9 9 6 6m0-6-6 6'}"/></svg>`
+                + `<span>${code[2].trim().replace(/^["“”]+|["“”]+$/g, '')}</span></div>`;
+        }
         // Check if it's a URL first
         const urlPattern = /https?:\/\/[^\s]+/;
         if (urlPattern.test(detail)) {
             const url = detail.match(urlPattern)[0];
-            const isRoblox = url.includes('roblox.com');
-            // Say where the link goes: a game, a catalog item, a badge…
-            const label = !isRoblox ? 'Open Link'
-                : /\/games\//.test(url) ? 'Play on Roblox'
-                : /\/(catalog|bundles)\//.test(url) ? 'View in Catalog'
-                : /\/badges\//.test(url) ? 'View Badge'
-                : /\/game-pass\//.test(url) ? 'View Game Pass'
-                : 'Open on Roblox';
+            const label = this.linkLabel(url);
 
             return `
             <a href="${url}" target="_blank" rel="noopener" class="detail-link-btn">
@@ -1519,7 +1618,7 @@ class ItemModal {
             unobtainable: "filter: saturate(0) brightness(4.5);font-family: var(--font-body);color: #3d3d3d;",
             '%': "font-size: 18px;font-weight: 700;color: #f176ff;text-shadow: 0 0 4px #ab00ff;",
             rank: "font-variant: all-small-caps; font-weight: 600; color: #ffd700; text-shadow: 0 0 3px #ffae00;",
-            expired: "text-shadow: 0 1px 6px #570000b0;font-weight: bold;color: red;font-family: inconsolata;",
+            expired: "text-shadow: 0 1px 6px #570000b0;font-weight: bold;color: #ff6464;font-family: inconsolata;",
             active: "font-weight: bold;color: #45ff45;font-family: inconsolata;",
             robux: "font: 1000 17px 'buildersans'",
             tokens: "text-shadow: -1.3px -1.3px 0 #ff00e7, 0 -1.3px 0 #ff00e7, 1.3px -1.3px 0 #ff00e7, 1.3px 0 0 #ff00e7, 1.3px 1.3px 0 #ff00e7, 0 1.3px 0 #ff00e7, -1.3px 1.3px 0 #ff00e7, -1.3px 0 0 #ff00e7"

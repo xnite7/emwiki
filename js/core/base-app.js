@@ -1,6 +1,6 @@
 /* Split out of the old js/script.js (see git history). Loaded via js/core/bridge.js. */
 import { Utils } from './utils.js';
-import { ItemModal } from '../components/item-modal.js?v=22';
+import { ItemModal } from '../components/item-modal.js?v=23';
 import { renderItemCard, addItemBadges, fitItemName } from '../components/item-card.js?v=8';
 import { tooltipForPrice, UNSTABLE_TOOLTIP } from './valueTiers.js';
 
@@ -1251,6 +1251,12 @@ class BaseApp {
     listCoverHTML(list, cls = '', size = 120) {
         const esc = (t) => this.mlEsc(t);
         if (list.image) return `<span class="ml-cover ${cls}"><img class="ml-cover-own" src="${esc(list.image)}" alt="" loading="lazy"></span>`;
+        // Nothing in it yet: a soft icon instead of four blank squares
+        const soft = {
+            wishlist: 'm12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.5 2.9 1-6.1-4.4-4.3 6.1-.9z',
+            favorites: 'M12 20s-7.5-4.6-9-9.2C1.9 7.300 4 4.500 7 4.500c2 0 3.700 1.100 5 3 1.300-1.900 3-3 5-3 3 0 5.100 2.800 4 6.300-1.500 4.600-9 9.200-9 9.200z',
+        }[list.kind];
+        if (soft && !(list.items || []).length) return `<span class="ml-cover ml-cover-empty ${cls}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${soft}"/></svg></span>`;
         if (list.id && !(list.items || []).length) return `<span class="ml-cover ml-cover-empty ${cls}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3h11A1.5 1.5 0 0 1 19 4.5V21l-7-4.4L5 21V4.5A1.5 1.5 0 0 1 6.5 3z"/><path d="M12 7.3v6.4M8.8 10.5h6.4"/></svg></span>`;
         const cells = (list.items || []).slice(0, 4).map(n => {
             const it = this.allItems.find(i => i.name === n);
@@ -1305,13 +1311,13 @@ class BaseApp {
             ['wishlist', 'Wishlist', STAR, this.wishlist],
             ['favorites', 'Liked', HEART, this.favorites],
         ].map(([mode, name, glyph, names]) => row(mode,
-            `<span class="ml-tile">${glyph}</span>${this.listCoverHTML({ items: names }, 'ml-phone-only')}`,
+            `<span class="ml-tile">${glyph}</span>${this.listCoverHTML({ items: names, kind: mode }, 'ml-phone-only')}`,
             `<span class="ml-phone-only">${glyph}</span>${name}`,
-            `${n(names.length)}<span class="ml-phone-only"> · ${this.mlRobux(this.listTotal(names))}</span>`));
+            !names.length ? 'Empty' : `${n(names.length)}<span class="ml-phone-only"> · ${this.mlRobux(this.listTotal(names))}</span>`));
         const mine = this.customLists.map(l => row(`list:${l.id}`,
             this.listCoverHTML(l),
             `${esc(l.name)}${l.is_public ? '<span class="ml-dot" title="Public"></span>' : ''}`,
-            `${n(l.items.length)}${l.is_public ? '<span class="ml-pc-only ml-pub"> · Public</span>' : ''}${l.show_value ? `<span class="ml-phone-only"> · ${this.mlRobux(this.listTotal(l.items))}</span>` : ''}`));
+            `${l.items.length ? n(l.items.length) : 'Empty'}${l.is_public ? '<span class="ml-pc-only ml-pub"> · Public</span>' : ''}${l.show_value && l.items.length ? `<span class="ml-phone-only"> · ${this.mlRobux(this.listTotal(l.items))}</span>` : ''}`));
         nav.innerHTML = `
             <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><path id="ml-rbx" fill="currentColor" fill-rule="evenodd" d="M6.251 6.993v3.999h4.025V6.99Zm-.156-4.689c1.917-1.213 2.507-1.154 4.484.034l3.37 2.027c.648.43 1.255.949 1.157 2.077v4.444c.009 1.578-.127 2.032-1.065 2.656l-3.492 2.052c-2.118 1.195-2.219 1.353-4.55.001l-3.28-1.913c-.886-.562-1.373-1.115-1.315-2.45V6.733c-.025-1.63.458-1.874 1.242-2.405Zm.395 1.298c1.287-.804 1.855-1.088 3.612.034l2.777 1.641c.568.423.954.838.96 1.652v3.952c-.007.705-.271 1.405-.9 1.77l-2.813 1.684c-1.786.942-1.799 1.004-3.127.287l-3.22-1.835c-.658-.474-1.038-.651-1.006-2.009V7.131c.005-1.044.193-1.432.991-1.952ZM5.605.944C7.71-.331 8.871-.345 11.011.985l4.062 2.444c.646.363 1.512 1.515 1.528 2.588v5.847c.003 1.055-.645 2.014-1.424 2.63l-4.178 2.501c-1.843 1.087-3.052 1.56-5.486.002l-3.928-2.348C.71 14.043-.006 13.267 0 11.695V6.272c.033-1.551.668-2.233 1.498-2.899Z"/></defs></svg>
             ${row('inventory', `<span class="ml-tile ml-tile-soon">${BOX}</span>`, 'Inventory <span class="ml-soon">SOON</span>', 'Your Roblox items', ' disabled aria-disabled="true"')}
@@ -1355,7 +1361,7 @@ class BaseApp {
                 ? '<span class="ml-status is-public">Public</span>'
                 : '<span class="ml-status">Private · only you</span>';
         } else {
-            cover = this.listCoverHTML({ items: names }, 'ml-head-cover', 160);
+            cover = this.listCoverHTML({ items: names, kind: mode }, 'ml-head-cover', 160);
             name = mode === 'favorites' ? 'Liked' : 'Wishlist';
             status = mode === 'favorites'
                 ? '<span class="ml-status">Items you hearted</span>'
