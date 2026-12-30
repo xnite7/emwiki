@@ -1543,7 +1543,7 @@ class ItemModal {
         };
         const SOURCE_KINDS = {
             code: /\bcode\b/, coins: /coin shop|\bcoins?\b/, stars: /star shop|star progression|\bstars?\b/,
-            baubles: /festive shop|endless sack|gift globe|bauble/, pumpkins: /halloween shop|pumpkin/,
+            baubles: /festive shop|endless sack|gift globe|prize present|bauble/, pumpkins: /halloween shop|pumpkin/,
             robux: /gamepass|robux|vip|premium shop|dev product|bundle/, eggs: /egg shop|egg hunt/, opals: /opal/,
             visors: /visor|sports bag/, tokens: /token/, candies: /cand(y|ies)|cauldron/, letters: /letter/, unob: /staff|unreleased|given to|translator/,
             chance: /chest|crate|case|spin|wheel|lucky|bag|soul|daily reward/, rank: /party reward|epic party|\brank\b/,
